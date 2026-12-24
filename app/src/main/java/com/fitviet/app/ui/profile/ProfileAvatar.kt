@@ -13,9 +13,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.fitviet.app.R
 import com.fitviet.app.ui.theme.HrColors
 
 /**
@@ -51,8 +53,32 @@ enum class AvatarStyle(val shape: Shape, val background: Color, val border: Colo
     }
 }
 
-/** The single letter shown inside a [MonogramAvatar] for a given display name. */
-fun avatarInitial(displayName: String): String = displayName.trim().firstOrNull()?.uppercase() ?: "?"
+/** What a [MonogramAvatar] shows when there is no name to take an initial from. */
+const val AVATAR_FALLBACK_INITIAL = "?"
+
+/**
+ * The single glyph shown inside a [MonogramAvatar] for a given display name. Never empty and never
+ * throws: a blank name (the default until the user sets one — onboarding's name field is optional)
+ * yields [AVATAR_FALLBACK_INITIAL]. Takes the first full code point rather than the first `Char`,
+ * so a name starting with an emoji/astral character doesn't render half a surrogate pair.
+ *
+ * Callers that have a Composable context should prefer `avatarInitial(displayNameOrFallback(name))`
+ * so an unnamed user gets the initial of the same neutral name the UI shows ("Bạn"/"You") instead
+ * of the bare fallback glyph.
+ */
+fun avatarInitial(displayName: String): String {
+    val trimmed = displayName.trim()
+    if (trimmed.isEmpty()) return AVATAR_FALLBACK_INITIAL
+    val firstCodePoint = trimmed.codePointAt(0)
+    return String(Character.toChars(firstCodePoint)).uppercase().ifEmpty { AVATAR_FALLBACK_INITIAL }
+}
+
+/** The name to SHOW for a stored display name: the name itself (trimmed), or the localized neutral
+ * fallback ("Bạn" / "You") while it is blank. One shared rule so the header text and the avatar
+ * initial can never disagree. */
+@Composable
+fun displayNameOrFallback(displayName: String): String =
+    displayName.trim().ifEmpty { stringResource(R.string.profile_name_fallback) }
 
 @Composable
 fun MonogramAvatar(

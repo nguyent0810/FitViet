@@ -13,6 +13,11 @@ interface ReminderDao {
     @Query("SELECT * FROM reminders ORDER BY hour, minute, id")
     fun observeAll(): Flow<List<ReminderEntity>>
 
+    /** One-shot snapshot of every reminder — for the alarm scheduler's "re-arm everything" pass
+     * (app start, boot, clock change), which has no use for a live [Flow]. */
+    @Query("SELECT * FROM reminders ORDER BY hour, minute, id")
+    suspend fun getAllOnce(): List<ReminderEntity>
+
     @Query("SELECT * FROM reminders WHERE id = :id")
     suspend fun getById(id: Long): ReminderEntity?
 

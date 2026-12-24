@@ -2839,3 +2839,36 @@ algorithm by construction — held up under direct code reading, not just re-con
 ### Push
 Fixes committed and pushed as a follow-up to `origin/claude/routines-code-session-n62xmx`, then
 merged into `master`.
+
+## Full-app upgrade (2026-12-24): audit, UI/UX, performance, real features
+
+An on-device audit (360x640dp, Android 9, 3-button navigation) drove this pass. The Hit & Run visual
+language is unchanged.
+
+**Workout session**
+- System Back asks before discarding a running session; the screen stays on while training.
+- Rest and elapsed timers follow `elapsedRealtime` deadlines, so they keep counting with the screen off.
+- Tapping the kg/reps number opens direct entry (accepts `,` and `.`); the ± buttons no longer get squeezed.
+- Rest length comes from Settings. The PR hook also fires for sessions started from the "TẬP" button.
+
+**Features that used to be placeholders**
+- Reminders post real notifications (`reminders/`, `domain/ReminderSchedule.kt`) and are re-armed on app
+  start, boot, app update and clock change.
+- Backup/restore to a user-picked file (`data/backup/`). A restore is validated, staged, applied on
+  restart, and rolled back if Room cannot open it.
+- "Thêm vào buổi hôm nay" really appends to today's plan session.
+- A plan day is locked only by a finished session or one with logged sets. Opening a workout and backing
+  out (which onboarding makes easy) no longer freezes that day's swaps, regenerate and add-exercise.
+- Removed the settings toggles that did nothing (offline mode, dashboard widgets).
+
+**Honest data**: a fresh install no longer seeds fake meals, measurements or workouts. Onboarding has an
+optional name field, and the affected screens have empty states. "+ Thêm món" opens the library.
+
+**Database**: schema v24 adds `settings.restSeconds` through a real migration. From v23 on, every schema
+change needs a `Migration`; schemas are exported to `app/schemas/`.
+
+**Performance**: exercise photos are WebP, decoded off the main thread, downsampled and cached; long lists
+are lazy; release builds use R8 and resource shrinking.
+
+**Known limits**: a session is not resumed after the app is killed; the lb setting is not applied on every
+screen; release builds still have no signing config in the repo.

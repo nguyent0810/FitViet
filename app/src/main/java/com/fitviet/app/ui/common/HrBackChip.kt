@@ -1,17 +1,27 @@
 package com.fitviet.app.ui.common
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fitviet.app.R
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
@@ -37,13 +47,26 @@ import com.fitviet.app.ui.theme.HrShapes
  * extra room lands between the chip and the row's next child, which is exactly where the pre-Gate-
  * 3d 34dp chip's own `spacedBy(12.dp)` already expected slack to be absorbed — so call sites keep
  * that same plain `spacedBy(12.dp)`, no per-call-site compensation needed.
+ *
+ * Accessibility: the "‹" glyph means nothing to a screen reader (TalkBack reads it as "single left
+ * pointing angle quotation mark"), so the glyph's own semantics are cleared and the tap target
+ * announces as a button labelled "Quay lại"/"Back". The ripple is drawn on the visible 34dp chip
+ * (shared interaction source), not as a 44dp square around it.
  */
 @Composable
 fun HrBackChip(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val backLabel = stringResource(R.string.common_back)
+    val interactionSource = remember { MutableInteractionSource() }
     Box(
         modifier = modifier
             .size(Dimens.MinTouchTarget)
-            .clickable(onClick = onClick),
+            .semantics { contentDescription = backLabel }
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.Button,
+                onClick = onClick,
+            ),
         contentAlignment = Alignment.CenterStart,
     ) {
         Box(
@@ -51,10 +74,17 @@ fun HrBackChip(onClick: () -> Unit, modifier: Modifier = Modifier) {
                 .size(34.dp)
                 .clip(HrShapes.CardSmall)
                 .background(HrColors.Surface)
-                .border(1.dp, HrColors.Border, HrShapes.CardSmall),
+                .border(1.dp, HrColors.Border, HrShapes.CardSmall)
+                .indication(interactionSource, LocalIndication.current),
             contentAlignment = Alignment.Center,
         ) {
-            Text(text = "‹", fontFamily = HrBody, fontSize = 18.sp, color = HrColors.TextLow)
+            Text(
+                text = "‹",
+                fontFamily = HrBody,
+                fontSize = 18.sp,
+                color = HrColors.TextLow,
+                modifier = Modifier.clearAndSetSemantics { },
+            )
         }
     }
 }

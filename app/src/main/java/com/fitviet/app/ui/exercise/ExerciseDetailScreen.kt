@@ -80,8 +80,12 @@ fun ExerciseDetailScreen(viewModel: ExerciseDetailViewModel, onBack: () -> Unit)
                 ExerciseDetailContent(
                     exercise = exercise,
                     history = uiState.history,
-                    isAdded = uiState.isAdded,
-                    onToggleAdded = viewModel::toggleAdded,
+                    canAddToToday = uiState.canAddToToday,
+                    isInTodaySession = uiState.isInTodaySession,
+                    isTodayLocked = uiState.isTodayLocked,
+                    isAdding = uiState.isAdding,
+                    addMessage = uiState.addMessage,
+                    onAddToToday = viewModel::addToToday,
                 )
             }
         }
@@ -103,8 +107,12 @@ private fun ExerciseDetailTab.label(): String = stringResource(
 private fun ExerciseDetailContent(
     exercise: ExerciseEntity,
     history: List<ExerciseHistoryEntry>,
-    isAdded: Boolean,
-    onToggleAdded: () -> Unit,
+    canAddToToday: Boolean,
+    isInTodaySession: Boolean,
+    isTodayLocked: Boolean,
+    isAdding: Boolean,
+    addMessage: AddToTodayMessage?,
+    onAddToToday: () -> Unit,
 ) {
     // Feature #10 (Gate 46) — plain underline tabs, not Material TabRow/pills, per the plan.
     // rememberSaveable (not remember) so the selected tab survives a config change, e.g. rotation.
@@ -115,7 +123,9 @@ private fun ExerciseDetailContent(
             modifier = Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = HrDimens.ScreenPaddingHorizontal),
+                // Bottom padding of its own: the pinned button below (whose padding used to be the
+                // only gap under the last card) is hidden when there is no session to add to.
+                .padding(start = HrDimens.ScreenPaddingHorizontal, end = HrDimens.ScreenPaddingHorizontal, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             ExerciseMediaBox(exercise = exercise)
@@ -134,23 +144,99 @@ private fun ExerciseDetailContent(
             }
         }
 
+        // Only offered while today actually has a session to add to — see
+        // ExerciseDetailUiState.canAddToToday.
+        if (canAddToToday) {
+            AddToTodayBar(
+                isInTodaySession = isInTodaySession,
+                isTodayLocked = isTodayLocked,
+                isAdding = isAdding,
+                addMessage = addMessage,
+                onAddToToday = onAddToToday,
+            )
+        }
+    }
+}
+
+/**
+ * The pinned "Thêm vào buổi hôm nay" action plus its one-line inline feedback. Three button states:
+ *  - addable: solid accent, tappable;
+ *  - already in today's session: outlined accent "added" label, disabled (no remove-from-here);
+ *  - not addable right now (today's session already started, or a tap is still being written):
+ *    muted and disabled.
+ * The line above the button explains the last tap's outcome, or — before any tap — why the button
+ * is disabled when today's session is locked.
+ */
+@Composable
+private fun AddToTodayBar(
+    isInTodaySession: Boolean,
+    isTodayLocked: Boolean,
+    isAdding: Boolean,
+    addMessage: AddToTodayMessage?,
+    onAddToToday: () -> Unit,
+) {
+    val enabled = !isInTodaySession && !isTodayLocked && !isAdding
+    val messageRes: Int? = when {
+        addMessage == AddToTodayMessage.ADDED -> R.string.exercise_add_result_added
+        addMessage == AddToTodayMessage.FAILED -> R.string.exercise_add_result_failed
+        addMessage == AddToTodayMessage.NO_TRAINABLE_DAY -> R.string.exercise_add_result_no_session
+        addMessage == AddToTodayMessage.DAY_LOCKED -> R.string.exercise_add_result_locked
+        // Already in the session: the button's own "added" label says it — no extra line needed.
+        isInTodaySession -> null
+        isTodayLocked -> R.string.exercise_add_result_locked
+        else -> null
+    }
+    val isPositive = addMessage == AddToTodayMessage.ADDED
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = HrDimens.ScreenPaddingHorizontal, end = HrDimens.ScreenPaddingHorizontal, top = 8.dp, bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (messageRes != null) {
+            Text(
+                text = stringResource(messageRes),
+                fontFamily = HrBody,
+                fontSize = 12.sp,
+                lineHeight = 17.sp,
+                color = if (isPositive) HrColors.Accent else HrColors.TextLow,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        val background = when {
+            isInTodaySession -> Color.Transparent
+            enabled -> HrColors.Accent
+            else -> HrColors.Surface
+        }
+        val borderColor = when {
+            isInTodaySession || enabled -> HrColors.Accent
+            else -> HrColors.Border
+        }
+        val textColor = when {
+            isInTodaySession -> HrColors.Accent
+            enabled -> HrColors.OnAccent
+            else -> HrColors.TextFaint
+        }
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = HrDimens.ScreenPaddingHorizontal, vertical = 16.dp)
                 .clip(HrShapes.ButtonCta)
-                .background(if (isAdded) Color.Transparent else HrColors.Accent)
-                .border(Dimens.SelectedBorderWidth, HrColors.Accent, HrShapes.ButtonCta)
-                .clickable(onClick = onToggleAdded)
+                .background(background)
+                .border(Dimens.SelectedBorderWidth, borderColor, HrShapes.ButtonCta)
+                .clickable(enabled = enabled, onClick = onAddToToday)
                 .padding(vertical = HrDimens.CtaPaddingVertical),
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                text = stringResource(if (isAdded) R.string.exercise_added else R.string.exercise_add_to_workout),
+                text = stringResource(if (isInTodaySession) R.string.exercise_added else R.string.exercise_add_to_workout),
                 fontFamily = HrBody,
                 fontWeight = FontWeight.Bold,
                 fontSize = 15.sp,
-                color = if (isAdded) HrColors.Accent else HrColors.OnAccent,
+                color = textColor,
             )
         }
     }

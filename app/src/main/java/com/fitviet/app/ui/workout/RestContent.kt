@@ -34,6 +34,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -190,6 +193,8 @@ fun RestContent(
                 modifier = Modifier
                     .heightIn(min = Dimens.MinTouchTarget)
                     .pressScale(onClick = onAddRest)
+                    // pressScale's own clickable carries no role — announce these as buttons.
+                    .semantics { role = Role.Button }
                     .clip(HrShapes.CardSmall)
                     .border(1.5.dp, HrColors.BorderAccentDim, HrShapes.CardSmall)
                     .padding(horizontal = 22.dp, vertical = 12.dp),
@@ -201,6 +206,7 @@ fun RestContent(
                 modifier = Modifier
                     .heightIn(min = Dimens.MinTouchTarget)
                     .pressScale(onClick = onSkipRest)
+                    .semantics { role = Role.Button }
                     .clip(HrShapes.CardSmall)
                     .background(HrColors.Accent)
                     .padding(horizontal = 22.dp, vertical = 12.dp),

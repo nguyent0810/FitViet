@@ -17,20 +17,31 @@ import androidx.compose.ui.graphics.Color
 // from ambiently, with no explicit call site to grep for. So the legacy Color.kt/Shape.kt/Type.kt tokens
 // this scheme is built from stay defined permanently, not as leftover cleanup debt.
 private val FitVietColorScheme = darkColorScheme(
-    primary = Accent,
-    onPrimary = OnAccent,
-    primaryContainer = AccentSurfaceSelected,
-    onPrimaryContainer = TextPrimary,
-    secondary = Accent,
-    onSecondary = OnAccent,
-    background = BackgroundPage,
-    onBackground = TextPrimary,
-    surface = SurfaceCard,
-    onSurface = TextPrimary,
-    surfaceVariant = DeepSurface1,
-    onSurfaceVariant = TextMuted,
-    outline = CardBorder,
-    outlineVariant = DotBorderIdle,
+    primary = HrColors.Accent,
+    onPrimary = HrColors.OnAccent,
+    primaryContainer = HrColors.SurfaceAccent,
+    onPrimaryContainer = HrColors.TextHi,
+    secondary = HrColors.Accent,
+    onSecondary = HrColors.OnAccent,
+    // HrColors.Bg, not the legacy BackgroundPage: `background` is what the root Scaffold (see
+    // FitVietNavHost) paints behind the status bar and behind any inset the screen content doesn't
+    // cover, so it has to be the exact colour every Hr-token screen draws itself with — the legacy
+    // green-tinted value left a faintly different strip under the status bar on every screen.
+    background = HrColors.Bg,
+    onBackground = HrColors.TextHi,
+    surface = HrColors.Surface,
+    onSurface = HrColors.TextHi,
+    surfaceVariant = HrColors.SurfaceInput,
+    onSurfaceVariant = HrColors.TextMid,
+    // AlertDialog, ModalBottomSheet, menus and pickers take their container from the
+    // surfaceContainer* roles, which darkColorScheme() leaves at Material's purple-grey baseline.
+    surfaceContainerLowest = HrColors.BgDeep,
+    surfaceContainerLow = HrColors.Surface,
+    surfaceContainer = HrColors.Surface,
+    surfaceContainerHigh = HrColors.BtnCircle,
+    surfaceContainerHighest = HrColors.BtnCircleHover,
+    outline = HrColors.BorderAccentDim,
+    outlineVariant = HrColors.BorderSoft,
     error = Color(0xFFFFB4AB),
     onError = Color(0xFF690005),
 )

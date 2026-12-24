@@ -30,7 +30,30 @@ data class ProfileUiState(
     val showHistorySheet: Boolean = false,
     val weightHistoryRange: WeightHistoryRange = WeightHistoryRange.THIRTY_DAYS,
     val weightHistoryPoints: List<WeightPoint> = emptyList(),
+    /** How many distinct days have a weight reading at all, regardless of the selected range —
+     * lets the chart card tell "not enough check-ins yet" apart from "enough check-ins, just none
+     * inside this range". */
+    val weightCheckInDayCount: Int = 0,
+    /** Whole weeks since onboarding was completed — the header's "N tuần đồng hành". Null when the
+     * completion day was never recorded (the header then simply omits the tenure part). */
+    val weeksWithApp: Int? = null,
+    /** False only for the placeholder state before the first real read — the screen renders its
+     * data-driven cards only once this is true, so a user with a saved name/measurements never sees
+     * the fallback name or the "no measurements yet" empty state flash on open. */
+    val isLoaded: Boolean = false,
 )
+
+/**
+ * Whole weeks elapsed between the day onboarding was completed and [todayEpochDay]. 0 for the
+ * first 7 days ("Tuần đầu tiên"), and also for a completion day that is somehow in the future
+ * (clock moved back) rather than a negative count. Null when [onboardingCompletedAtEpochDay] is
+ * null, i.e. unknown — never guessed.
+ */
+fun weeksSinceOnboarding(onboardingCompletedAtEpochDay: Long?, todayEpochDay: Long): Int? {
+    if (onboardingCompletedAtEpochDay == null) return null
+    val days = (todayEpochDay - onboardingCompletedAtEpochDay).coerceAtLeast(0L)
+    return (days / 7L).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+}
 
 class ProfileViewModel(private val repository: ProfileRepository) : ViewModel() {
     private val showUpdateSheet = MutableStateFlow(false)
@@ -51,6 +74,9 @@ class ProfileViewModel(private val repository: ProfileRepository) : ViewModel() 
             showHistorySheet = showHistory,
             weightHistoryRange = range,
             weightHistoryPoints = WeightHistoryCalculator.points(data.measurementHistory, range, data.today),
+            weightCheckInDayCount = WeightHistoryCalculator.points(data.measurementHistory, WeightHistoryRange.ALL_TIME, data.today).size,
+            weeksWithApp = weeksSinceOnboarding(data.settings.onboardingCompletedAtEpochDay, data.today.toEpochDay()),
+            isLoaded = true,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProfileUiState())
 
@@ -83,8 +109,16 @@ class ProfileViewModel(private val repository: ProfileRepository) : ViewModel() 
     }
 
     fun saveMeasurement(weightKg: Double?, chestCm: Double?, waistCm: Double?, armCm: Double?) {
+        val editing = editingMeasurement.value
+        // A brand-new check-in with every field blank is not a measurement — saving it would turn
+        // the card's honest empty state into four "–" tiles and add a meaningless history row.
+        // Treated as a plain dismiss. (An EDIT that clears every field is left alone: that is the
+        // user changing an existing row, and deleting it has its own explicit action.)
+        if (editing == null && weightKg == null && chestCm == null && waistCm == null && armCm == null) {
+            dismissUpdateSheet()
+            return
+        }
         viewModelScope.launch {
-            val editing = editingMeasurement.value
             if (editing != null) {
                 repository.updateMeasurement(editing.id, editing.epochDay, weightKg, chestCm, waistCm, armCm)
             } else {

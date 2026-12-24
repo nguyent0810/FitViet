@@ -8,6 +8,21 @@
     <string name="nav_workout_fab">TẬP</string>
     <string name="nav_nutrition">Dinh dưỡng</string>
     <string name="nav_community">Cộng đồng</string>
+    <string name="nav_workout_fab_cd">Bắt đầu buổi tập</string>
+    <string name="common_back">Quay lại</string>
+    <string name="common_clear_search">Xoá nội dung tìm kiếm</string>
+    <string name="dashboard_greeting_generic">Chào bạn</string>
+    <string name="dashboard_profile_cd">Hồ sơ</string>
+    <string name="dashboard_week_day_done_cd">%1$s: đã tập</string>
+    <string name="dashboard_week_day_pending_cd">%1$s: hôm nay, chưa tập</string>
+    <string name="dashboard_week_day_empty_cd">%1$s: không tập</string>
+    <string name="dashboard_volume_bar_cd">%1$s: %2$s kg</string>
+    <string name="dashboard_volume_empty">Chưa có buổi tập nào trong khoảng này</string>
+    <string name="programs_upcoming_rest_day">Ngày nghỉ · phục hồi</string>
+    <string name="community_like_action">Thích</string>
+    <string name="community_unlike_action">Bỏ thích</string>
+    <string name="community_likes_cd">%1$s lượt thích</string>
+    <string name="community_empty">Chưa có bài viết nào trong mục này</string>
 
     <!-- Redesign Gate 2a — single-screen onboarding (replaces GoalLevelScreen + SplitScreen) -->
     <string name="onboarding_kicker">FITVIET · MIỄN PHÍ 100%</string>
@@ -132,7 +147,7 @@
     <string name="dashboard_already_completed_meta">Hẹn gặp lại vào buổi tiếp theo</string>
     <string name="dashboard_workout_in_progress">Đang tập · %1$s — chạm để kết thúc</string>
     <string name="dashboard_stat_streak">Chuỗi ngày</string>
-    <string name="dashboard_stat_sessions_this_week">Buổi tuần này</string>
+    <string name="dashboard_stat_sessions_this_week">Buổi/tuần</string>
     <string name="dashboard_stat_volume_this_week">Kg tuần</string>
     <string name="dashboard_stat_pr">PR</string>
     <string name="dashboard_weekly_volume_title">Khối lượng</string>
@@ -216,6 +231,16 @@
 
     <!-- 1e Workout flow -->
     <string name="workout_exit">Thoát</string>
+    <!-- Live-session accessibility labels + direct weight/reps entry (tap the stepper's number). -->
+    <string name="workout_exit_a11y">Thoát buổi tập</string>
+    <string name="workout_a11y_decrease_weight">Giảm kg</string>
+    <string name="workout_a11y_increase_weight">Tăng kg</string>
+    <string name="workout_a11y_decrease_reps">Giảm số lần</string>
+    <string name="workout_a11y_increase_reps">Tăng số lần</string>
+    <string name="workout_entry_weight_title">Nhập mức tạ (kg)</string>
+    <string name="workout_entry_reps_title">Nhập số lần</string>
+    <string name="workout_entry_confirm">Xong</string>
+    <string name="workout_entry_cancel">Huỷ</string>
     <string name="workout_exit_confirm_title">Thoát buổi tập?</string>
     <string name="workout_exit_confirm_body">Tiến trình buổi tập hiện tại sẽ không được lưu. Bạn có thể bắt đầu lại từ đầu bất cứ lúc nào.</string>
     <string name="workout_exit_confirm_yes">Thoát</string>
@@ -329,8 +354,30 @@
     <string name="exercise_tile_sets">Set</string>
     <string name="exercise_tile_reps">Reps</string>
     <string name="exercise_tile_rest">Nghỉ</string>
-    <string name="exercise_add_to_workout">Thêm vào buổi tập</string>
-    <string name="exercise_added">Đã thêm ✓ · Chạm để bỏ</string>
+    <string name="exercise_add_to_workout">Thêm vào buổi hôm nay</string>
+    <string name="exercise_added">Đã có trong buổi hôm nay ✓</string>
+    <!-- Exercise detail: inline result of "Thêm vào buổi hôm nay" (a real write to today's plan session). -->
+    <string name="exercise_add_result_added">Đã thêm vào cuối buổi hôm nay</string>
+    <string name="exercise_add_result_locked">Buổi hôm nay đã bắt đầu nên không thêm bài được nữa</string>
+    <string name="exercise_add_result_no_session">Hôm nay không có buổi tập để thêm bài</string>
+    <string name="exercise_add_result_failed">Không thêm được bài tập. Vui lòng thử lại.</string>
+    <!-- Onboarding: optional name field. -->
+    <string name="onboarding_name_label">TÊN CỦA BẠN</string>
+    <string name="onboarding_name_placeholder">Tên bạn (không bắt buộc)</string>
+    <!-- Empty states for a fresh install (no demo history is seeded). -->
+    <string name="nutrition_today_empty">Chưa có món nào hôm nay — thêm món để theo dõi kcal và đạm</string>
+    <string name="profile_name_fallback">Bạn</string>
+    <string name="profile_meta_short">%1$s · Mục tiêu: %2$s</string>
+    <string name="profile_tenure_first_week">Tuần đầu tiên</string>
+    <string name="profile_tenure_weeks">%1$d tuần đồng hành</string>
+    <string name="profile_measurements_empty">Chưa có số đo nào. Ghi lại cân nặng và số đo để theo dõi cơ thể thay đổi theo thời gian.</string>
+    <string name="profile_weight_history_empty_range">Chưa đủ 2 lần đo trong khoảng này — thử chọn khoảng dài hơn</string>
+    <string name="diary_empty_title">Nhật ký còn trống</string>
+    <string name="diary_empty_body">Hoàn thành buổi tập đầu tiên để xem khối lượng theo tuần, nhóm cơ đã tập, kỷ lục cá nhân và lịch sử buổi tập tại đây.</string>
+    <string name="diary_hint_no_session">%1$s · Chưa có buổi tập</string>
+    <string name="diary_composition_empty">Chưa có set nào được ghi trong 4 tuần qua</string>
+    <string name="weekly_recap_empty_hint">Hoàn thành một buổi tập trong tuần này để xem tổng kết và chia sẻ.</string>
+    <string name="calendar_month_empty">Chưa có buổi tập nào trong tháng này</string>
     <string name="exercise_sets_range">%1$d–%2$d</string>
     <string name="exercise_rest_seconds">%1$ds</string>
     <string name="exercise_involvement_title">Mức độ tham gia cơ</string>
@@ -506,7 +553,7 @@
 
     <!-- 1i Profile & settings -->
     <string name="profile_back">Hồ sơ</string>
-    <string name="profile_meta">%1$s · Mục tiêu: %2$s · 8 tuần đồng hành</string>
+    <string name="profile_meta">%1$s · Mục tiêu: %2$s · %3$s</string>
     <string name="profile_measurements_title">Số đo cơ thể</string>
     <string name="profile_update_cta">+ Cập nhật</string>
     <string name="profile_tile_weight">Cân nặng (kg)</string>
@@ -530,18 +577,10 @@
     <string name="profile_settings_language">Ngôn ngữ</string>
     <string name="profile_lang_vi">Tiếng Việt</string>
     <string name="profile_lang_en">English</string>
-    <string name="profile_settings_offline">Chế độ offline</string>
-    <string name="profile_offline_on">Bật</string>
-    <string name="profile_offline_off">Tắt</string>
     <string name="profile_settings_backup">Sao lưu dữ liệu</string>
-    <string name="profile_settings_backup_value">Sắp ra mắt</string>
     <string name="profile_settings_units">Đơn vị</string>
     <string name="profile_unit_metric">kg / cm</string>
     <string name="profile_unit_imperial">lb / in</string>
-    <string name="profile_widgets_title">Widget Trang chủ</string>
-    <string name="profile_widget_recommendation">Gợi ý hôm nay</string>
-    <string name="profile_widget_muscle_balance">Cân bằng nhóm cơ</string>
-    <string name="profile_widget_nutrition">Dinh dưỡng</string>
     <string name="profile_donate_title">Ứng dụng miễn phí 100%</string>
     <string name="profile_donate_body">Không quảng cáo, không thu phí. Nếu app hữu ích, bạn có thể ủng hộ để duy trì máy chủ và phát triển tính năng mới.</string>
     <string name="profile_donate_cta">Ủng hộ dự án</string>
@@ -572,8 +611,8 @@
     <string name="community_tab_latest">Mới nhất</string>
     <string name="community_tab_qa">Hỏi đáp</string>
     <string name="community_tab_progress">Tiến bộ</string>
-    <string name="community_comments">💬 %1$d bình luận</string>
-    <string name="community_replies">💬 %1$d trả lời</string>
+    <string name="community_comments">%1$d bình luận</string>
+    <string name="community_replies">%1$d trả lời</string>
     <string name="community_best_answer">1 trả lời hay nhất</string>
 
     <!-- Handbook (Gate 25) -->
@@ -598,21 +637,54 @@
 
     <!-- ui/settings — SettingsScreen (Gate 37) -->
     <string name="settings_title">Cài đặt</string>
+    <string name="settings_section_workout">TẬP LUYỆN</string>
+    <string name="settings_rest_row">Nghỉ giữa các set</string>
+    <string name="settings_rest_seconds">%1$d giây</string>
+    <string name="settings_rest_sheet_title">Thời gian nghỉ giữa các set</string>
+    <string name="settings_rest_sheet_hint">Đồng hồ nghỉ sẽ đếm ngược từ mức này sau mỗi set.</string>
+    <string name="settings_section_data">DỮ LIỆU</string>
+    <string name="settings_backup_value">Lưu ra tệp ›</string>
+    <string name="settings_restore_row">Khôi phục từ bản sao lưu</string>
+    <string name="settings_restore_value">Chọn tệp ›</string>
+    <string name="settings_data_hint">Bản sao lưu là một tệp chứa toàn bộ dữ liệu của bạn. Hãy cất tệp ở nơi an toàn, ví dụ Google Drive, để chuyển sang máy khác hoặc phòng khi mất máy.</string>
+    <string name="settings_restore_confirm_title">Khôi phục dữ liệu?</string>
+    <string name="settings_restore_confirm_body">Toàn bộ dữ liệu hiện có trên máy sẽ được thay bằng dữ liệu trong bản sao lưu và không thể hoàn tác. Ứng dụng sẽ tự khởi động lại.</string>
+    <string name="settings_restore_confirm_yes">Khôi phục</string>
+    <string name="settings_backup_success">Đã lưu bản sao lưu</string>
+    <string name="settings_backup_failed">Không lưu được bản sao lưu. Hãy thử lại.</string>
+    <string name="settings_restore_success">Đã khôi phục dữ liệu. Đang khởi động lại…</string>
+    <string name="settings_restore_invalid">Tệp này không phải bản sao lưu FitViet hợp lệ.</string>
+    <string name="settings_restore_newer">Bản sao lưu này được tạo từ phiên bản mới hơn. Hãy cập nhật ứng dụng rồi thử lại.</string>
+    <string name="settings_restore_failed">Không đọc được tệp sao lưu. Hãy thử lại.</string>
+    <string name="settings_file_picker_unavailable">Không mở được trình chọn tệp trên thiết bị này.</string>
+    <string name="settings_version">Phiên bản %1$s</string>
     <string name="settings_section_account">TÀI KHOẢN</string>
     <string name="settings_section_notifications">THÔNG BÁO</string>
     <string name="settings_section_display">HIỂN THỊ</string>
     <string name="settings_reminders_row">Nhắc nhở tập luyện</string>
+    <!-- Workout reminders — real notifications (com.fitviet.app.reminders) + RemindersScreen additions -->
+    <string name="reminders_channel_name">Nhắc nhở tập luyện</string>
+    <string name="reminders_channel_description">Thông báo nhắc bạn đến giờ tập theo lịch đã hẹn.</string>
+    <string name="reminders_notification_title">Đến giờ tập rồi</string>
+    <string name="reminders_notification_default_text">Buổi tập hôm nay đang chờ bạn.</string>
+    <string name="reminders_delivery_note">FitViet sẽ gửi thông báo vào giờ đã hẹn. Giờ báo có thể lệch vài phút để tiết kiệm pin.</string>
+    <string name="reminders_notifications_off_title">Thông báo đang tắt</string>
+    <string name="reminders_notifications_off_body">FitViet chưa được phép gửi thông báo nên nhắc nhở sẽ không hiện ra. Hãy bật thông báo cho ứng dụng trong phần cài đặt.</string>
+    <string name="reminders_notifications_off_action">Mở cài đặt thông báo</string>
+    <string name="reminders_next_today">Lần tới: hôm nay %1$s</string>
+    <string name="reminders_next_tomorrow">Lần tới: ngày mai %1$s</string>
+    <string name="reminders_next_weekday">Lần tới: %1$s %2$s</string>
+    <string name="reminders_no_days_hint">Chọn ít nhất một ngày để nhận nhắc nhở.</string>
     <string name="settings_reminders_value">%1$d lịch ›</string>
     <string name="settings_profile_row">Hồ sơ &amp; ảnh đại diện</string>
     <string name="settings_reset_button">Đặt lại ứng dụng</string>
     <string name="settings_reset_confirm_title">Đặt lại ứng dụng?</string>
-    <string name="settings_reset_confirm_body">Toàn bộ buổi tập, số đo cơ thể, nhật ký ăn uống và cài đặt cá nhân sẽ bị xoá vĩnh viễn. Giáo án, bài tập và thực phẩm mẫu sẽ được giữ lại. Bạn sẽ quay lại màn hình thiết lập ban đầu.</string>
+    <string name="settings_reset_confirm_body">Toàn bộ buổi tập, kế hoạch tập, thực đơn, món yêu thích, lịch nhắc, số đo cơ thể, nhật ký ăn uống và cài đặt cá nhân sẽ bị xoá vĩnh viễn. Giáo án, bài tập và thực phẩm mẫu sẽ được giữ lại. Bạn sẽ quay lại màn hình thiết lập ban đầu.</string>
     <string name="settings_reset_confirm_yes">Đặt lại</string>
     <string name="settings_reset_confirm_cancel">Huỷ</string>
 
-    <!-- ui/reminders — RemindersScreen (Gate 38, persists/renders only — nothing fires yet) -->
+    <!-- ui/reminders — RemindersScreen (Gate 38) -->
     <string name="reminders_title">Nhắc nhở tập luyện</string>
-    <string name="reminders_no_push_disclaimer">Nhắc nhở hiện chỉ hiển thị trong ứng dụng, chưa gửi thông báo đẩy.</string>
     <string name="reminders_empty">Chưa có nhắc nhở nào. Thêm một nhắc nhở để bắt đầu.</string>
     <string name="reminders_add_button">+ Thêm nhắc nhở</string>
     <string name="reminders_state_on">Bật</string>

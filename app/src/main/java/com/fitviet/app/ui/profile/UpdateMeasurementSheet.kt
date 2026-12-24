@@ -13,6 +13,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,7 +54,9 @@ fun UpdateMeasurementSheet(
     var waist by remember { mutableStateOf(prefill?.waistCm?.let(::formatWeight).orEmpty()) }
     var arm by remember { mutableStateOf(prefill?.armCm?.let(::formatWeight).orEmpty()) }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = HrColors.Surface) {
+    // Fully expanded from the start: at half height the bottom actions sit under the navigation bar.
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = HrColors.Surface) {
         Column(
             modifier = Modifier.padding(horizontal = Dimens.ScreenPaddingHorizontal, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),

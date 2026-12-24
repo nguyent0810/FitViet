@@ -23,8 +23,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -45,6 +47,10 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -58,6 +64,9 @@ import com.fitviet.app.data.repository.ImportProgramResult
 import com.fitviet.app.domain.ProgramDifficulty
 import com.fitviet.app.domain.SplitTemplate
 import com.fitviet.app.domain.TodayMonthlyPlanCard
+import com.fitviet.app.ui.common.HrAutoShrinkText
+import com.fitviet.app.ui.common.HrIcons
+import com.fitviet.app.ui.common.HrSelectableChip
 import com.fitviet.app.ui.common.pressScale
 import com.fitviet.app.ui.common.tiltOnDrag
 import com.fitviet.app.ui.quickgenerate.GenerateSheet
@@ -178,10 +187,21 @@ fun ProgramsListScreen(
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(text = stringResource(R.string.programs_title), fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 30.sp, color = HrColors.TextHi)
+                // The title takes whatever the (fixed-size, never-wrapping) import button leaves
+                // and steps its size down to fit: at 30sp "Giáo án tập luyện" is wider than a
+                // 360dp screen has room for next to the button, which used to squeeze the button's
+                // own label onto two lines.
+                HrAutoShrinkText(
+                    text = stringResource(R.string.programs_title),
+                    maxFontSize = 30.sp,
+                    minFontSize = 20.sp,
+                    fontFamily = HrDisplay,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = HrColors.TextHi,
+                    modifier = Modifier.weight(1f).padding(end = 12.dp),
+                )
                 ImportButton(onClick = { importLauncher.launch("*/*") })
             }
         }
@@ -226,7 +246,7 @@ fun ProgramsListScreen(
                         color = HrColors.Accent,
                         modifier = Modifier
                             .heightIn(min = Dimens.MinTouchTarget)
-                            .clickable(onClick = onViewFullMonth)
+                            .clickable(role = Role.Button, onClick = onViewFullMonth)
                             .padding(vertical = 12.dp),
                     )
                 }
@@ -383,11 +403,19 @@ private fun ImportButton(onClick: () -> Unit) {
             .clip(HrShapes.CardSmall)
             .background(HrColors.Surface)
             .border(1.dp, HrColors.Border, HrShapes.CardSmall)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp),
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text = stringResource(R.string.programs_import_button), fontFamily = HrBody, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = HrColors.TextLow)
+        Text(
+            text = stringResource(R.string.programs_import_button),
+            fontFamily = HrBody,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 13.sp,
+            color = HrColors.TextLow,
+            maxLines = 1,
+            softWrap = false,
+        )
     }
 }
 
@@ -399,7 +427,8 @@ private fun ImportMessageCard(message: String, onDismiss: () -> Unit) {
             .clip(HrShapes.CardSmall)
             .background(HrColors.SurfaceAccent)
             .border(1.dp, HrColors.BorderAccentDim, HrShapes.CardSmall)
-            .clickable(onClick = onDismiss)
+            .heightIn(min = Dimens.MinTouchTarget)
+            .clickable(role = Role.Button, onClick = onDismiss)
             .padding(horizontal = 14.dp, vertical = 11.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
@@ -474,9 +503,11 @@ private fun PlanProgressCard(plan: ActivePlanUi, onRegenerateClick: () -> Unit) 
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 12.sp,
                 color = HrColors.TextLow,
+                maxLines = 1,
+                softWrap = false,
                 modifier = Modifier
                     .heightIn(min = Dimens.MinTouchTarget)
-                    .clickable(onClick = onRegenerateClick)
+                    .clickable(role = Role.Button, onClick = onRegenerateClick)
                     .padding(vertical = 12.dp),
             )
         }
@@ -538,7 +569,13 @@ private fun PlanTodayCard(card: TodayMonthlyPlanCard, dayOfPlan: Int?, onStart: 
             .clip(HrShapes.CardRegular)
             .background(HrColors.SurfaceAccent)
             .border(1.5.dp, HrColors.Accent, HrShapes.CardRegular)
-            .let { if (openableDayId != null && card !is TodayMonthlyPlanCard.Training) it.clickable { onOpenDay(openableDayId) } else it }
+            .let {
+                if (openableDayId != null && card !is TodayMonthlyPlanCard.Training) {
+                    it.clickable(role = Role.Button) { onOpenDay(openableDayId) }
+                } else {
+                    it
+                }
+            }
             .padding(15.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
@@ -584,11 +621,21 @@ private fun PlanTodayCard(card: TodayMonthlyPlanCard, dayOfPlan: Int?, onStart: 
             Box(
                 modifier = Modifier
                     .pressScale(onClick = { onStart(card.dayId) })
+                    .heightIn(min = Dimens.MinTouchTarget)
                     .clip(HrShapes.ButtonSmall)
                     .background(HrColors.Accent)
                     .padding(horizontal = 18.dp, vertical = 12.dp),
+                contentAlignment = Alignment.Center,
             ) {
-                Text(text = stringResource(R.string.programs_today_cta), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = HrColors.OnAccent)
+                Text(
+                    text = stringResource(R.string.programs_today_cta),
+                    fontFamily = HrBody,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    color = HrColors.OnAccent,
+                    maxLines = 1,
+                    softWrap = false,
+                )
             }
         }
     }
@@ -602,12 +649,11 @@ private fun UpcomingDayRow(day: UpcomingDayUi, onClick: () -> Unit) {
             .clip(HrShapes.CardRegular)
             .background(HrColors.Surface)
             .border(1.dp, if (day.isRestDay) HrColors.BorderSoft else HrColors.Border, HrShapes.CardRegular)
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column {
+        Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
             Text(
                 text = stringResource(R.string.programs_upcoming_day_label, stringResource(day.dayOfWeek.shortLabelRes()), day.dayOfPlan),
                 fontFamily = HrBody,
@@ -617,7 +663,11 @@ private fun UpcomingDayRow(day: UpcomingDayUi, onClick: () -> Unit) {
                 color = HrColors.TextFaint,
             )
             Text(
-                text = day.sessionType ?: stringResource(R.string.dashboard_rest_day_title),
+                // A FUTURE rest day: its own neutral label, never Dashboard's "Hôm nay là ngày
+                // nghỉ" ("Today is a rest day"), which this row used to borrow and which is plainly
+                // wrong for tomorrow or the day after. Checked on isRestDay first (not just a null
+                // sessionType) so a rest row can never show a stale session name either.
+                text = day.sessionType?.takeUnless { day.isRestDay } ?: stringResource(R.string.programs_upcoming_rest_day),
                 fontFamily = HrBody,
                 fontWeight = if (day.isRestDay) FontWeight.SemiBold else FontWeight.Bold,
                 fontSize = 15.sp,
@@ -625,6 +675,9 @@ private fun UpcomingDayRow(day: UpcomingDayUi, onClick: () -> Unit) {
                 modifier = Modifier.padding(top = 2.dp),
             )
         }
+        // Same trailing chevron LibraryEntryRow/ExerciseResultRow use — the row is tappable (opens
+        // the day), and without it nothing but the hint line below said so.
+        Text(text = "›", fontFamily = HrBody, fontSize = 16.sp, color = HrColors.TextFaint, modifier = Modifier.clearAndSetSemantics { })
     }
 }
 
@@ -636,12 +689,11 @@ private fun LibraryEntryRow(onClick: () -> Unit) {
             .clip(HrShapes.CardSmall)
             .background(HrColors.Surface)
             .border(1.dp, HrColors.Border, HrShapes.CardSmall)
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column {
+        Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
             Text(text = stringResource(R.string.programs_library_title), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = HrColors.TextHi)
             Text(
                 text = stringResource(R.string.programs_library_subtitle),
@@ -651,7 +703,7 @@ private fun LibraryEntryRow(onClick: () -> Unit) {
                 modifier = Modifier.padding(top = 2.dp),
             )
         }
-        Text(text = "›", fontFamily = HrBody, fontSize = 16.sp, color = HrColors.TextFaint)
+        Text(text = "›", fontFamily = HrBody, fontSize = 16.sp, color = HrColors.TextFaint, modifier = Modifier.clearAndSetSemantics { })
     }
 }
 
@@ -663,70 +715,90 @@ private fun ExerciseResultRow(exercise: ExerciseEntity, onClick: () -> Unit) {
             .clip(HrShapes.CardRegular)
             .background(HrColors.Surface)
             .border(1.dp, HrColors.Border, HrShapes.CardRegular)
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column {
+        // weight(1f): a long exercise name wraps inside its own column instead of pushing the
+        // chevron off the card's right edge.
+        Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
             Text(text = exercise.nameVi, fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = HrColors.TextHi)
             Text(text = exercise.primaryMuscle, fontFamily = HrBody, fontSize = 12.sp, color = HrColors.TextLow)
         }
-        Text(text = "›", fontFamily = HrBody, fontSize = 16.sp, color = HrColors.TextFaint)
+        Text(text = "›", fontFamily = HrBody, fontSize = 16.sp, color = HrColors.TextFaint, modifier = Modifier.clearAndSetSemantics { })
     }
 }
 
 @Composable
 private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(HrShapes.CardSmall)
-            .background(HrColors.SurfaceInput)
-            .border(1.dp, HrColors.Border, HrShapes.CardSmall)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-    ) {
-        if (query.isEmpty()) {
-            Text(
-                text = stringResource(R.string.programs_search_placeholder),
-                fontFamily = HrBody,
-                fontSize = 13.sp,
-                color = HrColors.TextFaint,
-            )
-        }
-        BasicTextField(
-            value = query,
-            onValueChange = onQueryChange,
-            singleLine = true,
-            textStyle = TextStyle(fontSize = 13.sp, fontFamily = HrBody, color = HrColors.TextHi),
-            cursorBrush = SolidColor(HrColors.Accent),
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
+    // The whole bordered box is the text field (it's the field's own decorationBox), so a tap
+    // anywhere inside it focuses the field. Before, the box was a sibling wrapper and only the bare
+    // ~18dp-tall line of text inside it was focusable — most taps on the "field" did nothing.
+    BasicTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        singleLine = true,
+        textStyle = TextStyle(fontSize = 14.sp, fontFamily = HrBody, color = HrColors.TextHi),
+        cursorBrush = SolidColor(HrColors.Accent),
+        modifier = Modifier.fillMaxWidth(),
+        decorationBox = { innerTextField ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clip(HrShapes.CardSmall)
+                    .background(HrColors.SurfaceInput)
+                    .border(1.dp, HrColors.Border, HrShapes.CardSmall)
+                    .padding(start = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                    if (query.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.programs_search_placeholder),
+                            fontFamily = HrBody,
+                            fontSize = 14.sp,
+                            color = HrColors.TextFaint,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    innerTextField()
+                }
+                if (query.isNotEmpty()) {
+                    // One-tap clear, so emptying a query isn't a hold-backspace chore.
+                    val clearLabel = stringResource(R.string.common_clear_search)
+                    Box(
+                        modifier = Modifier
+                            .size(Dimens.MinTouchTarget)
+                            .clip(HrShapes.CardSmall)
+                            .semantics { contentDescription = clearLabel }
+                            .clickable(role = Role.Button, onClick = { onQueryChange("") }),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(imageVector = HrIcons.Close, contentDescription = null, tint = HrColors.TextLow, modifier = Modifier.size(16.dp))
+                    }
+                } else {
+                    // Keeps the text's right inset identical whether or not the clear button shows.
+                    Box(modifier = Modifier.width(14.dp))
+                }
+            }
+        },
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FilterChips(selectedIndex: Int, onSelect: (Int) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+    // HrSelectableChip keeps the mock's compact ~31dp pill but gives each a 44dp touch target
+    // (the pills used to BE the target), and exposes selection state to accessibility services.
+    FlowRow(modifier = Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
         PROGRAM_FILTERS.forEachIndexed { index, filter ->
-            val selected = index == selectedIndex
-            Box(
-                modifier = Modifier
-                    .clip(PillShape)
-                    .background(if (selected) HrColors.Accent else Color.Transparent)
-                    .border(1.dp, if (selected) HrColors.Accent else HrColors.Border, PillShape)
-                    .clickable { onSelect(index) }
-                    .padding(horizontal = 14.dp, vertical = 7.dp),
-            ) {
-                Text(
-                    text = stringResource(filter.labelRes),
-                    fontFamily = HrBody,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp,
-                    color = if (selected) HrColors.OnAccent else HrColors.TextMid,
-                )
-            }
+            HrSelectableChip(
+                label = stringResource(filter.labelRes),
+                selected = index == selectedIndex,
+                onClick = { onSelect(index) },
+            )
         }
     }
 }
@@ -885,7 +957,7 @@ private fun ProgramCard(
                     color = HrColors.Accent,
                     modifier = Modifier
                         .heightIn(min = Dimens.MinTouchTarget)
-                        .clickable(onClick = onPreviewClick)
+                        .clickable(role = Role.Button, onClick = onPreviewClick)
                         .padding(horizontal = 12.dp, vertical = 12.dp),
                 )
                 Text(
@@ -896,7 +968,7 @@ private fun ProgramCard(
                     color = HrColors.TextLow,
                     modifier = Modifier
                         .heightIn(min = Dimens.MinTouchTarget)
-                        .clickable(onClick = onExportClick)
+                        .clickable(role = Role.Button, onClick = onExportClick)
                         .padding(horizontal = 12.dp, vertical = 12.dp),
                 )
             }
@@ -907,13 +979,15 @@ private fun ProgramCard(
 /** Feature #8 (Gate 42) — 3 uniform 14×4dp flat bars, not stars and not an ascending-height
  * "signal strength" shape, filled up to [ProgramDifficulty.levelSteps]'s count. Unrated ("Mọi
  * trình độ" or an unrecognized/imported level string, `levelSteps` returns `null`) uses
- * [HrColors.TextFaint] for its empty bars, distinct from a *rated* card's [HrColors.BarDim] —
+ * [HrColors.GlyphFaint] for its empty bars, distinct from a *rated* card's [HrColors.BarDim] —
  * collapsing both to the same color would make "this program has no difficulty rating"
- * indistinguishable from "this program is rated Beginner." */
+ * indistinguishable from "this program is rated Beginner." ([HrColors.GlyphFaint] is the value
+ * [HrColors.TextFaint] had before its text-contrast bump; these bars are decoration, not text, and
+ * the brighter text value would have made three "empty" bars read as half-filled.) */
 @Composable
 private fun DifficultyBadge(level: String) {
     val steps = ProgramDifficulty.levelSteps(level)
-    val emptyColor = if (steps == null) HrColors.TextFaint else HrColors.BarDim
+    val emptyColor = if (steps == null) HrColors.GlyphFaint else HrColors.BarDim
     Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         repeat(3) { index ->
             val filled = steps != null && index < steps

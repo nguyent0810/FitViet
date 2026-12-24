@@ -9,14 +9,18 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -35,6 +39,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -49,12 +57,16 @@ import com.fitviet.app.domain.StatsRange
 import com.fitviet.app.domain.TodayMonthlyPlanCard
 import com.fitviet.app.domain.WeekDayCell
 import com.fitviet.app.domain.WeekDayCellState
+import com.fitviet.app.ui.common.HrAutoShrinkText
+import com.fitviet.app.ui.common.HrSelectableChip
 import com.fitviet.app.ui.common.pressScale
 import com.fitviet.app.ui.common.tiltOnDrag
+import com.fitviet.app.ui.profile.AvatarStyle
 import com.fitviet.app.ui.profile.MonogramAvatar
 import com.fitviet.app.ui.profile.avatarInitial
 import com.fitviet.app.ui.quickgenerate.GenerateSheet
 import com.fitviet.app.ui.quickgenerate.QuickGenerateViewModel
+import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
@@ -62,6 +74,7 @@ import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.PillShape
 import com.fitviet.app.util.formatCompactKg
+import com.fitviet.app.util.formatVi
 import com.fitviet.app.util.isoWeekNumber
 import com.fitviet.app.util.longLabelRes
 import com.fitviet.app.util.shortLabelRes
@@ -239,12 +252,22 @@ fun DashboardScreen(
 
 @Composable
 private fun GreetingHeader(today: LocalDate, displayName: String, avatarId: Int, onAvatarClick: () -> Unit) {
+    // A blank name is a real state, not an error: nothing forces the user to enter one, so greet
+    // neutrally ("Chào bạn") rather than rendering a dangling "Chào ".
+    val name = displayName.trim()
+    val greeting = if (name.isEmpty()) {
+        stringResource(R.string.dashboard_greeting_generic)
+    } else {
+        stringResource(R.string.dashboard_greeting, name)
+    }
+    val profileLabel = stringResource(R.string.dashboard_profile_cd)
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column {
+        // weight(1f): the text column gets exactly what's left after the fixed-size avatar, so a
+        // long name shrinks/ellipsizes inside its own space instead of running under the avatar.
+        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
             Text(
                 text = stringResource(
                     R.string.dashboard_date_line,
@@ -255,22 +278,34 @@ private fun GreetingHeader(today: LocalDate, displayName: String, avatarId: Int,
                 fontFamily = HrBody,
                 fontSize = 13.sp,
                 color = HrColors.TextLow,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
-            Text(
-                text = stringResource(R.string.dashboard_greeting, displayName),
+            HrAutoShrinkText(
+                text = greeting,
+                maxFontSize = 30.sp,
+                minFontSize = 22.sp,
                 fontFamily = HrDisplay,
                 fontWeight = FontWeight.ExtraBold,
-                fontSize = 30.sp,
                 letterSpacing = (-0.5).sp,
                 color = HrColors.TextHi,
             )
         }
+        // The avatar is the only way into Profile from this screen, so it's a real button: clipped
+        // to the avatar's own shape (bounded ripple), labelled, with the monogram letter itself
+        // hidden from the screen reader ("Hồ sơ, nút" — not "T, Hồ sơ").
         MonogramAvatar(
-            initial = avatarInitial(displayName),
+            initial = avatarInitial(name),
             avatarId = avatarId,
             size = 48.dp,
             style = TextStyle(fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp),
-            modifier = Modifier.clickable(onClick = onAvatarClick),
+            modifier = Modifier
+                .clip(AvatarStyle.fromId(avatarId).shape)
+                // Order matters: clearAndSetSemantics sits *inside* clickable, so it replaces the
+                // descendants' semantics (the monogram Text) while clickable's own role/onClick,
+                // applied by the outer modifier, are kept.
+                .clickable(role = Role.Button, onClick = onAvatarClick)
+                .clearAndSetSemantics { contentDescription = profileLabel },
         )
     }
 }
@@ -383,34 +418,49 @@ private fun TodayCard(
         // FlowRow, not Row — even 2 links + 1 separator can exceed the card's inner width at large
         // font scales / narrow devices (flagged as width-fragile at the Gate 2c review with a plain
         // Row, when there were 3 links); wrapping to a second line beats an overflow clip.
+        // Each link is a full 44dp-tall target (the text itself is ~18dp; the old 6dp vertical
+        // padding made a ~30dp target right under the card's main CTA). The row's top padding
+        // shrank from 10dp to 2dp to absorb the taller targets, so the card barely grows.
         FlowRow(
-            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
             horizontalArrangement = Arrangement.Center,
         ) {
             if (hasPreviewTarget) {
+                TodayCardLink(text = stringResource(R.string.dashboard_preview_link), onClick = onPreview)
                 Text(
-                    text = stringResource(R.string.dashboard_preview_link),
+                    text = "·",
                     fontFamily = HrBody,
-                    fontWeight = FontWeight.SemiBold,
                     fontSize = 13.sp,
-                    color = HrColors.TextLow,
-                    modifier = Modifier.clickable(onClick = onPreview).padding(horizontal = 9.dp, vertical = 6.dp),
+                    color = HrColors.BorderSoft,
+                    modifier = Modifier.align(Alignment.CenterVertically).clearAndSetSemantics { },
                 )
-                Text(text = "·", fontFamily = HrBody, fontSize = 13.sp, color = HrColors.BorderSoft, modifier = Modifier.padding(vertical = 6.dp))
             }
             // Redesign Gate 2c — not in the mock's own Today card; added so
             // MonthlyPlanDetailScreen stays reachable without an unresolved missed day (see
             // [DashboardScreen]'s own `onViewMonthlyPlan` doc). Reuses the pre-existing
             // "Xem lịch tháng ›" string the old hero card's link used, now otherwise unreferenced.
-            Text(
-                text = stringResource(R.string.dashboard_view_monthly_plan),
-                fontFamily = HrBody,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 13.sp,
-                color = HrColors.TextLow,
-                modifier = Modifier.clickable(onClick = onViewMonthlyPlan).padding(horizontal = 9.dp, vertical = 6.dp),
-            )
+            TodayCardLink(text = stringResource(R.string.dashboard_view_monthly_plan), onClick = onViewMonthlyPlan)
         }
+    }
+}
+
+@Composable
+private fun TodayCardLink(text: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .heightIn(min = Dimens.MinTouchTarget)
+            .clip(HrShapes.ButtonSmall)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 10.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            fontFamily = HrBody,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 13.sp,
+            color = HrColors.TextLow,
+        )
     }
 }
 
@@ -455,12 +505,14 @@ private fun EmptyPlanCard(onClick: () -> Unit) {
             fontSize = 26.sp,
             lineHeight = 30.sp,
             color = HrColors.TextHi,
+            textAlign = TextAlign.Center,
         )
         Text(
             text = stringResource(R.string.dashboard_generate_cta_body),
             fontFamily = HrBody,
             fontSize = 14.sp,
             color = HrColors.TextLow,
+            textAlign = TextAlign.Center,
         )
         Box(
             modifier = Modifier
@@ -530,15 +582,22 @@ private fun MissedDayDialog(missedDay: MonthlyPlanDayEntity, onPushToday: () -> 
 
 @Composable
 private fun StatTilesRow(streakDays: Int, sessionsThisWeek: Int, weeklySessionTarget: Int?, volumeThisWeekKg: Double, prCountThisWeek: Int) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        StatTile(value = streakDays.toString(), label = stringResource(R.string.dashboard_stat_streak), modifier = Modifier.weight(1f), accentValue = true)
+    // height(IntrinsicSize.Min) + fillMaxHeight() on each tile: the row is as tall as its tallest
+    // tile and every tile stretches to that, so one label wrapping to a second line (a longer
+    // translation, a larger font scale) can no longer leave the four tiles at ragged heights.
+    Row(
+        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        val tileModifier = Modifier.weight(1f).fillMaxHeight()
+        StatTile(value = streakDays.toString(), label = stringResource(R.string.dashboard_stat_streak), modifier = tileModifier, accentValue = true)
         StatTile(
             value = if (weeklySessionTarget != null) "$sessionsThisWeek/$weeklySessionTarget" else sessionsThisWeek.toString(),
             label = stringResource(R.string.dashboard_stat_sessions_this_week),
-            modifier = Modifier.weight(1f),
+            modifier = tileModifier,
         )
-        StatTile(value = formatCompactKg(volumeThisWeekKg), label = stringResource(R.string.dashboard_stat_volume_this_week), modifier = Modifier.weight(1f))
-        StatTile(value = prCountThisWeek.toString(), label = stringResource(R.string.dashboard_stat_pr), modifier = Modifier.weight(1f))
+        StatTile(value = formatCompactKg(volumeThisWeekKg), label = stringResource(R.string.dashboard_stat_volume_this_week), modifier = tileModifier)
+        StatTile(value = prCountThisWeek.toString(), label = stringResource(R.string.dashboard_stat_pr), modifier = tileModifier)
     }
 }
 
@@ -549,8 +608,11 @@ private fun StatTile(value: String, label: String, modifier: Modifier = Modifier
             .clip(HrShapes.CardSmall)
             .background(HrColors.Surface)
             .border(1.dp, HrColors.Border, HrShapes.CardSmall)
-            .padding(horizontal = 8.dp, vertical = 12.dp),
+            // Read as one unit ("3, Chuỗi ngày") rather than two unrelated fragments.
+            .semantics(mergeDescendants = true) { }
+            .padding(horizontal = 6.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
     ) {
         Text(
             text = value,
@@ -558,12 +620,19 @@ private fun StatTile(value: String, label: String, modifier: Modifier = Modifier
             fontWeight = FontWeight.ExtraBold,
             fontSize = 20.sp,
             color = if (accentValue) HrColors.Accent else HrColors.TextHi,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
         )
         Text(
             text = label,
             fontFamily = HrBody,
             fontSize = 11.sp,
+            lineHeight = 14.sp,
             color = HrColors.TextLow,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = 2.dp),
         )
     }
@@ -592,27 +661,46 @@ private fun WeekCard(cells: List<WeekDayCell>, todayCard: TodayMonthlyPlanCard) 
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(text = stringResource(R.string.dashboard_week_card_title), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = HrColors.TextHi)
-            when (todayCell?.state) {
-                WeekDayCellState.TODAY_DONE ->
-                    Text(text = stringResource(R.string.dashboard_week_detail_done), fontFamily = HrBody, fontSize = 12.sp, color = HrColors.TextLow)
+            Text(
+                text = stringResource(R.string.dashboard_week_card_title),
+                fontFamily = HrBody,
+                fontWeight = FontWeight.Bold,
+                fontSize = 14.sp,
+                color = HrColors.TextHi,
+                maxLines = 1,
+            )
+            // The detail line names today's session, whose length the app doesn't control (a long
+            // split name, an imported program) — it takes the leftover width, right-aligned, and
+            // ellipsizes rather than squeezing the card title into a wrap.
+            val subtitle = when (todayCell?.state) {
+                WeekDayCellState.TODAY_DONE -> stringResource(R.string.dashboard_week_detail_done)
                 WeekDayCellState.TODAY_PENDING -> {
                     val sessionType = when (todayCard) {
                         is TodayMonthlyPlanCard.Training -> todayCard.sessionType
                         is TodayMonthlyPlanCard.Unavailable -> todayCard.sessionType
                         else -> null
                     }
-                    val subtitle = if (sessionType != null) {
+                    if (sessionType != null) {
                         stringResource(R.string.dashboard_week_detail_pending, sessionType)
                     } else {
                         stringResource(R.string.dashboard_week_detail_no_session)
                     }
-                    Text(text = subtitle, fontFamily = HrBody, fontSize = 12.sp, color = HrColors.TextLow)
                 }
-                else -> Unit
+                else -> null
+            }
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    fontFamily = HrBody,
+                    fontSize = 12.sp,
+                    color = HrColors.TextLow,
+                    textAlign = TextAlign.End,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f).padding(start = 12.dp),
+                )
             }
         }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -635,18 +723,38 @@ private fun WeekDayCircle(cell: WeekDayCell, modifier: Modifier = Modifier) {
         WeekDayCellState.DONE -> WeekDayCircleStyle(null, HrColors.BorderAccentDim, HrColors.Accent, "✓")
         WeekDayCellState.EMPTY -> WeekDayCircleStyle(null, HrColors.Border, HrColors.TextFaint, "–")
     }
-    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+    // "T2" + "✓"/"·"/"–" is meaningless read aloud; announce the full day name and its state.
+    val dayName = stringResource(cell.date.dayOfWeek.longLabelRes())
+    val description = stringResource(
+        when (cell.state) {
+            WeekDayCellState.TODAY_DONE, WeekDayCellState.DONE -> R.string.dashboard_week_day_done_cd
+            WeekDayCellState.TODAY_PENDING -> R.string.dashboard_week_day_pending_cd
+            WeekDayCellState.EMPTY -> R.string.dashboard_week_day_empty_cd
+        },
+        dayName,
+    )
+    Column(
+        modifier = modifier.clearAndSetSemantics { contentDescription = description },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         Text(
             text = stringResource(cell.date.dayOfWeek.shortLabelRes()),
             fontFamily = HrBody,
             fontWeight = FontWeight.Bold,
             fontSize = 10.sp,
             color = labelColor,
+            maxLines = 1,
+            softWrap = false,
             modifier = Modifier.padding(bottom = 6.dp),
         )
+        // Up to 38dp, but never wider than the cell: seven cells + gaps leave only ~35dp each at
+        // 360dp (and ~30dp at 320dp), where a fixed size(38.dp) was squeezed to a 35×38 oval.
+        // aspectRatio(1f) keeps it a true circle at whatever width it gets.
         Box(
             modifier = Modifier
-                .size(38.dp)
+                .widthIn(max = 38.dp)
+                .fillMaxWidth()
+                .aspectRatio(1f)
                 .clip(CircleShape)
                 .background(style.bg ?: Color.Transparent)
                 .border(1.5.dp, style.border, CircleShape),
@@ -680,45 +788,93 @@ private fun VolumeCard(
             .border(1.dp, HrColors.Border, HrShapes.CardRegular)
             .padding(16.dp),
     ) {
+        // Bottom padding 7dp (was 14dp): the pills below are now 44dp-tall touch targets around
+        // the same ~30dp visual pill, so the row itself is ~14dp taller and gives the gap back.
         Row(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier.fillMaxWidth().padding(bottom = 7.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(text = stringResource(R.string.dashboard_weekly_volume_title), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = HrColors.TextHi)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                VolumePill(
+            Text(
+                text = stringResource(R.string.dashboard_weekly_volume_title),
+                fontFamily = HrBody,
+                fontWeight = FontWeight.Bold,
+                fontSize = 14.sp,
+                color = HrColors.TextHi,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
+            )
+            Row(modifier = Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                HrSelectableChip(
                     label = stringResource(R.string.dashboard_volume_pill_week),
                     selected = range == StatsRange.WEEK,
                     onClick = { onSelectRange(StatsRange.WEEK) },
+                    horizontalPadding = 13.dp,
+                    verticalPadding = 6.dp,
+                    idleTextColor = HrColors.TextLow,
                 )
-                VolumePill(
+                HrSelectableChip(
                     label = stringResource(R.string.dashboard_volume_pill_month),
                     selected = range == StatsRange.MONTH,
                     onClick = { onSelectRange(StatsRange.MONTH) },
+                    horizontalPadding = 13.dp,
+                    verticalPadding = 6.dp,
+                    idleTextColor = HrColors.TextLow,
                 )
             }
         }
         val maxVolume = series.maxOfOrNull { it.volumeKg }?.takeIf { it > 0 } ?: 1.0
-        Row(
-            modifier = Modifier.fillMaxWidth().height(84.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.Bottom,
-        ) {
-            series.forEachIndexed { index, entry ->
-                val fraction = if (entry.volumeKg <= 0.0) 0.08f else (entry.volumeKg / maxVolume).toFloat().coerceIn(0.15f, 1f)
-                val isLast = index == series.lastIndex
-                Box(
-                    modifier = Modifier
+        val hasAnyVolume = series.any { it.volumeKg > 0.0 }
+        Box(modifier = Modifier.fillMaxWidth().height(84.dp)) {
+            Row(
+                modifier = Modifier.fillMaxSize(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                series.forEachIndexed { index, entry ->
+                    val isLast = index == series.lastIndex
+                    val hasVolume = entry.volumeKg > 0.0
+                    val barDescription = stringResource(
+                        R.string.dashboard_volume_bar_cd,
+                        barAccessibleLabel(range, entry),
+                        formatVi(entry.volumeKg),
+                    )
+                    // A day/week with no training is a flat 3dp baseline tick, not a short bar:
+                    // the old 8%-height stub (~7dp, and lime for the current bucket) read as "a
+                    // little volume" — or, with nothing logged at all, as a broken chart.
+                    val barShape = Modifier
                         .weight(1f)
-                        .fillMaxWidth()
-                        .fillMaxHeight(fraction)
-                        .clip(RoundedCornerShape(5.dp))
-                        .background(if (isLast) HrColors.Accent else HrColors.BarDim),
+                        .then(
+                            if (hasVolume) {
+                                Modifier.fillMaxHeight((entry.volumeKg / maxVolume).toFloat().coerceIn(0.15f, 1f))
+                            } else {
+                                Modifier.height(3.dp)
+                            },
+                        )
+                    Box(
+                        modifier = barShape
+                            .clip(RoundedCornerShape(if (hasVolume) 5.dp else 2.dp))
+                            .background(if (isLast && hasVolume) HrColors.Accent else HrColors.BarDim)
+                            .semantics { contentDescription = barDescription },
+                    )
+                }
+            }
+            if (!hasAnyVolume) {
+                Text(
+                    text = stringResource(R.string.dashboard_volume_empty),
+                    fontFamily = HrBody,
+                    fontSize = 12.sp,
+                    color = HrColors.TextLow,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.align(Alignment.Center).padding(horizontal = 12.dp),
                 )
             }
         }
-        Row(modifier = Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Visual axis labels only — each bar above already announces its own bucket + value.
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 6.dp).clearAndSetSemantics { },
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             series.forEachIndexed { index, entry ->
                 val isLast = index == series.lastIndex
                 Text(
@@ -738,24 +894,12 @@ private fun VolumeCard(
     }
 }
 
+/** Spoken form of [barLabel]: the full day name for WEEK (not "T2"), the same week label for MONTH. */
 @Composable
-private fun VolumePill(label: String, selected: Boolean, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .clip(PillShape)
-            .background(if (selected) HrColors.Accent else Color.Transparent)
-            .border(1.dp, if (selected) HrColors.Accent else HrColors.Border, PillShape)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 13.dp, vertical = 6.dp),
-    ) {
-        Text(
-            text = label,
-            fontFamily = HrBody,
-            fontWeight = FontWeight.Bold,
-            fontSize = 12.sp,
-            color = if (selected) HrColors.OnAccent else HrColors.TextLow,
-        )
-    }
+private fun barAccessibleLabel(range: StatsRange, entry: DayVolume): String = if (range == StatsRange.WEEK) {
+    stringResource(entry.date.dayOfWeek.longLabelRes())
+} else {
+    stringResource(R.string.diary_week_label, entry.date.isoWeekNumber())
 }
 
 /** [range]'s bucket label: per-day for WEEK, per-week-number for MONTH — same convention as
@@ -778,12 +922,19 @@ private fun FullDiaryLinkRow(onClick: () -> Unit) {
             .clip(HrShapes.CardRegular)
             .background(HrColors.Surface)
             .border(1.dp, HrColors.Border, HrShapes.CardRegular)
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 15.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = stringResource(R.string.dashboard_full_diary_link), fontFamily = HrBody, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = HrColors.TextMid)
-        Text(text = "›", fontFamily = HrBody, fontSize = 16.sp, color = HrColors.TextFaint)
+        // weight(1f) so a wrapped label (narrow screen / large font) can't push the chevron out.
+        Text(
+            text = stringResource(R.string.dashboard_full_diary_link),
+            fontFamily = HrBody,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 14.sp,
+            color = HrColors.TextMid,
+            modifier = Modifier.weight(1f).padding(end = 10.dp),
+        )
+        Text(text = "›", fontFamily = HrBody, fontSize = 16.sp, color = HrColors.TextFaint, modifier = Modifier.clearAndSetSemantics { })
     }
 }

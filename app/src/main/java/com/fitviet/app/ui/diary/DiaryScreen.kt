@@ -60,6 +60,17 @@ import java.time.ZoneId
  * (`ui/calendar/WorkoutCalendarScreen.kt`), reachable from here via [onOpenCalendar] (the mock's
  * own header note: "sau avatar / link cuối màn Hôm nay" — reached via a link, not this screen
  * itself). Kept as-is, token-only re-skin.
+ *
+ * Empty states (a fresh install has no history at all — nothing is seeded):
+ *  - nothing is drawn below the header until the first real read ([DiaryUiState.isLoaded]), so a
+ *    user with history never sees empty states flash;
+ *  - with ZERO completed sessions ever, the five stat cards (weekly volume, muscle groups, movement
+ *    type, PRs, recent sessions) collapse into one [DiaryEmptyCard] instead of five separate
+ *    "nothing yet" boxes — the day strip and its hint stay, since "today — not trained yet" is
+ *    real information;
+ *  - with sessions but no set-level data in the 4-week window, the two composition cards say "no
+ *    sets logged" rather than "no sessions", which would contradict the recent-sessions list
+ *    right below them.
  */
 @Composable
 fun DiaryScreen(viewModel: DiaryViewModel, onBack: () -> Unit, onOpenCalendar: () -> Unit, onOpenWeeklyRecap: () -> Unit) {
@@ -105,33 +116,87 @@ fun DiaryScreen(viewModel: DiaryViewModel, onBack: () -> Unit, onOpenCalendar: (
                 Text(text = stringResource(R.string.calendar_open_button), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = HrColors.TextMid)
             }
         }
-        DayStrip(last7Days = uiState.last7Days, selectedIndex = uiState.selectedDayIndex, onSelect = viewModel::selectDay)
-        DayHintCard(day = uiState.last7Days.getOrNull(uiState.selectedDayIndex), sessions = uiState.allCompletedSessions)
-        WeeklyVolumeCard(last4Weeks = uiState.last4Weeks, selectedIndex = uiState.selectedWeekIndex, onSelect = viewModel::selectWeek)
+        if (uiState.isLoaded) {
+            val hasAnySession = uiState.allCompletedSessions.isNotEmpty()
+            DayStrip(
+                last7Days = uiState.last7Days,
+                trainedDates = uiState.trainedDates,
+                selectedIndex = uiState.selectedDayIndex,
+                onSelect = viewModel::selectDay,
+            )
+            DayHintCard(
+                day = uiState.last7Days.getOrNull(uiState.selectedDayIndex),
+                sessions = uiState.allCompletedSessions,
+                hasAnySession = hasAnySession,
+            )
+            if (!hasAnySession) {
+                DiaryEmptyCard()
+            } else {
+                WeeklyVolumeCard(last4Weeks = uiState.last4Weeks, selectedIndex = uiState.selectedWeekIndex, onSelect = viewModel::selectWeek)
+                Box(
+                    modifier = Modifier
+                        .heightIn(min = Dimens.MinTouchTarget)
+                        .clickable(onClick = onOpenWeeklyRecap),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    Text(
+                        text = stringResource(R.string.diary_open_weekly_recap),
+                        fontFamily = HrBody,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp,
+                        color = HrColors.Accent,
+                    )
+                }
+                MuscleGroupWorkloadCard(workload = uiState.muscleGroupWorkload)
+                MovementTypeCard(distribution = uiState.movementTypeDistribution)
+                PersonalBestsCard(personalBests = uiState.personalBests)
+                RecentSessionsCard(sessions = uiState.recentSessions, onOpenCalendar = onOpenCalendar)
+            }
+        }
+    }
+}
+
+/** The whole Diary's empty state for a user who has never completed a session — one card that says
+ * what will appear here and how to get it, in place of five individually-empty stat cards. */
+@Composable
+private fun DiaryEmptyCard() {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(HrShapes.CardRegular)
+            .background(HrColors.Surface)
+            .border(1.dp, HrColors.Border, HrShapes.CardRegular)
+            .padding(Dimens.CardPaddingLarge),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         Text(
-            text = stringResource(R.string.diary_open_weekly_recap),
-            fontFamily = HrBody,
-            fontWeight = FontWeight.Bold,
-            fontSize = 13.sp,
-            color = HrColors.Accent,
-            modifier = Modifier.clickable(onClick = onOpenWeeklyRecap),
+            text = stringResource(R.string.diary_empty_title),
+            fontFamily = HrDisplay,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = 17.sp,
+            color = HrColors.TextHi,
         )
-        MuscleGroupWorkloadCard(workload = uiState.muscleGroupWorkload)
-        MovementTypeCard(distribution = uiState.movementTypeDistribution)
-        PersonalBestsCard(personalBests = uiState.personalBests)
-        RecentSessionsCard(sessions = uiState.recentSessions, onOpenCalendar = onOpenCalendar)
+        Text(
+            text = stringResource(R.string.diary_empty_body),
+            fontFamily = HrBody,
+            fontSize = 13.sp,
+            lineHeight = 19.sp,
+            color = HrColors.TextLow,
+        )
     }
 }
 
 @Composable
-private fun DayStrip(last7Days: List<DayVolume>, selectedIndex: Int, onSelect: (Int) -> Unit) {
+private fun DayStrip(last7Days: List<DayVolume>, trainedDates: Set<LocalDate>, selectedIndex: Int, onSelect: (Int) -> Unit) {
     // Not `remember`ed: recomputed each recomposition (including the ones the repository's
     // midnight tick triggers) so this doesn't freeze at whatever date the screen first opened on.
     val today = LocalDate.now()
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         last7Days.forEachIndexed { index, day ->
             val selected = index == selectedIndex
-            val done = day.volumeKg > 0.0
+            // "Done" = a completed session exists on that date (see DiaryUiState.trainedDates) —
+            // not "volume > 0", which misses bodyweight-only sessions.
+            val done = day.date in trainedDates || day.volumeKg > 0.0
             val isRest = !done && day.date.isBefore(today)
             val bg = when {
                 selected -> HrColors.Accent
@@ -185,7 +250,7 @@ private fun DayStrip(last7Days: List<DayVolume>, selectedIndex: Int, onSelect: (
 }
 
 @Composable
-private fun DayHintCard(day: DayVolume?, sessions: List<WorkoutSessionEntity>) {
+private fun DayHintCard(day: DayVolume?, sessions: List<WorkoutSessionEntity>, hasAnySession: Boolean) {
     if (day == null) return
     val zone = remember { ZoneId.systemDefault() }
     val today = LocalDate.now() // see DayStrip — deliberately not remember'ed
@@ -205,7 +270,13 @@ private fun DayHintCard(day: DayVolume?, sessions: List<WorkoutSessionEntity>) {
             formatVi(matchingSessions.sumOf { it.totalVolumeKg }),
         )
         day.date == today -> stringResource(R.string.diary_hint_today_pending, dayLabel)
-        day.date.isBefore(today) -> stringResource(R.string.diary_hint_rest, dayLabel)
+        // A past day is only a "rest day" for someone who has a training history; for a user
+        // with no sessions at all it is simply a day with nothing logged (they may not even have
+        // had the app yet).
+        day.date.isBefore(today) -> stringResource(
+            if (hasAnySession) R.string.diary_hint_rest else R.string.diary_hint_no_session,
+            dayLabel,
+        )
         else -> stringResource(R.string.diary_hint_future, dayLabel)
     }
     Box(
@@ -316,7 +387,7 @@ private fun MuscleGroupWorkloadCard(workload: List<MuscleGroupWorkload>) {
     ) {
         Text(text = stringResource(R.string.diary_muscle_workload_title), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = HrColors.TextHi)
         if (maxVolume <= 0.0) {
-            Text(text = stringResource(R.string.diary_muscle_workload_empty), fontFamily = HrBody, fontSize = 13.sp, color = HrColors.TextLow)
+            Text(text = stringResource(R.string.diary_composition_empty), fontFamily = HrBody, fontSize = 13.sp, lineHeight = 19.sp, color = HrColors.TextLow)
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 workload.forEach { entry ->
@@ -362,7 +433,7 @@ private fun MovementTypeCard(distribution: MovementTypeDistribution) {
     ) {
         Text(text = stringResource(R.string.diary_movement_type_title), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = HrColors.TextHi)
         if (!hasSets) {
-            Text(text = stringResource(R.string.diary_muscle_workload_empty), fontFamily = HrBody, fontSize = 13.sp, color = HrColors.TextLow)
+            Text(text = stringResource(R.string.diary_composition_empty), fontFamily = HrBody, fontSize = 13.sp, lineHeight = 19.sp, color = HrColors.TextLow)
         } else {
             MovementTypeRow(
                 labelRes = R.string.diary_movement_type_compound,

@@ -1,5 +1,6 @@
 package com.fitviet.app.ui.workout
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,6 +16,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,7 +25,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -37,7 +41,6 @@ import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.util.formatMinutesSeconds
-import com.fitviet.app.util.formatWeight
 
 @Composable
 fun WorkoutScreen(
@@ -52,6 +55,36 @@ fun WorkoutScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showExitConfirm by remember { mutableStateOf(false) }
+
+    // The initial state is `isLoading = true` on a placeholder phase, so "in session" has to rule
+    // loading out explicitly rather than trust the phase alone.
+    val isInSession = !uiState.isLoading && uiState.phase.isInSession
+    val isTerminalScreen = !uiState.isLoading &&
+        (uiState.phase == WorkoutPhase.SessionFinished || uiState.phase is WorkoutPhase.NoSessionToday)
+
+    // System Back mid-session used to pop the screen and silently discard the session — it now
+    // asks first, through the same confirm dialog the "Thoát" chip opens. On the two end screens
+    // Back leaves the way their own button does (straight to Home, not to whatever was underneath).
+    // Deliberately NOT intercepted while loading / AwaitingPlanGeneration: nothing to lose there,
+    // and swallowing Back on a loading screen would only trap the user. The dialogs and sheets
+    // below (exit confirm, technique picker, share composer, value entry) run in their own windows
+    // and consume Back themselves while open, so these handlers never fight them.
+    BackHandler(enabled = isInSession) { showExitConfirm = true }
+    BackHandler(enabled = isTerminalScreen) { onFinishToHome() }
+
+    // A set can take a minute or two with the phone lying untouched, and a rest is watched, not
+    // touched — keep the screen on for the whole active session. Released as soon as the session
+    // ends (finished/no-session screens) or this screen leaves composition.
+    val view = LocalView.current
+    DisposableEffect(view, isInSession) {
+        if (isInSession) {
+            val wasKeepingScreenOn = view.keepScreenOn
+            view.keepScreenOn = true
+            onDispose { view.keepScreenOn = wasKeepingScreenOn }
+        } else {
+            onDispose { }
+        }
+    }
 
     // Redesign Gate 4b — HrColors.Bg (#0C0E08), not the legacy BackgroundPage (#0D100E): visually
     // near-identical (see Gate 3d's own finding on this exact pair), but 4b is the gate that
@@ -95,7 +128,7 @@ fun WorkoutScreen(
                             stringResource(
                                 R.string.workout_rest_next_exercise,
                                 pendingBlock.plan.exercise.nameVi,
-                                formatWeight(firstSet.weightKg),
+                                formatSetWeight(firstSet.weightKg),
                                 firstSet.reps,
                             )
                         }
@@ -105,7 +138,7 @@ fun WorkoutScreen(
                     val straightBlock = (uiState.currentBlock as? WorkoutBlockPlan.Straight)?.plan
                     val planned = straightBlock?.plannedSets?.getOrNull(uiState.currentSetIndex)
                     if (planned != null) {
-                        stringResource(R.string.workout_rest_next, uiState.currentSetIndex + 1, formatWeight(planned.weightKg), planned.reps)
+                        stringResource(R.string.workout_rest_next, uiState.currentSetIndex + 1, formatSetWeight(planned.weightKg), planned.reps)
                     } else {
                         ""
                     }
@@ -121,8 +154,11 @@ fun WorkoutScreen(
             WorkoutPhase.SupersetWork -> SupersetWorkContent(uiState = uiState, viewModel = viewModel)
             WorkoutPhase.SupersetRest -> {
                 val supersetBlock = (uiState.currentBlock as? WorkoutBlockPlan.Superset)?.plan
+                // "Next: round N" — during this rest `supersetRound` is still the round that just
+                // finished (it's only incremented when the rest ends), so the upcoming round is
+                // +1. This label used to repeat the finished round's own number.
                 val roundFraction = supersetBlock?.let {
-                    stringResource(R.string.superset_round_fraction, uiState.supersetRound.coerceAtMost(it.totalRounds), it.totalRounds)
+                    stringResource(R.string.superset_round_fraction, (uiState.supersetRound + 1).coerceAtMost(it.totalRounds), it.totalRounds)
                 } ?: ""
                 val nextLabel = supersetBlock?.let {
                     stringResource(R.string.superset_rest_next_round, roundFraction, it.exerciseA.nameVi)
@@ -233,7 +269,11 @@ private fun WorkoutHeader(uiState: WorkoutUiState, onExit: () -> Unit) {
                 .clip(HrShapes.CardSmall)
                 .background(HrColors.Surface)
                 .border(1.dp, HrColors.Border, HrShapes.CardSmall)
-                .clickable(onClick = onExit)
+                .clickable(
+                    role = Role.Button,
+                    onClickLabel = stringResource(R.string.workout_exit_a11y),
+                    onClick = onExit,
+                )
                 .padding(horizontal = 14.dp),
             contentAlignment = Alignment.Center,
         ) {

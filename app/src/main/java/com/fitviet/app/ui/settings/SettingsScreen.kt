@@ -1,5 +1,12 @@
 package com.fitviet.app.ui.settings
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.net.Uri
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -10,7 +17,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -19,18 +25,30 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
+import com.fitviet.app.data.backup.BackupManager
+import com.fitviet.app.data.backup.BackupResult
 import com.fitviet.app.data.local.entity.SettingsEntity
+import com.fitviet.app.ui.common.HrBackChip
 import com.fitviet.app.ui.common.SettingsRow
-import com.fitviet.app.ui.common.WidgetToggleRow
+import com.fitviet.app.ui.profile.displayNameOrFallback
 import com.fitviet.app.ui.theme.Danger
 import com.fitviet.app.ui.theme.DangerBorder
 import com.fitviet.app.ui.theme.DangerSurfaceSelected
@@ -39,6 +57,10 @@ import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
+import kotlinx.coroutines.delay
+
+/** Lets the "restored, restarting" toast be seen before the process goes away. */
+private const val RESTART_DELAY_MS = 900L
 
 @Composable
 fun SettingsScreen(
@@ -49,12 +71,40 @@ fun SettingsScreen(
     onOpenReminders: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isBackupBusy by viewModel.isBackupBusy.collectAsStateWithLifecycle()
+    val backupEvent by viewModel.backupEvent.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val versionName = remember(context) { appVersionName(context) }
+
+    var showRestPicker by rememberSaveable { mutableStateOf(false) }
+    // The picked file, held until the user confirms overwriting their data. Saveable: the picker is
+    // another activity, and the confirm dialog must survive a rotation too.
+    var pendingRestoreUri by rememberSaveable { mutableStateOf<Uri?>(null) }
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument(BackupManager.BACKUP_MIME_TYPE),
+    ) { uri -> if (uri != null) viewModel.exportBackup(uri) }
+    val restoreLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri -> if (uri != null) pendingRestoreUri = uri }
 
     // See SettingsViewModel's class doc: an explicit imperative nav call, not the reactive
     // onboarding-completed check FitVietNavHost does on cold start (that path doesn't re-fire once
     // the graph's already composed and sitting somewhere deep in the back stack, like here).
     LaunchedEffect(uiState.resetComplete) {
         if (uiState.resetComplete) onResetComplete()
+    }
+
+    LaunchedEffect(backupEvent) {
+        val event = backupEvent ?: return@LaunchedEffect
+        Toast.makeText(context, context.getString(backupMessage(event)), Toast.LENGTH_LONG).show()
+        if (event is BackupEvent.RestoreFinished && event.result == BackupResult.Success) {
+            // Not consumed first: the staged file only takes effect after this restart.
+            delay(RESTART_DELAY_MS)
+            BackupManager.restartApp(context)
+        } else {
+            viewModel.consumeBackupEvent()
+        }
     }
 
     Column(
@@ -66,22 +116,24 @@ fun SettingsScreen(
         verticalArrangement = Arrangement.spacedBy(Dimens.SectionGapLarge),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(HrShapes.ButtonSmall)
-                    .background(HrColors.Surface)
-                    .border(1.dp, HrColors.Border, HrShapes.ButtonSmall)
-                    .clickable(onClick = onBack),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(text = "‹", fontFamily = HrBody, fontSize = 18.sp, color = HrColors.TextMid)
-            }
+            HrBackChip(onClick = onBack)
             Text(text = stringResource(R.string.settings_title), fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, color = HrColors.TextHi)
         }
 
         SectionLabel(text = stringResource(R.string.settings_section_account))
         AccountSection(settings = uiState.settings, onOpenProfileEdit = onOpenProfileEdit)
+
+        SectionLabel(text = stringResource(R.string.settings_section_workout))
+        SettingsCard {
+            SettingsRow(
+                label = stringResource(R.string.settings_rest_row),
+                value = stringResource(R.string.settings_rest_seconds, uiState.settings.restSeconds) + " ›",
+                valueColor = HrColors.Accent,
+                valueBold = true,
+                onClick = { showRestPicker = true },
+                showDivider = false,
+            )
+        }
 
         SectionLabel(text = stringResource(R.string.settings_section_notifications))
         NotificationsSection(reminderCount = uiState.reminderCount, onOpenReminders = onOpenReminders)
@@ -89,7 +141,61 @@ fun SettingsScreen(
         SectionLabel(text = stringResource(R.string.settings_section_display))
         DisplaySection(settings = uiState.settings, viewModel = viewModel)
 
+        SectionLabel(text = stringResource(R.string.settings_section_data))
+        DataSection(
+            isBusy = isBackupBusy,
+            onBackup = {
+                launchPicker(context) { exportLauncher.launch(BackupManager.suggestedFileName()) }
+            },
+            // Any type: providers label a .db file inconsistently, and BackupValidator is what
+            // actually decides whether the file is acceptable.
+            onRestore = { launchPicker(context) { restoreLauncher.launch(arrayOf("*/*")) } },
+        )
+
         ResetAppRow(onClick = viewModel::requestReset)
+
+        Text(
+            text = stringResource(R.string.settings_version, versionName),
+            fontFamily = HrBody,
+            fontSize = 12.sp,
+            color = HrColors.TextFaint,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+
+    if (showRestPicker) {
+        RestTimePickerSheet(
+            selectedSeconds = uiState.settings.restSeconds,
+            onSelect = { seconds ->
+                viewModel.setRestSeconds(seconds)
+                showRestPicker = false
+            },
+            onDismiss = { showRestPicker = false },
+        )
+    }
+
+    pendingRestoreUri?.let { uri ->
+        AlertDialog(
+            onDismissRequest = { pendingRestoreUri = null },
+            title = { Text(text = stringResource(R.string.settings_restore_confirm_title)) },
+            text = { Text(text = stringResource(R.string.settings_restore_confirm_body)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        pendingRestoreUri = null
+                        viewModel.restoreBackup(uri)
+                    },
+                ) {
+                    Text(text = stringResource(R.string.settings_restore_confirm_yes), color = Danger)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingRestoreUri = null }) {
+                    Text(text = stringResource(R.string.settings_reset_confirm_cancel))
+                }
+            },
+        )
     }
 
     if (uiState.showResetConfirmDialog) {
@@ -111,6 +217,41 @@ fun SettingsScreen(
     }
 }
 
+private fun launchPicker(context: Context, launch: () -> Unit) {
+    try {
+        launch()
+    } catch (e: ActivityNotFoundException) {
+        // Some stripped-down devices ship without the system document picker.
+        Toast.makeText(context, context.getString(R.string.settings_file_picker_unavailable), Toast.LENGTH_LONG).show()
+    }
+}
+
+private fun appVersionName(context: Context): String =
+    context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
+
+@StringRes
+private fun backupMessage(event: BackupEvent): Int = when (event) {
+    is BackupEvent.ExportFinished ->
+        if (event.result == BackupResult.Success) R.string.settings_backup_success else R.string.settings_backup_failed
+    is BackupEvent.RestoreFinished -> when (event.result) {
+        BackupResult.Success -> R.string.settings_restore_success
+        BackupResult.InvalidFile -> R.string.settings_restore_invalid
+        BackupResult.NewerVersion -> R.string.settings_restore_newer
+        BackupResult.IoError -> R.string.settings_restore_failed
+    }
+}
+
+@Composable
+private fun SettingsCard(content: @Composable () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(HrShapes.CardRegular)
+            .background(HrColors.Surface)
+            .border(1.dp, HrColors.Border, HrShapes.CardRegular),
+    ) { content() }
+}
+
 @Composable
 private fun SectionLabel(text: String) {
     Text(
@@ -120,43 +261,52 @@ private fun SectionLabel(text: String) {
         fontSize = 11.sp,
         letterSpacing = 1.sp,
         color = HrColors.TextFaint,
-        modifier = Modifier.padding(bottom = 2.dp),
+        modifier = Modifier.padding(bottom = 2.dp).semantics { heading() },
     )
 }
 
 @Composable
 private fun AccountSection(settings: SettingsEntity, onOpenProfileEdit: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(HrShapes.CardRegular)
-            .background(HrColors.Surface)
-            .border(1.dp, HrColors.Border, HrShapes.CardRegular),
-    ) {
+    SettingsCard {
         SettingsRow(
             label = stringResource(R.string.settings_profile_row),
-            value = settings.displayName,
+            value = displayNameOrFallback(settings.displayName) + " ›",
             onClick = onOpenProfileEdit,
-        )
-        // Static in the prototype too (no onClick on this row) — there's no real file-export feature yet.
-        SettingsRow(
-            label = stringResource(R.string.profile_settings_backup),
-            value = stringResource(R.string.profile_settings_backup_value),
-            onClick = null,
             showDivider = false,
         )
     }
 }
 
 @Composable
+private fun DataSection(isBusy: Boolean, onBackup: () -> Unit, onRestore: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SettingsCard {
+            SettingsRow(
+                label = stringResource(R.string.profile_settings_backup),
+                value = stringResource(R.string.settings_backup_value),
+                onClick = onBackup.takeUnless { isBusy },
+            )
+            SettingsRow(
+                label = stringResource(R.string.settings_restore_row),
+                value = stringResource(R.string.settings_restore_value),
+                onClick = onRestore.takeUnless { isBusy },
+                showDivider = false,
+            )
+        }
+        Text(
+            text = stringResource(R.string.settings_data_hint),
+            fontFamily = HrBody,
+            fontSize = 12.sp,
+            lineHeight = 17.sp,
+            color = HrColors.TextLow,
+            modifier = Modifier.padding(horizontal = 4.dp),
+        )
+    }
+}
+
+@Composable
 private fun NotificationsSection(reminderCount: Int, onOpenReminders: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(HrShapes.CardRegular)
-            .background(HrColors.Surface)
-            .border(1.dp, HrColors.Border, HrShapes.CardRegular),
-    ) {
+    SettingsCard {
         SettingsRow(
             label = stringResource(R.string.settings_reminders_row),
             value = stringResource(R.string.settings_reminders_value, reminderCount),
@@ -170,13 +320,7 @@ private fun NotificationsSection(reminderCount: Int, onOpenReminders: () -> Unit
 
 @Composable
 private fun DisplaySection(settings: SettingsEntity, viewModel: SettingsViewModel) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(HrShapes.CardRegular)
-            .background(HrColors.Surface)
-            .border(1.dp, HrColors.Border, HrShapes.CardRegular),
-    ) {
+    SettingsCard {
         SettingsRow(
             label = stringResource(R.string.profile_settings_language),
             value = stringResource(if (settings.languageIsEnglish) R.string.profile_lang_en else R.string.profile_lang_vi) + " ›",
@@ -186,35 +330,6 @@ private fun DisplaySection(settings: SettingsEntity, viewModel: SettingsViewMode
             label = stringResource(R.string.profile_settings_units),
             value = stringResource(if (settings.useImperialUnits) R.string.profile_unit_imperial else R.string.profile_unit_metric) + " ›",
             onClick = viewModel::cycleUnits,
-        )
-        SettingsRow(
-            label = stringResource(R.string.profile_settings_offline),
-            value = stringResource(if (settings.offlineMode) R.string.profile_offline_on else R.string.profile_offline_off),
-            valueColor = if (settings.offlineMode) HrColors.Accent else HrColors.TextLow,
-            valueBold = true,
-            onClick = viewModel::toggleOffline,
-        )
-        Text(
-            text = stringResource(R.string.profile_widgets_title),
-            fontFamily = HrBody,
-            fontSize = 13.sp,
-            color = HrColors.TextLow,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-        )
-        WidgetToggleRow(
-            label = stringResource(R.string.profile_widget_recommendation),
-            enabled = settings.showRecommendationCard,
-            onClick = viewModel::toggleShowRecommendationCard,
-        )
-        WidgetToggleRow(
-            label = stringResource(R.string.profile_widget_muscle_balance),
-            enabled = settings.showMuscleBalanceCard,
-            onClick = viewModel::toggleShowMuscleBalanceCard,
-        )
-        WidgetToggleRow(
-            label = stringResource(R.string.profile_widget_nutrition),
-            enabled = settings.showNutritionCard,
-            onClick = viewModel::toggleShowNutritionCard,
             showDivider = false,
         )
     }
@@ -228,7 +343,7 @@ private fun ResetAppRow(onClick: () -> Unit) {
             .clip(HrShapes.CardSmall)
             .background(DangerSurfaceSelected)
             .border(1.5.dp, DangerBorder, HrShapes.CardSmall)
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(vertical = 14.dp),
         contentAlignment = Alignment.Center,
     ) {

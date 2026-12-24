@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -96,19 +98,47 @@ fun WeeklyRecapScreen(viewModel: WeeklyRecapViewModel, onBack: () -> Unit) {
             Text(text = stringResource(R.string.weekly_recap_title), fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, color = HrColors.TextHi)
         }
 
+        if (!uiState.isLoaded) return@Column
+
+        // No completed session this week: an honest empty state, and deliberately no share button
+        // (the PNG export would otherwise be a card of zeros).
         if (!uiState.hasData) {
-            Text(
-                text = stringResource(R.string.weekly_recap_empty),
-                fontFamily = HrBody,
-                fontSize = 14.sp,
-                color = HrColors.TextLow,
-                modifier = Modifier.padding(horizontal = Dimens.ScreenPaddingHorizontal, vertical = 24.dp),
-            )
+            Column(
+                modifier = Modifier
+                    .padding(horizontal = Dimens.ScreenPaddingHorizontal, vertical = 8.dp)
+                    .fillMaxWidth()
+                    .clip(HrShapes.CardRegular)
+                    .background(HrColors.Surface)
+                    .border(1.dp, HrColors.Border, HrShapes.CardRegular)
+                    .padding(Dimens.CardPaddingLarge),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.weekly_recap_empty),
+                    fontFamily = HrDisplay,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 17.sp,
+                    color = HrColors.TextHi,
+                )
+                Text(
+                    text = stringResource(R.string.weekly_recap_empty_hint),
+                    fontFamily = HrBody,
+                    fontSize = 13.sp,
+                    lineHeight = 19.sp,
+                    color = HrColors.TextLow,
+                )
+            }
             return@Column
         }
 
+        // Scrollable: with several muscle-group rows plus PRs the card is taller than a small
+        // screen (360x640dp), which used to push the Share button off the bottom with no way to
+        // reach it. The capture below records the card's full content regardless of scroll offset.
         Column(
-            modifier = Modifier.padding(horizontal = Dimens.ScreenPaddingHorizontal),
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(start = Dimens.ScreenPaddingHorizontal, end = Dimens.ScreenPaddingHorizontal, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(Dimens.SectionGapLarge),
         ) {
             // Only the card itself (not the header/share-button chrome around it) is captured —
@@ -203,11 +233,15 @@ private fun RecapCard(
             )
         }
 
-        if (muscleGroupWorkload.any { it.volumeKg > 0.0 }) {
+        // Only groups that were actually trained: the source list always carries one row per
+        // muscle group (zeros included), and a recap/share image listing a dozen empty bars is
+        // noise. An all-zero list hides the section entirely.
+        val trainedGroups = muscleGroupWorkload.filter { it.volumeKg > 0.0 }
+        if (trainedGroups.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(text = stringResource(R.string.weekly_recap_muscle_balance), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = HrColors.TextLow)
-                val maxVolume = muscleGroupWorkload.maxOf { it.volumeKg }.takeIf { it > 0 } ?: 1.0
-                muscleGroupWorkload.forEach { entry ->
+                val maxVolume = trainedGroups.maxOf { it.volumeKg }.takeIf { it > 0 } ?: 1.0
+                trainedGroups.forEach { entry ->
                     val fraction = (entry.volumeKg / maxVolume).toFloat().coerceIn(0f, 1f)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(

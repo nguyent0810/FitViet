@@ -10,13 +10,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -59,47 +60,75 @@ fun WorkoutPreviewScreen(
             return@Column
         }
 
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = HrDimens.ScreenPaddingHorizontal, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+        // A LazyColumn, not a verticalScroll Column: every exercise card carries an ExerciseMediaBox
+        // (two decoded photos + a crossfade loop), so composing all of a day's cards up front meant
+        // decoding and animating media for cards that were nowhere near the viewport. Lazy items
+        // only exist while (nearly) visible, and the media box's bitmap cache makes scrolling back
+        // to one instant. Same content, same order, same scroll-everything layout as before — the
+        // one arrangement gap is the exercise list's own 12dp, and the header items add 4dp below
+        // themselves to keep the 16dp rhythm the old outer Column gave them.
+        LazyColumn(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            contentPadding = PaddingValues(horizontal = HrDimens.ScreenPaddingHorizontal, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(PreviewListSpacing),
         ) {
-            BackRow(onBack = onBack)
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = uiState.dayTitleVi.ifBlank { stringResource(R.string.workout_preview_title) },
-                    fontFamily = HrDisplay,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 28.sp,
-                    color = HrColors.TextHi,
-                )
-                // Uses ProgramDayWorkoutPlanner.estimateDurationMinutes' own per-rep/rest
-                // assumptions, so this program gives a real sense of session length before the
-                // user commits to generating a plan from it on the card itself (redesign Gate 2b
-                // — this screen no longer has its own "start" action).
-                if (uiState.estimatedDurationMinutes > 0) {
+            item(key = "back", contentType = "back") {
+                BackRow(onBack = onBack, modifier = Modifier.padding(bottom = PreviewHeaderExtraSpacing))
+            }
+            item(key = "title", contentType = "title") {
+                Column(modifier = Modifier.padding(bottom = PreviewHeaderExtraSpacing), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        text = stringResource(R.string.workout_preview_estimated_duration, uiState.estimatedDurationMinutes),
-                        fontFamily = HrBody,
-                        fontSize = 14.sp,
-                        color = HrColors.TextFaint,
+                        text = uiState.dayTitleVi.ifBlank { stringResource(R.string.workout_preview_title) },
+                        fontFamily = HrDisplay,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 28.sp,
+                        color = HrColors.TextHi,
                     )
+                    // Uses ProgramDayWorkoutPlanner.estimateDurationMinutes' own per-rep/rest
+                    // assumptions, so this program gives a real sense of session length before the
+                    // user commits to generating a plan from it on the card itself (redesign Gate 2b
+                    // — this screen no longer has its own "start" action).
+                    if (uiState.estimatedDurationMinutes > 0) {
+                        Text(
+                            text = stringResource(R.string.workout_preview_estimated_duration, uiState.estimatedDurationMinutes),
+                            fontFamily = HrBody,
+                            fontSize = 14.sp,
+                            color = HrColors.TextFaint,
+                        )
+                    }
                 }
             }
             if (uiState.showSupersetHint) {
-                SupersetHintCard(onDismiss = viewModel::dismissSupersetHint)
+                item(key = "superset-hint", contentType = "superset-hint") {
+                    SupersetHintCard(onDismiss = viewModel::dismissSupersetHint, modifier = Modifier.padding(bottom = PreviewHeaderExtraSpacing))
+                }
             }
             if (uiState.groupings.isEmpty()) {
-                Text(text = stringResource(R.string.workout_preview_empty), fontFamily = HrBody, fontSize = 14.sp, color = HrColors.TextLow)
+                item(key = "empty", contentType = "empty") {
+                    Text(text = stringResource(R.string.workout_preview_empty), fontFamily = HrBody, fontSize = 14.sp, color = HrColors.TextLow)
+                }
             } else {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    uiState.groupings.forEach { grouping ->
+                itemsIndexed(
+                    items = uiState.groupings,
+                    // Position + exercise id(s): the groupings list is resolved once and never
+                    // reordered, and a program day is free to list the same exercise twice, so the
+                    // exercise id alone would not be a unique key.
+                    key = { index, grouping ->
                         when (grouping) {
-                            is ResolvedGrouping.Solo -> PreviewExerciseCard(item = grouping.item, onClick = { onExerciseClick(grouping.item.exercise.id) })
-                            is ResolvedGrouping.Paired -> PreviewSupersetCard(first = grouping.first, second = grouping.second, onExerciseClick = onExerciseClick)
+                            is ResolvedGrouping.Solo -> "solo-$index-${grouping.item.exercise.id}"
+                            is ResolvedGrouping.Paired -> "pair-$index-${grouping.first.exercise.id}-${grouping.second.exercise.id}"
                         }
+                    },
+                    contentType = { _, grouping ->
+                        when (grouping) {
+                            is ResolvedGrouping.Solo -> "solo"
+                            is ResolvedGrouping.Paired -> "pair"
+                        }
+                    },
+                ) { _, grouping ->
+                    when (grouping) {
+                        is ResolvedGrouping.Solo -> PreviewExerciseCard(item = grouping.item, onClick = { onExerciseClick(grouping.item.exercise.id) })
+                        is ResolvedGrouping.Paired -> PreviewSupersetCard(first = grouping.first, second = grouping.second, onExerciseClick = onExerciseClick)
                     }
                 }
             }
@@ -107,10 +136,17 @@ fun WorkoutPreviewScreen(
     }
 }
 
+/** Gap between exercise cards — the LazyColumn's single arrangement spacing. */
+private val PreviewListSpacing = 12.dp
+
+/** What the header items (back chip, title block, superset hint) add below themselves so they keep
+ * the 16dp gap they had before the list became lazy ([PreviewListSpacing] + this). */
+private val PreviewHeaderExtraSpacing = 4.dp
+
 @Composable
-private fun BackRow(onBack: () -> Unit) {
+private fun BackRow(onBack: () -> Unit, modifier: Modifier = Modifier) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .size(34.dp)
             .clip(HrShapes.ButtonSmall)
             .background(HrColors.Surface)
@@ -150,9 +186,9 @@ private fun PreviewExerciseCard(item: ProgramDayWorkoutItem, onClick: () -> Unit
 private fun PreviewSupersetCard(first: ProgramDayWorkoutItem, second: ProgramDayWorkoutItem, onExerciseClick: (exerciseId: Long) -> Unit) {
     val groupLetter = first.supersetGroup ?: "A"
     val rounds = ProgramDayWorkoutPlanner.supersetRounds(first, second)
-    // IntrinsicSize.Min, not a bare Row: this screen's content sits inside a verticalScroll
-    // Column, which measures children with unbounded height. A plain Row would pass that same
-    // unbounded height down to the gutter Column below, and weight() on its connector line would
+    // IntrinsicSize.Min, not a bare Row: this screen's content sits inside a LazyColumn item (a
+    // verticalScroll Column before that — same constraint either way), which measures children
+    // with unbounded height. A plain Row would pass that same unbounded height down to the gutter Column below, and weight() on its connector line would
     // hit Compose's "infinite height with weight" crash. IntrinsicSize.Min bounds the Row's height
     // to its tallest child's intrinsic height (the group card) before either child is weight-measured.
     Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -273,9 +309,9 @@ private fun PreviewExerciseContent(item: ProgramDayWorkoutItem, badge: String?) 
  * Bordered in bright [HrColors.Accent], not [HrColors.BorderAccentDim] — the group card below uses
  * the muted border, so this explainer needs to read as visually distinct from the thing it explains. */
 @Composable
-private fun SupersetHintCard(onDismiss: () -> Unit) {
+private fun SupersetHintCard(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clip(HrShapes.CardRegular)
             .background(HrColors.SurfaceAccent)

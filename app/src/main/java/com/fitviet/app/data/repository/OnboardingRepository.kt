@@ -24,11 +24,25 @@ class OnboardingRepository(private val settingsDao: SettingsDao) {
      * `selectedLevel`/`selectedSplit` are deliberately left untouched at their entity defaults —
      * onboarding no longer asks about either (split is auto-derived from [daysPerWeek] at
      * generation time, not a stored preference; level is closed by [updateSelectedLevel] instead —
-     * see that function's own doc for why). */
-    suspend fun completeOnboarding(goal: NutritionGoal, equipmentProfile: String?, daysPerWeek: Int) {
+     * see that function's own doc for why).
+     *
+     * [displayName] is onboarding's optional "Tên của bạn" answer, written in the same single
+     * upsert as everything else so the name can never land without the rest (or vice versa). Blank
+     * / null means "the user skipped it": the stored name is left exactly as it was (blank on a
+     * fresh install — every reader falls back to a neutral "Bạn"/"You", see
+     * [com.fitviet.app.ui.profile.ProfileScreen]) rather than being overwritten with an empty
+     * string, so redoing onboarding without retyping a name doesn't erase one set earlier. */
+    suspend fun completeOnboarding(
+        goal: NutritionGoal,
+        equipmentProfile: String?,
+        daysPerWeek: Int,
+        displayName: String? = null,
+    ) {
         val current = settingsDao.get() ?: SettingsEntity()
+        val trimmedName = displayName?.trim().orEmpty()
         settingsDao.upsert(
             current.copy(
+                displayName = if (trimmedName.isNotEmpty()) trimmedName else current.displayName,
                 selectedGoal = goal.name,
                 equipmentProfile = equipmentProfile,
                 selectedDaysPerWeek = daysPerWeek,

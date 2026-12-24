@@ -2,7 +2,6 @@ package com.fitviet.app.ui.workout
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -23,22 +21,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.ExerciseEntity
 import com.fitviet.app.ui.common.pressScale
 import com.fitviet.app.ui.exercise.ExerciseMediaBox
-import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
 import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
-import com.fitviet.app.util.formatWeight
 
 /**
  * Redesign Gate 4a-ii — rebuilt against the mock's own "Buổi tập — log thẳng" block (design HTML,
@@ -88,6 +85,8 @@ fun StraightLogContent(uiState: WorkoutUiState, viewModel: WorkoutViewModel) {
                 reps = uiState.editableReps,
                 onAdjustWeight = viewModel::adjustEditableWeight,
                 onAdjustReps = viewModel::adjustEditableReps,
+                onSetWeight = viewModel::setEditableWeight,
+                onSetReps = viewModel::setEditableReps,
             )
 
             if (uiState.loggedSetsThisExercise.isNotEmpty()) {
@@ -151,7 +150,7 @@ private fun SetProgressRow(currentSetIndex: Int, totalSets: Int, recommendedWeig
             Text(text = "${stringResource(R.string.workout_set_label)} ", fontFamily = HrBody, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = HrColors.TextLow)
             Text(text = "${currentSetIndex + 1}", fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, color = HrColors.Accent)
             Text(
-                text = stringResource(R.string.workout_set_progress_suffix, totalSets, formatWeight(recommendedWeightKg), recommendedReps),
+                text = stringResource(R.string.workout_set_progress_suffix, totalSets, formatSetWeight(recommendedWeightKg), recommendedReps),
                 fontFamily = HrBody,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 13.sp,
@@ -186,72 +185,34 @@ private fun SetProgressDot(state: SetDotState) {
 
 /** The mock's single control card — one lime-outlined card, two steppers (KG ±2.5, REPS ±1) for
  * the CURRENT set only. Everything about the other planned sets is now just [SetProgressRow]'s
- * dots and, once logged, [DoneSetRow] below — there is no longer a card per set. */
+ * dots and, once logged, [DoneSetRow] below — there is no longer a card per set.
+ *
+ * The steppers themselves live in [SetValueSteppers] (shared with the superset log row). Horizontal
+ * padding is deliberately tight (10dp, was 18dp): on a 360dp-wide screen every dp here goes to the
+ * number between the ± buttons, which is what used to get squeezed. */
 @Composable
-private fun CurrentSetControlCard(weightKg: Double, reps: Int, onAdjustWeight: (Double) -> Unit, onAdjustReps: (Int) -> Unit) {
-    Row(
+private fun CurrentSetControlCard(
+    weightKg: Double,
+    reps: Int,
+    onAdjustWeight: (Double) -> Unit,
+    onAdjustReps: (Int) -> Unit,
+    onSetWeight: (Double) -> Unit,
+    onSetReps: (Int) -> Unit,
+) {
+    SetValueSteppers(
+        weightKg = weightKg,
+        reps = reps,
+        onAdjustWeight = onAdjustWeight,
+        onAdjustReps = onAdjustReps,
+        onSetWeight = onSetWeight,
+        onSetReps = onSetReps,
         modifier = Modifier
             .fillMaxWidth()
             .clip(HrShapes.CardRegular)
             .background(HrColors.SurfaceAccent)
             .border(1.5.dp, HrColors.Accent, HrShapes.CardRegular)
-            .padding(18.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        HrStepper(
-            label = stringResource(R.string.workout_stepper_kg_label),
-            value = formatWeight(weightKg),
-            onDecrement = { onAdjustWeight(-2.5) },
-            onIncrement = { onAdjustWeight(2.5) },
-            modifier = Modifier.weight(1f),
-        )
-        HrStepper(
-            label = stringResource(R.string.workout_stepper_reps_label),
-            value = reps.toString(),
-            onDecrement = { onAdjustReps(-1) },
-            onIncrement = { onAdjustReps(1) },
-            modifier = Modifier.weight(1f),
-        )
-    }
-}
-
-/** A bare numeral under an uppercase "KG"/"REPS" label, flanked by ±, per the mock — unlike the
- * pre-Gate-4a-ii inline `"8 kg"` value, the unit lives in the label above rather than next to the
- * number. */
-@Composable
-private fun HrStepper(label: String, value: String, onDecrement: () -> Unit, onIncrement: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(text = label, fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 1.sp, color = HrColors.TextLow)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            HrStepperButton(symbol = "–", onClick = onDecrement)
-            Text(
-                text = value,
-                fontFamily = HrDisplay,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 28.sp,
-                color = HrColors.TextHi,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.widthIn(min = 56.dp),
-            )
-            HrStepperButton(symbol = "+", onClick = onIncrement)
-        }
-    }
-}
-
-@Composable
-private fun HrStepperButton(symbol: String, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .size(Dimens.MinTouchTarget)
-            .clip(CircleShape)
-            .background(HrColors.BtnCircle)
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(text = symbol, fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = HrColors.Accent)
-    }
+            .padding(horizontal = 10.dp, vertical = 16.dp),
+    )
 }
 
 /** A completed set's thin summary row, per the mock's own card chrome — a flat surface row with
@@ -269,7 +230,7 @@ private fun DoneSetRow(setNumber: Int, weightKg: Double, reps: Int) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = stringResource(R.string.workout_set_done_row, setNumber, formatWeight(weightKg), reps),
+            text = stringResource(R.string.workout_set_done_row, setNumber, formatSetWeight(weightKg), reps),
             fontFamily = HrBody,
             fontWeight = FontWeight.SemiBold,
             fontSize = 13.sp,
@@ -290,6 +251,8 @@ internal fun HrPrimaryActionButton(text: String, onClick: () -> Unit, modifier: 
         modifier = modifier
             .fillMaxWidth()
             .pressScale(onClick = onClick)
+            // pressScale's own clickable carries no role — announce this as a button.
+            .semantics { role = Role.Button }
             .clip(HrShapes.ButtonCta)
             .background(HrColors.Accent)
             .padding(vertical = HrDimens.CtaPaddingVertical),

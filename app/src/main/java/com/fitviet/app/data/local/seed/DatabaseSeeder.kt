@@ -10,10 +10,11 @@ import com.fitviet.app.data.local.entity.RecipeIngredientEntity
 import com.fitviet.app.data.local.entity.RecipeVariantEntity
 import com.fitviet.app.domain.MealPlanTemplateCodec
 import com.fitviet.app.domain.RecipeInstructionsCodec
-import java.time.LocalDate
 
 /**
- * Populates an empty database with the seed content on first app launch. Idempotent, atomic.
+ * Populates an empty database with the seed CATALOG content (programs + schedules, exercises,
+ * foods, recipes, meal-plan templates, sample community posts) on first app launch. Idempotent,
+ * atomic. Never seeds user history (meals, measurements, workout sessions).
  *
  * Exercises are backfilled independently of the "first launch" gate below: a database seeded by
  * an earlier app version (e.g. before Gate 4 added the superset exercises) would otherwise never
@@ -27,12 +28,11 @@ class DatabaseSeeder(private val database: FitVietDatabase) {
             seedMissingCommunityPosts()
             seedMissingFoods()
 
+            // Catalog content only. A fresh install starts with NO personal history: no logged
+            // meals, body measurements or workout sessions are seeded (they used to be, which made
+            // a brand-new user see a fake streak/volume/measurement history that wasn't theirs).
             if (database.programDao().count() == 0) {
-                val today = LocalDate.now().toEpochDay()
                 database.programDao().insertAll(SeedData.programs)
-                SeedData.meals(today).forEach { database.mealDao().insert(it) }
-                SeedData.measurements(today).forEach { database.measurementDao().insert(it) }
-                SeedData.workoutSessions(System.currentTimeMillis()).forEach { database.workoutSessionDao().insert(it) }
             }
 
             seedMissingProgramSchedules()

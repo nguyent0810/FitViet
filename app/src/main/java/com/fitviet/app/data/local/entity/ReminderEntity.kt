@@ -4,10 +4,11 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 
 /**
- * A workout-reminder row (feature #5, Gate 38). **Persists and renders state only** — there is no
- * `WorkManager`/notification-channel scheduling anywhere in this app yet, so nothing here ever
- * actually fires a notification. This is a deliberate, disclosed scope boundary (see PROGRESS.md),
- * not an oversight: building a real background scheduler is a distinct gate of its own.
+ * A workout-reminder row (feature #5, Gate 38). Each enabled row with at least one day selected is
+ * backed by a real system alarm that posts a notification at `hour:minute` on its selected days:
+ * [com.fitviet.app.data.repository.RemindersRepository] re-arms the alarm after every change
+ * through [com.fitviet.app.reminders.ReminderScheduler], and
+ * [com.fitviet.app.domain.nextTriggerAt] is the single definition of when a row fires next.
  */
 @Entity(tableName = "reminders")
 data class ReminderEntity(
@@ -15,19 +16,22 @@ data class ReminderEntity(
     val hour: Int = DEFAULT_HOUR,
     val minute: Int = DEFAULT_MINUTE,
     /** Optional free-text tying this reminder to a specific workout day (e.g. "Đẩy 1 · Ngực ưu
-     * tiên + vai + tay sau"), shown under the time/days row per the mockup. Blank (not null) means
-     * "no label set" — this feature has no real link to a program day yet (Gate 38's scope), so the
-     * user just types whatever they want here; it's purely descriptive, never resolved against
-     * program data. */
+     * tiên + vai + tay sau"), shown under the time/days row per the mockup and used as the body of
+     * the reminder's notification. Blank (not null) means "no label set" (the notification then
+     * falls back to a default line) — this feature has no real link to a program day yet (Gate
+     * 38's scope), so the user just types whatever they want here; it's purely descriptive, never
+     * resolved against program data. */
     val label: String = "",
     /** ISO weekday values (1=Monday..7=Sunday), always stored sorted ascending. Empty is a
-     * genuinely inert reminder (no day selected yet) rather than an implied "every day" — matches
-     * this app's existing "explicit over inferred" convention. */
+     * genuinely inert reminder (no day selected yet, so no alarm is armed) rather than an implied
+     * "every day" — matches this app's existing "explicit over inferred" convention. */
     val daysOfWeek: List<Int> = emptyList(),
     val enabled: Boolean = true,
-    /** Non-null while this reminder is snoozed for its next occurrence. Toggled manually by the
-     * same "Hoãn" action that sets it — with no scheduler to evaluate dates against, nothing would
-     * ever clear this automatically, so it isn't pretended to. */
+    /** The one calendar day (as `LocalDate.toEpochDay()`) this reminder is snoozed for: "Hoãn hôm
+     * nay" sets it to today, and that day's occurrence is skipped. The snooze applies to exactly
+     * that day and nothing else, so once the day has passed the value is stale and ignored
+     * everywhere (scheduling and UI alike) — it never needs to be cleared for the reminder to
+     * resume, though "Bỏ hoãn" and re-enabling the reminder both reset it to null. */
     val snoozedUntilEpochDay: Long? = null,
 ) {
     companion object {

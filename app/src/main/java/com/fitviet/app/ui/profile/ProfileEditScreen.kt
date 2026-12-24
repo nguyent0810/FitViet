@@ -74,7 +74,7 @@ fun ProfileEditScreen(viewModel: ProfileEditViewModel, onBack: () -> Unit) {
         if (uiState.isLoaded) {
             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 MonogramAvatar(
-                    initial = avatarInitial(uiState.displayName),
+                    initial = avatarInitial(displayNameOrFallback(uiState.displayName)),
                     avatarId = uiState.avatarId,
                     size = 88.dp,
                     style = TextStyle(fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 32.sp),
@@ -86,7 +86,7 @@ fun ProfileEditScreen(viewModel: ProfileEditViewModel, onBack: () -> Unit) {
                 Text(text = stringResource(R.string.profile_edit_avatar_label), fontFamily = HrBody, fontSize = 13.sp, color = HrColors.TextLow)
                 AvatarPicker(
                     selectedAvatarId = uiState.avatarId,
-                    initial = avatarInitial(uiState.displayName),
+                    initial = avatarInitial(displayNameOrFallback(uiState.displayName)),
                     onSelect = viewModel::selectAvatar,
                 )
             }

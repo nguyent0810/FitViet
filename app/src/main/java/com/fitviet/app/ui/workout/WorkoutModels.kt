@@ -1,6 +1,7 @@
 package com.fitviet.app.ui.workout
 
 import com.fitviet.app.data.local.entity.ExerciseEntity
+import com.fitviet.app.util.formatOneDecimal
 
 data class PlannedSet(val weightKg: Double, val reps: Int)
 
@@ -23,6 +24,16 @@ sealed class WorkoutBlockPlan {
 
 /** A set as actually performed, ready to persist to Room. */
 data class LoggedSet(val exerciseId: Long, val exerciseOrder: Int, val setIndex: Int, val weightKg: Double, val reps: Int)
+
+/**
+ * Weight shown on the live-session screens. One decimal is exactly what
+ * the stepper's 2.5 kg step and direct entry's 0.5 kg snap need.
+ *
+ * Lives in this plain-Kotlin file (not next to the steppers that use it most) because
+ * [WorkoutViewModel] formats its PR badge with it too, and the ViewModel's JVM unit tests shouldn't
+ * have to load a Compose UI file to do that.
+ */
+internal fun formatSetWeight(kg: Double): String = formatOneDecimal(kg)
 
 /** Set-technique options shown in the picker sheet (2c) — README §2c. */
 enum class SetTechnique { STRAIGHT, SUPERSET, DROP_SET, PYRAMID, REST_PAUSE }
@@ -65,4 +76,14 @@ sealed class WorkoutPhase {
     data object SupersetRest : WorkoutPhase()
     data object SupersetBlockDone : WorkoutPhase()
     data object SessionFinished : WorkoutPhase()
+
+    /** True while a session is actually being trained (logging or resting) — the phases where
+     * leaving would discard unsaved progress. [WorkoutScreen] keys its Back confirmation and its
+     * keep-screen-on on this. An exhaustive `when` on purpose: a phase added later has to be
+     * classified here rather than silently defaulting to "not in session". */
+    val isInSession: Boolean
+        get() = when (this) {
+            StraightLog, StraightRest, SupersetWork, SupersetRest, SupersetBlockDone -> true
+            is NoSessionToday, AwaitingPlanGeneration, SessionFinished -> false
+        }
 }

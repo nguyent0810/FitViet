@@ -21,7 +21,12 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8: code shrinking + optimisation + obfuscation, then resource shrinking on top (which
+            // requires minification). App-specific keep rules live in proguard-rules.pro; Room,
+            // Compose, lifecycle, AppCompat and coroutines ship their own consumer rules.
+            // No signingConfig here on purpose — release artifacts are signed outside the repo.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
@@ -38,6 +43,13 @@ android {
     buildFeatures {
         compose = true
     }
+}
+
+// Room writes the schema of every database version to app/schemas/ (checked in). From schema v23
+// on, each version bump ships a real Migration (see FitVietDatabase) and these JSON files are the
+// reference a migration is written and reviewed against.
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 dependencies {

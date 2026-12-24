@@ -1,10 +1,14 @@
 package com.fitviet.app.data.local
 
 import android.content.Context
+import android.util.Log
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
+import com.fitviet.app.data.backup.RestoreStaging
 import com.fitviet.app.data.local.dao.CommunityPostDao
 import com.fitviet.app.data.local.dao.ExerciseDao
 import com.fitviet.app.data.local.dao.FavoriteRecipeDao
@@ -25,6 +29,7 @@ import com.fitviet.app.data.local.dao.RecipeDao
 import com.fitviet.app.data.local.dao.RecipeIngredientDao
 import com.fitviet.app.data.local.dao.RecipeVariantDao
 import com.fitviet.app.data.local.dao.ReminderDao
+import com.fitviet.app.data.local.dao.ResetDao
 import com.fitviet.app.data.local.dao.SetLogDao
 import com.fitviet.app.data.local.dao.SettingsDao
 import com.fitviet.app.data.local.dao.SplitTemplateDao
@@ -84,6 +89,15 @@ import com.fitviet.app.data.local.entity.WorkoutSessionEntity
         MealPlanMealEntity::class,
         FavoriteRecipeEntity::class,
     ],
+    // MIGRATION POLICY (schema v24 onwards): v23 is the last version whose upgrade path was "wipe
+    // and reseed". From v23 on, EVERY schema change bumps SCHEMA_VERSION *and* ships a real
+    // `Migration` registered in `build()` below — the user's training history must survive app
+    // updates. The exported schema JSON (`app/schemas/`, see `room.schemaLocation` in
+    // app/build.gradle.kts) is checked in so each migration can be diffed/tested against the exact
+    // previous shape. Only databases older than v23 (pre-release builds, never shipped with data
+    // worth keeping) and downgrades still fall back to a destructive rebuild.
+    //
+    // History of the pre-v24, destructive-only era (kept for context):
     // Bump this on every schema change, pre-release — see fallbackToDestructiveMigration() below.
     // Gate 15 raised this from 1 to 2 (new program_days/program_exercises tables, new columns on
     // exercises/settings): a real device already running an earlier version's build has a stored
@@ -150,8 +164,10 @@ import com.fitviet.app.data.local.entity.WorkoutSessionEntity
     // (write-only since Gate 2b — the only writer path was removed then, and its one reader was
     // deleted in Gate 6a) and added a new nullable `community_posts.category` column (the share
     // composer's category-pill tag, distinct from `postType` — see CommunityPostEntity's own doc).
-    version = 23,
-    exportSchema = false,
+    // v24 (first non-destructive bump — see MIGRATION_23_24): new `settings.restSeconds` column,
+    // the user's chosen rest time between sets.
+    version = FitVietDatabase.SCHEMA_VERSION,
+    exportSchema = true,
 )
 @TypeConverters(Converters::class)
 abstract class FitVietDatabase : RoomDatabase() {
@@ -180,19 +196,84 @@ abstract class FitVietDatabase : RoomDatabase() {
     abstract fun mealPlanDayDao(): MealPlanDayDao
     abstract fun mealPlanMealDao(): MealPlanMealDao
     abstract fun favoriteRecipeDao(): FavoriteRecipeDao
+    abstract fun resetDao(): ResetDao
 
     companion object {
+        const val DATABASE_NAME = "fitviet.db"
+
+        /** The single source of truth for the schema version — used by the `@Database` annotation
+         * above and by [com.fitviet.app.data.backup.BackupManager] to reject backups written by a
+         * newer app. Bumping it requires a new `Migration` (see the policy comment above). */
+        const val SCHEMA_VERSION = 24
+
+        /** The oldest version a real [Migration] chain exists from. Anything older is rebuilt
+         * destructively; a backup older than this is refused rather than silently wiped. */
+        const val OLDEST_MIGRATABLE_VERSION = 23
+
+        private const val TAG = "FitVietDatabase"
+
+        /** v23 -> v24: adds `settings.restSeconds`. The SQL default (60) must stay equal to
+         * `SettingsEntity.DEFAULT_REST_SECONDS` so a migrated row and a freshly created one agree. */
+        val MIGRATION_23_24: Migration = object : Migration(23, 24) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE settings ADD COLUMN restSeconds INTEGER NOT NULL DEFAULT 60")
+            }
+        }
+
         @Volatile private var instance: FitVietDatabase? = null
 
         fun getInstance(context: Context): FitVietDatabase =
             instance ?: synchronized(this) {
-                instance ?: Room.databaseBuilder(
-                    context.applicationContext,
-                    FitVietDatabase::class.java,
-                    "fitviet.db",
-                )
-                    .fallbackToDestructiveMigration()
-                    .build().also { instance = it }
+                instance ?: open(context.applicationContext).also { instance = it }
             }
+
+        /** Closes the singleton and forgets it, so the next [getInstance] builds a fresh
+         * connection. Every repository in `AppContainer` keeps DAOs of the closed instance, so a
+         * caller must restart the process afterwards (see `BackupManager.restartApp`). */
+        fun closeInstance() {
+            synchronized(this) {
+                instance?.close()
+                instance = null
+            }
+        }
+
+        /**
+         * Opens the database, first swapping in a backup that
+         * [com.fitviet.app.data.backup.BackupManager.restoreFrom] staged before the process was
+         * restarted. Doing the swap here — before any connection exists in this process — is what
+         * makes a restore safe: nothing can be reading or writing the file being replaced.
+         *
+         * A just-restored file is opened eagerly (running any pending migration and Room's schema
+         * validation) so that a backup Room cannot open is rolled back to the previous database
+         * right away, instead of crashing every later launch.
+         */
+        private fun open(appContext: Context): FitVietDatabase {
+            val databaseFile = appContext.getDatabasePath(DATABASE_NAME)
+            if (!RestoreStaging.applyPending(databaseFile)) return build(appContext)
+
+            val restored = build(appContext)
+            return try {
+                check(restored.openHelper.writableDatabase.isOpen)
+                RestoreStaging.commit(databaseFile)
+                restored
+            } catch (e: RuntimeException) {
+                Log.e(TAG, "Restored database could not be opened, rolling back", e)
+                try {
+                    restored.close()
+                } catch (closeError: RuntimeException) {
+                    Log.w(TAG, "Closing the unusable restored database failed", closeError)
+                }
+                RestoreStaging.rollback(databaseFile)
+                build(appContext)
+            }
+        }
+
+        private fun build(appContext: Context): FitVietDatabase =
+            Room.databaseBuilder(appContext, FitVietDatabase::class.java, DATABASE_NAME)
+                .addMigrations(MIGRATION_23_24)
+                // Pre-v23 databases only ever existed on pre-release builds: rebuild + reseed.
+                .fallbackToDestructiveMigrationFrom(*(1 until OLDEST_MIGRATABLE_VERSION).toList().toIntArray())
+                .fallbackToDestructiveMigrationOnDowngrade()
+                .build()
     }
 }

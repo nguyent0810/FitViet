@@ -2,18 +2,20 @@ package com.fitviet.app.ui.common
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -39,7 +41,9 @@ fun <T> RangePills(
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // selectableGroup + per-pill selectable(Role.RadioButton): a screen reader announces
+    // "selected, 2 of 3" instead of three unrelated, stateless buttons.
+    Row(modifier = modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         options.forEach { (value, labelRes) ->
             val isSelected = value == selected
             Box(
@@ -48,7 +52,7 @@ fun <T> RangePills(
                     .clip(PillShape)
                     .background(if (isSelected) HrColors.Accent else HrColors.Surface)
                     .border(1.dp, if (isSelected) HrColors.Accent else HrColors.Border, PillShape)
-                    .clickable { onSelect(value) }
+                    .selectable(selected = isSelected, role = Role.RadioButton, onClick = { onSelect(value) })
                     .padding(horizontal = 14.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -58,6 +62,7 @@ fun <T> RangePills(
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp,
                     color = if (isSelected) HrColors.OnAccent else HrColors.TextMid,
+                    maxLines = 1,
                 )
             }
         }

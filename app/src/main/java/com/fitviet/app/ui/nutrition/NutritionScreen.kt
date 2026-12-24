@@ -61,8 +61,9 @@ import com.fitviet.app.util.formatVi
 /**
  * Redesign Gate 5a — Nutrition Home rebuilt per the mock's own literal markup (design_handoff_hit_and_run_redesign,
  * `FitViet Redesign Hit & Run.dc.html` lines ~149-179): title → gradient summary card (kcal ring +
- * 3 macro bars) → "Hôm nay" header + "+ Thêm món" → today's meal rows → one library link row →
- * footer. The old `QuickActionsRow` (4 separate entry chips to Discover/Foods/Templates/CreatePlan)
+ * 3 macro bars) → "Hôm nay" header + "+ Thêm món" → today's meal rows (or [EmptyMealsRow] when
+ * nothing is logged yet) → one library link row → footer. "+ Thêm món" opens the library — see
+ * its call site. The old `QuickActionsRow` (4 separate entry chips to Discover/Foods/Templates/CreatePlan)
  * is deleted outright — the mock replaces all four with the single library link row below.
  *
  * Gate 5a kept a `PlannedMealsSection` here as a continuity carry-over (no mock equivalent, but the
@@ -94,7 +95,10 @@ fun NutritionScreen(
             Box(
                 modifier = Modifier
                     .heightIn(min = Dimens.MinTouchTarget)
-                    .pressScale(onClick = viewModel::addNextPreset)
+                    // Opens the searchable library (each recipe row there has its own "+ Thêm")
+                    // so the user picks what they actually ate — this used to silently log the
+                    // next item of a hardcoded preset rotation.
+                    .pressScale(onClick = onOpenLibrary)
                     .clip(HrShapes.ButtonSmall)
                     .border(1.5.dp, HrColors.BorderAccentDim, HrShapes.ButtonSmall)
                     .padding(horizontal = 14.dp),
@@ -104,8 +108,12 @@ fun NutritionScreen(
             }
         }
 
-        uiState.meals.forEach { meal ->
-            MealRow(meal = meal, onRemove = { viewModel.removeMeal(meal) })
+        if (uiState.meals.isEmpty()) {
+            if (uiState.isLoaded) EmptyMealsRow(onClick = onOpenLibrary)
+        } else {
+            uiState.meals.forEach { meal ->
+                MealRow(meal = meal, onRemove = { viewModel.removeMeal(meal) })
+            }
         }
 
         LibraryLinkRow(onClick = onOpenLibrary)
@@ -117,6 +125,30 @@ fun NutritionScreen(
             color = HrColors.TextFaint,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+/** Shown in place of the meal rows while nothing has been logged today — same card silhouette as
+ * [MealRow] so the layout doesn't jump when the first meal lands, and tappable through to the
+ * library like the "+ Thêm món" button itself. */
+@Composable
+private fun EmptyMealsRow(onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(HrShapes.CardSmall)
+            .background(HrColors.Surface)
+            .border(1.dp, HrColors.Border, HrShapes.CardSmall)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 18.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.nutrition_today_empty),
+            fontFamily = HrBody,
+            fontSize = 13.sp,
+            lineHeight = 19.sp,
+            color = HrColors.TextLow,
         )
     }
 }

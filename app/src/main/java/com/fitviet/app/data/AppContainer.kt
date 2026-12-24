@@ -1,6 +1,7 @@
 package com.fitviet.app.data
 
 import android.content.Context
+import com.fitviet.app.data.backup.BackupManager
 import com.fitviet.app.data.local.FitVietDatabase
 import com.fitviet.app.data.local.seed.DatabaseSeeder
 import com.fitviet.app.data.repository.CommunityRepository
@@ -18,6 +19,8 @@ import com.fitviet.app.data.repository.RoomExerciseRepository
 import com.fitviet.app.data.repository.RoomProgramRepository
 import com.fitviet.app.data.repository.RoomWorkoutRepository
 import com.fitviet.app.data.repository.SettingsRepository
+import com.fitviet.app.reminders.AlarmReminderScheduler
+import com.fitviet.app.reminders.ReminderScheduler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -25,6 +28,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 /** Simple manual DI container — no framework is used, this app has few enough dependencies to wire by hand. */
 class AppContainer(context: Context) {
@@ -85,7 +89,12 @@ class AppContainer(context: Context) {
         settingsDao = database.settingsDao(),
         communityPostDao = database.communityPostDao(),
     )
-    val remindersRepository = RemindersRepository(database.reminderDao())
+    /** Whole-database backup/restore to a user-picked file (Settings › Dữ liệu). */
+    val backupManager = BackupManager(context.applicationContext, database)
+    /** Arms/cancels the real `AlarmManager` alarms behind workout reminders. Exposed only for
+     * wiring — go through [remindersRepository], which serialises scheduling with its own writes. */
+    val reminderScheduler: ReminderScheduler = AlarmReminderScheduler(context, database.reminderDao())
+    val remindersRepository = RemindersRepository(database.reminderDao(), reminderScheduler)
     val recipeRepository = RoomRecipeRepository(
         recipeDao = database.recipeDao(),
         recipeIngredientDao = database.recipeIngredientDao(),
@@ -113,4 +122,15 @@ class AppContainer(context: Context) {
     /** Seeding runs once on first launch; callers that read seed content (e.g. the workout flow's
      * exercise catalog) must await this first so they don't race an empty, not-yet-seeded table. */
     val databaseReady: Deferred<Unit> = applicationScope.async { DatabaseSeeder(database).seedIfEmpty() }
+
+    // Workout reminders: re-arm every alarm once per process start. The system drops alarms on
+    // force-stop (and some OEM task killers do the same) without any broadcast the app could react
+    // to, so app start is the one dependable moment to restore them. Must stay below
+    // [databaseReady] — property initialisers and init blocks run in declaration order.
+    init {
+        applicationScope.launch {
+            runCatching { databaseReady.await() }
+            runCatching { remindersRepository.rescheduleAll() }
+        }
+    }
 }

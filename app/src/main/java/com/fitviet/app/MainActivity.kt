@@ -1,11 +1,15 @@
 package com.fitviet.app
 
+import android.graphics.Color
 import android.os.Bundle
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.ui.graphics.toArgb
 import com.fitviet.app.ui.navigation.FitVietNavHost
 import com.fitviet.app.ui.theme.FitVietTheme
+import com.fitviet.app.ui.theme.HrColors
 
 // AppCompatActivity (not plain ComponentActivity) — AppCompatDelegate.setApplicationLocales()
 // (see util/LocaleController.kt) only re-applies the chosen locale to a running activity via
@@ -14,7 +18,14 @@ import com.fitviet.app.ui.theme.FitVietTheme
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // Explicit dark styles, not the default SystemBarStyle.auto(): the app is dark-only, but
+        // auto() follows the *system* night mode, so a device in light mode (and every API 26-28
+        // device with a 3-button bar) got a light-grey scrim with dark icons over a near-black UI.
+        // The navigation bar takes BottomNavBar's own background so the two read as one surface.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(HrColors.BgDeep.toArgb()),
+        )
         val container = (application as FitVietApp).container
         setContent {
             FitVietTheme {

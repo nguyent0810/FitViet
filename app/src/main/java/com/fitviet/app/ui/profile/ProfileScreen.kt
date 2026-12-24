@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -123,26 +124,32 @@ fun ProfileScreen(
             }
             Text(text = stringResource(R.string.profile_back), fontFamily = HrBody, fontSize = 13.sp, color = HrColors.TextLow)
         }
-        ProfileHeader(settings = uiState.settings, onAvatarClick = onEditProfile)
-        MeasurementsCard(
-            deltas = uiState.deltas,
-            weightKg = uiState.latestMeasurement?.weightKg,
-            chestCm = uiState.latestMeasurement?.chestCm,
-            waistCm = uiState.latestMeasurement?.waistCm,
-            armCm = uiState.latestMeasurement?.armCm,
-            useImperial = uiState.settings.useImperialUnits,
-            onUpdateClick = viewModel::openUpdateSheet,
-            onHistoryClick = viewModel::openHistorySheet,
-        )
-        WeightHistoryCard(
-            points = uiState.weightHistoryPoints,
-            range = uiState.weightHistoryRange,
-            useImperial = uiState.settings.useImperialUnits,
-            onRangeSelect = viewModel::selectWeightHistoryRange,
-        )
-        SingleRowCard(label = stringResource(R.string.profile_settings_edit_profile), onClick = onEditProfile)
-        SingleRowCard(label = stringResource(R.string.profile_settings_open_settings), onClick = onOpenSettings)
-        DonateCard(donated = uiState.settings.hasDonated, onDonateClick = viewModel::toggleDonated)
+        // Data-driven content waits for the first real read (see ProfileUiState.isLoaded) —
+        // typically within a frame or two of opening.
+        if (uiState.isLoaded) {
+            ProfileHeader(settings = uiState.settings, weeksWithApp = uiState.weeksWithApp, onAvatarClick = onEditProfile)
+            MeasurementsCard(
+                hasMeasurements = uiState.latestMeasurement != null,
+                deltas = uiState.deltas,
+                weightKg = uiState.latestMeasurement?.weightKg,
+                chestCm = uiState.latestMeasurement?.chestCm,
+                waistCm = uiState.latestMeasurement?.waistCm,
+                armCm = uiState.latestMeasurement?.armCm,
+                useImperial = uiState.settings.useImperialUnits,
+                onUpdateClick = viewModel::openUpdateSheet,
+                onHistoryClick = viewModel::openHistorySheet,
+            )
+            WeightHistoryCard(
+                points = uiState.weightHistoryPoints,
+                totalCheckInDays = uiState.weightCheckInDayCount,
+                range = uiState.weightHistoryRange,
+                useImperial = uiState.settings.useImperialUnits,
+                onRangeSelect = viewModel::selectWeightHistoryRange,
+            )
+            SingleRowCard(label = stringResource(R.string.profile_settings_edit_profile), onClick = onEditProfile)
+            SingleRowCard(label = stringResource(R.string.profile_settings_open_settings), onClick = onOpenSettings)
+            DonateCard(donated = uiState.settings.hasDonated, onDonateClick = viewModel::toggleDonated)
+        }
     }
 
     if (uiState.showUpdateSheet) {
@@ -164,15 +171,27 @@ fun ProfileScreen(
     }
 }
 
+/**
+ * Nothing in this header is placeholder data: the name falls back to a neutral "Bạn"/"You" while
+ * the user hasn't set one (never a made-up identity), and the "N tuần đồng hành" tenure is derived
+ * from the real onboarding-completion day ([weeksWithApp], see [weeksSinceOnboarding]) — it used
+ * to be the literal text "8 tuần" baked into the string resource.
+ */
 @Composable
-private fun ProfileHeader(settings: SettingsEntity, onAvatarClick: () -> Unit) {
+private fun ProfileHeader(settings: SettingsEntity, weeksWithApp: Int?, onAvatarClick: () -> Unit) {
+    val displayName = displayNameOrFallback(settings.displayName)
+    val tenure = when {
+        weeksWithApp == null -> null
+        weeksWithApp < 1 -> stringResource(R.string.profile_tenure_first_week)
+        else -> stringResource(R.string.profile_tenure_weeks, weeksWithApp)
+    }
     val goalTitle = stringResource(NutritionGoal.fromStored(settings.selectedGoal).titleRes())
     val levelTitle = stringResource(
         (ExerciseDifficulty.entries.find { it.name == settings.selectedLevel } ?: ExerciseDifficulty.BEGINNER).labelRes(),
     )
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         MonogramAvatar(
-            initial = avatarInitial(settings.displayName),
+            initial = avatarInitial(displayName),
             avatarId = settings.avatarId,
             size = 60.dp,
             style = TextStyle(fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 23.sp),
@@ -180,11 +199,24 @@ private fun ProfileHeader(settings: SettingsEntity, onAvatarClick: () -> Unit) {
             modifier = Modifier.clickable(onClick = onAvatarClick),
         )
         Column {
-            Text(text = settings.displayName, fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 23.sp, color = HrColors.TextHi)
             Text(
-                text = stringResource(R.string.profile_meta, levelTitle, goalTitle),
+                text = displayName,
+                fontFamily = HrDisplay,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 23.sp,
+                color = HrColors.TextHi,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = if (tenure != null) {
+                    stringResource(R.string.profile_meta, levelTitle, goalTitle, tenure)
+                } else {
+                    stringResource(R.string.profile_meta_short, levelTitle, goalTitle)
+                },
                 fontFamily = HrBody,
                 fontSize = 12.sp,
+                lineHeight = 17.sp,
                 color = HrColors.TextLow,
                 modifier = Modifier.padding(top = 2.dp),
             )
@@ -192,8 +224,12 @@ private fun ProfileHeader(settings: SettingsEntity, onAvatarClick: () -> Unit) {
     }
 }
 
+/** [hasMeasurements] false = the user has never logged a check-in: the card then shows a short
+ * explanation (tappable, same action as "+ Cập nhật") instead of four empty "–" tiles, and hides
+ * the "Lịch sử" link, which would only open an empty sheet. */
 @Composable
 private fun MeasurementsCard(
+    hasMeasurements: Boolean,
     deltas: MeasurementDeltas,
     weightKg: Double?,
     chestCm: Double?,
@@ -215,19 +251,21 @@ private fun MeasurementsCard(
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(text = stringResource(R.string.profile_measurements_title), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = HrColors.TextHi)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .heightIn(min = 44.dp)
-                        .clickable(onClick = onHistoryClick)
-                        .padding(horizontal = 8.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = stringResource(R.string.profile_history_button),
-                        fontFamily = HrBody,
-                        fontSize = 13.sp,
-                        color = HrColors.TextLow,
-                    )
+                if (hasMeasurements) {
+                    Box(
+                        modifier = Modifier
+                            .heightIn(min = 44.dp)
+                            .clickable(onClick = onHistoryClick)
+                            .padding(horizontal = 8.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.profile_history_button),
+                            fontFamily = HrBody,
+                            fontSize = 13.sp,
+                            color = HrColors.TextLow,
+                        )
+                    }
                 }
                 Box(
                     modifier = Modifier
@@ -246,39 +284,55 @@ private fun MeasurementsCard(
                 }
             }
         }
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            MeasurementTile(
-                value = weightKg,
-                delta = deltas.weightKg,
-                label = stringResource(R.string.profile_tile_weight_short),
-                useImperial = useImperial,
-                isWeight = true,
-                modifier = Modifier.weight(1f),
+        if (!hasMeasurements) {
+            Text(
+                text = stringResource(R.string.profile_measurements_empty),
+                fontFamily = HrBody,
+                fontSize = 13.sp,
+                lineHeight = 19.sp,
+                color = HrColors.TextLow,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(HrShapes.ButtonSmall)
+                    .background(HrColors.SurfaceInput)
+                    .clickable(onClick = onUpdateClick)
+                    .padding(horizontal = 14.dp, vertical = 14.dp),
             )
-            MeasurementTile(
-                value = chestCm,
-                delta = deltas.chestCm,
-                label = stringResource(R.string.profile_tile_chest_short),
-                useImperial = useImperial,
-                isWeight = false,
-                modifier = Modifier.weight(1f),
-            )
-            MeasurementTile(
-                value = waistCm,
-                delta = deltas.waistCm,
-                label = stringResource(R.string.profile_tile_waist_short),
-                useImperial = useImperial,
-                isWeight = false,
-                modifier = Modifier.weight(1f),
-            )
-            MeasurementTile(
-                value = armCm,
-                delta = deltas.armCm,
-                label = stringResource(R.string.profile_tile_arm_short),
-                useImperial = useImperial,
-                isWeight = false,
-                modifier = Modifier.weight(1f),
-            )
+        } else {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                MeasurementTile(
+                    value = weightKg,
+                    delta = deltas.weightKg,
+                    label = stringResource(R.string.profile_tile_weight_short),
+                    useImperial = useImperial,
+                    isWeight = true,
+                    modifier = Modifier.weight(1f),
+                )
+                MeasurementTile(
+                    value = chestCm,
+                    delta = deltas.chestCm,
+                    label = stringResource(R.string.profile_tile_chest_short),
+                    useImperial = useImperial,
+                    isWeight = false,
+                    modifier = Modifier.weight(1f),
+                )
+                MeasurementTile(
+                    value = waistCm,
+                    delta = deltas.waistCm,
+                    label = stringResource(R.string.profile_tile_waist_short),
+                    useImperial = useImperial,
+                    isWeight = false,
+                    modifier = Modifier.weight(1f),
+                )
+                MeasurementTile(
+                    value = armCm,
+                    delta = deltas.armCm,
+                    label = stringResource(R.string.profile_tile_arm_short),
+                    useImperial = useImperial,
+                    isWeight = false,
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
     }
 }
@@ -331,6 +385,7 @@ private val WEIGHT_HISTORY_RANGES = listOf(
 @Composable
 private fun WeightHistoryCard(
     points: List<WeightPoint>,
+    totalCheckInDays: Int,
     range: WeightHistoryRange,
     useImperial: Boolean,
     onRangeSelect: (WeightHistoryRange) -> Unit,
@@ -345,12 +400,22 @@ private fun WeightHistoryCard(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(text = stringResource(R.string.profile_weight_history_title), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = HrColors.TextHi)
-        RangePills(options = WEIGHT_HISTORY_RANGES, selected = range, onSelect = onRangeSelect)
+        // A line needs 2 points. With fewer than 2 weigh-ins in total there is nothing any range
+        // could show, so the range pills are hidden too (three dead toggles over an empty card);
+        // with enough weigh-ins overall but too few inside the selected range, the pills stay and
+        // the hint says to widen the range instead of wrongly asking for more check-ins.
+        val hasEnoughOverall = totalCheckInDays >= 2
+        if (hasEnoughOverall) {
+            RangePills(options = WEIGHT_HISTORY_RANGES, selected = range, onSelect = onRangeSelect)
+        }
         if (points.size < 2) {
             Text(
-                text = stringResource(R.string.profile_weight_history_empty),
+                text = stringResource(
+                    if (hasEnoughOverall) R.string.profile_weight_history_empty_range else R.string.profile_weight_history_empty,
+                ),
                 fontFamily = HrBody,
                 fontSize = 13.sp,
+                lineHeight = 19.sp,
                 color = HrColors.TextLow,
             )
         } else {

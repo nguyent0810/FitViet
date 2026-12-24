@@ -1,6 +1,13 @@
 package com.fitviet.app.ui.exercise
 
+import android.content.ComponentCallbacks2
+import android.content.Context
+import android.content.res.Configuration
+import android.content.res.Resources
+import android.graphics.BitmapFactory
+import android.util.LruCache
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -9,28 +16,47 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.ExerciseEntity
 import com.fitviet.app.data.local.seed.SeedExerciseNames
+import com.fitviet.app.ui.common.rememberReducedMotion
 import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
+import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
+import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
 
 /** How long each start/end-position frame is fully visible before crossfading to the next — a slow,
  * readable loop (not a fast flicker) since these are technique reference photos, not a real GIF's
@@ -40,12 +66,15 @@ private const val EXERCISE_MEDIA_TRANSITION_MILLIS = 350
 // Total cycle length: the crossfade itself must also complete inside this delay, otherwise every
 // frame after the first is only fully visible for (hold - transition) ms instead of the full hold.
 private const val EXERCISE_MEDIA_CYCLE_MILLIS = EXERCISE_MEDIA_HOLD_MILLIS + EXERCISE_MEDIA_TRANSITION_MILLIS
+private const val EXERCISE_THUMBNAIL_FADE_MILLIS = 180
 
 /**
  * Real start/end-position photos for the seeded exercises — replaces the 1d media placeholder for
  * exercises we have bundled images for. Sourced from free-exercise-db (github.com/yuhonas/free-exercise-db,
  * public domain / Unlicense); see licenses/exercise-photos/UNLICENSE-free-exercise-db.txt. Exercises with
- * no entry here fall back to the placeholder box (see [ExerciseMediaBox] below).
+ * no entry here fall back to the placeholder box (see [ExerciseMediaBox] below). The bundled files are
+ * lossy WebP (`res/drawable-nodpi/<name>.webp`, converted from the original JPEGs) — same resource
+ * names, so the ids below are unaffected by the format.
  */
 private val EXERCISE_PHOTOS: Map<String, List<Int>> = mapOf(
     SeedExerciseNames.BENCH_PRESS to listOf(R.drawable.barbell_bench_press_0, R.drawable.barbell_bench_press_1),
@@ -217,6 +246,156 @@ private val EXERCISE_PHOTOS: Map<String, List<Int>> = mapOf(
 
 fun exercisePhotosFor(nameVi: String): List<Int> = EXERCISE_PHOTOS[nameVi].orEmpty()
 
+/** Cache key: the same photo decoded at two different [sampleSize]s (full-width media box vs. a list
+ * thumbnail) is two different bitmaps. */
+private data class ExercisePhotoKey(val resId: Int, val sampleSize: Int)
+
+/**
+ * Process-wide decoder + memory cache for the bundled exercise photos.
+ *
+ * `painterResource` decodes a bitmap synchronously, on the main thread, at the file's full
+ * resolution, the first time each composable using it enters composition — a seven-exercise day used
+ * to cost fourteen ~850x567 decodes on the UI thread before its first frame. This decodes on
+ * [Dispatchers.IO] instead, downsampled ([BitmapFactory.Options.inSampleSize]) to what the requesting
+ * composable can actually show, and keeps the results in an [LruCache] bounded by bitmap bytes so
+ * scrolling back to an item (or re-opening a screen) is a synchronous cache hit with no placeholder.
+ */
+private object ExercisePhotoStore {
+    private const val MIN_CACHE_BYTES = 4L * 1024 * 1024
+    private const val MAX_CACHE_BYTES = 48L * 1024 * 1024
+
+    /** 1/8 of the app's heap limit, clamped — the cache is an optimisation, never a reason to OOM. */
+    private val cacheBytes: Int = (Runtime.getRuntime().maxMemory() / 8).coerceIn(MIN_CACHE_BYTES, MAX_CACHE_BYTES).toInt()
+
+    private val cache = object : LruCache<ExercisePhotoKey, ImageBitmap>(cacheBytes) {
+        override fun sizeOf(key: ExercisePhotoKey, value: ImageBitmap): Int = value.asAndroidBitmap().byteCount
+    }
+
+    /** Source pixel size per resource id — tiny, never evicted. Knowing it is what lets [peek] work
+     * out the cache key without touching the file again. */
+    private val sourceSizes = ConcurrentHashMap<Int, IntSize>()
+
+    /** At most two decodes in flight: enough to use a second core, not enough for a screenful of
+     * cards to starve the UI thread of CPU while it is trying to draw the first frame. */
+    private val decodeGate = Semaphore(permits = 2)
+
+    @Volatile private var trimCallbacksRegistered = false
+
+    /** Synchronous cache lookup — non-null only when this exact photo/size was decoded before. */
+    fun peek(resId: Int, target: IntSize, lenient: Boolean): ImageBitmap? {
+        if (target.width <= 0 || target.height <= 0) return null
+        val source = sourceSizes[resId] ?: return null
+        return cache.get(ExercisePhotoKey(resId, sampleSizeFor(source, target, lenient)))
+    }
+
+    /** Decodes [resId] for a [target]-pixel slot off the main thread (or returns the cached bitmap).
+     * Null when the resource can't be decoded — callers keep showing their placeholder. */
+    suspend fun load(context: Context, resId: Int, target: IntSize, lenient: Boolean): ImageBitmap? {
+        if (target.width <= 0 || target.height <= 0) return null
+        peek(resId, target, lenient)?.let { return it }
+        registerTrimCallbacks(context)
+        val resources = context.resources
+        return decodeGate.withPermit {
+            withContext(Dispatchers.IO) {
+                val source = sourceSizes[resId] ?: readSourceSize(resources, resId)?.also { sourceSizes[resId] = it }
+                    ?: return@withContext null
+                val key = ExercisePhotoKey(resId, sampleSizeFor(source, target, lenient))
+                // Re-check: another composable may have decoded the same key while this one waited.
+                cache.get(key) ?: decode(resources, key)?.also { cache.put(key, it) }
+            }
+        }
+    }
+
+    private fun readSourceSize(resources: Resources, resId: Int): IntSize? {
+        val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeResource(resources, resId, options)
+        return if (options.outWidth > 0 && options.outHeight > 0) IntSize(options.outWidth, options.outHeight) else null
+    }
+
+    private fun decode(resources: Resources, key: ExercisePhotoKey): ImageBitmap? {
+        val options = BitmapFactory.Options().apply {
+            inSampleSize = key.sampleSize
+            // drawable-nodpi is never density-scaled anyway; stated explicitly so the decoded size is
+            // always exactly source / sampleSize, which is what the cache's byte accounting assumes.
+            inScaled = false
+        }
+        return try {
+            BitmapFactory.decodeResource(resources, key.resId, options)?.let { bitmap ->
+                // Starts the GPU texture upload now (on the render thread) instead of during the first
+                // frame that draws it.
+                bitmap.prepareToDraw()
+                bitmap.asImageBitmap()
+            }
+        } catch (e: OutOfMemoryError) {
+            cache.evictAll()
+            null
+        }
+    }
+
+    /**
+     * Largest power-of-two sample size whose decoded bitmap still covers [target] in both dimensions —
+     * the condition for [ContentScale.Crop] to never have to scale the bitmap *up*. [lenient] (list
+     * thumbnails) accepts a decode up to ~30% smaller than the slot: at 56dp that upscale is
+     * invisible, and it is usually the difference between a 1/2 and a 1/4 decode (4x fewer bytes).
+     */
+    private fun sampleSizeFor(source: IntSize, target: IntSize, lenient: Boolean): Int {
+        val tolerance = if (lenient) 0.7f else 1f
+        val minWidth = target.width * tolerance
+        val minHeight = target.height * tolerance
+        var sampleSize = 1
+        while (source.width / (sampleSize * 2) >= minWidth && source.height / (sampleSize * 2) >= minHeight) {
+            sampleSize *= 2
+        }
+        return sampleSize
+    }
+
+    /** Drops cached bitmaps when the system asks for memory back. Bitmaps still on screen stay alive
+     * through their composables' own references — eviction never recycles anything. */
+    private fun registerTrimCallbacks(context: Context) {
+        if (trimCallbacksRegistered) return
+        synchronized(this) {
+            if (trimCallbacksRegistered) return
+            context.applicationContext.registerComponentCallbacks(object : ComponentCallbacks2 {
+                override fun onTrimMemory(level: Int) {
+                    when {
+                        level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND -> cache.evictAll()
+                        level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN -> cache.trimToSize(cacheBytes / 2)
+                    }
+                }
+
+                override fun onConfigurationChanged(newConfig: Configuration) = Unit
+
+                @Deprecated("Deprecated in Java")
+                override fun onLowMemory() = cache.evictAll()
+            })
+            trimCallbacksRegistered = true
+        }
+    }
+}
+
+/**
+ * The decoded frames for [photos] at [target] pixels, in order — `null` entries are frames still
+ * loading (or undecodable). Frames already in [ExercisePhotoStore]'s cache are returned on the very
+ * first composition, so a lazy-list item scrolling back into view doesn't flash its placeholder; the
+ * rest are decoded one after another, first frame first.
+ */
+@Composable
+private fun rememberExercisePhotoFrames(photos: List<Int>, target: IntSize, lenient: Boolean): List<ImageBitmap?> {
+    val context = LocalContext.current
+    var frames by remember(photos, target, lenient) {
+        mutableStateOf(photos.map { ExercisePhotoStore.peek(it, target, lenient) })
+    }
+    LaunchedEffect(photos, target, lenient) {
+        photos.forEachIndexed { index, resId ->
+            if (frames[index] == null) {
+                val bitmap = ExercisePhotoStore.load(context, resId, target, lenient)
+                if (bitmap != null) frames = frames.toMutableList().also { it[index] = bitmap }
+            }
+        }
+    }
+    return frames
+}
+
 /**
  * Real start/end-position photos when [exercisePhotosFor] has an entry for this exercise, otherwise
  * the original filename-placeholder box. Shared between the 1d detail screen and the in-workout
@@ -226,6 +405,17 @@ fun exercisePhotosFor(nameVi: String): List<Int> = EXERCISE_PHOTOS[nameVi].orEmp
  * approximate an animated technique GIF — the actual source (free-exercise-db) only ships static
  * stills, no motion asset, so this is assembled client-side from what's already bundled rather than
  * needing any new download or a different, more restrictively-licensed source.
+ *
+ * Performance notes:
+ *  - Photos are decoded off the main thread, downsampled to this box's measured pixel size, and cached
+ *    (see [ExercisePhotoStore]); [HrColors.SurfaceAccent] shows until the first frame is ready, then
+ *    it fades in.
+ *  - The box's size comes from [onSizeChanged], deliberately not `BoxWithConstraints`: this composable
+ *    is placed under `IntrinsicSize` parents (the workout preview's superset card), and
+ *    `BoxWithConstraints` is a subcomposition layout, which throws on intrinsic measurement.
+ *  - The frame loop only runs while the hosting screen is RESUMED (a screen left on the back stack, or
+ *    the app in the background, stops ticking), only once every frame is decoded, and not at all when
+ *    the user has turned animations off — then the start-position frame is simply shown still.
  */
 @Composable
 fun ExerciseMediaBox(exercise: ExerciseEntity, modifier: Modifier = Modifier, height: Dp = 200.dp) {
@@ -243,32 +433,106 @@ fun ExerciseMediaBox(exercise: ExerciseEntity, modifier: Modifier = Modifier, he
             Text(text = "gif: ${exercise.gifAsset}", fontFamily = HrBody, fontSize = 13.sp, color = HrColors.TextFaint)
         }
     } else {
+        var boxSize by remember { mutableStateOf(IntSize.Zero) }
+        val frames = rememberExercisePhotoFrames(photos = photos, target = boxSize, lenient = false)
+        val reducedMotion = rememberReducedMotion()
+        val animate = !reducedMotion && frames.size >= 2 && frames.all { it != null }
+
         var frameIndex by remember(exercise.nameVi) { mutableIntStateOf(0) }
-        LaunchedEffect(exercise.nameVi, photos.size) {
-            if (photos.size < 2) return@LaunchedEffect
-            while (true) {
-                delay(EXERCISE_MEDIA_CYCLE_MILLIS)
-                frameIndex = (frameIndex + 1) % photos.size
+        val lifecycleOwner = LocalLifecycleOwner.current
+        LaunchedEffect(exercise.nameVi, animate, lifecycleOwner) {
+            if (!animate) {
+                frameIndex = 0
+                return@LaunchedEffect
+            }
+            lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                while (true) {
+                    delay(EXERCISE_MEDIA_CYCLE_MILLIS)
+                    frameIndex = (frameIndex + 1) % photos.size
+                }
             }
         }
+
         Box(
             modifier = modifier
                 .fillMaxWidth()
                 .height(height)
                 .clip(HrShapes.CardRegular)
-                .border(1.dp, HrColors.Border, HrShapes.CardRegular),
+                .background(HrColors.SurfaceAccent)
+                .border(1.dp, HrColors.Border, HrShapes.CardRegular)
+                .onSizeChanged { boxSize = it },
         ) {
-            Crossfade(targetState = frameIndex, animationSpec = tween(EXERCISE_MEDIA_TRANSITION_MILLIS), label = "exerciseMediaFrame") { index ->
+            // Composed only once the box has been measured, so the Crossfade's *initial* state is
+            // whatever the cache already holds for this size: a cached frame is simply there from the
+            // start, and only a fresh decode (null -> frame) gets the fade-in. After that, frame ->
+            // frame is the technique loop.
+            if (boxSize != IntSize.Zero) {
+                val shownFrame = frames.getOrNull(frameIndex) ?: frames.firstOrNull()
+                Crossfade(targetState = shownFrame, animationSpec = tween(EXERCISE_MEDIA_TRANSITION_MILLIS), label = "exerciseMediaFrame") { frame ->
+                    if (frame != null) {
+                        Image(
+                            bitmap = frame,
+                            contentDescription = exercise.nameVi,
+                            contentScale = ContentScale.Crop,
+                            // The source photos (~850x567, a wide landscape framing) are almost always
+                            // wider-cropped than the box they're shown in, so Crop trims height. Default
+                            // Center alignment splits that trim evenly top+bottom, which cuts into the
+                            // subject's head/the top of the equipment — anchoring to the top instead
+                            // keeps that intact and trims only from the bottom (floor space), which
+                            // loses less.
+                            alignment = Alignment.TopCenter,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * A small static photo of [exercise] for list rows — the start-position frame only, decoded at roughly
+ * thumbnail resolution (a fraction of the memory of [ExerciseMediaBox]'s frames) and never animated,
+ * so a long lazy list of these costs nothing while idle. Exercises without a bundled photo get a
+ * tinted box carrying the name's first letter instead, so every row keeps the same leading width.
+ * Decorative: the row it sits in already names the exercise, so it has no content description.
+ */
+@Composable
+fun ExerciseThumbnail(exercise: ExerciseEntity, modifier: Modifier = Modifier, size: Dp = 56.dp) {
+    val photos = remember(exercise.nameVi) { exercisePhotosFor(exercise.nameVi).take(1) }
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(HrShapes.CardSmall)
+            .background(HrColors.SurfaceAccent)
+            .border(1.dp, HrColors.Border, HrShapes.CardSmall),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (photos.isEmpty()) {
+            Text(
+                text = exercise.nameVi.trim().take(1).uppercase(),
+                fontFamily = HrDisplay,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 18.sp,
+                color = HrColors.TextFaint,
+            )
+        } else {
+            val sizePx = with(LocalDensity.current) { size.roundToPx() }
+            val frame = rememberExercisePhotoFrames(photos = photos, target = IntSize(sizePx, sizePx), lenient = true).firstOrNull()
+            // First target value is also the initial value, so a cached thumbnail starts fully opaque
+            // (no fade while flinging through a list) and only a fresh decode fades in.
+            val alpha by animateFloatAsState(
+                targetValue = if (frame != null) 1f else 0f,
+                animationSpec = tween(EXERCISE_THUMBNAIL_FADE_MILLIS),
+                label = "exerciseThumbnailAlpha",
+            )
+            if (frame != null) {
                 Image(
-                    painter = painterResource(photos[index]),
-                    contentDescription = exercise.nameVi,
+                    bitmap = frame,
+                    contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    // The source photos (~850x567, a wide landscape framing) are almost always
-                    // wider-cropped than the box they're shown in, so Crop trims height. Default
-                    // Center alignment splits that trim evenly top+bottom, which cuts into the
-                    // subject's head/the top of the equipment — anchoring to the top instead keeps
-                    // that intact and trims only from the bottom (floor space), which loses less.
                     alignment = Alignment.TopCenter,
+                    alpha = alpha,
                     modifier = Modifier.fillMaxSize(),
                 )
             }

@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -74,6 +75,20 @@ fun WorkoutCalendarScreen(viewModel: WorkoutCalendarViewModel, onBack: () -> Uni
         MonthNavigator(month = uiState.month, onPrevious = viewModel::previousMonth, onNext = viewModel::nextMonth)
         WeekdayHeader()
         MonthGrid(days = uiState.days, onSelect = viewModel::selectDay)
+        // A month with no completed session is just a grid of plain dates — say so, instead of
+        // leaving the user to wonder whether the highlights failed to load. `days` is empty only
+        // for the pre-load placeholder state, which shows nothing.
+        if (uiState.days.isNotEmpty() && uiState.days.none { it.isCurrentMonth && it.hasCompletedSession }) {
+            Text(
+                text = stringResource(R.string.calendar_month_empty),
+                fontFamily = HrBody,
+                fontSize = 13.sp,
+                lineHeight = 19.sp,
+                color = HrColors.TextLow,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 
     if (selectedDate != null) {
@@ -188,7 +203,9 @@ private fun RowScope.DayCell(cell: CalendarDayCell, onSelect: (LocalDate) -> Uni
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DaySessionsSheet(date: LocalDate, sessions: List<WorkoutSessionEntity>, onDismiss: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = HrColors.Surface) {
+    // Fully expanded from the start: at half height the bottom actions sit under the navigation bar.
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = HrColors.Surface) {
         Column(
             modifier = Modifier.padding(horizontal = HrDimens.ScreenPaddingHorizontal, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

@@ -20,14 +20,26 @@ interface WorkoutSessionDao {
 
     /** "Hit & Run" (Gate 63+) regenerate-lock check: a
      * [com.fitviet.app.data.local.entity.MonthlyPlanDayEntity] is regenerable iff this returns 0
-     * for its id — completed AND abandoned sessions both lock the day (a linked row exists either
-     * way), since an abandoned session's logged sets would be silently reinterpreted otherwise. */
-    @Query("SELECT COUNT(*) FROM workout_sessions WHERE monthlyPlanDayId = :monthlyPlanDayId")
+     * for its id — completed sessions lock the day, and so do abandoned ones that logged at least
+     * one set, since those sets would be silently reinterpreted otherwise. A session left before any
+     * set was logged holds nothing to protect and does not lock: onboarding starts a session right
+     * away, so counting it froze day one for every new user who backed out. */
+    @Query(
+        """
+        SELECT COUNT(*) FROM workout_sessions s WHERE s.monthlyPlanDayId = :monthlyPlanDayId
+        AND (s.completedAt IS NOT NULL OR EXISTS (SELECT 1 FROM set_logs l WHERE l.sessionId = s.id))
+        """,
+    )
     suspend fun countForMonthlyPlanDay(monthlyPlanDayId: Long): Int
 
     /** Reactive counterpart of [countForMonthlyPlanDay] — backs the day-detail screen's lock
      * banner, which needs to react live if a session starts against this day from another screen. */
-    @Query("SELECT COUNT(*) FROM workout_sessions WHERE monthlyPlanDayId = :monthlyPlanDayId")
+    @Query(
+        """
+        SELECT COUNT(*) FROM workout_sessions s WHERE s.monthlyPlanDayId = :monthlyPlanDayId
+        AND (s.completedAt IS NOT NULL OR EXISTS (SELECT 1 FROM set_logs l WHERE l.sessionId = s.id))
+        """,
+    )
     fun observeCountForMonthlyPlanDay(monthlyPlanDayId: Long): Flow<Int>
 
     /** Phase 2 checkpoint fix — deliberately narrower than [observeCountForMonthlyPlanDay]:
@@ -49,6 +61,7 @@ interface WorkoutSessionDao {
         INNER JOIN monthly_plan_days d ON d.id = s.monthlyPlanDayId
         INNER JOIN monthly_plan_weeks w ON w.id = d.monthlyPlanWeekId
         WHERE w.monthlyPlanId = :monthlyPlanId
+        AND (s.completedAt IS NOT NULL OR EXISTS (SELECT 1 FROM set_logs l WHERE l.sessionId = s.id))
         """,
     )
     fun observeLockedMonthlyPlanDayIds(monthlyPlanId: Long): Flow<List<Long>>

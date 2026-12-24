@@ -42,18 +42,15 @@ class ProfileRepository(
 
     suspend fun cycleLanguage() = updateSettings { it.copy(languageIsEnglish = !it.languageIsEnglish) }
 
-    suspend fun toggleOffline() = updateSettings { it.copy(offlineMode = !it.offlineMode) }
-
     suspend fun cycleUnits() = updateSettings { it.copy(useImperialUnits = !it.useImperialUnits) }
 
     suspend fun toggleDonated() = updateSettings { it.copy(hasDonated = !it.hasDonated) }
 
-    /** Feature #12 — Dashboard widget visibility toggles. */
-    suspend fun toggleShowRecommendationCard() = updateSettings { it.copy(showRecommendationCard = !it.showRecommendationCard) }
-
-    suspend fun toggleShowMuscleBalanceCard() = updateSettings { it.copy(showMuscleBalanceCard = !it.showMuscleBalanceCard) }
-
-    suspend fun toggleShowNutritionCard() = updateSettings { it.copy(showNutritionCard = !it.showNutritionCard) }
+    /** Schema v24 — the rest countdown between sets, chosen in Settings. Clamped here, at the
+     * single write site, so no caller can persist a value the workout timer can't sensibly run. */
+    suspend fun setRestSeconds(seconds: Int) = updateSettings {
+        it.copy(restSeconds = seconds.coerceIn(SettingsEntity.MIN_REST_SECONDS, SettingsEntity.MAX_REST_SECONDS))
+    }
 
     /** One-shot read for [com.fitviet.app.ui.profile.ProfileEditViewModel]'s initial draft — that
      * screen holds local edits the user can discard by navigating back, so it deliberately does

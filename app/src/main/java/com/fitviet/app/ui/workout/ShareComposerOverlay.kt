@@ -35,6 +35,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.CommunityPostType
+import com.fitviet.app.ui.common.HrAutoShrinkText
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
@@ -200,7 +201,15 @@ private fun ResultStatTile(value: String, label: String, modifier: Modifier = Mo
             .padding(vertical = 10.dp, horizontal = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(text = value, fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, color = if (accent) HrColors.Accent else HrColors.TextHi)
+        // One line always: a five-digit volume used to break mid-number onto a second line.
+        HrAutoShrinkText(
+            text = value,
+            maxFontSize = 17.sp,
+            minFontSize = 11.sp,
+            fontFamily = HrDisplay,
+            fontWeight = FontWeight.ExtraBold,
+            color = if (accent) HrColors.Accent else HrColors.TextHi,
+        )
         Text(text = label, fontFamily = HrBody, fontSize = 9.sp, color = HrColors.TextLow, modifier = Modifier.padding(top = 1.dp))
     }
 }

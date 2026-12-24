@@ -19,7 +19,7 @@ import com.fitviet.app.domain.NutritionGoals
 import com.fitviet.app.domain.NutritionTargetsCalculator
 import com.fitviet.app.domain.RecipeWithNutrition
 import com.fitviet.app.util.normalizeVietnamese
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,7 +27,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -145,14 +145,31 @@ class NutritionLibraryViewModel(
         }
     }
 
+    /** A catalog recipe plus its search key, normalized once per catalog load rather than once per
+     * recipe per keystroke ([normalizeVietnamese] is an NFD pass + a regex replace — not free). */
+    private data class SearchableRecipe(val recipe: RecipeWithNutrition, val normalizedName: String)
+
+    // The WHOLE catalog, subscribed once. This used to be `searchQuery.flatMapLatest { query ->
+    // recipeRepository.observeRecipes(RecipeFilter(searchQuery = ...)) }`, which re-subscribed on
+    // every keystroke — and each subscription re-resolves every matching recipe's nutrition from
+    // scratch (ingredients + foods + variants: three queries per recipe, see
+    // `resolveRecipeWithNutrition`), i.e. well over a hundred queries per typed character, each
+    // one resuming on the main thread. Recipes are read-only seed data, so resolving them once and
+    // filtering the in-memory list is the same result for a tiny fraction of the work.
+    private val catalogFlow: Flow<List<SearchableRecipe>> = recipeRepository.observeRecipes(RecipeFilter())
+        .map { recipes -> recipes.map { SearchableRecipe(it, normalizeVietnamese(it.nameVi)) } }
+
     // Query travels alongside its own results (rather than a separate combine input) so a
     // fast-typing user always sees a query/result pair that agrees, matching the retired
-    // `DiscoverViewModel`'s own precedent for the same reason.
-    @OptIn(ExperimentalCoroutinesApi::class)
-    private val recipesFlow: Flow<Pair<String, List<RecipeWithNutrition>>> = searchQuery.flatMapLatest { query ->
+    // `DiscoverViewModel`'s own precedent for the same reason. The name match is the same
+    // predicate `RoomRecipeRepository.observeRecipes` applies for `RecipeFilter.searchQuery`
+    // (normalized name contains normalized query), just evaluated here. `flowOn`: the catalog
+    // resolve above and this filter both stay off the main thread.
+    private val recipesFlow: Flow<Pair<String, List<RecipeWithNutrition>>> = combine(searchQuery, catalogFlow) { query, catalog ->
         val normalized = query.takeIf { it.isNotBlank() }?.let(::normalizeVietnamese)
-        recipeRepository.observeRecipes(RecipeFilter(searchQuery = normalized)).map { query to it }
-    }
+        val matches = if (normalized == null) catalog else catalog.filter { it.normalizedName.contains(normalized) }
+        query to matches.map { it.recipe }
+    }.flowOn(Dispatchers.Default)
 
     // Unfiltered — [selectedTab]/[searchQuery]'s effect on foods (dimming/matching) is applied in
     // the final transform below, same "filter client-side, never re-subscribe" idiom the retired
@@ -210,7 +227,7 @@ class NutritionLibraryViewModel(
             // catalog, which both contradicted the "GỢI Ý CHO MỤC TIÊU" (suggested for your goal)
             // header and buried the one-tap template promo card and the folded-in foods section
             // dozens of scroll positions down. Ranked + capped when browsing; once the user
-            // searches, the server-side [RecipeFilter.searchQuery] result is shown in full instead
+            // searches, [recipesFlow]'s name-filtered result is shown in full instead
             // (a search should never hide a real match just to keep the list short).
             val suggestedRecipes = if (isSearching) stage.recipes else rankForGoal(stage.recipes, stage.goal).take(SUGGESTED_RECIPE_COUNT)
             // Foods (Judgment Call A) and the template promo card both read as noise ahead of a

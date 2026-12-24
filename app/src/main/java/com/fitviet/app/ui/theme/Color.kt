@@ -81,7 +81,15 @@ object HrColors {
     val TextHi = Color(0xFFF1F4E8)
     val TextMid = Color(0xFFC6CCB8)
     val TextLow = Color(0xFF8F977F)
-    val TextFaint = Color(0xFF5F6650)
+    // Raised from the mock's #5F6650 (≈3.2:1 on [Bg], below WCAG AA for the 10-12sp captions this
+    // token is mostly used for) to ≈4.8:1. Still one clear step below [TextLow] (≈6.4:1), so the
+    // Hi > Mid > Low > Faint hierarchy holds.
+    val TextFaint = Color(0xFF7A8268)
+
+    // The pre-contrast-fix [TextFaint] value, kept for decorative NON-text marks only (placeholder
+    // bars, inert dividers/dots) that should stay visibly dimmer than any text and aren't subject
+    // to text-contrast minimums. Never use for anything a user has to read.
+    val GlyphFaint = Color(0xFF5F6650)
 
     // Nutrition macro bars (Gate 5a) — the ONE other deliberate exception to this palette's
     // single-accent-hue rule (see [Danger] above for the first): the design doc gives these two

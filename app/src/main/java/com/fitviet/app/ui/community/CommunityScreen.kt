@@ -4,9 +4,13 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,9 +18,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,6 +33,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -33,6 +45,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.CommunityPostEntity
 import com.fitviet.app.data.local.entity.CommunityPostType
+import com.fitviet.app.ui.common.HrIcons
 import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
@@ -76,39 +89,71 @@ private val COMMUNITY_TABS = listOf(
 fun CommunityScreen(viewModel: CommunityViewModel) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    Column(
+    // A LazyColumn keyed by post id (was a Column + verticalScroll that composed and measured
+    // every post up front on each visit): only on-screen cards are composed, and a like toggle —
+    // which re-emits the whole list from Room — recomposes just the one card whose entity changed
+    // instead of re-running all of them. The feed only grows (every shared workout adds a post).
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(HrColors.Bg)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = HrDimens.ScreenPaddingHorizontal, vertical = 16.dp),
+            .background(HrColors.Bg),
+        contentPadding = PaddingValues(horizontal = HrDimens.ScreenPaddingHorizontal, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text(text = stringResource(R.string.community_title), fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 30.sp, color = HrColors.TextHi)
-        TabRow(selectedTab = uiState.selectedTab, onSelect = viewModel::selectTab)
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            uiState.posts.forEach { post ->
-                if (post.postType == CommunityPostType.WORKOUT_SHARE) {
-                    WorkoutSharePostCard(post = post, onLikeClick = { viewModel.toggleLike(post) })
-                } else {
-                    PostCard(post = post, onLikeClick = { viewModel.toggleLike(post) })
-                }
+        item(key = "title", contentType = "header") {
+            Text(text = stringResource(R.string.community_title), fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 30.sp, color = HrColors.TextHi)
+        }
+        item(key = "tabs", contentType = "header") {
+            TabRow(selectedTab = uiState.selectedTab, onSelect = viewModel::selectTab)
+        }
+        // Only on the filtered tabs: on "Mới nhất" an empty list just means the first Room emission
+        // hasn't arrived yet (the feed is seeded, and the ViewModel has no separate loading flag),
+        // and flashing "no posts" for a frame on every cold open would be worse than nothing.
+        if (uiState.posts.isEmpty() && uiState.selectedTab != 0) {
+            item(key = "empty", contentType = "note") {
+                Text(
+                    text = stringResource(R.string.community_empty),
+                    fontFamily = HrBody,
+                    fontSize = 14.sp,
+                    color = HrColors.TextLow,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 28.dp),
+                )
             }
         }
-        Text(
-            text = stringResource(R.string.community_footer_note),
-            fontFamily = HrBody,
-            fontSize = 11.sp,
-            color = HrColors.TextFaint,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        items(
+            items = uiState.posts,
+            key = { it.id },
+            contentType = { it.postType == CommunityPostType.WORKOUT_SHARE },
+        ) { post ->
+            if (post.postType == CommunityPostType.WORKOUT_SHARE) {
+                WorkoutSharePostCard(post = post, onLikeClick = { viewModel.toggleLike(post) })
+            } else {
+                PostCard(post = post, onLikeClick = { viewModel.toggleLike(post) })
+            }
+        }
+        item(key = "footer", contentType = "note") {
+            Text(
+                text = stringResource(R.string.community_footer_note),
+                fontFamily = HrBody,
+                fontSize = 11.sp,
+                lineHeight = 15.sp,
+                color = HrColors.TextFaint,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }
 
 @Composable
 private fun TabRow(selectedTab: Int, onSelect: (Int) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // horizontalScroll: three pills + gaps are ~277dp, i.e. right at the edge of a 320dp screen's
+    // content width and past it at a 1.3× font scale — scrolling beats clipping the third tab.
+    Row(
+        modifier = Modifier.horizontalScroll(rememberScrollState()).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         COMMUNITY_TABS.forEach { tab ->
             val selected = tab.tab == selectedTab
             Box(
@@ -117,7 +162,7 @@ private fun TabRow(selectedTab: Int, onSelect: (Int) -> Unit) {
                     .clip(PillShape)
                     .background(if (selected) HrColors.Accent else Color.Transparent)
                     .border(1.dp, if (selected) HrColors.Accent else HrColors.Border, PillShape)
-                    .clickable { onSelect(tab.tab) }
+                    .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(tab.tab) })
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -127,6 +172,8 @@ private fun TabRow(selectedTab: Int, onSelect: (Int) -> Unit) {
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp,
                     color = if (selected) HrColors.OnAccent else HrColors.TextMid,
+                    maxLines = 1,
+                    softWrap = false,
                 )
             }
         }
@@ -262,33 +309,69 @@ private fun PostAuthorHeader(post: CommunityPostEntity) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PostLikeCommentRow(post: CommunityPostEntity, onLikeClick: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(22.dp)) {
+    // FlowRow, not Row: like + comment count + "1 trả lời hay nhất" overflow a 320dp card (or any
+    // card at a large font scale) on one line; the marker wraps under the counters instead.
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
         val likeCount = post.baseLikeCount + if (post.likedByUser) 1 else 0
+        val likeCountText = formatVi(likeCount)
+        // Spoken as "12 lượt thích, nút" with the action named ("…để Thích"/"…để Bỏ thích") — the
+        // bare "♡ 12" glyph + number said nothing about what the control is or does.
+        val likesDescription = stringResource(R.string.community_likes_cd, likeCountText)
+        val likeActionLabel = stringResource(if (post.likedByUser) R.string.community_unlike_action else R.string.community_like_action)
         Box(
-            modifier = Modifier.sizeIn(minWidth = 44.dp, minHeight = 44.dp).clickable(onClick = onLikeClick),
+            modifier = Modifier
+                .sizeIn(minWidth = 48.dp, minHeight = 44.dp)
+                .clip(HrShapes.ButtonSmall)
+                .clickable(role = Role.Button, onClickLabel = likeActionLabel, onClick = onLikeClick)
+                .clearAndSetSemantics {
+                    contentDescription = likesDescription
+                    selected = post.likedByUser
+                },
             contentAlignment = Alignment.CenterStart,
         ) {
             Text(
-                text = "${if (post.likedByUser) "♥" else "♡"} ${formatVi(likeCount)}",
+                text = "${if (post.likedByUser) "♥" else "♡"} $likeCountText",
                 fontFamily = HrBody,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 13.sp,
                 color = if (post.likedByUser) HrColors.Accent else HrColors.TextLow,
+                maxLines = 1,
+                softWrap = false,
             )
         }
-        Text(
-            text = stringResource(
-                if (post.postType == CommunityPostType.QA) R.string.community_replies else R.string.community_comments,
-                post.commentCount,
-            ),
-            fontFamily = HrBody,
-            fontSize = 13.sp,
-            color = HrColors.TextLow,
-        )
+        // Monochrome line icon + plain count. Was a "💬" emoji baked into the string resource,
+        // which Android renders as a full-colour glyph — the one colour-emoji in an otherwise
+        // strictly lime-on-black UI.
+        Row(
+            modifier = Modifier.heightIn(min = 44.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Icon(imageVector = HrIcons.Comment, contentDescription = null, tint = HrColors.TextLow, modifier = Modifier.size(16.dp))
+            Text(
+                text = stringResource(
+                    if (post.postType == CommunityPostType.QA) R.string.community_replies else R.string.community_comments,
+                    post.commentCount,
+                ),
+                fontFamily = HrBody,
+                fontSize = 13.sp,
+                color = HrColors.TextLow,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
         if (post.hasBestAnswerMarker) {
-            Text(text = stringResource(R.string.community_best_answer), fontFamily = HrBody, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = HrColors.Accent)
+            Text(
+                text = stringResource(R.string.community_best_answer),
+                fontFamily = HrBody,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 13.sp,
+                color = HrColors.Accent,
+                modifier = Modifier.align(Alignment.CenterVertically),
+            )
         }
     }
 }

@@ -11,12 +11,14 @@ import com.fitviet.app.data.local.dao.SetLogDao
 import com.fitviet.app.data.local.dao.SettingsDao
 import com.fitviet.app.data.local.dao.SplitTemplateDao
 import com.fitviet.app.data.local.dao.WorkoutSessionDao
+import com.fitviet.app.data.local.entity.ExerciseEntity
 import com.fitviet.app.data.local.entity.MonthlyPlanDayEntity
 import com.fitviet.app.data.local.entity.MonthlyPlanEntity
 import com.fitviet.app.data.local.entity.MonthlyPlanExerciseEntity
 import com.fitviet.app.data.local.entity.MonthlyPlanWeekEntity
 import com.fitviet.app.data.local.entity.SettingsEntity
 import com.fitviet.app.data.local.entity.SplitTemplateEntity
+import com.fitviet.app.domain.AddExerciseToTodayPlanner
 import com.fitviet.app.domain.CompletedSet
 import com.fitviet.app.domain.CustomSplitCodec
 import com.fitviet.app.domain.CustomSplitDay
@@ -31,6 +33,7 @@ import com.fitviet.app.domain.MonthlyPlanStatus
 import com.fitviet.app.domain.MonthlyPlanTodayResolver
 import com.fitviet.app.domain.MuscleGroup
 import com.fitviet.app.domain.PlanPhase
+import com.fitviet.app.domain.SessionTypeSlot
 import com.fitviet.app.domain.SplitTemplate
 import com.fitviet.app.domain.TodayMonthlyPlanCard
 import com.fitviet.app.domain.TodayPlanDayState
@@ -84,6 +87,25 @@ sealed interface RegenerateResult {
      * [regenerateMonth]'s doc) — it's a partial-success signal, not a full abort. */
     data object Locked : RegenerateResult
     data object NotFound : RegenerateResult
+}
+
+/** Outcome of [MonthlyPlanRepository.addExerciseToToday] — Exercise Detail's "Thêm vào buổi hôm
+ * nay" action. */
+sealed interface AddExerciseToTodayResult {
+    /** A new row was appended to today's session ([dayId]). */
+    data class Added(val dayId: Long) : AddExerciseToTodayResult
+
+    /** The exercise is already one of today's rows — nothing was written. */
+    data object AlreadyInSession : AddExerciseToTodayResult
+
+    /** There is nothing to add to today: no active plan, the plan has ended, today is a rest day,
+     * or today's training day resolved to zero exercises. (Also returned if the exercise id itself
+     * no longer exists — there is equally nothing that can be added.) */
+    data object NoTrainableDay : AddExerciseToTodayResult
+
+    /** Today's session already has a linked workout session (started, abandoned or finished) —
+     * same lock rule as [RegenerateResult.Locked]; its exercise list is frozen. */
+    data object DayLocked : AddExerciseToTodayResult
 }
 
 interface MonthlyPlanRepository {
@@ -158,6 +180,18 @@ interface MonthlyPlanRepository {
      * non-null, additionally excludes that one equipment string for this pick only (the
      * "swap for equipment mismatch" action), without touching the plan's own [equipmentProfile]. */
     suspend fun swapExercise(monthlyPlanExerciseId: Long, avoidEquipment: String? = null): RegenerateResult
+
+    /** Appends [exerciseId] to the end of TODAY's training session in the active plan ("today" is
+     * resolved exactly as [observeTodaySession] resolves it). Only a training day with at least one
+     * exercise and no linked workout session qualifies; an exercise already in the session is not
+     * duplicated. The new row's sets/reps/weight come from the generator's own progression for
+     * that exercise in this plan week (see [com.fitviet.app.domain.MonthlyPlanGenerator
+     * .generateDayExercises]) — never invented numbers — and it is never part of a superset.
+     *
+     * Has a default body (reporting "nothing to add to") so existing test fakes of this interface
+     * keep compiling; [RoomMonthlyPlanRepository] is the real implementation. */
+    suspend fun addExerciseToToday(exerciseId: Long, today: LocalDate): AddExerciseToTodayResult =
+        AddExerciseToTodayResult.NoTrainableDay
 
     /** [com.fitviet.app.domain.MissedWorkoutDetector] over the active plan's past days — read-only,
      * does not itself flip anything to MISSED (see [markMissed]). */
@@ -402,6 +436,113 @@ class RoomMonthlyPlanRepository(
         monthlyPlanExerciseDao.deleteAll(listOf(target))
         monthlyPlanExerciseDao.insertAll(listOf(replacement.toEntity(day.id).copy(orderIndex = target.orderIndex, tier = target.tier)))
         RegenerateResult.Success
+    }
+
+    override suspend fun addExerciseToToday(exerciseId: Long, today: LocalDate): AddExerciseToTodayResult = database.withTransaction {
+        // Same resolution as observeTodaySession(): active plan id -> that plan's days ->
+        // MonthlyPlanTodayResolver.classify. Read once (inside the transaction) rather than
+        // observed, so the decision and the insert below see one consistent snapshot.
+        val activePlanId = settingsDao.get()?.activeMonthlyPlanId
+        val days = if (activePlanId == null) emptyList() else monthlyPlanDayDao.observeForPlan(activePlanId).first()
+        val todayState = MonthlyPlanTodayResolver.classify(activePlanId, days, today)
+        val todayDayId = (todayState as? TodayPlanDayState.HasSession)?.dayId
+        val dayExercises = if (todayDayId == null) emptyList() else monthlyPlanExerciseDao.getForDay(todayDayId)
+        val hasLinkedSession = todayDayId != null && workoutSessionDao.countForMonthlyPlanDay(todayDayId) > 0
+
+        when (val decision = AddExerciseToTodayPlanner.decide(todayState, dayExercises, hasLinkedSession, exerciseId)) {
+            AddExerciseToTodayPlanner.Decision.NoTrainableDay -> AddExerciseToTodayResult.NoTrainableDay
+            AddExerciseToTodayPlanner.Decision.DayLocked -> AddExerciseToTodayResult.DayLocked
+            AddExerciseToTodayPlanner.Decision.AlreadyInSession -> AddExerciseToTodayResult.AlreadyInSession
+            is AddExerciseToTodayPlanner.Decision.Append -> {
+                val exercise = exerciseDao.getById(exerciseId)
+                    ?: return@withTransaction AddExerciseToTodayResult.NoTrainableDay
+                val day = monthlyPlanDayDao.getById(decision.dayId)
+                    ?: return@withTransaction AddExerciseToTodayResult.NoTrainableDay
+                monthlyPlanExerciseDao.insertAll(listOf(buildUserAddedRow(day, exercise, decision.orderIndex)))
+                AddExerciseToTodayResult.Added(day.id)
+            }
+        }
+    }
+
+    /** The row [addExerciseToToday] appends. Targets come from [generatorPrescriptionFor] (the
+     * generator's own progression for this exercise in this plan week); only when that can't be
+     * computed does it fall back to the exercise's own authored suggestion
+     * ([AddExerciseToTodayPlanner.fallbackPrescription]). Order index, tier and reason code are
+     * always this action's own — the generator's single-exercise pick has no position in today's
+     * list and didn't choose this exercise. Never a superset member. */
+    private suspend fun buildUserAddedRow(day: MonthlyPlanDayEntity, exercise: ExerciseEntity, orderIndex: Int): MonthlyPlanExerciseEntity {
+        val tier = AddExerciseToTodayPlanner.tierFor(exercise.movementType)
+        val personalBestKg = setLogDao.getPersonalBest(exercise.id)?.weightKg
+        val generated = generatorPrescriptionFor(day, exercise, tier, personalBestKg)
+        val base = if (generated != null) {
+            generated.toEntity(day.id)
+        } else {
+            val fallback = AddExerciseToTodayPlanner.fallbackPrescription(exercise)
+            MonthlyPlanExerciseEntity(
+                monthlyPlanDayId = day.id,
+                exerciseId = exercise.id,
+                orderIndex = orderIndex,
+                tier = tier.name,
+                selectionReasonCode = AddExerciseToTodayPlanner.reasonCode(exercise.muscleGroupCode),
+                targetSets = fallback.targetSets,
+                targetRepsMin = fallback.targetRepsMin,
+                targetRepsMax = fallback.targetRepsMax,
+                targetWeightKg = personalBestKg,
+            )
+        }
+        return base.copy(
+            orderIndex = orderIndex,
+            tier = tier.name,
+            selectionReasonCode = AddExerciseToTodayPlanner.reasonCode(exercise.muscleGroupCode),
+            supersetGroup = null,
+        )
+    }
+
+    /** Runs [MonthlyPlanGenerator.generateDayExercises] against a ONE-exercise catalog, so its
+     * pick is forced to [exercise] and all that is really used is its progression step: the plan's
+     * goal (or today's slot's PHUL rep-style override), this week's phase/index, and the known PR
+     * as the seed weight — the very numbers the generator would have written had it picked this
+     * exercise itself. The plan's equipment profile and exclusion lists are deliberately NOT
+     * applied: those constrain what the generator may choose on its own, not what the user adds by
+     * hand. Returns null (caller falls back) if the exercise's muscle-group code or any of the
+     * plan's stored enum names doesn't parse — never throws for bad stored data. */
+    private suspend fun generatorPrescriptionFor(
+        day: MonthlyPlanDayEntity,
+        exercise: ExerciseEntity,
+        tier: com.fitviet.app.domain.ExerciseTier,
+        personalBestKg: Double?,
+    ): MonthlyPlanExerciseDraft? {
+        val group = MuscleGroup.entries.firstOrNull { it.name == exercise.muscleGroupCode } ?: return null
+        val week = monthlyPlanWeekDao.getById(day.monthlyPlanWeekId) ?: return null
+        val plan = monthlyPlanDao.getById(week.monthlyPlanId) ?: return null
+        val customDays = loadCustomSplitDays(plan)
+        return try {
+            val repStyleOverride = slotForDay(plan, customDays, day)?.repStyleOverride
+            val input = MonthlyPlanGenerationInput(
+                goal = TrainingGoal.valueOf(plan.goal),
+                level = ExerciseDifficulty.valueOf(plan.level),
+                splitTemplate = SplitTemplate.valueOf(plan.splitTemplate),
+                daysPerWeek = plan.daysPerWeek,
+                totalWeeks = plan.totalWeeks,
+                customSplitDays = customDays,
+                equipmentProfile = null,
+                sessionDurationTargetMinutes = plan.sessionDurationTargetMinutes,
+                catalog = listOf(exercise),
+                personalBests = if (personalBestKg != null) mapOf(exercise.id to personalBestKg) else emptyMap(),
+                today = LocalDate.ofEpochDay(day.effectiveEpochDay),
+            )
+            MonthlyPlanGenerator.generateDayExercises(
+                input,
+                SessionTypeSlot(label = day.sessionType.orEmpty(), muscleGroups = setOf(group), repStyleOverride = repStyleOverride),
+                PlanPhase.valueOf(week.phase),
+                week.weekIndex,
+                onlyTier = tier,
+            ).singleOrNull()
+        } catch (e: IllegalArgumentException) {
+            // enum valueOf() on an unrecognised stored name, or one of the generator's own
+            // require() preconditions — bad/legacy stored data, not a reason to fail the add.
+            null
+        }
     }
 
     override suspend fun findMissedDays(planId: Long, today: LocalDate): List<MonthlyPlanDayEntity> {

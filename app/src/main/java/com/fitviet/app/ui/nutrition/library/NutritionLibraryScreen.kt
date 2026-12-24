@@ -138,7 +138,7 @@ fun NutritionLibraryScreen(
         ) {
             when (uiState.selectedTab) {
                 LibraryTab.RECIPES -> {
-                    item {
+                    item(key = "recipes-header", contentType = "header") {
                         // Review finding (Gate 5b-i) — the goal-suggestion framing only describes
                         // the browse-mode list (ranked + capped by rankForGoal); once searching,
                         // the list is the server-filtered query match instead, so the header says
@@ -158,9 +158,9 @@ fun NutritionLibraryScreen(
                         )
                     }
                     if (uiState.recipes.isEmpty()) {
-                        item { EmptyText(text = stringResource(R.string.nutrition_empty_discover)) }
+                        item(key = "recipes-empty", contentType = "empty") { EmptyText(text = stringResource(R.string.nutrition_empty_discover)) }
                     } else {
-                        items(uiState.recipes, key = { "recipe-${it.recipeId}" }) { recipe ->
+                        items(uiState.recipes, key = { "recipe-${it.recipeId}" }, contentType = { "recipe" }) { recipe ->
                             with(sharedTransitionScope) {
                                 RecipeRow(
                                     recipe = recipe,
@@ -172,7 +172,7 @@ fun NutritionLibraryScreen(
                         }
                     }
                     uiState.matchedTemplate?.let { template ->
-                        item(key = "matched-template-promo") {
+                        item(key = "matched-template-promo", contentType = "template-promo") {
                             MatchedTemplatePromoCard(
                                 template = template,
                                 pending = uiState.isApplyingTemplate,
@@ -183,7 +183,7 @@ fun NutritionLibraryScreen(
                         }
                     }
                     if (uiState.foods.isNotEmpty()) {
-                        item(key = "foods-header") {
+                        item(key = "foods-header", contentType = "header") {
                             Text(
                                 text = stringResource(R.string.nutrition_library_foods_header),
                                 fontFamily = HrBody,
@@ -194,14 +194,14 @@ fun NutritionLibraryScreen(
                                 modifier = Modifier.padding(top = 4.dp),
                             )
                         }
-                        items(uiState.foods, key = { "food-${it.id}" }) { food -> FoodRow(food = food) }
+                        items(uiState.foods, key = { "food-${it.id}" }, contentType = { "food" }) { food -> FoodRow(food = food) }
                     }
                 }
                 LibraryTab.TEMPLATES -> {
                     if (uiState.templates.isEmpty()) {
-                        item { EmptyText(text = stringResource(R.string.nutrition_empty_templates)) }
+                        item(key = "templates-empty", contentType = "empty") { EmptyText(text = stringResource(R.string.nutrition_empty_templates)) }
                     } else {
-                        items(uiState.templates, key = { "template-${it.id}" }) { template ->
+                        items(uiState.templates, key = { "template-${it.id}" }, contentType = { "template" }) { template ->
                             val isMatched = template.goalCode == uiState.matchedGoal.name
                             if (isMatched) {
                                 MatchedTemplatePromoCard(

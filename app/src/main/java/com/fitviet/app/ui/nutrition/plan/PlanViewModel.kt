@@ -8,6 +8,7 @@ import com.fitviet.app.data.local.entity.MealPlanMealEntity
 import com.fitviet.app.data.repository.MealPlanOperationResult
 import com.fitviet.app.data.repository.MealPlanRepository
 import com.fitviet.app.data.repository.RecipeRepository
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -92,6 +93,23 @@ class PlanViewModel(
     private val swapState = MutableStateFlow(SwapUiState())
     private var nextSwapOpenToken = 0L
 
+    /** Recipe display names by id, filled lazily by [recipeName]. [RecipeRepository.getRecipe] is the
+     * only lookup the repository offers, and it resolves the recipe's full nutrition (ingredients +
+     * foods + variants, four queries) just to hand back a name — and [buildDayItem] needs a name for
+     * every meal of all seven days, again on every re-emission of any day's meals (one swap or
+     * regenerate re-emits all seven flows). Recipes are read-only seed data, so a name fetched once
+     * stays valid for this ViewModel's lifetime; after the first snapshot, rebuilding the week costs
+     * no recipe queries at all. */
+    private val recipeNames = ConcurrentHashMap<Long, String>()
+
+    private suspend fun recipeName(recipeId: Long): String {
+        recipeNames[recipeId]?.let { return it }
+        val name = recipeRepository.getRecipe(recipeId)?.nameVi.orEmpty()
+        // A missing recipe ("") is not cached — it is cheap to ask again and should not stick.
+        if (name.isNotEmpty()) recipeNames[recipeId] = name
+        return name
+    }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     private val planSnapshotFlow: Flow<PlanSnapshot> = mealPlanRepository.observeActivePlan().flatMapLatest { plan ->
         if (plan == null) {
@@ -160,7 +178,7 @@ class PlanViewModel(
                     SwapAlternativeUiItem(
                         recipeId = draft.recipeId,
                         variantCode = draft.variantCode,
-                        recipeName = recipeRepository.getRecipe(draft.recipeId)?.nameVi.orEmpty(),
+                        recipeName = recipeName(draft.recipeId),
                         kcal = draft.totals.kcal,
                     )
                 }
@@ -231,7 +249,7 @@ class PlanViewModel(
             PlanMealUiItem(
                 mealId = meal.id,
                 slot = meal.slot,
-                recipeName = recipeRepository.getRecipe(meal.recipeId)?.nameVi.orEmpty(),
+                recipeName = recipeName(meal.recipeId),
                 kcal = meal.kcal,
                 proteinG = meal.proteinG,
                 carbG = meal.carbG,

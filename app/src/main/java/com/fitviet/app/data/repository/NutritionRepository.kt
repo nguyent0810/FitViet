@@ -2,7 +2,6 @@ package com.fitviet.app.data.repository
 
 import com.fitviet.app.data.local.dao.MealDao
 import com.fitviet.app.data.local.entity.MealEntity
-import com.fitviet.app.data.local.seed.SeedData
 import com.fitviet.app.domain.NutritionCalculator
 import com.fitviet.app.domain.NutritionTotals
 import com.fitviet.app.domain.RecipeWithNutrition
@@ -33,22 +32,11 @@ class NutritionRepository(private val mealDao: MealDao) {
         }
     }
 
-    suspend fun addMeal(preset: SeedData.MealPreset) {
-        mealDao.insert(
-            MealEntity(
-                epochDay = LocalDate.now().toEpochDay(),
-                slot = ADDED_MEAL_SLOT,
-                nameVi = preset.nameVi,
-                kcal = preset.kcal,
-                proteinG = preset.proteinG,
-                carbG = preset.carbG,
-                fatG = preset.fatG,
-            ),
-        )
-    }
-
-    // Gate 5b-i — a real recipe logged from the "Món & thực đơn" library, not a fixed preset.
-    // Defaults to the same [ADDED_MEAL_SLOT] the preset-adder above uses; takes an explicit [slot]
+    // Gate 5b-i — a real recipe logged from the "Món & thực đơn" library. This (and the overload
+    // below) is the ONLY way a meal gets logged: the old "+ Thêm món" preset rotation, which
+    // silently inserted the next item of a hardcoded list the user never chose from, is gone —
+    // that button now opens the library instead.
+    // Defaults to [ADDED_MEAL_SLOT]; takes an explicit [slot]
     // so the Recipe Detail screen's slot-aware CTAs ("Bữa phụ" / "+ Thêm vào bữa trưa") can reuse
     // this same method rather than duplicating it. Delegates to the [NutritionTotals] overload
     // below using [RecipeWithNutrition.standardTotals] — the library row's own unscaled totals,

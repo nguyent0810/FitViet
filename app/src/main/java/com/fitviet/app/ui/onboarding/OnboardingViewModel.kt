@@ -23,6 +23,10 @@ data class OnboardingUiState(
     val equipmentProfile: String? = null,
     // Mock pre-selects "4" on the SỐ BUỔI/TUẦN row (see the onboarding mock section).
     val daysPerWeek: Int = 4,
+    /** Optional "Tên của bạn" answer — raw field text (may carry leading/trailing spaces while the
+     * user is still typing; trimmed on [OnboardingViewModel.submit]). Blank = skipped. Capped at
+     * [OnboardingViewModel.MAX_DISPLAY_NAME_LENGTH]. */
+    val displayName: String = "",
     val isSubmitting: Boolean = false,
 )
 
@@ -46,6 +50,12 @@ class OnboardingViewModel(
     fun selectEquipmentProfile(equipmentProfile: String?) = _uiState.update { it.copy(equipmentProfile = equipmentProfile) }
     fun selectDaysPerWeek(days: Int) = _uiState.update { it.copy(daysPerWeek = days) }
 
+    /** Single-line, length-capped: a pasted multi-line/overlong string is flattened and cut rather
+     * than rejected, so the field never appears to "ignore" input. */
+    fun updateDisplayName(name: String) = _uiState.update {
+        it.copy(displayName = name.replace('\n', ' ').take(MAX_DISPLAY_NAME_LENGTH))
+    }
+
     /**
      * "Tạo plan & vào tập →" — writes the 3 answers, then generates the first monthly plan
      * directly (the mock's single-tap CTA; the caller navigates straight into the live workout
@@ -61,7 +71,12 @@ class OnboardingViewModel(
         if (state.isSubmitting) return false
         _uiState.update { it.copy(isSubmitting = true) }
         return try {
-            onboardingRepository.completeOnboarding(state.goal, state.equipmentProfile, state.daysPerWeek)
+            onboardingRepository.completeOnboarding(
+                goal = state.goal,
+                equipmentProfile = state.equipmentProfile,
+                daysPerWeek = state.daysPerWeek,
+                displayName = state.displayName.trim(),
+            )
             monthlyPlanRepository.generate(
                 MonthlyPlanUserChoices(
                     goal = state.goal.toInitialTrainingGoal(),
@@ -76,6 +91,10 @@ class OnboardingViewModel(
         } finally {
             _uiState.update { it.copy(isSubmitting = false) }
         }
+    }
+
+    companion object {
+        const val MAX_DISPLAY_NAME_LENGTH = 24
     }
 
     class Factory(

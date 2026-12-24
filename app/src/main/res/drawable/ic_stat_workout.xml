@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar icon for workout reminder notifications: a dumbbell. Small icons are rendered as an
+     alpha mask and tinted by the system, so this is a single flat white shape on transparent. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Outer plate, inner plate, bar, inner plate, outer plate (left to right). -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M2,8.5h2v7h-2z M4.5,6h3v12h-3z M7.5,11h9v2h-9z M16.5,6h3v12h-3z M20,8.5h2v7h-2z" />
+</vector>

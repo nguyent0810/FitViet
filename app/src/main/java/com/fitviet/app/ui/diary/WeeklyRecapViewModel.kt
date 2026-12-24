@@ -17,6 +17,11 @@ import kotlinx.coroutines.flow.stateIn
 private const val TOP_PERSONAL_BESTS_DISPLAY_LIMIT = 3
 
 data class WeeklyRecapUiState(
+    /** False only for the placeholder state before the first real read — lets the screen show
+     * nothing (rather than flash the "no data this week" empty state) while loading. */
+    val isLoaded: Boolean = false,
+    /** True once at least one session was completed this week. While false the screen shows its
+     * empty state and offers NO share action — there is nothing truthful to export as an image. */
     val hasData: Boolean = false,
     val weekStart: LocalDate? = null,
     val weekEnd: LocalDate? = null,
@@ -54,6 +59,7 @@ class WeeklyRecapViewModel(repository: DiaryRepository) : ViewModel() {
             0
         }
         WeeklyRecapUiState(
+            isLoaded = true,
             hasData = sessionsThisWeek > 0,
             weekStart = weekStart,
             weekEnd = weekEnd,

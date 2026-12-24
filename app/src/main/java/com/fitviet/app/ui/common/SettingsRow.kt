@@ -8,16 +8,20 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.fitviet.app.R
 import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
 
@@ -30,6 +34,11 @@ import com.fitviet.app.ui.theme.HrColors
  * Redesign Gate 7a — sizes (15sp label / 14sp value) match the mock's own literal row markup,
  * checked against both its grouped-card form (`SETTINGS`, ~L691) and its standalone-card form
  * (`PROFILE OVERLAY`, ~L338-340) — [showDivider] is what tells the two apart, not a separate style.
+ *
+ * Layout: the label takes the remaining width and wraps; the value is capped at 180dp and
+ * ellipsized, so a long value (a display name, a translated unit label at a large font scale) can
+ * no longer push the label off-screen or itself past the card edge — the old plain `SpaceBetween`
+ * row had no such guard. A tappable row announces as a button and is never shorter than 48dp.
  */
 @Composable
 fun SettingsRow(
@@ -40,39 +49,57 @@ fun SettingsRow(
     valueBold: Boolean = false,
     showDivider: Boolean = true,
 ) {
+    SettingsRowLayout(
+        label = label,
+        value = value,
+        valueColor = valueColor,
+        valueBold = valueBold,
+        showDivider = showDivider,
+        interaction = if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier,
+    )
+}
+
+@Composable
+private fun SettingsRowLayout(
+    label: String,
+    value: String,
+    valueColor: Color,
+    valueBold: Boolean,
+    showDivider: Boolean,
+    interaction: Modifier,
+) {
     Column {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .let { if (onClick != null) it.clickable(onClick = onClick) else it }
+                .heightIn(min = 48.dp)
+                .then(interaction)
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(text = label, fontFamily = HrBody, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = HrColors.TextHi)
+            Text(
+                text = label,
+                fontFamily = HrBody,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = HrColors.TextHi,
+                modifier = Modifier.weight(1f).padding(end = 12.dp),
+            )
             Text(
                 text = value,
                 fontFamily = HrBody,
                 fontSize = 14.sp,
                 color = valueColor,
                 fontWeight = if (valueBold) FontWeight.Bold else FontWeight.Normal,
+                textAlign = TextAlign.End,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.widthIn(max = 180.dp),
             )
         }
         if (showDivider) {
             Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(HrColors.Border))
         }
     }
-}
-
-/** A [SettingsRow] whose value is always the shared "Bật"/"Tắt" (On/Off) label, accent-colored
- * when on — the exact pattern every boolean toggle row in Settings/Profile already uses. */
-@Composable
-fun WidgetToggleRow(label: String, enabled: Boolean, onClick: () -> Unit, showDivider: Boolean = true) {
-    SettingsRow(
-        label = label,
-        value = stringResource(if (enabled) R.string.profile_offline_on else R.string.profile_offline_off),
-        valueColor = if (enabled) HrColors.Accent else HrColors.TextLow,
-        valueBold = true,
-        onClick = onClick,
-        showDivider = showDivider,
-    )
 }

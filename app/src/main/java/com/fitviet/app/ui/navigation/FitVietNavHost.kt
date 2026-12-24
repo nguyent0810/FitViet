@@ -385,7 +385,12 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
             }
             composable(FitVietDestination.Settings.route) {
                 val viewModel: SettingsViewModel = viewModel(
-                    factory = SettingsViewModel.Factory(container.profileRepository, container.settingsRepository, container.remindersRepository),
+                    factory = SettingsViewModel.Factory(
+                        container.profileRepository,
+                        container.settingsRepository,
+                        container.remindersRepository,
+                        container.backupManager,
+                    ),
                 )
                 SettingsScreen(
                     viewModel = viewModel,
@@ -413,7 +418,12 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
             ) { backStackEntry ->
                 val exerciseId = backStackEntry.arguments?.getLong(FitVietDestination.ExerciseDetail.ARG_EXERCISE_ID) ?: 0L
                 val viewModel: ExerciseDetailViewModel = viewModel(
-                    factory = ExerciseDetailViewModel.Factory(exerciseId, container.exerciseRepository, container.workoutRepository),
+                    factory = ExerciseDetailViewModel.Factory(
+                        exerciseId,
+                        container.exerciseRepository,
+                        container.workoutRepository,
+                        container.monthlyPlanRepository,
+                    ),
                 )
                 ExerciseDetailScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
             }
@@ -456,6 +466,7 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                         monthlyPlanRepository = container.monthlyPlanRepository,
                         databaseReady = container.databaseReady,
                         monthlyPlanDayId = monthlyPlanDayId,
+                        defaultRestSeconds = { container.profileRepository.getSettings().restSeconds },
                     ),
                 )
                 WorkoutScreen(

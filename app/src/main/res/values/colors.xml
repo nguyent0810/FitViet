@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Used by the XML theme/launcher icon only; Compose UI reads colors from ui/theme/Color.kt -->
-    <color name="app_canvas">#0A0C0B</color>
+    <!-- Used by the XML theme/launcher icon only; Compose UI reads colors from ui/theme/Color.kt.
+         app_canvas mirrors HrColors.Bg and app_nav_bar mirrors HrColors.BgDeep (the bottom nav
+         bar's own background, also what MainActivity's SystemBarStyle paints the system navigation
+         bar with), so the cold-start window matches the first Compose frame with no colour flash. -->
+    <color name="app_canvas">#0C0E08</color>
+    <color name="app_nav_bar">#0A0C06</color>
     <color name="accent">#52E077</color>
     <color name="on_accent">#06170B</color>
 </resources>

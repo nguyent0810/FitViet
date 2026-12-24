@@ -47,8 +47,9 @@ import org.junit.Test
 /**
  * Covers the workout flow state machine built in Gate 4 — the "unit test cho workout state
  * machine" requirement from the brief. Uses fake repositories (no Room) and an injectable clock
- * (see [WorkoutViewModel]'s `elapsedRealtimeMillis` param — `android.os.SystemClock` is stubbed to
- * a constant 0 in plain JVM unit tests, which would make the debounce block every action forever).
+ * (see [WorkoutViewModel]'s `elapsedRealtimeMillis` param — `android.os.SystemClock` isn't usable
+ * in plain JVM unit tests). That clock drives the debounce, the rest countdown and the elapsed
+ * time alike, so the fake is tied to the test scheduler's virtual time — see [FakeClock].
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class WorkoutViewModelTest {
@@ -65,12 +66,21 @@ class WorkoutViewModelTest {
         Dispatchers.resetMain()
     }
 
-    // Starts well past the debounce window so the very first debounced call in a test isn't
-    // rejected by comparing against WorkoutViewModel's own zero-initialized lastActionAtMillis.
-    private class FakeClock(private var millis: Long = 10_000L) {
-        fun now(): Long = millis
+    // Stands in for SystemClock.elapsedRealtime, which WorkoutViewModel now uses for three things:
+    // the action debounce, the rest countdown's deadline and the session's elapsed time. So it has
+    // to agree with the coroutine scheduler: it follows virtual time (advanceTimeBy(60_000) moves
+    // this clock by 60 s too, exactly like 60 s of awake real time would), plus a manual offset.
+    //
+    // The offset starts well past the debounce window so the very first debounced call in a test
+    // isn't rejected by comparing against WorkoutViewModel's own zero-initialized
+    // lastActionAtMillis. [advance] bumps only the offset — time passing on the clock WITHOUT the
+    // scheduler running anything. Tests use that for two things: stepping past the debounce window
+    // between two taps (Harness.tick), and modelling a device sleep, where elapsedRealtime keeps
+    // counting but the uptime-based delay() the timers are parked in does not.
+    private inner class FakeClock(private var offsetMillis: Long = 10_000L) {
+        fun now(): Long = testDispatcher.scheduler.currentTime + offsetMillis
         fun advance(by: Long = 1_000L) {
-            millis += by
+            offsetMillis += by
         }
     }
 
@@ -298,11 +308,12 @@ class WorkoutViewModelTest {
         val clock = FakeClock()
         val workoutRepository = FakeWorkoutRepository()
         val communityPostDao = FakeCommunityPostDao()
+        val monthlyPlanRepository = demoMonthlyPlanRepository()
         val viewModel = WorkoutViewModel(
             exerciseRepository = FakeExerciseRepository(testExercises),
             workoutRepository = workoutRepository,
             communityRepository = CommunityRepository(communityPostDao, FakeSettingsDao()),
-            monthlyPlanRepository = demoMonthlyPlanRepository(),
+            monthlyPlanRepository = monthlyPlanRepository,
             databaseReady = CompletableDeferred(Unit),
             elapsedRealtimeMillis = clock::now,
         )
@@ -893,6 +904,251 @@ class WorkoutViewModelTest {
         h.finish()
     }
 
+    // ---- Direct weight/reps entry ----
+
+    @Test
+    fun `direct weight entry snaps to the nearest half kilo and clamps to the supported range`() = runTest(testDispatcher) {
+        val h = Harness()
+
+        h.viewModel.setEditableWeight(42.5)
+        assertEquals(42.5, h.viewModel.uiState.value.editableWeightKg, 0.0)
+
+        h.viewModel.setEditableWeight(42.3) // nearer 42.5 than 42.0
+        assertEquals(42.5, h.viewModel.uiState.value.editableWeightKg, 0.0)
+
+        h.viewModel.setEditableWeight(42.2) // nearer 42.0 than 42.5
+        assertEquals(42.0, h.viewModel.uiState.value.editableWeightKg, 0.0)
+
+        h.viewModel.setEditableWeight(-5.0)
+        assertEquals(0.0, h.viewModel.uiState.value.editableWeightKg, 0.0) // bodyweight floor, same as the stepper's
+
+        h.viewModel.setEditableWeight(5_000.0)
+        assertEquals(999.5, h.viewModel.uiState.value.editableWeightKg, 0.0)
+
+        h.viewModel.setEditableWeight(Double.NaN) // nothing sensible to store — ignored
+        assertEquals(999.5, h.viewModel.uiState.value.editableWeightKg, 0.0)
+
+        h.viewModel.adjustEditableWeight(2.5) // the stepper shares the same ceiling
+        assertEquals(999.5, h.viewModel.uiState.value.editableWeightKg, 0.0)
+        h.finish()
+    }
+
+    @Test
+    fun `direct reps entry clamps between 1 and 999`() = runTest(testDispatcher) {
+        val h = Harness()
+
+        h.viewModel.setEditableReps(12)
+        assertEquals(12, h.viewModel.uiState.value.editableReps)
+
+        h.viewModel.setEditableReps(0)
+        assertEquals(1, h.viewModel.uiState.value.editableReps)
+
+        h.viewModel.setEditableReps(-3)
+        assertEquals(1, h.viewModel.uiState.value.editableReps)
+
+        h.viewModel.setEditableReps(5_000)
+        assertEquals(999, h.viewModel.uiState.value.editableReps)
+
+        h.viewModel.adjustEditableReps(1) // the stepper shares the same ceiling
+        assertEquals(999, h.viewModel.uiState.value.editableReps)
+        h.finish()
+    }
+
+    @Test
+    fun `directly entered weight and reps are what the completed set logs`() = runTest(testDispatcher) {
+        val h = Harness()
+        h.viewModel.setEditableWeight(52.5)
+        h.viewModel.setEditableReps(6)
+
+        h.viewModel.completeCurrentSet()
+        testDispatcher.scheduler.runCurrent()
+
+        val logged = h.workoutRepository.loggedSets.single()
+        assertEquals(52.5, logged.weightKg, 0.0)
+        assertEquals(6, logged.reps)
+        h.finish()
+    }
+
+    // ---- Clock-based timers (rest countdown + elapsed time survive a device sleep) ----
+
+    @Test
+    fun `rest countdown follows the clock across a device sleep instead of counting ticks`() = runTest(testDispatcher) {
+        val h = Harness()
+        h.viewModel.completeCurrentSet()
+        testDispatcher.scheduler.runCurrent()
+
+        // The device sleeps 45 s: elapsedRealtime moves on, but the uptime-based delay() the timer
+        // is parked in doesn't — only 1 s of scheduler (uptime) time passes before its next tick.
+        h.clock.advance(45_000)
+        testDispatcher.scheduler.advanceTimeBy(1_000)
+        testDispatcher.scheduler.runCurrent()
+
+        assertEquals(WorkoutPhase.StraightRest, h.viewModel.uiState.value.phase)
+        assertEquals(14, h.viewModel.uiState.value.restSecondsRemaining) // 60 - 45 asleep - 1 awake
+
+        // A second sleep that outlasts the rest: the very next tick ends it rather than resuming
+        // the count from where it was frozen.
+        h.clock.advance(60_000)
+        testDispatcher.scheduler.advanceTimeBy(1_000)
+        testDispatcher.scheduler.runCurrent()
+
+        assertEquals(WorkoutPhase.StraightLog, h.viewModel.uiState.value.phase)
+        assertEquals(0, h.viewModel.uiState.value.restSecondsRemaining)
+        h.finish()
+    }
+
+    @Test
+    fun `session elapsed time is read from the clock, so time spent asleep is counted`() = runTest(testDispatcher) {
+        val h = Harness()
+
+        h.clock.advance(120_000) // two minutes asleep, no ticks delivered
+        testDispatcher.scheduler.advanceTimeBy(1_000)
+        testDispatcher.scheduler.runCurrent()
+
+        assertEquals(121, h.viewModel.uiState.value.sessionElapsedSeconds)
+        h.finish()
+    }
+
+    @Test
+    fun `finishing persists the clock's elapsed time even if the ticker had not caught up yet`() = runTest(testDispatcher) {
+        val monthlyPlanRepository = FakeMonthlyPlanRepository(
+            days = mapOf(7L to testMonthlyPlanDay(id = 7L, sessionType = "Push")),
+            exercisesByDay = mapOf(7L to listOf(testMonthlyPlanExercise(dayId = 7L, exerciseId = 1L, targetSets = 1, targetRepsMin = 8, targetRepsMax = 8))),
+        )
+        val workoutRepository = FakeWorkoutRepository()
+        val clock = FakeClock()
+        val vm = WorkoutViewModel(
+            exerciseRepository = FakeExerciseRepository(testExercises),
+            workoutRepository = workoutRepository,
+            communityRepository = CommunityRepository(FakeCommunityPostDao(), FakeSettingsDao()),
+            monthlyPlanRepository = monthlyPlanRepository,
+            databaseReady = CompletableDeferred(Unit),
+            monthlyPlanDayId = 7L,
+            elapsedRealtimeMillis = clock::now,
+        )
+        testDispatcher.scheduler.runCurrent()
+
+        // 90 s pass on the clock with no scheduler time, so the header's ticker still reads 0.
+        clock.advance(90_000)
+        assertEquals(0, vm.uiState.value.sessionElapsedSeconds)
+
+        vm.completeCurrentSet() // this day's only set, so it finishes the session
+        testDispatcher.scheduler.runCurrent()
+
+        assertEquals(WorkoutPhase.SessionFinished, vm.uiState.value.phase)
+        assertEquals(90, workoutRepository.completedDurationSeconds)
+        assertEquals(90, vm.uiState.value.sessionElapsedSeconds) // the finished screen shows the same value
+        vm.cancelTickerToAvoidRunTestHang()
+    }
+
+    @Test
+    fun `add rest outside a rest phase does nothing`() = runTest(testDispatcher) {
+        val h = Harness()
+
+        h.viewModel.addRest()
+        h.viewModel.addSupersetRest()
+
+        val state = h.viewModel.uiState.value
+        assertEquals(WorkoutPhase.StraightLog, state.phase)
+        assertEquals(0, state.restSecondsRemaining)
+        assertEquals(0, state.supersetRestSecondsRemaining)
+        h.finish()
+    }
+
+    @Test
+    fun `add superset rest extends the superset countdown by 15 seconds`() = runTest(testDispatcher) {
+        val h = Harness()
+        advanceToSupersetBlock(h)
+        h.viewModel.supersetNext() // A -> B
+        testDispatcher.scheduler.runCurrent()
+        h.tick()
+        h.viewModel.supersetNext() // B -> rest
+        testDispatcher.scheduler.runCurrent()
+
+        h.viewModel.addSupersetRest()
+        testDispatcher.scheduler.runCurrent()
+
+        assertEquals(WorkoutPhase.SupersetRest, h.viewModel.uiState.value.phase)
+        assertEquals(75, h.viewModel.uiState.value.supersetRestSecondsRemaining)
+
+        // The extension is real time on the deadline, not just a bumped number: the original 60 s
+        // is no longer enough to end the rest, the full 75 s is.
+        testDispatcher.scheduler.advanceTimeBy(60_000)
+        testDispatcher.scheduler.runCurrent()
+        assertEquals(WorkoutPhase.SupersetRest, h.viewModel.uiState.value.phase)
+        assertEquals(15, h.viewModel.uiState.value.supersetRestSecondsRemaining)
+
+        testDispatcher.scheduler.advanceTimeBy(15_000)
+        testDispatcher.scheduler.runCurrent()
+        assertEquals(WorkoutPhase.SupersetWork, h.viewModel.uiState.value.phase)
+        h.finish()
+    }
+
+    // ---- Configurable rest length ----
+
+    @Test
+    fun `rest timers start from the injected rest length instead of the 60 second default`() = runTest(testDispatcher) {
+        val clock = FakeClock()
+        val vm = WorkoutViewModel(
+            exerciseRepository = FakeExerciseRepository(testExercises),
+            workoutRepository = FakeWorkoutRepository(),
+            communityRepository = CommunityRepository(FakeCommunityPostDao(), FakeSettingsDao()),
+            monthlyPlanRepository = demoMonthlyPlanRepository(),
+            databaseReady = CompletableDeferred(Unit),
+            elapsedRealtimeMillis = clock::now,
+            defaultRestSeconds = { 90 },
+        )
+        testDispatcher.scheduler.runCurrent()
+        assertEquals(90, vm.uiState.value.sessionRestSeconds)
+
+        vm.completeCurrentSet()
+        testDispatcher.scheduler.runCurrent()
+        assertEquals(90, vm.uiState.value.restSecondsRemaining)
+
+        testDispatcher.scheduler.advanceTimeBy(60_000)
+        testDispatcher.scheduler.runCurrent()
+        assertEquals(WorkoutPhase.StraightRest, vm.uiState.value.phase) // the old hardcoded 60 s would have ended here
+        assertEquals(30, vm.uiState.value.restSecondsRemaining)
+
+        testDispatcher.scheduler.advanceTimeBy(30_000)
+        testDispatcher.scheduler.runCurrent()
+        assertEquals(WorkoutPhase.StraightLog, vm.uiState.value.phase)
+        vm.cancelTickerToAvoidRunTestHang()
+    }
+
+    @Test
+    fun `an out-of-range injected rest length is clamped rather than used as-is`() = runTest(testDispatcher) {
+        val clock = FakeClock()
+        val vm = WorkoutViewModel(
+            exerciseRepository = FakeExerciseRepository(testExercises),
+            workoutRepository = FakeWorkoutRepository(),
+            communityRepository = CommunityRepository(FakeCommunityPostDao(), FakeSettingsDao()),
+            monthlyPlanRepository = demoMonthlyPlanRepository(),
+            databaseReady = CompletableDeferred(Unit),
+            elapsedRealtimeMillis = clock::now,
+            defaultRestSeconds = { 0 }, // would otherwise flash the rest screen for a single frame
+        )
+        testDispatcher.scheduler.runCurrent()
+
+        assertEquals(5, vm.uiState.value.sessionRestSeconds)
+        vm.cancelTickerToAvoidRunTestHang()
+    }
+
+    // ---- PR-bump hook on the no-arg ("today") route ----
+
+    // The hook used to be keyed on the constructor's monthlyPlanDayId, which is null on this route
+    // (the Harness builds the ViewModel without one, exactly like the bottom-nav FAB does) — so a
+    // session resolved through observeTodaySession finished without ever bumping future targets.
+    @Test
+    fun `finishing a session started through the no-arg today route runs the PR-bump hook for the resolved day`() = runTest(testDispatcher) {
+        val h = Harness()
+        advanceThroughEntireSession(h)
+
+        assertEquals(WorkoutPhase.SessionFinished, h.viewModel.uiState.value.phase)
+        assertEquals(listOf(DEMO_DAY_ID), h.monthlyPlanRepository.completedDayIds)
+        h.finish()
+    }
+
     // ---- Gate 63+: monthly-plan-day-driven session ----
 
     @Test
@@ -902,6 +1158,10 @@ class WorkoutViewModelTest {
             exercisesByDay = mapOf(7L to listOf(testMonthlyPlanExercise(dayId = 7L, exerciseId = 1L, targetSets = 3, targetRepsMin = 8, targetRepsMax = 10))),
         )
         val workoutRepository = FakeWorkoutRepository()
+        // Starting a session now reads the clock (the elapsed-time start timestamp), so even a
+        // test that never taps anything needs the fake — the real SystemClock isn't usable on a
+        // plain JVM.
+        val clock = FakeClock()
         val vm = WorkoutViewModel(
             exerciseRepository = FakeExerciseRepository(testExercises),
             workoutRepository = workoutRepository,
@@ -909,6 +1169,7 @@ class WorkoutViewModelTest {
             monthlyPlanRepository = monthlyPlanRepository,
             databaseReady = CompletableDeferred(Unit),
             monthlyPlanDayId = 7L,
+            elapsedRealtimeMillis = clock::now,
         )
         testDispatcher.scheduler.runCurrent()
 

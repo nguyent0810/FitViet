@@ -1,5 +1,6 @@
 package com.fitviet.app.ui.navigation
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -7,20 +8,32 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -30,22 +43,44 @@ import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDisplay
+import com.fitviet.app.ui.theme.PillShape
 
-private data class NavItem(val destination: FitVietDestination, val labelRes: Int)
+private data class NavItem(val destination: FitVietDestination, @StringRes val labelRes: Int, val icon: ImageVector)
 
 private val NAV_ITEMS_LEFT = listOf(
-    NavItem(FitVietDestination.Home, R.string.nav_home),
-    NavItem(FitVietDestination.Programs, R.string.nav_programs),
+    NavItem(FitVietDestination.Home, R.string.nav_home, NavIcons.Home),
+    NavItem(FitVietDestination.Programs, R.string.nav_programs, NavIcons.Plan),
 )
 // Redesign Phase 3b — Handbook dropped from here (see FitVietDestination.BOTTOM_NAV_ROUTES' own
 // doc): reachable via the Kế hoạch tab's "Thư viện bài tập" row instead, per the mock's own "6 mục
 // → 4 tab + TẬP" nav consolidation. Back to 2/2 with NAV_ITEMS_LEFT, which incidentally resolves
 // the centering compromise the old 2-vs-3 split forced (see the Row below).
 private val NAV_ITEMS_RIGHT = listOf(
-    NavItem(FitVietDestination.Nutrition, R.string.nav_nutrition),
-    NavItem(FitVietDestination.Community, R.string.nav_community),
+    NavItem(FitVietDestination.Nutrition, R.string.nav_nutrition, NavIcons.Nutrition),
+    NavItem(FitVietDestination.Community, R.string.nav_community, NavIcons.Community),
 )
 
+// The bar's own content height, excluding the system navigation-bar inset below it. A floor, not a
+// fixed height: at a large font scale the labels grow and the row grows with them rather than
+// clipping.
+private val BarContentMinHeight = 58.dp
+
+// How far the centre FAB is lifted out of the row's vertical centre — enough for it to break the
+// bar's top edge by a few dp (the mock's "raised" look) without covering much screen content.
+private val FabLift = 12.dp
+
+/**
+ * The app's persistent bottom bar: 2 tabs · raised "TẬP" FAB · 2 tabs.
+ *
+ * Window insets — the activity is edge-to-edge (see `MainActivity`), so this bar is laid out
+ * *behind* the system navigation bar. The outer column's [HrColors.BgDeep] background therefore
+ * runs all the way to the bottom of the screen, while the row of tabs is pushed up by
+ * [navigationBarsPadding] — 48dp for a 3-button bar, ~16-24dp for the gesture pill, 0 on devices
+ * that report none. (The previous fixed `bottom = 18.dp` ignored the inset entirely, leaving the
+ * labels underneath a 3-button bar.) `Scaffold` measures this composable's full height, inset
+ * included, and hands it to the screens as their bottom content padding, so no screen needs its
+ * own inset handling.
+ */
 @Composable
 fun BottomNavBar(
     currentRoute: String?,
@@ -70,16 +105,22 @@ fun BottomNavBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 8.dp, end = 8.dp, top = 10.dp, bottom = 18.dp),
+                .navigationBarsPadding()
+                .padding(horizontal = 4.dp)
+                .heightIn(min = BarContentMinHeight)
+                // One selectable group across both halves: the four tabs are this node's only
+                // selectable semantic children (the FAB is a plain button), so TalkBack reads
+                // "tab, 1 of 4".
+                .selectableGroup(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(modifier = Modifier.weight(NAV_ITEMS_LEFT.size.toFloat()), horizontalArrangement = Arrangement.SpaceAround) {
+            Row(modifier = Modifier.weight(NAV_ITEMS_LEFT.size.toFloat())) {
                 NAV_ITEMS_LEFT.forEach { item ->
                     NavItemView(item = item, selected = item.destination.route == currentRoute, onClick = { onNavigate(item.destination) })
                 }
             }
             WorkoutFab(onClick = onFabClick)
-            Row(modifier = Modifier.weight(NAV_ITEMS_RIGHT.size.toFloat()), horizontalArrangement = Arrangement.SpaceAround) {
+            Row(modifier = Modifier.weight(NAV_ITEMS_RIGHT.size.toFloat())) {
                 NAV_ITEMS_RIGHT.forEach { item ->
                     NavItemView(item = item, selected = item.destination.route == currentRoute, onClick = { onNavigate(item.destination) })
                 }
@@ -90,43 +131,69 @@ fun BottomNavBar(
 
 @Composable
 private fun RowScope.NavItemView(item: NavItem, selected: Boolean, onClick: () -> Unit) {
+    val tint = if (selected) HrColors.Accent else HrColors.TextLow
     Column(
         modifier = Modifier
             // weight(1f) caps each item to an equal share of its side's width so a long
             // Vietnamese label (e.g. "Dinh dưỡng") can't push its neighbors into clipping/overlap
-            // on narrow screens; sizeIn's minHeight still guarantees the touch-target floor.
+            // on narrow screens; heightIn keeps the whole bar-height strip tappable (well past the
+            // 48dp touch-target floor).
             .weight(1f)
-            .sizeIn(minHeight = Dimens.MinTouchTarget)
-            .clickable(onClick = onClick),
+            .heightIn(min = BarContentMinHeight)
+            // Clip first so the ripple is bounded to a soft rounded rect, not the raw cell.
+            .clip(RoundedCornerShape(14.dp))
+            .selectable(selected = selected, role = Role.Tab, onClick = onClick)
+            .padding(horizontal = 2.dp, vertical = 5.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
+        // The selected-tab indicator: a short accent bar above the icon (the pre-icon design's
+        // 5dp dot, stretched so it still reads next to a 22dp glyph). Always laid out, transparent
+        // when idle, so selecting a tab never shifts the icon/label.
         Box(
             modifier = Modifier
-                .size(5.dp)
-                .background(color = if (selected) HrColors.Accent else Color.Transparent, shape = CircleShape)
+                .width(16.dp)
+                .height(3.dp)
+                .background(color = if (selected) HrColors.Accent else Color.Transparent, shape = PillShape),
+        )
+        Icon(
+            imageVector = item.icon,
+            // Decorative — the label right below it is this tab's accessible name.
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.padding(top = 4.dp).size(22.dp),
         )
         Text(
             text = stringResource(item.labelRes),
             fontFamily = HrBody,
             fontWeight = FontWeight.Bold,
-            fontSize = 12.sp,
-            color = if (selected) HrColors.Accent else HrColors.TextLow,
+            fontSize = 11.sp,
+            lineHeight = 14.sp,
+            color = tint,
             maxLines = 1,
+            softWrap = false,
             overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 2.dp),
         )
     }
 }
 
 @Composable
 private fun WorkoutFab(onClick: () -> Unit) {
+    val fabDescription = stringResource(R.string.nav_workout_fab_cd)
     Box(
         modifier = Modifier
-            .offset(y = (-16).dp)
-            .size(Dimens.FabSize)
+            .offset(y = -FabLift)
+            // A minimum, not a fixed size: "TẬP" fits the 46dp circle, but the English "TRAIN" (or
+            // either label at a large font scale) doesn't — CircleShape is a 50% corner radius, so
+            // the FAB then widens into a pill instead of clipping its own label.
+            .defaultMinSize(minWidth = Dimens.FabSize, minHeight = Dimens.FabSize)
             .clip(CircleShape)
             .background(color = HrColors.Accent, shape = CircleShape)
-            .clickable(onClick = onClick),
+            // "TẬP" alone is a terse visual label; announce the action it performs instead.
+            .semantics { contentDescription = fabDescription }
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 9.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -135,6 +202,9 @@ private fun WorkoutFab(onClick: () -> Unit) {
             fontWeight = FontWeight.ExtraBold,
             fontSize = 13.sp,
             color = HrColors.OnAccent,
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.clearAndSetSemantics { },
         )
     }
 }

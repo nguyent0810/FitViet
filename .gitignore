@@ -28,3 +28,6 @@ local.properties
 
 # Logs
 *.log
+
+# Kotlin compiler session files
+.kotlin/

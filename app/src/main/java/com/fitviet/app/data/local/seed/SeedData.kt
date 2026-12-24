@@ -4,10 +4,7 @@ import com.fitviet.app.data.local.entity.CommunityPostEntity
 import com.fitviet.app.data.local.entity.CommunityPostType
 import com.fitviet.app.data.local.entity.ExerciseEntity
 import com.fitviet.app.data.local.entity.FoodEntity
-import com.fitviet.app.data.local.entity.MealEntity
-import com.fitviet.app.data.local.entity.MeasurementEntity
 import com.fitviet.app.data.local.entity.ProgramEntity
-import com.fitviet.app.data.local.entity.WorkoutSessionEntity
 import com.fitviet.app.domain.ExerciseDifficulty
 import com.fitviet.app.domain.MealPlanTemplateCodec
 import com.fitviet.app.domain.MealPlanTemplateDay
@@ -4565,53 +4562,6 @@ object SeedData {
         ),
     )
 
-    /** Meals logged "today" in the prototype's default state (1g). [epochDay] is supplied at seed time. */
-    fun meals(epochDay: Long) = listOf(
-        MealEntity(epochDay = epochDay, slot = "Bữa sáng", nameVi = "Phở bò tái", kcal = 452, proteinG = 30, carbG = 55, fatG = 12),
-        MealEntity(epochDay = epochDay, slot = "Bữa trưa", nameVi = "Cơm gà xé + rau luộc", kcal = 618, proteinG = 42, carbG = 78, fatG = 14),
-        MealEntity(epochDay = epochDay, slot = "Bữa phụ", nameVi = "Sữa chua không đường + chuối", kcal = 185, proteinG = 8, carbG = 30, fatG = 4),
-        MealEntity(epochDay = epochDay, slot = "Bữa phụ", nameVi = "Trứng luộc ×2", kcal = 155, proteinG = 13, carbG = 1, fatG = 11),
-    )
-
-    /** Two check-ins so the delta shown on 1i (+1,2kg / +2cm / −1cm / +0,5cm) has a prior row to diff against. */
-    fun measurements(latestEpochDay: Long) = listOf(
-        MeasurementEntity(epochDay = latestEpochDay - 14, weightKg = 70.8, chestCm = 96.0, waistCm = 81.0, armCm = 35.5),
-        MeasurementEntity(epochDay = latestEpochDay, weightKg = 72.0, chestCm = 98.0, waistCm = 80.0, armCm = 36.0),
-    )
-
-    /** A meal the "+ Thêm món" button on 1g can add — not Room-seeded, [NutritionRepository] reads this list directly. */
-    data class MealPreset(val nameVi: String, val kcal: Int, val proteinG: Int, val carbG: Int, val fatG: Int)
-
-    /**
-     * Cycled through in order by "+ Thêm món" (1g). The first 5 are verbatim from the prototype's
-     * `presets` array; the rest (Gate 9) expand the Việt food library with more everyday dishes
-     * across meal types. Macros are estimated (kcal ≈ 4×protein + 4×carb + 9×fat, within ~10% —
-     * real dishes vary with recipe/portion) for demo purposes, same basis as the original 5.
-     */
-    val mealPresets = listOf(
-        MealPreset(nameVi = "Ức gà áp chảo 150g", kcal = 240, proteinG = 45, carbG = 0, fatG = 6),
-        MealPreset(nameVi = "Bánh mì thịt", kcal = 420, proteinG = 20, carbG = 48, fatG = 16),
-        MealPreset(nameVi = "Sữa tươi không đường 200ml", kcal = 130, proteinG = 7, carbG = 10, fatG = 7),
-        MealPreset(nameVi = "Cơm tấm sườn", kcal = 680, proteinG = 32, carbG = 82, fatG = 24),
-        MealPreset(nameVi = "Chuối", kcal = 105, proteinG = 1, carbG = 27, fatG = 0),
-        // Gate 9 additions
-        MealPreset(nameVi = "Bún chả Hà Nội", kcal = 550, proteinG = 28, carbG = 65, fatG = 18),
-        MealPreset(nameVi = "Gỏi cuốn tôm thịt (2 cuốn)", kcal = 180, proteinG = 12, carbG = 22, fatG = 5),
-        MealPreset(nameVi = "Canh chua cá lóc", kcal = 220, proteinG = 20, carbG = 15, fatG = 8),
-        MealPreset(nameVi = "Bánh cuốn chả lụa", kcal = 380, proteinG = 16, carbG = 55, fatG = 10),
-        MealPreset(nameVi = "Xôi xéo", kcal = 450, proteinG = 10, carbG = 78, fatG = 12),
-        MealPreset(nameVi = "Cá kho tộ + cơm trắng", kcal = 520, proteinG = 30, carbG = 60, fatG = 16),
-        MealPreset(nameVi = "Rau muống xào tỏi", kcal = 90, proteinG = 3, carbG = 8, fatG = 6),
-        MealPreset(nameVi = "Sữa đậu nành không đường", kcal = 80, proteinG = 6, carbG = 8, fatG = 3),
-        MealPreset(nameVi = "Bánh flan", kcal = 150, proteinG = 5, carbG = 20, fatG = 6),
-        MealPreset(nameVi = "Hủ tiếu Nam Vang", kcal = 480, proteinG = 24, carbG = 62, fatG = 14),
-        MealPreset(nameVi = "Bò lúc lắc", kcal = 400, proteinG = 35, carbG = 12, fatG = 24),
-        MealPreset(nameVi = "Trái cây thập cẩm", kcal = 90, proteinG = 1, carbG = 22, fatG = 0),
-        MealPreset(nameVi = "Đậu hũ sốt cà chua", kcal = 220, proteinG = 14, carbG = 12, fatG = 14),
-        MealPreset(nameVi = "Yến mạch trộn sữa chua & hạt", kcal = 280, proteinG = 14, carbG = 38, fatG = 8),
-        MealPreset(nameVi = "Chè đậu xanh", kcal = 160, proteinG = 4, carbG = 32, fatG = 2),
-    )
-
     /** The 3 demo posts from 1h — content, like counts, and comment counts verbatim from the prototype. */
     val communityPosts = listOf(
         CommunityPostEntity(
@@ -4644,35 +4594,4 @@ object SeedData {
             commentCount = 41,
         ),
     )
-
-    /**
-     * A short training history ending yesterday (today is left open so the dashboard's "start
-     * workout" CTA has something to do) — gives the 1b stat tiles and 7-day chart real numbers
-     * to compute from a fresh install. Day labels follow the vocabulary used on 1f's session list.
-     * There's a gap at 5 days ago so streak calculation isn't trivially "every day".
-     */
-    fun workoutSessions(nowMillis: Long): List<WorkoutSessionEntity> {
-        val oneDayMillis = 24L * 60 * 60 * 1000
-        data class Session(val daysAgo: Long, val dayLabel: String, val volumeKg: Double, val durationSeconds: Int)
-        val sessions = listOf(
-            Session(1, "Thân trên", 4120.0, 52 * 60),
-            Session(2, "Chân", 5360.0, 48 * 60),
-            Session(3, "Kéo lưng", 3980.0, 45 * 60),
-            Session(4, "Thân trên", 3600.0, 40 * 60),
-            Session(6, "Chân", 4890.0, 50 * 60),
-            Session(7, "Thân trên", 3200.0, 38 * 60),
-            Session(8, "Kéo lưng", 4450.0, 47 * 60),
-            Session(9, "Chân", 5100.0, 49 * 60),
-        )
-        return sessions.map { s ->
-            val completedAt = nowMillis - s.daysAgo * oneDayMillis
-            WorkoutSessionEntity(
-                dayLabel = s.dayLabel,
-                startedAt = completedAt - s.durationSeconds * 1000L,
-                completedAt = completedAt,
-                totalVolumeKg = s.volumeKg,
-                durationSeconds = s.durationSeconds,
-            )
-        }
-    }
 }

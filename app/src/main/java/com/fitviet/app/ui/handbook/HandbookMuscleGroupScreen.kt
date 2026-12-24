@@ -28,6 +28,7 @@ import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.ExerciseEntity
 import com.fitviet.app.domain.ExerciseDifficulty
 import com.fitviet.app.ui.common.HrBackChip
+import com.fitviet.app.ui.exercise.ExerciseThumbnail
 import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
@@ -71,7 +72,7 @@ fun HandbookMuscleGroupScreen(
                 contentPadding = PaddingValues(bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(uiState.exercises, key = { it.id }) { exercise ->
+                items(uiState.exercises, key = { it.id }, contentType = { "exercise" }) { exercise ->
                     ExerciseRow(exercise = exercise, onClick = { onExerciseClick(exercise) })
                 }
             }
@@ -96,11 +97,18 @@ private fun ExerciseRow(exercise: ExerciseEntity, onClick: () -> Unit) {
             .background(HrColors.Surface)
             .border(1.dp, HrColors.Border, HrShapes.CardRegular)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+            // 10dp around the thumbnail (it carries its own 14dp corner inside this card's 17dp one),
+            // the usual 16dp on the trailing edge where the difficulty badge sits.
+            .padding(start = 10.dp, top = 10.dp, bottom = 10.dp, end = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(modifier = Modifier.weight(1f, fill = false)) {
+        // Static, downsampled start-position photo (or a lettered placeholder) — decoded off the
+        // main thread and cached, so this lazy list stays cheap to fling through.
+        ExerciseThumbnail(exercise = exercise)
+        // weight(1f): the names take whatever the thumbnail and badge leave, which is what pins the
+        // badge to the trailing edge now that the row is spacedBy rather than SpaceBetween.
+        Column(modifier = Modifier.weight(1f)) {
             Text(text = exercise.nameVi, fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = HrColors.TextHi)
             Text(text = exercise.nameEn, fontFamily = HrBody, fontSize = 11.sp, color = HrColors.TextFaint)
         }

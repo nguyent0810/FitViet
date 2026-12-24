@@ -60,9 +60,11 @@ data class SettingsEntity(
     val showMuscleBalanceCard: Boolean = true,
     val showNutritionCard: Boolean = true,
     /** Feature #1 (Gate 35) — the user's editable display name and chosen monogram avatar (an
-     * index into [com.fitviet.app.ui.profile.AvatarStyle.entries]). Defaults match the previous
-     * hardcoded placeholder identity so a fresh/pre-migration install looks unchanged. */
-    val displayName: String = "Minh Nguyễn",
+     * index into [com.fitviet.app.ui.profile.AvatarStyle.entries]). The name starts blank — a
+     * fresh install has no identity until the user types one (every reader already falls back to a
+     * "?" monogram for a blank name), rather than every new user being greeted as a placeholder
+     * person. Kotlin-side default only; not part of the schema. */
+    val displayName: String = "",
     val avatarId: Int = 0,
     /** Feature #11b (Gate 48) — flips true once the user has dismissed the "day exercise list"
      * preview screen's first-run superset explainer card, so it doesn't show again. */
@@ -78,8 +80,18 @@ data class SettingsEntity(
      * overlay bumps this to the current streak so already-passed milestones never re-fire, even if
      * several were skipped over between app opens. */
     val lastCelebratedStreakDays: Int = 0,
+    /** Schema v24 — the rest countdown between sets, in seconds, chosen in Settings (was a
+     * hardcoded 60). Always within [MIN_REST_SECONDS]..[MAX_REST_SECONDS]; the single writer,
+     * `ProfileRepository.setRestSeconds`, clamps. Deliberately a plain property with NO
+     * `@ColumnInfo(defaultValue = …)`: the column's SQL default lives only in
+     * `FitVietDatabase.MIGRATION_23_24`, and Room's schema validation accepts a database-side
+     * default the entity doesn't declare (but not the other way round). */
+    val restSeconds: Int = DEFAULT_REST_SECONDS,
 ) {
     companion object {
         const val SINGLETON_ID = 0
+        const val DEFAULT_REST_SECONDS = 60
+        const val MIN_REST_SECONDS = 15
+        const val MAX_REST_SECONDS = 600
     }
 }

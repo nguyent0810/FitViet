@@ -13,7 +13,6 @@ import com.fitviet.app.domain.MonthlyPlanProgress
 import com.fitviet.app.domain.MonthlyPlanProgressSummary
 import com.fitviet.app.domain.SessionPersonalRecord
 import com.fitviet.app.domain.TodayMonthlyPlanCard
-import com.fitviet.app.util.formatVi
 import java.time.LocalDate
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
@@ -31,6 +30,19 @@ import kotlinx.coroutines.launch
 const val DEFAULT_REST_SECONDS = 60
 private const val SESSION_DAY_LABEL = "Thân trên"
 private const val ACTION_DEBOUNCE_MILLIS = 350L
+private const val REST_EXTENSION_MILLIS = 15_000L
+
+// Sanity bounds for the injected per-session rest length (see WorkoutViewModel's
+// `defaultRestSeconds`): a zero/negative value would flash the rest screen for a single frame, and
+// an absurdly large one would strand the user on it. Not a product decision about which values the
+// settings UI offers — just a guard so a bad stored value can't break the session flow.
+private const val MIN_REST_SECONDS = 5
+private const val MAX_REST_SECONDS = 600
+
+// Upper bounds shared by the ± steppers and direct entry (WorkoutViewModel.setEditableWeight/
+// setEditableReps) — three digits is the most the stepper's value slot and the entry dialog show.
+private const val MAX_EDITABLE_WEIGHT_KG = 999.5
+private const val MAX_EDITABLE_REPS = 999
 
 data class WorkoutUiState(
     val isLoading: Boolean = true,
@@ -60,6 +72,11 @@ data class WorkoutUiState(
     val selectedTechnique: SetTechnique = SetTechnique.SUPERSET,
     val isTechniquePickerOpen: Boolean = false,
     // Session-level
+    /** The rest length every rest timer of this session starts from — read once from the injected
+     * `defaultRestSeconds` when the session starts (see [WorkoutViewModel]'s constructor doc).
+     * Exposed so copy that mentions the rest length (the superset "rest after round" line) shows
+     * what the timer will really run, not the [DEFAULT_REST_SECONDS] fallback. */
+    val sessionRestSeconds: Int = DEFAULT_REST_SECONDS,
     val sessionElapsedSeconds: Int = 0,
     val sessionTotalVolumeKg: Double = 0.0,
     val sessionTotalSets: Int = 0,
@@ -111,14 +128,33 @@ class WorkoutViewModel(
     // session now goes through `MonthlyPlanRepository.generate()` instead (see
     // `ProgramsViewModel.generateFromProgram`), so there's no longer a second id this can carry.
     private val monthlyPlanDayId: Long? = null,
-    // Injectable so tests can supply a controllable fake — android.os.SystemClock is stubbed to a
-    // constant 0 in plain JVM unit tests, which would make every debounced action a permanent no-op.
+    // Injectable so tests can supply a controllable fake — android.os.SystemClock isn't usable in
+    // plain JVM unit tests. Besides the action debounce, this clock is also the single source of
+    // truth for the rest countdown and the session's elapsed time (see [startRestTimer]/
+    // [startElapsedTicker]): elapsedRealtime keeps counting while the device sleeps, unlike the
+    // uptime-based `delay` those timers used to count with.
     private val elapsedRealtimeMillis: () -> Long = SystemClock::elapsedRealtime,
+    // The user's preferred rest length. Read once per session start (not per rest) so a session's
+    // rests stay consistent with each other; clamped to MIN_REST_SECONDS..MAX_REST_SECONDS.
+    private val defaultRestSeconds: suspend () -> Int = { DEFAULT_REST_SECONDS },
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(WorkoutUiState())
     val uiState: StateFlow<WorkoutUiState> = _uiState.asStateFlow()
 
     private var sessionId: Long = 0L
+    /** The monthly-plan day the RUNNING session was actually started for — set by
+     * [runMonthlyPlanDaySession] for both entry points. [finishSession]'s PR-bump hook must use
+     * this, not the constructor's [monthlyPlanDayId]: that one is null on the no-arg route
+     * (bottom-nav FAB), where the day comes from `observeTodaySession` instead, and keying the hook
+     * on it silently skipped the hook for every session started that way. */
+    private var activeSessionDayId: Long? = null
+    /** See [WorkoutUiState.sessionRestSeconds]. */
+    private var sessionRestSeconds: Int = DEFAULT_REST_SECONDS
+    /** [elapsedRealtimeMillis] timestamp the running rest ends at — shared by the straight and
+     * superset rest timers (only one rest can run at a time, same as they share [restJob]). */
+    private var restDeadlineMillis = 0L
+    /** [elapsedRealtimeMillis] timestamp the running session started at. */
+    private var sessionStartedAtMillis = 0L
     private var restJob: Job? = null
     private var elapsedJob: Job? = null
     private var sessionInitJob: Job? = null
@@ -212,13 +248,15 @@ class WorkoutViewModel(
             _uiState.value = WorkoutUiState(isLoading = false, phase = WorkoutPhase.NoSessionToday(NoSessionReason.UNAVAILABLE))
             return
         }
+        sessionRestSeconds = defaultRestSeconds().coerceIn(MIN_REST_SECONDS, MAX_REST_SECONDS)
         sessionId = workoutRepository.startSession(
             dayLabel = resolved.titleVi,
             startedAtMillis = System.currentTimeMillis(),
             monthlyPlanDayId = monthlyPlanDayId,
         )
+        activeSessionDayId = monthlyPlanDayId
         _uiState.value = resetForBlock(
-            WorkoutUiState(blocks = blocks, isLoading = false, dayLabel = resolved.titleVi),
+            WorkoutUiState(blocks = blocks, isLoading = false, dayLabel = resolved.titleVi, sessionRestSeconds = sessionRestSeconds),
             0,
             blocks.firstOrNull(),
         )
@@ -355,7 +393,7 @@ class WorkoutViewModel(
                     it.copy(
                         loggedSetsThisExercise = loggedSets,
                         phase = WorkoutPhase.StraightRest,
-                        restSecondsRemaining = DEFAULT_REST_SECONDS,
+                        restSecondsRemaining = sessionRestSeconds,
                         pendingNextBlockIndex = nextIndex,
                     )
                 }
@@ -371,7 +409,7 @@ class WorkoutViewModel(
                     editableWeightKg = nextPlanned.weightKg,
                     editableReps = nextPlanned.reps,
                     phase = WorkoutPhase.StraightRest,
-                    restSecondsRemaining = DEFAULT_REST_SECONDS,
+                    restSecondsRemaining = sessionRestSeconds,
                 )
             }
             startRestTimer()
@@ -390,28 +428,88 @@ class WorkoutViewModel(
         }
     }
 
+    /** "+15 giây" — pushes the rest deadline out rather than bumping the displayed number, so the
+     * extension survives the timer's next clock-based recompute. Phase-guarded: outside a running
+     * rest there is no deadline to extend. */
     fun addRest() {
-        _uiState.update { it.copy(restSecondsRemaining = it.restSecondsRemaining + 15) }
+        if (_uiState.value.phase != WorkoutPhase.StraightRest) return
+        extendRestDeadline()
+        _uiState.update { it.copy(restSecondsRemaining = restSecondsRemainingNow()) }
     }
 
     fun adjustEditableWeight(deltaKg: Double) {
-        _uiState.update { it.copy(editableWeightKg = (it.editableWeightKg + deltaKg).coerceAtLeast(0.0)) }
+        _uiState.update { it.copy(editableWeightKg = (it.editableWeightKg + deltaKg).coerceIn(0.0, MAX_EDITABLE_WEIGHT_KG)) }
     }
 
     fun adjustEditableReps(delta: Int) {
         // Redesign Gate 4a-i — floors at 1, not 0, matching the mock's own `Math.max(1, …)`: a
         // 0-rep set isn't a meaningful log entry to complete, unlike weight, which legitimately
         // floors at 0 for bodyweight movements.
-        _uiState.update { it.copy(editableReps = (it.editableReps + delta).coerceAtLeast(1)) }
+        _uiState.update { it.copy(editableReps = (it.editableReps + delta).coerceIn(1, MAX_EDITABLE_REPS)) }
+    }
+
+    /** Direct entry (tapping the stepper's number) — the ± steppers alone can only move in 2.5 kg
+     * steps. Clamped to 0..999.5 and snapped to the nearest 0.5 kg: that's the finest step real
+     * plates/dumbbells commonly come in, and the finest this screen's one-decimal weight display
+     * can show without rounding (a 0.25 step would log 42.25 but display "42,3"). Shared by the
+     * straight and superset log screens, same as [adjustEditableWeight]. */
+    fun setEditableWeight(kg: Double) {
+        if (kg.isNaN()) return
+        val snapped = Math.round(kg.coerceIn(0.0, MAX_EDITABLE_WEIGHT_KG) * 2.0) / 2.0
+        _uiState.update { it.copy(editableWeightKg = snapped) }
+    }
+
+    /** Direct entry counterpart of [adjustEditableReps] — same floor of 1, capped at 999. */
+    fun setEditableReps(reps: Int) {
+        _uiState.update { it.copy(editableReps = reps.coerceIn(1, MAX_EDITABLE_REPS)) }
+    }
+
+    // ---- Rest clock ----
+    //
+    // Both rest timers count against a deadline on [elapsedRealtimeMillis] instead of decrementing
+    // a counter once per `delay(1_000)`: `delay` on the main dispatcher is uptime-based, so it
+    // stops while the device sleeps and a locked phone used to freeze the countdown. Each tick
+    // re-derives the displayed seconds from the clock, so after a sleep the next tick lands on the
+    // true remaining time (or ends the rest outright if the deadline already passed).
+
+    private fun armRestDeadline() {
+        restDeadlineMillis = elapsedRealtimeMillis() + sessionRestSeconds * 1_000L
+    }
+
+    /** Extends from "now" if the deadline has already slipped past (a tap landing in the instant
+     * before the timer's own final tick runs), so "+15 giây" always buys a full 15 seconds. */
+    private fun extendRestDeadline() {
+        restDeadlineMillis = maxOf(restDeadlineMillis, elapsedRealtimeMillis()) + REST_EXTENSION_MILLIS
+    }
+
+    /** Whole seconds until [restDeadlineMillis], rounded up so the display only reads 0 once the
+     * rest is really over. */
+    private fun restSecondsRemainingNow(): Int {
+        val remainingMillis = restDeadlineMillis - elapsedRealtimeMillis()
+        return if (remainingMillis <= 0L) 0 else ((remainingMillis + 999L) / 1_000L).toInt()
+    }
+
+    /** Suspends until [restDeadlineMillis] passes, calling [publish] with the seconds left on
+     * every tick (ending with 0). Re-reads the deadline each tick, so [extendRestDeadline] takes
+     * effect without restarting the job. Each delay targets the next whole-second boundary of the
+     * remaining time rather than a flat second, so the display doesn't drift or skip. */
+    private suspend fun runRestCountdown(publish: (Int) -> Unit) {
+        while (true) {
+            val remainingMillis = restDeadlineMillis - elapsedRealtimeMillis()
+            if (remainingMillis <= 0L) {
+                publish(0)
+                return
+            }
+            publish(((remainingMillis + 999L) / 1_000L).toInt())
+            delay((remainingMillis - 1L) % 1_000L + 1L)
+        }
     }
 
     private fun startRestTimer() {
         restJob?.cancel()
+        armRestDeadline()
         restJob = viewModelScope.launch {
-            while (_uiState.value.restSecondsRemaining > 0) {
-                delay(1_000)
-                _uiState.update { it.copy(restSecondsRemaining = (it.restSecondsRemaining - 1).coerceAtLeast(0)) }
-            }
+            runRestCountdown { remaining -> _uiState.update { it.copy(restSecondsRemaining = remaining) } }
             if (_uiState.value.phase == WorkoutPhase.StraightRest) {
                 val state = _uiState.value
                 val pendingIndex = state.pendingNextBlockIndex
@@ -440,7 +538,7 @@ class WorkoutViewModel(
         } else {
             persistSet(LoggedSet(block.exerciseB.id, orders[1], state.supersetRound - 1, state.editableWeightKg, state.editableReps))
             if (state.supersetRound < block.totalRounds) {
-                _uiState.update { it.copy(phase = WorkoutPhase.SupersetRest, supersetRestSecondsRemaining = DEFAULT_REST_SECONDS) }
+                _uiState.update { it.copy(phase = WorkoutPhase.SupersetRest, supersetRestSecondsRemaining = sessionRestSeconds) }
                 startSupersetRestTimer()
             } else {
                 _uiState.update { it.copy(supersetRound = block.totalRounds + 1, supersetSub = 0, phase = WorkoutPhase.SupersetBlockDone) }
@@ -464,17 +562,18 @@ class WorkoutViewModel(
         }
     }
 
+    /** Superset counterpart of [addRest] — same deadline push, same phase guard. */
     fun addSupersetRest() {
-        _uiState.update { it.copy(supersetRestSecondsRemaining = it.supersetRestSecondsRemaining + 15) }
+        if (_uiState.value.phase != WorkoutPhase.SupersetRest) return
+        extendRestDeadline()
+        _uiState.update { it.copy(supersetRestSecondsRemaining = restSecondsRemainingNow()) }
     }
 
     private fun startSupersetRestTimer() {
         restJob?.cancel()
+        armRestDeadline()
         restJob = viewModelScope.launch {
-            while (_uiState.value.supersetRestSecondsRemaining > 0) {
-                delay(1_000)
-                _uiState.update { it.copy(supersetRestSecondsRemaining = (it.supersetRestSecondsRemaining - 1).coerceAtLeast(0)) }
-            }
+            runRestCountdown { remaining -> _uiState.update { it.copy(supersetRestSecondsRemaining = remaining) } }
             if (_uiState.value.phase == WorkoutPhase.SupersetRest) {
                 val plannedA = (_uiState.value.currentBlock as? WorkoutBlockPlan.Superset)?.plan?.plannedA
                 _uiState.update {
@@ -565,8 +664,16 @@ class WorkoutViewModel(
     private fun finishSession() {
         if (sessionFinishJob?.isActive == true) return
         elapsedJob?.cancel()
+        // Freeze the duration from the clock itself, not from whatever the ticker last published:
+        // the persisted `durationSeconds`, the finished screen and a later share all read this one
+        // value, and it stays right even if the ticker's last tick was still pending.
+        val finalElapsedSeconds = sessionElapsedSecondsNow()
+        _uiState.update { it.copy(sessionElapsedSeconds = finalElapsedSeconds) }
         val state = _uiState.value
         val targetSessionId = sessionId
+        // Captured now, same reason as targetSessionId: resetWorkout() can start another session
+        // (for the same or, in principle, another day) before this coroutine reaches the hook.
+        val completedDayId = activeSessionDayId
         sessionFinishJob = viewModelScope.launch {
             val setLogJobs = pendingSetLogJobs.toList()
             pendingSetLogJobs.clear()
@@ -577,7 +684,9 @@ class WorkoutViewModel(
                 totalVolumeKg = state.sessionTotalVolumeKg,
                 durationSeconds = state.sessionElapsedSeconds,
             )
-            monthlyPlanDayId?.let { monthlyPlanRepository.onMonthlyPlanSessionCompleted(it) }
+            // Keyed on the day this session was actually started for (see [activeSessionDayId]),
+            // so the no-arg "today" route gets the PR bump too, not just the explicit-day route.
+            completedDayId?.let { monthlyPlanRepository.onMonthlyPlanSessionCompleted(it) }
             val streakDays = workoutRepository.getCurrentStreakDays(LocalDate.now())
             val planProgress = readSessionPlanProgress()
             val personalRecord = workoutRepository.findSessionPersonalRecord(targetSessionId)
@@ -594,12 +703,13 @@ class WorkoutViewModel(
     }
 
     /** Redesign Gate 6d — the mock's own literal badge copy is "PR MỚI · KÉO XÔ 25 KG": uppercase
-     * exercise name, `formatVi` for the weight (matching every other weight display in this app),
-     * space-separated "KG" rather than a lowercase unit suffix. A plain Kotlin string, not a string
+     * exercise name, [formatSetWeight] for the weight (the same one-decimal form the log screens
+     * show — `formatVi` used to round a 42.5 kg record to "43 KG" here), space-separated "KG"
+     * rather than a lowercase unit suffix. A plain Kotlin string, not a string
      * resource — this app has no other locale to switch, and [CommunityRepository.shareWorkout]'s
      * own static fallback body copy is the same kind of non-Composable-layer generated text. */
     private fun formatPrBadgeText(record: SessionPersonalRecord): String =
-        "PR MỚI · ${record.exerciseName.uppercase()} ${formatVi(record.weightKg)} KG"
+        "PR MỚI · ${record.exerciseName.uppercase()} ${formatSetWeight(record.weightKg)} KG"
 
     /** Redesign Gate 4b — one-shot read (not observed live, matching [sessionStreakDays]'s own
      * pattern), run after [MonthlyPlanRepository.onMonthlyPlanSessionCompleted] so this session's
@@ -700,15 +810,23 @@ class WorkoutViewModel(
         pendingSetLogJobs += viewModelScope.launch { workoutRepository.logSet(targetSessionId, set) }
     }
 
+    /** Same clock-based scheme as the rest countdown (see the "Rest clock" section's own doc): the
+     * ticker only decides WHEN to refresh the header, the value itself is always "now minus the
+     * session's start timestamp", so time spent with the device asleep is counted rather than lost. */
     private fun startElapsedTicker() {
         elapsedJob?.cancel()
+        sessionStartedAtMillis = elapsedRealtimeMillis()
         elapsedJob = viewModelScope.launch {
             while (true) {
-                delay(1_000)
-                _uiState.update { it.copy(sessionElapsedSeconds = it.sessionElapsedSeconds + 1) }
+                val elapsedMillis = (elapsedRealtimeMillis() - sessionStartedAtMillis).coerceAtLeast(0L)
+                _uiState.update { it.copy(sessionElapsedSeconds = (elapsedMillis / 1_000L).toInt()) }
+                delay(1_000L - elapsedMillis % 1_000L)
             }
         }
     }
+
+    private fun sessionElapsedSecondsNow(): Int =
+        ((elapsedRealtimeMillis() - sessionStartedAtMillis).coerceAtLeast(0L) / 1_000L).toInt()
 
     override fun onCleared() {
         restJob?.cancel()
@@ -738,6 +856,7 @@ class WorkoutViewModel(
         private val monthlyPlanRepository: MonthlyPlanRepository,
         private val databaseReady: Deferred<Unit>,
         private val monthlyPlanDayId: Long? = null,
+        private val defaultRestSeconds: suspend () -> Int = { DEFAULT_REST_SECONDS },
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T = WorkoutViewModel(
@@ -747,6 +866,7 @@ class WorkoutViewModel(
             monthlyPlanRepository = monthlyPlanRepository,
             databaseReady = databaseReady,
             monthlyPlanDayId = monthlyPlanDayId,
+            defaultRestSeconds = defaultRestSeconds,
         ) as T
     }
 }

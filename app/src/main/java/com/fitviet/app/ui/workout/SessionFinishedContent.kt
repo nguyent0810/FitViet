@@ -9,9 +9,12 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,12 +34,16 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fitviet.app.R
 import com.fitviet.app.domain.CaloriesCalculator
+import com.fitviet.app.ui.common.HrAutoShrinkText
 import com.fitviet.app.ui.common.pressScale
 import com.fitviet.app.ui.common.rememberReducedMotion
 import com.fitviet.app.ui.theme.Dimens
@@ -156,28 +163,28 @@ fun SessionFinishedContent(uiState: WorkoutUiState, onBackToHome: () -> Unit, on
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 6.dp),
             )
-            Row(modifier = Modifier.fillMaxWidth().padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(modifier = Modifier.fillMaxWidth().padding(top = 20.dp).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 HrSummaryTile(
                     value = (uiState.sessionTotalSets * t).roundToInt().toString(),
                     label = stringResource(R.string.workout_stat_sets),
                     accent = true,
-                    modifier = Modifier.weight(1f).scale(tileScales[0].value),
+                    modifier = Modifier.weight(1f).fillMaxHeight().scale(tileScales[0].value),
                 )
                 HrSummaryTile(
                     value = formatVi(uiState.sessionTotalVolumeKg * t),
                     label = stringResource(R.string.workout_stat_volume),
-                    modifier = Modifier.weight(1f).scale(tileScales[1].value),
+                    modifier = Modifier.weight(1f).fillMaxHeight().scale(tileScales[1].value),
                 )
                 HrSummaryTile(
                     value = formatMinutesSeconds((uiState.sessionElapsedSeconds * t).roundToInt()),
                     label = stringResource(R.string.workout_stat_time),
-                    modifier = Modifier.weight(1f).scale(tileScales[2].value),
+                    modifier = Modifier.weight(1f).fillMaxHeight().scale(tileScales[2].value),
                 )
                 HrSummaryTile(
                     // Feature #10 — a rough estimate, not a precise measurement; see CaloriesCalculator's doc comment.
                     value = (kcalTotal * t).roundToInt().toString(),
                     label = stringResource(R.string.workout_stat_kcal),
-                    modifier = Modifier.weight(1f).scale(tileScales[3].value),
+                    modifier = Modifier.weight(1f).fillMaxHeight().scale(tileScales[3].value),
                 )
             }
             Text(
@@ -288,7 +295,7 @@ private fun ShareToCommunityButton(shared: Boolean, onClick: () -> Unit, modifie
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .then(if (shared) Modifier else Modifier.pressScale(onClick = onClick))
+            .then(if (shared) Modifier else Modifier.pressScale(onClick = onClick).semantics { role = Role.Button })
             .clip(HrShapes.ButtonCta)
             .background(if (shared) HrColors.SurfaceAccent else Color.Transparent)
             .border(Dimens.SelectedBorderWidth, HrColors.BorderAccentDim, HrShapes.ButtonCta)
@@ -319,10 +326,28 @@ internal fun HrSummaryTile(value: String, label: String, modifier: Modifier = Mo
             .clip(HrShapes.CardSmall)
             .background(HrColors.Surface)
             .border(1.dp, HrColors.Border, HrShapes.CardSmall)
-            .padding(horizontal = 10.dp, vertical = 14.dp),
+            .padding(horizontal = 6.dp, vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
     ) {
-        Text(text = value, fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = if (accent) HrColors.Accent else HrColors.TextHi)
-        Text(text = label, fontFamily = HrBody, fontSize = 11.sp, color = HrColors.TextLow, modifier = Modifier.padding(top = 2.dp))
+        // One line always: a five-digit volume used to break mid-number onto a second line.
+        HrAutoShrinkText(
+            text = value,
+            maxFontSize = 20.sp,
+            minFontSize = 12.sp,
+            resizeKey = value.length,
+            fontFamily = HrDisplay,
+            fontWeight = FontWeight.ExtraBold,
+            color = if (accent) HrColors.Accent else HrColors.TextHi,
+        )
+        Text(
+            text = label,
+            fontFamily = HrBody,
+            fontSize = 11.sp,
+            lineHeight = 14.sp,
+            color = HrColors.TextLow,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 2.dp),
+        )
     }
 }

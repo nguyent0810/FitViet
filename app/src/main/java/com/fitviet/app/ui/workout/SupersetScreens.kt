@@ -20,9 +20,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fitviet.app.R
@@ -35,7 +35,6 @@ import com.fitviet.app.ui.theme.HrDimens
 import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.util.formatVi
-import com.fitviet.app.util.formatWeight
 
 /**
  * Redesign Gate 4c — token swap only, no restructure. The live-session phases rendered by this
@@ -81,6 +80,8 @@ fun SupersetWorkContent(uiState: WorkoutUiState, viewModel: WorkoutViewModel) {
             editableReps = uiState.editableReps,
             onAdjustWeight = viewModel::adjustEditableWeight,
             onAdjustReps = viewModel::adjustEditableReps,
+            onSetWeight = viewModel::setEditableWeight,
+            onSetReps = viewModel::setEditableReps,
         )
         Text(
             text = stringResource(R.string.superset_no_rest_note),
@@ -102,6 +103,8 @@ fun SupersetWorkContent(uiState: WorkoutUiState, viewModel: WorkoutViewModel) {
             editableReps = uiState.editableReps,
             onAdjustWeight = viewModel::adjustEditableWeight,
             onAdjustReps = viewModel::adjustEditableReps,
+            onSetWeight = viewModel::setEditableWeight,
+            onSetReps = viewModel::setEditableReps,
         )
 
         Row(
@@ -112,7 +115,7 @@ fun SupersetWorkContent(uiState: WorkoutUiState, viewModel: WorkoutViewModel) {
                 text = stringResource(
                     R.string.superset_round_label,
                     stringResource(R.string.superset_round_fraction, uiState.supersetRound.coerceAtMost(block.totalRounds), block.totalRounds),
-                ) + "  ·  " + stringResource(R.string.superset_rest_after, 60),
+                ) + "  ·  " + stringResource(R.string.superset_rest_after, uiState.sessionRestSeconds),
                 fontFamily = HrBody,
                 fontSize = 13.sp,
                 color = HrColors.TextLow,
@@ -125,7 +128,7 @@ fun SupersetWorkContent(uiState: WorkoutUiState, viewModel: WorkoutViewModel) {
             modifier = Modifier
                 .clip(HrShapes.CardSmall)
                 .border(1.dp, HrColors.Border, HrShapes.CardSmall)
-                .clickable(onClick = viewModel::openTechniquePicker)
+                .clickable(role = Role.Button, onClick = viewModel::openTechniquePicker)
                 .padding(horizontal = 12.dp, vertical = 10.dp),
         ) {
             Text(text = stringResource(R.string.superset_technique_open), fontFamily = HrBody, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = HrColors.TextLow)
@@ -145,6 +148,8 @@ private fun SupersetExerciseRow(
     editableReps: Int,
     onAdjustWeight: (Double) -> Unit,
     onAdjustReps: (Int) -> Unit,
+    onSetWeight: (Double) -> Unit,
+    onSetReps: (Int) -> Unit,
 ) {
     val bg = if (isActive) HrColors.SurfaceAccent else HrColors.Surface
     val border = if (isActive) HrColors.Accent else HrColors.Border
@@ -178,7 +183,7 @@ private fun SupersetExerciseRow(
                 Text(text = exercise.nameVi, fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = HrColors.TextHi)
                 if (!isActive) {
                     Text(
-                        text = stringResource(R.string.workout_set_kg_reps, formatWeight(plannedWeightKg), plannedReps) + " · ${exercise.primaryMuscle}",
+                        text = stringResource(R.string.workout_set_kg_reps, formatSetWeight(plannedWeightKg), plannedReps) + " · ${exercise.primaryMuscle}",
                         fontFamily = HrBody,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 12.sp,
@@ -190,61 +195,19 @@ private fun SupersetExerciseRow(
         }
         if (isActive) {
             // A full-width row of its own — squeezing two steppers next to the badge/name/tag left
-            // too little room for their value text, wrapping e.g. "8 reps" down to a couple of
-            // characters' width (same fix as the straight-block SetRow's Stepper).
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                SupersetStepper(
-                    value = formatWeight(editableWeightKg),
-                    unit = "kg",
-                    onDecrement = { onAdjustWeight(-2.5) },
-                    onIncrement = { onAdjustWeight(2.5) },
-                    modifier = Modifier.weight(1f),
-                )
-                SupersetStepper(
-                    value = editableReps.toString(),
-                    unit = "reps",
-                    onDecrement = { onAdjustReps(-1) },
-                    onIncrement = { onAdjustReps(1) },
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun SupersetStepper(value: String, unit: String, onDecrement: () -> Unit, onIncrement: () -> Unit, modifier: Modifier = Modifier) {
-    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        Box(
-            modifier = Modifier
-                .size(Dimens.MinTouchTarget)
-                .clip(CircleShape)
-                .background(HrColors.BtnCircle)
-                .clickable(onClick = onDecrement),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(text = "–", fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = HrColors.Accent)
-        }
-        Text(
-            text = "$value $unit",
-            fontFamily = HrBody,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 12.sp,
-            color = HrColors.TextHi,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        Box(
-            modifier = Modifier
-                .size(Dimens.MinTouchTarget)
-                .clip(CircleShape)
-                .background(HrColors.BtnCircle)
-                .clickable(onClick = onIncrement),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(text = "+", fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = HrColors.Accent)
+            // too little room for their value text. The shared [SetValueSteppers] (same component
+            // the straight log card uses) replaces this file's old inline "8 kg"/"8 reps" stepper,
+            // so this row gets the same fixed 44dp buttons, tap-to-type entry and screen-reader
+            // labels instead of a second, slightly different copy of each.
+            SetValueSteppers(
+                weightKg = editableWeightKg,
+                reps = editableReps,
+                onAdjustWeight = onAdjustWeight,
+                onAdjustReps = onAdjustReps,
+                onSetWeight = onSetWeight,
+                onSetReps = onSetReps,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }
