@@ -1,5 +1,6 @@
 package com.fitviet.app.ui.onboarding
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -19,6 +20,8 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -26,13 +29,21 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -40,6 +51,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -205,7 +217,7 @@ fun OnboardingScreen(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
-                        .height(32.dp)
+                        .height(BottomFadeHeight)
                         .background(Brush.verticalGradient(listOf(HrColors.Bg.copy(alpha = 0f), HrColors.Bg))),
                 )
             }
@@ -247,6 +259,8 @@ fun OnboardingScreen(
     }
 }
 
+private val BottomFadeHeight = 32.dp
+
 @Composable
 private fun OnboardingQuestion(labelRes: Int, content: @Composable () -> Unit) {
     Column {
@@ -267,11 +281,29 @@ private fun OnboardingQuestion(labelRes: Int, content: @Composable () -> Unit) {
  * (`ui/profile/ProfileEditScreen.kt`'s `NameField`), with the placeholder drawn behind an empty
  * [BasicTextField]. 44dp min height keeps it a full touch target; "Done" just dismisses the
  * keyboard (the field is optional, so it never submits the form on its own). */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun OnboardingNameField(value: String, onValueChange: (String) -> Unit, onDone: () -> Unit) {
+    // A focused text field only scrolls its own text line into view, which left this box's lower half
+    // under the bottom fade. Ask for the whole box plus the fade's height, again on every step of the
+    // keyboard animation, since the viewport keeps shrinking until it ends.
+    val requester = remember { BringIntoViewRequester() }
+    var focused by remember { mutableStateOf(false) }
+    var boxSize by remember { mutableStateOf(IntSize.Zero) }
+    val density = LocalDensity.current
+    val imeBottom = WindowInsets.ime.getBottom(density)
+    LaunchedEffect(focused, imeBottom, boxSize) {
+        if (focused) {
+            val clearance = with(density) { BottomFadeHeight.toPx() }
+            requester.bringIntoView(Rect(0f, 0f, boxSize.width.toFloat(), boxSize.height + clearance))
+        }
+    }
     Box(
         modifier = Modifier
             .fillMaxWidth()
+            .bringIntoViewRequester(requester)
+            .onSizeChanged { boxSize = it }
+            .onFocusChanged { focused = it.hasFocus }
             .heightIn(min = 44.dp)
             .clip(HrShapes.ButtonSmall)
             .background(HrColors.SurfaceInput)

@@ -210,6 +210,7 @@
     <string name="programs_preview_button">Xem trước</string>
     <string name="programs_export_button">Chia sẻ</string>
     <string name="programs_export_chooser_title">Chia sẻ giáo án</string>
+    <string name="programs_export_failed">Không tạo được tệp giáo án, vui lòng thử lại.</string>
     <string name="programs_replace_plan_title">Thay thế plan hiện tại?</string>
     <string name="programs_replace_plan_body">Tạo plan từ \"%1$s\" sẽ thay thế lịch tháng đang hoạt động của bạn.</string>
     <string name="programs_replace_plan_confirm">Tạo plan mới</string>
@@ -284,6 +285,7 @@
     <string name="workout_preview_title">Bài tập hôm nay</string>
     <string name="workout_preview_estimated_duration">Khoảng %1$d phút</string>
     <string name="workout_preview_summary">%1$d hiệp × %2$d–%3$d lần × %4$s kg</string>
+    <string name="workout_preview_summary_no_weight">%1$d hiệp × %2$d–%3$d lần</string>
     <string name="workout_preview_empty">Chưa có bài tập nào cho hôm nay.</string>
     <!-- Superset grouping preview (Gate 48) -->
     <string name="workout_preview_superset_hint_title">2 bài liên tiếp là gì?</string>
@@ -614,6 +616,14 @@
     <string name="community_comments">%1$d bình luận</string>
     <string name="community_replies">%1$d trả lời</string>
     <string name="community_best_answer">1 trả lời hay nhất</string>
+    <string name="community_age_just_now">Vừa xong</string>
+    <string name="community_age_minutes">%1$d phút trước</string>
+    <string name="community_age_hours">%1$d giờ trước</string>
+    <plurals name="community_age_days">
+        <item quantity="other">%1$d ngày trước</item>
+    </plurals>
+    <!-- %1$s: exercise and weight, e.g. "KÉO XÔ 25 KG" -->
+    <string name="pr_badge">PR MỚI · %1$s</string>
 
     <!-- Handbook (Gate 25) -->
     <string name="handbook_title">Cẩm nang</string>
@@ -667,7 +677,11 @@
     <string name="reminders_channel_description">Thông báo nhắc bạn đến giờ tập theo lịch đã hẹn.</string>
     <string name="reminders_notification_title">Đến giờ tập rồi</string>
     <string name="reminders_notification_default_text">Buổi tập hôm nay đang chờ bạn.</string>
-    <string name="reminders_delivery_note">FitViet sẽ gửi thông báo vào giờ đã hẹn. Giờ báo có thể lệch vài phút để tiết kiệm pin.</string>
+    <string name="reminders_delivery_note">FitViet sẽ gửi thông báo đúng giờ đã hẹn.</string>
+    <string name="reminders_delivery_note_inexact">FitViet sẽ gửi thông báo quanh giờ đã hẹn.</string>
+    <string name="reminders_inexact_title">Nhắc nhở có thể đến trễ</string>
+    <string name="reminders_inexact_body">Để tiết kiệm pin, Android có thể báo trễ tới 1 tiếng. Hãy cho phép FitViet đặt chuông báo và lời nhắc để được nhắc đúng giờ.</string>
+    <string name="reminders_inexact_action">Bật báo đúng giờ</string>
     <string name="reminders_notifications_off_title">Thông báo đang tắt</string>
     <string name="reminders_notifications_off_body">FitViet chưa được phép gửi thông báo nên nhắc nhở sẽ không hiện ra. Hãy bật thông báo cho ứng dụng trong phần cài đặt.</string>
     <string name="reminders_notifications_off_action">Mở cài đặt thông báo</string>

@@ -32,6 +32,38 @@ object EquipmentProfiles {
         ),
     )
 
+    /** Equipment that carries no selectable load: the exercise is done with the lifter's own body
+     * weight, a band, or on a cardio machine. Same exact-string matching (and same limitation) as
+     * [PROFILES]. */
+    private val UNLOADED_EQUIPMENT: Set<String> = setOf(
+        "Không thiết bị",
+        "Xà đơn",
+        "Xà kép",
+        "Thanh đòn cố định",
+        "Ghế",
+        "Ghế/bục",
+        "Bục/ghế",
+        "Ghế dốc",
+        "Ghế ưỡn lưng",
+        "Máy GHR",
+        "Bóng tập",
+        "Bánh xe tập bụng",
+        "Dây kháng lực",
+        "Dây nhảy",
+        "Dây/khăn hỗ trợ",
+        "Gậy hoặc khăn dài",
+        "Máy chạy bộ",
+        "Máy chèo thuyền",
+        "Máy elliptical",
+        "Máy leo cầu thang",
+        "Xe đạp nằm",
+        "Xe đạp tập",
+    )
+
+    /** False for exercises like push-ups, whose suggested weight must start at 0kg: any other
+     * default would be logged as lifted volume. */
+    fun usesExternalLoad(equipment: String): Boolean = equipment !in UNLOADED_EQUIPMENT
+
     /** True if [equipment] is allowed under [profileKey], or [profileKey] is null (unconstrained
      * = "FULL_GYM" in the plan's language, expressed here as no filter at all rather than a third
      * named profile enumerating every gym-equipment string). Unknown [profileKey] values are

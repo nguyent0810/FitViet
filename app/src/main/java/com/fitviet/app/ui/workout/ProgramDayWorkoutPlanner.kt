@@ -4,6 +4,7 @@ import com.fitviet.app.data.local.entity.ExerciseEntity
 import com.fitviet.app.data.repository.ExerciseRepository
 import com.fitviet.app.data.repository.ProgramRepository
 import com.fitviet.app.data.repository.WorkoutRepository
+import com.fitviet.app.domain.EquipmentProfiles
 import java.time.DayOfWeek
 import kotlinx.coroutines.flow.first
 
@@ -45,9 +46,13 @@ sealed class ResolvedGrouping {
  */
 object ProgramDayWorkoutPlanner {
 
-    /** Used when an exercise has no logged history yet — a plausible starting point rather than
-     * 0kg, which would read as "no weight" instead of "not yet tried." */
+    /** Used when a weighted exercise has no logged history yet — a plausible starting point rather
+     * than 0kg, which would read as "no weight" instead of "not yet tried." */
     const val DEFAULT_RECOMMENDED_WEIGHT_KG = 20.0
+
+    /** Starting weight for an exercise with no logged history: 0kg when it isn't done with weights. */
+    fun defaultWeightKg(exercise: ExerciseEntity): Double =
+        if (EquipmentProfiles.usesExternalLoad(exercise.equipment)) DEFAULT_RECOMMENDED_WEIGHT_KG else 0.0
 
     /** Null if this program has no non-rest day matching [dayOfWeek], or that day's exercises
      * don't resolve against the local exercise library — callers show an empty state in both
@@ -75,7 +80,7 @@ object ProgramDayWorkoutPlanner {
                 targetSets = scheduleExercise.targetSets,
                 targetRepsMin = scheduleExercise.targetRepsMin,
                 targetRepsMax = scheduleExercise.targetRepsMax,
-                recommendedWeightKg = workoutRepository.getRecommendedWeight(exercise.id) ?: DEFAULT_RECOMMENDED_WEIGHT_KG,
+                recommendedWeightKg = workoutRepository.getRecommendedWeight(exercise.id) ?: defaultWeightKg(exercise),
                 supersetGroup = scheduleExercise.supersetGroup,
             )
         }

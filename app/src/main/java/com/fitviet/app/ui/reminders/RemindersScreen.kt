@@ -77,6 +77,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.ReminderEntity
+import com.fitviet.app.reminders.AlarmReminderScheduler
 import com.fitviet.app.reminders.ReminderNotifier
 import com.fitviet.app.ui.theme.Danger
 import com.fitviet.app.ui.theme.Dimens
@@ -100,8 +101,10 @@ fun RemindersScreen(viewModel: RemindersViewModel, onBack: () -> Unit) {
     // Whether a reminder notification would actually reach the user right now. Re-checked on every
     // resume because the answer changes outside the app (system settings, the permission dialog).
     var notificationsAvailable by remember { mutableStateOf(ReminderNotifier.canPostNotifications(context)) }
+    var deliversOnTime by remember { mutableStateOf(AlarmReminderScheduler.canScheduleExact(context)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         notificationsAvailable = ReminderNotifier.canPostNotifications(context)
+        deliversOnTime = AlarmReminderScheduler.canScheduleExact(context)
     }
     // The activity's resources are in the in-app language, so this also keeps the channel's name in
     // system settings in that language (the application context alone can't on Android 12-).
@@ -151,10 +154,22 @@ fun RemindersScreen(viewModel: RemindersViewModel, onBack: () -> Unit) {
                 modifier = Modifier.weight(1f),
             )
         }
-        Text(text = stringResource(R.string.reminders_delivery_note), fontFamily = HrBody, fontSize = 12.sp, lineHeight = 17.sp, color = HrColors.TextLow)
+        Text(text = stringResource(if (deliversOnTime) R.string.reminders_delivery_note else R.string.reminders_delivery_note_inexact), fontFamily = HrBody, fontSize = 12.sp, lineHeight = 17.sp, color = HrColors.TextLow)
 
         if (!notificationsAvailable && hasEnabledReminder) {
-            NotificationsOffCard(onOpenSettings = { openNotificationSettings(context) })
+            DeliveryWarningCard(
+                title = stringResource(R.string.reminders_notifications_off_title),
+                body = stringResource(R.string.reminders_notifications_off_body),
+                action = stringResource(R.string.reminders_notifications_off_action),
+                onAction = { openNotificationSettings(context) },
+            )
+        } else if (!deliversOnTime && hasEnabledReminder) {
+            DeliveryWarningCard(
+                title = stringResource(R.string.reminders_inexact_title),
+                body = stringResource(R.string.reminders_inexact_body),
+                action = stringResource(R.string.reminders_inexact_action),
+                onAction = { openExactAlarmSettings(context) },
+            )
         }
 
         if (uiState.rows.isEmpty()) {
@@ -245,10 +260,10 @@ private fun BackButton(onClick: () -> Unit) {
     }
 }
 
-/** Shown while reminders are switched on but the system won't let their notifications through
- * (runtime permission refused, notifications off for the app, or the reminders channel blocked). */
+/** Shown while reminders are switched on but a system setting gets in their way: notifications are
+ * blocked (permission, app or channel), or they may only be delivered late (no exact-alarm access). */
 @Composable
-private fun NotificationsOffCard(onOpenSettings: () -> Unit) {
+private fun DeliveryWarningCard(title: String, body: String, action: String, onAction: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -258,8 +273,8 @@ private fun NotificationsOffCard(onOpenSettings: () -> Unit) {
             .padding(Dimens.CardPaddingSmall),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(text = stringResource(R.string.reminders_notifications_off_title), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = HrColors.TextHi)
-        Text(text = stringResource(R.string.reminders_notifications_off_body), fontFamily = HrBody, fontSize = 12.sp, lineHeight = 17.sp, color = HrColors.TextMid)
+        Text(text = title, fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = HrColors.TextHi)
+        Text(text = body, fontFamily = HrBody, fontSize = 12.sp, lineHeight = 17.sp, color = HrColors.TextMid)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -267,11 +282,11 @@ private fun NotificationsOffCard(onOpenSettings: () -> Unit) {
                 .heightIn(min = Dimens.MinTouchTarget)
                 .clip(HrShapes.ButtonSmall)
                 .background(HrColors.Accent)
-                .clickable(role = Role.Button, onClick = onOpenSettings)
+                .clickable(role = Role.Button, onClick = onAction)
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text(text = stringResource(R.string.reminders_notifications_off_action), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = HrColors.OnAccent, textAlign = TextAlign.Center)
+            Text(text = action, fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = HrColors.OnAccent, textAlign = TextAlign.Center)
         }
     }
 }
@@ -613,8 +628,21 @@ private fun formatTime(hour: Int, minute: Int): String = String.format(Locale.RO
 private fun openNotificationSettings(context: Context) {
     val notificationSettings = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
         .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-    val appDetails = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
-    for (intent in listOf(notificationSettings, appDetails)) {
+    openFirstAvailable(context, notificationSettings, appDetailsIntent(context))
+}
+
+/** The "Alarms & reminders" switch for this app. The screen only offers it on Android 12+. */
+private fun openExactAlarmSettings(context: Context) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+    val exactAlarms = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.fromParts("package", context.packageName, null))
+    openFirstAvailable(context, exactAlarms, appDetailsIntent(context))
+}
+
+private fun appDetailsIntent(context: Context): Intent =
+    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+
+private fun openFirstAvailable(context: Context, vararg intents: Intent) {
+    for (intent in intents) {
         if (context !is Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         try {
             context.startActivity(intent)

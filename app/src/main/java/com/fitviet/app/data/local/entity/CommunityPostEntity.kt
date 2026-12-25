@@ -28,8 +28,8 @@ data class CommunityPostEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val authorInitial: String,
     val authorName: String,
-    /** Static demo copy combining relative time + category, e.g. "2 giờ trước · Tiến bộ" — there's
-     * no real post-creation flow to derive a live timestamp from (see [CommunityPostType] doc). */
+    /** Static demo copy combining relative time + category, e.g. "2 giờ trước · Tiến bộ", for the
+     * seeded posts. Empty for a post the user made: its age is worked out from [createdAtMillis]. */
     val timeLabel: String,
     val postType: Int,
     val bodyText: String,
@@ -54,4 +54,7 @@ data class CommunityPostEntity(
      * nullable because a [WORKOUT_SHARE] post with no category (any future code path that omits
      * it) shows only under "Mới nhất", matching a [WORKOUT_SHARE] post's pre-Gate-6b behavior. */
     val category: Int? = null,
+    /** When the user posted this. Null for the seeded demo posts, and for a post made before schema
+     * v25 whose workout session could not be found again (shown without a time). */
+    val createdAtMillis: Long? = null,
 )

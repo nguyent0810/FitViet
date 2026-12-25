@@ -656,6 +656,8 @@ class WorkoutViewModelTest {
         // ("Tiến bộ", the mock's own pre-selected pill).
         assertEquals("Vừa hoàn thành buổi tập!", post.bodyText)
         assertEquals(CommunityPostType.PROGRESS, post.category)
+        assertEquals("", post.timeLabel)
+        assertTrue(post.createdAtMillis != null)
         assertTrue(h.viewModel.uiState.value.sessionShared)
         assertFalse(h.viewModel.uiState.value.isShareComposerOpen)
         h.finish()
@@ -901,6 +903,21 @@ class WorkoutViewModelTest {
         assertEquals(0, state.currentBlockIndex)
         assertEquals(0, state.currentSetIndex)
         assertEquals(2L, h.workoutRepository.nextSessionId - 1) // a fresh session row was started
+        h.finish()
+    }
+
+    @Test
+    fun `a changed weight carries over to the next set while reps go back to the plan`() = runTest(testDispatcher) {
+        val h = Harness()
+        h.viewModel.setEditableWeight(42.5)
+        h.viewModel.adjustEditableReps(2)
+        h.viewModel.completeCurrentSet()
+        testDispatcher.scheduler.runCurrent()
+
+        val state = h.viewModel.uiState.value
+        assertEquals(1, state.currentSetIndex)
+        assertEquals(42.5, state.editableWeightKg, 0.0)
+        assertEquals(8, state.editableReps)
         h.finish()
     }
 

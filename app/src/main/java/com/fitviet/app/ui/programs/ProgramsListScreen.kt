@@ -1,6 +1,5 @@
 package com.fitviet.app.ui.programs
 
-import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
@@ -23,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.AlertDialog
@@ -30,6 +30,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -78,6 +79,10 @@ import com.fitviet.app.ui.theme.HrDimens
 import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.PillShape
+import com.fitviet.app.util.MAX_PROGRAM_FILE_BYTES
+import com.fitviet.app.util.readTextUpTo
+import com.fitviet.app.util.saveProgramForSharing
+import com.fitviet.app.util.shareProgramIntent
 import com.fitviet.app.util.shortLabelRes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -150,11 +155,14 @@ fun ProgramsListScreen(
     val invalidFormatText = stringResource(R.string.programs_import_invalid)
     val failedText = stringResource(R.string.programs_import_failed)
     val exportChooserTitle = stringResource(R.string.programs_export_chooser_title)
+    val exportFailedText = stringResource(R.string.programs_export_failed)
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             val text = withContext(Dispatchers.IO) {
-                runCatching { context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } }
+                // Any file can be picked here. One too big to be a program is not read into memory;
+                // the empty text then gets the "not a FitViet program" answer.
+                runCatching { context.contentResolver.openInputStream(uri)?.use { it.readTextUpTo(MAX_PROGRAM_FILE_BYTES).orEmpty() } }
                     .getOrNull()
             }
             importMessage = when {
@@ -176,7 +184,12 @@ fun ProgramsListScreen(
         }
     }
 
+    val listState = rememberLazyListState()
+    LaunchedEffect(importMessage) {
+        if (importMessage != null) listState.animateScrollToItem(0)
+    }
     LazyColumn(
+        state = listState,
         modifier = Modifier
             .fillMaxSize()
             .background(HrColors.Bg)
@@ -203,6 +216,13 @@ fun ProgramsListScreen(
                     modifier = Modifier.weight(1f).padding(end = 12.dp),
                 )
                 ImportButton(onClick = { importLauncher.launch("*/*") })
+            }
+        }
+        // Right under the header: below the active plan's cards it was off-screen, so an import
+        // looked as if it had done nothing.
+        importMessage?.let { message ->
+            item {
+                ImportMessageCard(message = message, onDismiss = { importMessage = null })
             }
         }
 
@@ -262,11 +282,6 @@ fun ProgramsListScreen(
                 onClick = { if (uiState.hasActivePlan) pendingRegenerateConfirm = true else openGenerateSheet() },
             )
         }
-        importMessage?.let { message ->
-            item {
-                ImportMessageCard(message = message, onDismiss = { importMessage = null })
-            }
-        }
         item {
             SearchField(query = uiState.searchQuery, onQueryChange = viewModel::onSearchQueryChange)
         }
@@ -324,12 +339,12 @@ fun ProgramsListScreen(
                     onExportClick = {
                         scope.launch {
                             val json = viewModel.exportProgram(program.id) ?: return@launch
-                            val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, json)
-                                putExtra(Intent.EXTRA_SUBJECT, program.titleVi)
+                            val uri = withContext(Dispatchers.IO) { runCatching { saveProgramForSharing(context, program.titleVi, json) }.getOrNull() }
+                            if (uri == null) {
+                                importMessage = exportFailedText
+                            } else {
+                                context.startActivity(shareProgramIntent(uri, program.titleVi, exportChooserTitle))
                             }
-                            context.startActivity(Intent.createChooser(sendIntent, exportChooserTitle))
                         }
                     },
                 )

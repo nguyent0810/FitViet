@@ -45,7 +45,7 @@ object MonthlyPlanDayWorkoutPlanner {
                 // recommendation/default when that row genuinely has none.
                 recommendedWeightKg = planExercise.targetWeightKg
                     ?: workoutRepository.getRecommendedWeight(exercise.id)
-                    ?: ProgramDayWorkoutPlanner.DEFAULT_RECOMMENDED_WEIGHT_KG,
+                    ?: ProgramDayWorkoutPlanner.defaultWeightKg(exercise),
                 supersetGroup = planExercise.supersetGroup,
             )
         }

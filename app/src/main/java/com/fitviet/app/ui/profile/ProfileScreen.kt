@@ -52,6 +52,7 @@ import com.fitviet.app.data.local.entity.SettingsEntity
 import com.fitviet.app.domain.MeasurementDeltas
 import com.fitviet.app.domain.WeightHistoryRange
 import com.fitviet.app.domain.WeightPoint
+import com.fitviet.app.ui.common.HrBackChip
 import com.fitviet.app.ui.common.RangePills
 import com.fitviet.app.ui.common.SettingsRow
 import com.fitviet.app.ui.common.entranceFade
@@ -105,23 +106,7 @@ fun ProfileScreen(
         verticalArrangement = Arrangement.spacedBy(Dimens.SectionGapLarge),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clickable(onClick = onBack),
-                contentAlignment = Alignment.Center,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(34.dp)
-                        .clip(HrShapes.ButtonSmall)
-                        .background(HrColors.Surface)
-                        .border(1.dp, HrColors.Border, HrShapes.ButtonSmall),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(text = "‹", fontFamily = HrBody, fontSize = 18.sp, color = HrColors.TextMid)
-                }
-            }
+            HrBackChip(onClick = onBack)
             Text(text = stringResource(R.string.profile_back), fontFamily = HrBody, fontSize = 13.sp, color = HrColors.TextLow)
         }
         // Data-driven content waits for the first real read (see ProfileUiState.isLoaded) —

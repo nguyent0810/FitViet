@@ -8,7 +8,10 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface CommunityPostDao {
-    @Query("SELECT * FROM community_posts ORDER BY id")
+    /** Newest first. The user's own posts come before the seeded demo posts, whose times are fixed
+     * text; those keep their insertion order, which already is newest first. (SQLite sorts NULL
+     * last in descending order.) */
+    @Query("SELECT * FROM community_posts ORDER BY createdAtMillis DESC, postType = 3 DESC, id")
     fun observeAll(): Flow<List<CommunityPostEntity>>
 
     @Query("SELECT COUNT(*) FROM community_posts")

@@ -4,10 +4,12 @@
     <!-- Workout reminders (com.fitviet.app.reminders). POST_NOTIFICATIONS is a runtime permission
          on Android 13+ (requested from the Reminders screen) and is ignored on older versions.
          RECEIVE_BOOT_COMPLETED lets BootReceiver re-arm the reminder alarms after a reboot, which
-         clears them. Deliberately no SCHEDULE_EXACT_ALARM / USE_EXACT_ALARM: see
-         AlarmReminderScheduler for why reminders don't need that special access. -->
+         clears them. SCHEDULE_EXACT_ALARM (Android 12+) is optional special access the user turns
+         on from the Reminders screen; without it reminders can be up to an hour late (see
+         AlarmReminderScheduler). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
     <application
         android:name=".FitVietApp"
@@ -50,6 +52,7 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
 

@@ -2872,3 +2872,24 @@ are lazy; release builds use R8 and resource shrinking.
 
 **Known limits**: a session is not resumed after the app is killed; the lb setting is not applied on every
 screen; release builds still have no signing config in the repo.
+
+### Second device pass (2026-12-25, Android 17, 1280x2772)
+
+- Reminders: Android 12+ inexact alarms fire at the end of a window of up to one hour. With the optional
+  "Alarms & reminders" access they are now exact; without it the Reminders screen says they may be late and
+  links to the setting. Android 8-11 was already exact.
+- The weight used in a set carries over to the next one unless the plan itself changes it.
+- Exercises done without weights (push-ups, pull-ups, bands, cardio) start at 0 kg instead of 20 kg, which was
+  being logged as lifted volume. Sets already logged keep their weight.
+- Pages scroll again when the swipe starts on the Today card or a program card: their tilt effect was taking
+  vertical drags too. It now reacts to sideways drags only.
+- Community: a shared workout goes to the top of the feed and shows its real age (schema v25,
+  `community_posts.createdAtMillis`; older shares get theirs from the matching workout session).
+- A program is shared as a `.json` file, which the import button accepts; import refuses files over 1 MB.
+  The import result now shows right under the header (it was off-screen below the active plan).
+- The personal-record badge follows the app language. It is stored as "PR MỚI · …" and shown via `prBadgeLabel`.
+- Onboarding's name field stays fully visible above the keyboard.
+- Five screens used their own 34dp back button; they now use `HrBackChip` (44dp target, labelled).
+
+**Known limits**: no plan generator sets `supersetGroup`, so the live superset screens are currently
+unreachable from a monthly plan; program names and tags stay Vietnamese in the English UI.

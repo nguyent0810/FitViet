@@ -47,7 +47,7 @@ class CommunityRepository(
         val post = CommunityPostEntity(
             authorInitial = settings.displayName.trim().firstOrNull()?.uppercase() ?: "?",
             authorName = settings.displayName,
-            timeLabel = "Vừa xong",
+            timeLabel = "",
             postType = CommunityPostType.WORKOUT_SHARE,
             bodyText = userText?.trim()?.takeIf { it.isNotEmpty() } ?: "Vừa hoàn thành buổi tập!",
             badgeText = prBadgeText,
@@ -58,6 +58,7 @@ class CommunityRepository(
             totalVolumeKg = totalVolumeKg,
             streakDays = streakDays,
             category = category,
+            createdAtMillis = System.currentTimeMillis(),
         )
         return dao.insert(post)
     }

@@ -240,6 +240,19 @@ class MonthlyPlanDayWorkoutPlannerTest {
     }
 
     @Test
+    fun `an exercise done without weights starts at 0kg instead of the shared default`() = runBlocking {
+        val monthlyPlanRepository = FakeMonthlyPlanRepository(
+            days = mapOf(7L to day(7L, sessionType = "Push")),
+            exercisesByDay = mapOf(7L to listOf(planExercise(dayId = 7L, exerciseId = 1L, targetWeightKg = null))),
+        )
+        val pushUp = exercise(1L, "Hít đất").copy(equipment = "Không thiết bị")
+
+        val resolved = MonthlyPlanDayWorkoutPlanner.resolveDay(7L, monthlyPlanRepository, FakeExerciseRepository(listOf(pushUp)), FakeWorkoutRepository(recommendedWeightKg = null))
+
+        assertEquals(0.0, resolved?.items?.single()?.recommendedWeightKg)
+    }
+
+    @Test
     fun `supersetGroup passes through unchanged for downstream buildBlocks to pair`() = runBlocking {
         val monthlyPlanRepository = FakeMonthlyPlanRepository(
             days = mapOf(7L to day(7L, sessionType = "Push")),

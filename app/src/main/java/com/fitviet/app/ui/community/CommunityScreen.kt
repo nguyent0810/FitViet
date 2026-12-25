@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -45,7 +46,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.CommunityPostEntity
 import com.fitviet.app.data.local.entity.CommunityPostType
+import com.fitviet.app.domain.PostAge
 import com.fitviet.app.ui.common.HrIcons
+import com.fitviet.app.ui.common.prBadgeLabel
 import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
@@ -55,6 +58,8 @@ import com.fitviet.app.ui.theme.PillShape
 import com.fitviet.app.ui.workout.HrSummaryTile
 import com.fitviet.app.util.formatMinutesSeconds
 import com.fitviet.app.util.formatVi
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 private data class CommunityTab(val tab: Int, @StringRes val labelRes: Int)
 
@@ -200,7 +205,7 @@ private fun PostCard(post: CommunityPostEntity, onLikeClick: () -> Unit) {
                     .border(1.dp, HrColors.BorderAccentDim, PillShape)
                     .padding(horizontal = 12.dp, vertical = 5.dp),
             ) {
-                Text(text = badge, fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 10.sp, color = HrColors.Accent)
+                Text(text = prBadgeLabel(badge), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 10.sp, color = HrColors.Accent)
             }
         }
         PostLikeCommentRow(post = post, onLikeClick = onLikeClick)
@@ -281,7 +286,7 @@ private fun WorkoutSharePostCard(post: CommunityPostEntity, onLikeClick: () -> U
                         .border(1.dp, HrColors.BorderAccentDim, PillShape)
                         .padding(horizontal = 12.dp, vertical = 5.dp),
                 ) {
-                    Text(text = badge, fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 10.sp, color = HrColors.Accent)
+                    Text(text = prBadgeLabel(badge), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 10.sp, color = HrColors.Accent)
                 }
             }
         }
@@ -304,10 +309,21 @@ private fun PostAuthorHeader(post: CommunityPostEntity) {
         }
         Column {
             Text(text = post.authorName, fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = HrColors.TextHi)
-            Text(text = post.timeLabel, fontFamily = HrBody, fontSize = 12.sp, color = HrColors.TextFaint)
+            val time = post.createdAtMillis?.let { postAgeLabel(it) } ?: post.timeLabel
+            if (time.isNotEmpty()) Text(text = time, fontFamily = HrBody, fontSize = 12.sp, color = HrColors.TextFaint)
         }
     }
 }
+
+@Composable
+private fun postAgeLabel(createdAtMillis: Long): String =
+    when (val age = PostAge.of(createdAtMillis, System.currentTimeMillis(), ZoneId.systemDefault())) {
+        PostAge.JustNow -> stringResource(R.string.community_age_just_now)
+        is PostAge.Minutes -> stringResource(R.string.community_age_minutes, age.count)
+        is PostAge.Hours -> stringResource(R.string.community_age_hours, age.count)
+        is PostAge.Days -> pluralStringResource(R.plurals.community_age_days, age.count, age.count)
+        is PostAge.On -> age.date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+    }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

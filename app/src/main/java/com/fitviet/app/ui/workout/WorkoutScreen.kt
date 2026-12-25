@@ -138,7 +138,13 @@ fun WorkoutScreen(
                     val straightBlock = (uiState.currentBlock as? WorkoutBlockPlan.Straight)?.plan
                     val planned = straightBlock?.plannedSets?.getOrNull(uiState.currentSetIndex)
                     if (planned != null) {
-                        stringResource(R.string.workout_rest_next, uiState.currentSetIndex + 1, formatSetWeight(planned.weightKg), planned.reps)
+                        // The editable values, not the plan's: they are what the next set opens with.
+                        stringResource(
+                            R.string.workout_rest_next,
+                            uiState.currentSetIndex + 1,
+                            formatSetWeight(uiState.editableWeightKg),
+                            uiState.editableReps,
+                        )
                     } else {
                         ""
                     }

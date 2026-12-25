@@ -42,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
 import com.fitviet.app.data.local.dao.PersonalBestRow
 import com.fitviet.app.domain.MuscleGroupWorkload
+import com.fitviet.app.ui.common.HrBackChip
 import com.fitviet.app.ui.common.entranceFade
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrBody
@@ -84,17 +85,7 @@ fun WeeklyRecapScreen(viewModel: WeeklyRecapViewModel, onBack: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .clip(HrShapes.ButtonSmall)
-                    .background(HrColors.Surface)
-                    .border(1.dp, HrColors.Border, HrShapes.ButtonSmall)
-                    .clickable(onClick = onBack),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(text = "‹", fontFamily = HrBody, fontSize = 18.sp, color = HrColors.TextMid)
-            }
+            HrBackChip(onClick = onBack)
             Text(text = stringResource(R.string.weekly_recap_title), fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, color = HrColors.TextHi)
         }
 

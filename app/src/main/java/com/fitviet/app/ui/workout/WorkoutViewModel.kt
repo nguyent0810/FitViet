@@ -13,6 +13,7 @@ import com.fitviet.app.domain.MonthlyPlanProgress
 import com.fitviet.app.domain.MonthlyPlanProgressSummary
 import com.fitviet.app.domain.SessionPersonalRecord
 import com.fitviet.app.domain.TodayMonthlyPlanCard
+import com.fitviet.app.ui.common.PR_BADGE_PREFIX
 import java.time.LocalDate
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
@@ -402,11 +403,15 @@ class WorkoutViewModel(
         } else {
             val nextIndex = state.currentSetIndex + 1
             val nextPlanned = block.plannedSets[nextIndex]
+            // The weight actually lifted carries over, so someone training heavier (or lighter) than
+            // the plan sets it once per exercise, not once per set. A plan that itself changes the
+            // weight between these two sets still wins.
+            val planKeepsWeight = nextPlanned.weightKg == block.plannedSets[state.currentSetIndex].weightKg
             _uiState.update {
                 it.copy(
                     currentSetIndex = nextIndex,
                     loggedSetsThisExercise = loggedSets,
-                    editableWeightKg = nextPlanned.weightKg,
+                    editableWeightKg = if (planKeepsWeight) state.editableWeightKg else nextPlanned.weightKg,
                     editableReps = nextPlanned.reps,
                     phase = WorkoutPhase.StraightRest,
                     restSecondsRemaining = sessionRestSeconds,
@@ -705,11 +710,10 @@ class WorkoutViewModel(
     /** Redesign Gate 6d — the mock's own literal badge copy is "PR MỚI · KÉO XÔ 25 KG": uppercase
      * exercise name, [formatSetWeight] for the weight (the same one-decimal form the log screens
      * show — `formatVi` used to round a 42.5 kg record to "43 KG" here), space-separated "KG"
-     * rather than a lowercase unit suffix. A plain Kotlin string, not a string
-     * resource — this app has no other locale to switch, and [CommunityRepository.shareWorkout]'s
-     * own static fallback body copy is the same kind of non-Composable-layer generated text. */
+     * rather than a lowercase unit suffix. This is the stored form; the screens show it through
+     * [com.fitviet.app.ui.common.prBadgeLabel], which puts it in the app's language. */
     private fun formatPrBadgeText(record: SessionPersonalRecord): String =
-        "PR MỚI · ${record.exerciseName.uppercase()} ${formatSetWeight(record.weightKg)} KG"
+        "$PR_BADGE_PREFIX${record.exerciseName.uppercase()} ${formatSetWeight(record.weightKg)} KG"
 
     /** Redesign Gate 4b — one-shot read (not observed live, matching [sessionStreakDays]'s own
      * pattern), run after [MonthlyPlanRepository.onMonthlyPlanSessionCompleted] so this session's

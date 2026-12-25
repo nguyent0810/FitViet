@@ -2,16 +2,13 @@ package com.fitviet.app.ui.handbook
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
@@ -27,6 +24,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.FoodEntity
+import com.fitviet.app.ui.common.HrBackChip
 import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
@@ -79,17 +77,7 @@ fun HandbookFoodCategoryScreen(viewModel: HandbookFoodCategoryViewModel, onBack:
 @Composable
 private fun BackRow(onBack: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(
-            modifier = Modifier
-                .size(34.dp)
-                .clip(HrShapes.ButtonSmall)
-                .background(HrColors.Surface)
-                .border(1.dp, HrColors.Border, HrShapes.ButtonSmall)
-                .clickable(onClick = onBack),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(text = "‹", fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = HrColors.TextLow)
-        }
+        HrBackChip(onClick = onBack)
         Text(text = stringResource(R.string.handbook_title), fontFamily = HrBody, fontSize = 13.sp, color = HrColors.TextLow)
     }
 }

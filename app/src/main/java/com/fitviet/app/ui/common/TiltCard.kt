@@ -1,6 +1,6 @@
 package com.fitviet.app.ui.common
 
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.animation.core.Animatable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -22,6 +22,9 @@ import kotlinx.coroutines.launch
  * with a sheen overlay that sweeps as the card rotates. Applied only to the dashboard hero card,
  * PR card(s), and program list cards per the Premium Moments build prompt; nothing else.
  *
+ * Only a sideways drag tilts: these cards fill most of a vertically scrolling screen, so claiming
+ * vertical drags as well would leave the page unscrollable wherever the finger lands on one.
+ *
  * No-ops (returns [this] unmodified) under [rememberReducedMotion] so a user with system
  * animations disabled never sees the drag/tilt/sheen effect.
  */
@@ -38,7 +41,7 @@ fun Modifier.tiltOnDrag(maxDegrees: Float = 8f): Modifier {
 
     return this
         .pointerInput(Unit) {
-            detectDragGestures(
+            detectHorizontalDragGestures(
                 onDragStart = {
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     scope.launch { sheenAlpha.animateTo(0.9f, Motion.SpringGentle) }

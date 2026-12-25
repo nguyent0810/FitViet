@@ -36,6 +36,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.CommunityPostType
 import com.fitviet.app.ui.common.HrAutoShrinkText
+import com.fitviet.app.ui.common.prBadgeLabel
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
@@ -186,7 +187,7 @@ private fun ResultCard(uiState: WorkoutUiState) {
                     .border(1.dp, HrColors.BorderAccentDim, PillShape)
                     .padding(horizontal = 12.dp, vertical = 5.dp),
             ) {
-                Text(text = badge, fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 10.sp, color = HrColors.Accent)
+                Text(text = prBadgeLabel(badge), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 10.sp, color = HrColors.Accent)
             }
         }
     }

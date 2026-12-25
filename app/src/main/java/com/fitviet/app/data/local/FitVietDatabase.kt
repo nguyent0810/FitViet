@@ -166,6 +166,7 @@ import com.fitviet.app.data.local.entity.WorkoutSessionEntity
     // composer's category-pill tag, distinct from `postType` — see CommunityPostEntity's own doc).
     // v24 (first non-destructive bump — see MIGRATION_23_24): new `settings.restSeconds` column,
     // the user's chosen rest time between sets.
+    // v25 (MIGRATION_24_25): new nullable `community_posts.createdAtMillis` column.
     version = FitVietDatabase.SCHEMA_VERSION,
     exportSchema = true,
 )
@@ -204,7 +205,7 @@ abstract class FitVietDatabase : RoomDatabase() {
         /** The single source of truth for the schema version — used by the `@Database` annotation
          * above and by [com.fitviet.app.data.backup.BackupManager] to reject backups written by a
          * newer app. Bumping it requires a new `Migration` (see the policy comment above). */
-        const val SCHEMA_VERSION = 24
+        const val SCHEMA_VERSION = 25
 
         /** The oldest version a real [Migration] chain exists from. Anything older is rebuilt
          * destructively; a backup older than this is refused rather than silently wiped. */
@@ -217,6 +218,25 @@ abstract class FitVietDatabase : RoomDatabase() {
         val MIGRATION_23_24: Migration = object : Migration(23, 24) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE settings ADD COLUMN restSeconds INTEGER NOT NULL DEFAULT 60")
+            }
+        }
+
+        /** v24 -> v25: adds `community_posts.createdAtMillis`. Posts the user already shared (postType
+         * 3, `CommunityPostType.WORKOUT_SHARE`) had "just now" stored as fixed text; their time is
+         * recovered from the workout session they were made from, which has the same duration and
+         * volume, or left unknown when that session is gone. */
+        val MIGRATION_24_25: Migration = object : Migration(24, 25) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE community_posts ADD COLUMN createdAtMillis INTEGER")
+                db.execSQL(
+                    """
+                    UPDATE community_posts SET timeLabel = '', createdAtMillis = (
+                        SELECT MAX(s.completedAt) FROM workout_sessions s
+                        WHERE s.durationSeconds = community_posts.durationSeconds
+                        AND s.totalVolumeKg = community_posts.totalVolumeKg
+                    ) WHERE postType = 3
+                    """.trimIndent(),
+                )
             }
         }
 
@@ -270,7 +290,7 @@ abstract class FitVietDatabase : RoomDatabase() {
 
         private fun build(appContext: Context): FitVietDatabase =
             Room.databaseBuilder(appContext, FitVietDatabase::class.java, DATABASE_NAME)
-                .addMigrations(MIGRATION_23_24)
+                .addMigrations(MIGRATION_23_24, MIGRATION_24_25)
                 // Pre-v23 databases only ever existed on pre-release builds: rebuild + reseed.
                 .fallbackToDestructiveMigrationFrom(*(1 until OLDEST_MIGRATABLE_VERSION).toList().toIntArray())
                 .fallbackToDestructiveMigrationOnDowngrade()

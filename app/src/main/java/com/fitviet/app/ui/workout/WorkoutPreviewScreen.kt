@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
+import com.fitviet.app.ui.common.HrBackChip
 import com.fitviet.app.ui.common.LoadingSkeleton
 import com.fitviet.app.ui.exercise.ExerciseMediaBox
 import com.fitviet.app.ui.theme.HrBody
@@ -145,17 +146,7 @@ private val PreviewHeaderExtraSpacing = 4.dp
 
 @Composable
 private fun BackRow(onBack: () -> Unit, modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .size(34.dp)
-            .clip(HrShapes.ButtonSmall)
-            .background(HrColors.Surface)
-            .border(1.dp, HrColors.Border, HrShapes.ButtonSmall)
-            .clickable(onClick = onBack),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(text = "‹", fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = HrColors.TextMid)
-    }
+    HrBackChip(onClick = onBack, modifier = modifier)
 }
 
 @Composable
@@ -285,13 +276,22 @@ private fun PreviewExerciseContent(item: ProgramDayWorkoutItem, badge: String?) 
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(text = item.exercise.nameVi, fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = HrColors.TextHi)
             Text(
-                text = stringResource(
-                    R.string.workout_preview_summary,
-                    item.targetSets,
-                    item.targetRepsMin,
-                    item.targetRepsMax,
-                    formatWeight(item.recommendedWeightKg),
-                ),
+                text = if (item.recommendedWeightKg > 0.0) {
+                    stringResource(
+                        R.string.workout_preview_summary,
+                        item.targetSets,
+                        item.targetRepsMin,
+                        item.targetRepsMax,
+                        formatWeight(item.recommendedWeightKg),
+                    )
+                } else {
+                    stringResource(
+                        R.string.workout_preview_summary_no_weight,
+                        item.targetSets,
+                        item.targetRepsMin,
+                        item.targetRepsMax,
+                    )
+                },
                 fontFamily = HrBody,
                 fontSize = 12.sp,
                 color = HrColors.TextLow,
