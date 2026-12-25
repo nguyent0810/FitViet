@@ -6,7 +6,12 @@ import com.fitviet.app.util.formatOneDecimal
 data class PlannedSet(val weightKg: Double, val reps: Int)
 
 /** A straight-set block: one exercise, sets performed one after another with rest in between. */
-data class StraightBlockPlan(val exercise: ExerciseEntity, val plannedSets: List<PlannedSet>)
+data class StraightBlockPlan(
+    val exercise: ExerciseEntity,
+    val plannedSets: List<PlannedSet>,
+    /** Planned with the "Tăng dần" set style. */
+    val isAscending: Boolean = false,
+)
 
 /** A superset block: two exercises performed back-to-back with no rest, then rest, for N rounds. */
 data class SupersetBlockPlan(

@@ -39,14 +39,48 @@ import com.fitviet.app.ui.theme.HrShapes
  * the Settings row; the sheet then simply has no option highlighted. */
 internal val REST_SECONDS_OPTIONS = listOf(30, 45, 60, 90, 120, 180)
 
-/** Settings › Tập luyện › "Nghỉ giữa các set" — a single-choice list, same sheet + bordered-row +
+/** Settings › Tập luyện › "Nghỉ giữa các set". */
+@Composable
+fun RestTimePickerSheet(selectedSeconds: Int, onSelect: (Int) -> Unit, onDismiss: () -> Unit) {
+    ChoiceSheet(
+        title = stringResource(R.string.settings_rest_sheet_title),
+        hint = stringResource(R.string.settings_rest_sheet_hint),
+        options = REST_SECONDS_OPTIONS.map { ChoiceOption(it, stringResource(R.string.settings_rest_seconds, it)) },
+        selected = selectedSeconds,
+        onSelect = onSelect,
+        onDismiss = onDismiss,
+    )
+}
+
+/** Settings › Tập luyện › "Kiểu set". */
+@Composable
+fun SetStylePickerSheet(ascending: Boolean, onSelect: (Boolean) -> Unit, onDismiss: () -> Unit) {
+    ChoiceSheet(
+        title = stringResource(R.string.settings_set_style_row),
+        hint = stringResource(R.string.settings_set_style_hint),
+        options = listOf(
+            ChoiceOption(false, stringResource(R.string.settings_set_style_straight), stringResource(R.string.settings_set_style_straight_desc)),
+            ChoiceOption(true, stringResource(R.string.settings_set_style_ascending), stringResource(R.string.settings_set_style_ascending_desc)),
+        ),
+        selected = ascending,
+        onSelect = onSelect,
+        onDismiss = onDismiss,
+    )
+}
+
+private data class ChoiceOption<T>(val value: T, val label: String, val description: String? = null)
+
+/** A single-choice list, same sheet + bordered-row +
  * selection-dot look as `ui/workout/TechniquePickerSheet`. Picking an option is the whole
  * interaction: [onSelect] fires and the caller closes the sheet. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RestTimePickerSheet(
-    selectedSeconds: Int,
-    onSelect: (Int) -> Unit,
+private fun <T> ChoiceSheet(
+    title: String,
+    hint: String,
+    options: List<ChoiceOption<T>>,
+    selected: T,
+    onSelect: (T) -> Unit,
     onDismiss: () -> Unit,
 ) {
     // Fully expanded from the start: at half height a 640dp-tall screen cuts off the longer options.
@@ -59,14 +93,14 @@ fun RestTimePickerSheet(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
-                text = stringResource(R.string.settings_rest_sheet_title),
+                text = title,
                 fontFamily = HrDisplay,
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = 18.sp,
                 color = HrColors.TextHi,
             )
             Text(
-                text = stringResource(R.string.settings_rest_sheet_hint),
+                text = hint,
                 fontFamily = HrBody,
                 fontSize = 13.sp,
                 color = HrColors.TextLow,
@@ -75,8 +109,8 @@ fun RestTimePickerSheet(
                 modifier = Modifier.selectableGroup(),
                 verticalArrangement = Arrangement.spacedBy(7.dp),
             ) {
-                REST_SECONDS_OPTIONS.forEach { seconds ->
-                    val isSelected = seconds == selectedSeconds
+                options.forEach { option ->
+                    val isSelected = option.value == selected
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -90,19 +124,27 @@ fun RestTimePickerSheet(
                             .selectable(
                                 selected = isSelected,
                                 role = Role.RadioButton,
-                                onClick = { onSelect(seconds) },
+                                onClick = { onSelect(option.value) },
                             )
                             .padding(horizontal = 14.dp, vertical = 14.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(
-                            text = stringResource(R.string.settings_rest_seconds, seconds),
-                            fontFamily = HrBody,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp,
-                            color = if (isSelected) HrColors.Accent else HrColors.TextHi,
-                        )
+                        Column(
+                            modifier = Modifier.weight(1f).padding(end = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Text(
+                                text = option.label,
+                                fontFamily = HrBody,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 15.sp,
+                                color = if (isSelected) HrColors.Accent else HrColors.TextHi,
+                            )
+                            option.description?.let {
+                                Text(text = it, fontFamily = HrBody, fontSize = 13.sp, lineHeight = 18.sp, color = HrColors.TextLow)
+                            }
+                        }
                         Box(
                             modifier = Modifier
                                 .size(18.dp)

@@ -192,7 +192,7 @@ class MonthlyPlanGeneratorTest {
     fun `strength progression increases weight weekly and cuts it on deload`() {
         val draft = MonthlyPlanGenerator.generate(
             baseInput(SplitTemplate.PPL, daysPerWeek = 3, goal = TrainingGoal.STRENGTH, totalWeeks = 4)
-                .copy(personalBests = catalog.associate { it.id to 40.0 }),
+                .copy(personalBests = catalog.associate { it.id to LiftedSet(40.0, 8) }),
         )
         val pushDayByWeek = draft.weeks.map { week -> week.days.first { it.sessionType == "Push" } }
         val firstExerciseByWeek = pushDayByWeek.map { it.exercises.first() }
@@ -214,7 +214,7 @@ class MonthlyPlanGeneratorTest {
     fun `PHUL alternates power and hypertrophy rep styles regardless of the plan's own goal`() {
         val draft = MonthlyPlanGenerator.generate(
             baseInput(SplitTemplate.PHUL, daysPerWeek = 4, goal = TrainingGoal.HYPERTROPHY)
-                .copy(personalBests = catalog.associate { it.id to 40.0 }),
+                .copy(personalBests = catalog.associate { it.id to LiftedSet(40.0, 8) }),
         )
         val training = trainingDays(draft, weekIndex = 0)
 

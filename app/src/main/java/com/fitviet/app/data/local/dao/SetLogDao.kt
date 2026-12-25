@@ -5,6 +5,8 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
 import com.fitviet.app.data.local.entity.SetLogEntity
+import com.fitviet.app.domain.LiftedSet
+import com.fitviet.app.domain.LoadCalculator
 import kotlinx.coroutines.flow.Flow
 
 data class PersonalBestRow(val exerciseId: Long, val nameVi: String, val maxWeightKg: Double)
@@ -35,17 +37,20 @@ interface SetLogDao {
     @Query("SELECT * FROM set_logs WHERE sessionId = :sessionId ORDER BY exerciseOrder, setIndex")
     fun observeForSession(sessionId: Long): Flow<List<SetLogEntity>>
 
+    /** The completed set showing the most strength, by [LoadCalculator]'s estimate: 50 kg x 6 beats
+     * both 52.5 kg x 1 and 40 kg x 12. */
     @Query(
         """
-        SELECT s.* FROM set_logs s
+        SELECT s.weightKg AS weightKg, s.reps AS reps FROM set_logs s
         INNER JOIN workout_sessions w ON w.id = s.sessionId
-        WHERE s.exerciseId = :exerciseId AND s.isDone = 1 AND w.completedAt IS NOT NULL
-        ORDER BY s.weightKg DESC LIMIT 1
+        WHERE s.exerciseId = :exerciseId AND s.isDone = 1 AND s.reps > 0 AND w.completedAt IS NOT NULL
+        ORDER BY s.weightKg * (1 + MIN(s.reps, ${LoadCalculator.MAX_ESTIMATE_REPS}) / ${LoadCalculator.EPLEY_DIVISOR}) DESC, s.reps DESC
+        LIMIT 1
         """,
     )
-    suspend fun getPersonalBest(exerciseId: Long): SetLogEntity?
+    suspend fun getStrongestSet(exerciseId: Long): LiftedSet?
 
-    /** Redesign Gate 6d — same shape as [getPersonalBest], excluding one session's own sets, so a
+    /** Redesign Gate 6d — the heaviest set, excluding one session's own sets, so a
      * just-finished session's max weight can be compared against the best set *before* it, rather
      * than a query that (now the session's own `completedAt` is already set) would just echo the
      * session's own new max back at itself when it's the highest. */

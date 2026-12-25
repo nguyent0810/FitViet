@@ -116,7 +116,7 @@ class WorkoutViewModelTest {
 
         // No test needs a real "personal best" signal — a fixed null keeps every program-day test
         // deterministic on ProgramDayWorkoutPlanner.DEFAULT_RECOMMENDED_WEIGHT_KG.
-        override suspend fun getRecommendedWeight(exerciseId: Long): Double? = null
+        override suspend fun getRecommendedWeight(exerciseId: Long, reps: Int): Double? = null
 
         // No test asserts on a specific streak number today — a fixed 0 keeps every
         // finishSession()-reaching test deterministic without needing real completed-session dates.
@@ -919,6 +919,49 @@ class WorkoutViewModelTest {
         assertEquals(42.5, state.editableWeightKg, 0.0)
         assertEquals(8, state.editableReps)
         h.finish()
+    }
+
+    @Test
+    fun `ascending sets get heavier with fewer reps, and go on from what was really lifted`() = runTest(testDispatcher) {
+        val clock = FakeClock()
+        val vm = WorkoutViewModel(
+            exerciseRepository = FakeExerciseRepository(testExercises),
+            workoutRepository = FakeWorkoutRepository(),
+            communityRepository = CommunityRepository(FakeCommunityPostDao(), FakeSettingsDao()),
+            monthlyPlanRepository = demoMonthlyPlanRepository(),
+            databaseReady = CompletableDeferred(Unit),
+            elapsedRealtimeMillis = clock::now,
+            useAscendingSets = { true },
+        )
+        testDispatcher.scheduler.runCurrent()
+        // Bench press is planned as 4 x 8 at 40 kg.
+        val bench = (vm.uiState.value.blocks.first() as WorkoutBlockPlan.Straight).plan
+        assertEquals(
+            listOf(PlannedSet(35.0, 13), PlannedSet(37.5, 10), PlannedSet(40.0, 8), PlannedSet(42.5, 5)),
+            bench.plannedSets,
+        )
+        assertEquals(35.0, vm.uiState.value.editableWeightKg, 0.0)
+
+        // Done as suggested: the plan stands.
+        vm.completeCurrentSet()
+        testDispatcher.scheduler.runCurrent()
+        assertEquals(37.5, vm.uiState.value.editableWeightKg, 0.0)
+        assertEquals(10, vm.uiState.value.editableReps)
+        clock.advance()
+        vm.skipRest()
+        clock.advance()
+
+        // Done heavier: the two sets left follow from it, and the suggestion on screen with them.
+        vm.setEditableWeight(50.0)
+        vm.completeCurrentSet()
+        testDispatcher.scheduler.runCurrent()
+        assertEquals(52.5, vm.uiState.value.editableWeightKg, 0.0)
+        assertEquals(8, vm.uiState.value.editableReps)
+        assertEquals(
+            listOf(PlannedSet(35.0, 13), PlannedSet(50.0, 10), PlannedSet(52.5, 8), PlannedSet(55.0, 6)),
+            (vm.uiState.value.blocks.first() as WorkoutBlockPlan.Straight).plan.plannedSets,
+        )
+        vm.cancelTickerToAvoidRunTestHang()
     }
 
     // ---- Direct weight/reps entry ----

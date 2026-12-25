@@ -9,6 +9,7 @@ import com.fitviet.app.domain.DashboardStatsCalculator
 import com.fitviet.app.domain.ExerciseHistoryCalculator
 import com.fitviet.app.domain.ExerciseHistoryEntry
 import com.fitviet.app.domain.LoggedSetPoint
+import com.fitviet.app.domain.LoadCalculator
 import com.fitviet.app.domain.PersonalRecordCalculator
 import com.fitviet.app.domain.SessionPersonalRecord
 import com.fitviet.app.ui.workout.LoggedSet
@@ -29,11 +30,9 @@ interface WorkoutRepository {
 
     suspend fun completeSession(sessionId: Long, completedAtMillis: Long, totalVolumeKg: Double, durationSeconds: Int)
 
-    /** The heaviest weight ever logged for this exercise across completed sets (any session), or
-     * null if it's never been logged — the "Recommended weight" shown on a program-day workout
-     * (Gate 24) is seeded from this, since it's the closest real signal to "what should I lift"
-     * this app already tracks. */
-    suspend fun getRecommendedWeight(exerciseId: Long): Double?
+    /** The weight to suggest for [reps] reps of this exercise, estimated by [LoadCalculator] from the
+     * strongest completed set of any session, or null if it's never been logged. */
+    suspend fun getRecommendedWeight(exerciseId: Long, reps: Int): Double?
 
     /** Feature #4 (Gate 40) — reuses [DashboardStatsCalculator]'s streak rule so the number shown
      * on the "share this workout" action always matches Dashboard's own streak, rather than a
@@ -63,7 +62,8 @@ class RoomWorkoutRepository(
     override suspend fun startSession(dayLabel: String, startedAtMillis: Long, monthlyPlanDayId: Long?): Long =
         workoutSessionDao.insert(WorkoutSessionEntity(dayLabel = dayLabel, startedAt = startedAtMillis, monthlyPlanDayId = monthlyPlanDayId))
 
-    override suspend fun getRecommendedWeight(exerciseId: Long): Double? = setLogDao.getPersonalBest(exerciseId)?.weightKg
+    override suspend fun getRecommendedWeight(exerciseId: Long, reps: Int): Double? =
+        setLogDao.getStrongestSet(exerciseId)?.let { LoadCalculator.weightFor(it, reps) }
 
     override suspend fun getCurrentStreakDays(today: LocalDate): Int {
         val zone = ZoneId.systemDefault()

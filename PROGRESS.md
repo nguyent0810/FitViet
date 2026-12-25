@@ -2890,6 +2890,10 @@ screen; release builds still have no signing config in the repo.
 - The personal-record badge follows the app language. It is stored as "PR MỚI · …" and shown via `prBadgeLabel`.
 - Onboarding's name field stays fully visible above the keyboard.
 - Five screens used their own 34dp back button; they now use `HrBackChip` (44dp target, labelled).
+- Suggested weights come from weight and reps together (Epley estimate, `LoadCalculator`), not from the heaviest
+  weight ever logged, and raising a plan after a strong session keeps its weekly steps and its deload week.
+- Settings > "Kiểu set" (schema v26, `settings.ascendingSets`): all sets alike, or each set heavier with fewer reps.
+  Doing a set differently from the suggestion re-plans the remaining sets from what was lifted.
 
 **Known limits**: no plan generator sets `supersetGroup`, so the live superset screens are currently
 unreachable from a monthly plan; program names and tags stay Vietnamese in the English UI.

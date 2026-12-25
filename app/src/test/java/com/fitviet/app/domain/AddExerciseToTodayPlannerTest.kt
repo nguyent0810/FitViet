@@ -165,7 +165,7 @@ class AddExerciseToTodayPlannerTest {
         goal: TrainingGoal,
         phase: PlanPhase,
         weekIndex: Int,
-        personalBestKg: Double? = null,
+        personalBest: LiftedSet? = null,
         repStyleOverride: TrainingGoal? = null,
     ): MonthlyPlanExerciseDraft? {
         val input = MonthlyPlanGenerationInput(
@@ -177,7 +177,7 @@ class AddExerciseToTodayPlannerTest {
             equipmentProfile = null,
             sessionDurationTargetMinutes = 60,
             catalog = listOf(exercise),
-            personalBests = if (personalBestKg != null) mapOf(exercise.id to personalBestKg) else emptyMap(),
+            personalBests = if (personalBest != null) mapOf(exercise.id to personalBest) else emptyMap(),
             today = LocalDate.of(2024, 1, 3),
         )
         return MonthlyPlanGenerator.generateDayExercises(
@@ -206,7 +206,7 @@ class AddExerciseToTodayPlannerTest {
         val chosen = exercise(setsMin = 3, setsMax = 4, repsMin = 8, repsMax = 12)
 
         // HYPERTROPHY: base sets = midpoint(3, 4) = 4, reps step up one per week from the minimum.
-        val weekTwo = generatorPrescription(chosen, TrainingGoal.HYPERTROPHY, PlanPhase.PEAK, weekIndex = 2, personalBestKg = 60.0)!!
+        val weekTwo = generatorPrescription(chosen, TrainingGoal.HYPERTROPHY, PlanPhase.PEAK, weekIndex = 2, personalBest = LiftedSet(60.0, 8))!!
         assertEquals(4, weekTwo.targetSets)
         assertEquals(10, weekTwo.targetRepsMin)
         assertEquals(10, weekTwo.targetRepsMax)
@@ -228,7 +228,7 @@ class AddExerciseToTodayPlannerTest {
             goal = TrainingGoal.HYPERTROPHY,
             phase = PlanPhase.BUILD,
             weekIndex = 1,
-            personalBestKg = 50.0,
+            personalBest = LiftedSet(50.0, 5),
             repStyleOverride = TrainingGoal.STRENGTH,
         )!!
         assertEquals(5, strength.targetRepsMin)

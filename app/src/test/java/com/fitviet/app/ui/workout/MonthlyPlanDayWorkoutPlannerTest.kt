@@ -44,7 +44,7 @@ class MonthlyPlanDayWorkoutPlannerTest {
         override suspend fun startSession(dayLabel: String, startedAtMillis: Long, monthlyPlanDayId: Long?): Long = 1L
         override suspend fun logSet(sessionId: Long, set: LoggedSet) {}
         override suspend fun completeSession(sessionId: Long, completedAtMillis: Long, totalVolumeKg: Double, durationSeconds: Int) {}
-        override suspend fun getRecommendedWeight(exerciseId: Long): Double? = recommendedWeightKg
+        override suspend fun getRecommendedWeight(exerciseId: Long, reps: Int): Double? = recommendedWeightKg
         override suspend fun getCurrentStreakDays(today: LocalDate): Int = 0
         override fun observeHistoryForExercise(exerciseId: Long): Flow<List<ExerciseHistoryEntry>> = flowOf(emptyList())
         override suspend fun findSessionPersonalRecord(sessionId: Long): SessionPersonalRecord? = null

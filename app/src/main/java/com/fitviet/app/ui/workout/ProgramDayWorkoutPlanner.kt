@@ -5,6 +5,8 @@ import com.fitviet.app.data.repository.ExerciseRepository
 import com.fitviet.app.data.repository.ProgramRepository
 import com.fitviet.app.data.repository.WorkoutRepository
 import com.fitviet.app.domain.EquipmentProfiles
+import com.fitviet.app.domain.LiftedSet
+import com.fitviet.app.domain.LoadCalculator
 import java.time.DayOfWeek
 import kotlinx.coroutines.flow.first
 
@@ -80,7 +82,10 @@ object ProgramDayWorkoutPlanner {
                 targetSets = scheduleExercise.targetSets,
                 targetRepsMin = scheduleExercise.targetRepsMin,
                 targetRepsMax = scheduleExercise.targetRepsMax,
-                recommendedWeightKg = workoutRepository.getRecommendedWeight(exercise.id) ?: defaultWeightKg(exercise),
+                recommendedWeightKg = workoutRepository.getRecommendedWeight(
+                    exercise.id,
+                    midpointReps(scheduleExercise.targetRepsMin, scheduleExercise.targetRepsMax),
+                ) ?: defaultWeightKg(exercise),
                 supersetGroup = scheduleExercise.supersetGroup,
             )
         }
@@ -114,10 +119,14 @@ object ProgramDayWorkoutPlanner {
     }
 
     /** Collapses each item's rep *range* to a single concrete rep count (its midpoint) — a live
-     * session logs one rep target per set, unlike the preview screen, which shows the full range. */
-    fun buildBlocks(items: List<ProgramDayWorkoutItem>): List<WorkoutBlockPlan> = resolveGroupings(items).map { grouping ->
+     * session logs one rep target per set, unlike the preview screen, which shows the full range.
+     * [ascendingSets] is the user's "Kiểu set" setting; it doesn't apply to supersets. */
+    fun buildBlocks(
+        items: List<ProgramDayWorkoutItem>,
+        ascendingSets: Boolean = false,
+    ): List<WorkoutBlockPlan> = resolveGroupings(items).map { grouping ->
         when (grouping) {
-            is ResolvedGrouping.Solo -> toStraightBlock(grouping.item)
+            is ResolvedGrouping.Solo -> toStraightBlock(grouping.item, ascendingSets)
             is ResolvedGrouping.Paired -> toSupersetBlock(grouping.first, grouping.second)
         }
     }
@@ -153,14 +162,23 @@ object ProgramDayWorkoutPlanner {
         return (totalSeconds / 60).coerceAtLeast(1)
     }
 
-    private fun midpointReps(min: Int, max: Int) = ((min + max) / 2).coerceAtLeast(1)
+    internal fun midpointReps(min: Int, max: Int) = ((min + max) / 2).coerceAtLeast(1)
 
-    private fun toStraightBlock(item: ProgramDayWorkoutItem): WorkoutBlockPlan.Straight {
-        val reps = midpointReps(item.targetRepsMin, item.targetRepsMax)
+    private fun toStraightBlock(item: ProgramDayWorkoutItem, ascendingSets: Boolean): WorkoutBlockPlan.Straight {
+        val target = LiftedSet(item.recommendedWeightKg, midpointReps(item.targetRepsMin, item.targetRepsMax))
+        val setCount = item.targetSets.coerceAtLeast(1)
+        // Body-weight exercises stay as planned: the added weight alone says nothing about effort.
+        val isAscending = ascendingSets && EquipmentProfiles.usesExternalLoad(item.exercise.equipment)
+        val sets = if (isAscending) {
+            LoadCalculator.ascendingSets(target, setCount)
+        } else {
+            List(setCount) { target }
+        }
         return WorkoutBlockPlan.Straight(
             StraightBlockPlan(
                 exercise = item.exercise,
-                plannedSets = List(item.targetSets.coerceAtLeast(1)) { PlannedSet(item.recommendedWeightKg, reps) },
+                plannedSets = sets.map { PlannedSet(it.weightKg, it.reps) },
+                isAscending = isAscending,
             ),
         )
     }

@@ -92,6 +92,8 @@ class SettingsViewModel(
 
     fun cycleUnits() = viewModelScope.launch { profileRepository.cycleUnits() }
 
+    fun setAscendingSets(ascending: Boolean) = viewModelScope.launch { profileRepository.setAscendingSets(ascending) }
+
     fun setRestSeconds(seconds: Int) = viewModelScope.launch { profileRepository.setRestSeconds(seconds) }
 
     /** [uri] is the document the user just created through the system file picker. */

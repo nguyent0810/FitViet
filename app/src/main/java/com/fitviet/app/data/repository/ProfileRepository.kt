@@ -52,6 +52,8 @@ class ProfileRepository(
         it.copy(restSeconds = seconds.coerceIn(SettingsEntity.MIN_REST_SECONDS, SettingsEntity.MAX_REST_SECONDS))
     }
 
+    suspend fun setAscendingSets(ascending: Boolean) = updateSettings { it.copy(ascendingSets = ascending) }
+
     /** One-shot read for [com.fitviet.app.ui.profile.ProfileEditViewModel]'s initial draft — that
      * screen holds local edits the user can discard by navigating back, so it deliberately does
      * NOT stay subscribed to [observe]'s continuous [SettingsEntity] `Flow` (a mid-edit emission

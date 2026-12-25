@@ -47,9 +47,9 @@ data class MonthlyPlanGenerationInput(
      * zero exercises for that slot rather than crashing (a degenerate but valid input). */
     val excludedMuscleGroupCodes: Set<String> = emptySet(),
     val catalog: List<ExerciseEntity>,
-    /** exerciseId -> known max weightKg, read once at generation time (see the "Hit & Run" plan's
-     * PR-integration section — this function never re-checks PRs itself). */
-    val personalBests: Map<Long, Double> = emptyMap(),
+    /** exerciseId -> the set showing the most strength so far (weight and reps together, see
+     * [LoadCalculator]), read once at generation time — this function never re-checks it. */
+    val personalBests: Map<Long, LiftedSet> = emptyMap(),
     /** [MuscleGroup.name] -> trailing set count, feeds the exercise-count recovery adjustment. */
     val recentSetCountByMuscleGroup: Map<String, Int> = emptyMap(),
     /** exerciseId -> most recent completed-session date, feeds the variety soft-rank. */
@@ -444,6 +444,8 @@ object MonthlyPlanGenerator {
 
     // ---- (d) week-to-week progression ----
 
+    private const val STRENGTH_DELOAD_FACTOR = 0.8
+
     private fun phaseTableFor(totalWeeks: Int): List<PlanPhase> = when (totalWeeks) {
         4 -> listOf(PlanPhase.BASE, PlanPhase.BUILD, PlanPhase.PEAK, PlanPhase.DELOAD)
         5 -> listOf(PlanPhase.BASE, PlanPhase.BUILD, PlanPhase.BUILD, PlanPhase.PEAK, PlanPhase.DELOAD)
@@ -475,9 +477,36 @@ object MonthlyPlanGenerator {
     private fun strengthProgression(
         baseSets: Int, repsMin: Int, seedWeight: Double?, incrementKg: Double, phase: PlanPhase, weekIndex: Int,
     ): Triple<Int, Pair<Int, Int>, Double?> = if (phase == PlanPhase.DELOAD) {
-        Triple((baseSets - 1).coerceAtLeast(2), repsMin to repsMin, seedWeight?.times(0.8))
+        Triple((baseSets - 1).coerceAtLeast(2), repsMin to repsMin, seedWeight?.times(STRENGTH_DELOAD_FACTOR))
     } else {
         Triple(baseSets, repsMin to repsMin, seedWeight?.plus(incrementKg * weekIndex))
+    }
+
+    /**
+     * The weight for a coming week after the user lifted more than week [doneWeekIndex] asked for:
+     * [best] is turned into a weight for that week's reps, and the block's usual progression goes on
+     * from there. So a deload week stays lighter instead of getting the new best weight itself.
+     */
+    fun reseededWeight(
+        best: LiftedSet,
+        exercise: ExerciseEntity,
+        style: TrainingGoal,
+        doneWeekIndex: Int,
+        phase: PlanPhase,
+        weekIndex: Int,
+    ): Double {
+        val repsMin = exercise.suggestedRepsMin
+        if (style != TrainingGoal.STRENGTH) {
+            return LoadCalculator.weightFor(best, (repsMin + doneWeekIndex).coerceAtMost(exercise.suggestedRepsMax))
+        }
+        val atDoneWeek = LoadCalculator.weightFor(best, repsMin)
+        val incrementKg = incrementKgFor(exercise)
+        val weight = if (phase == PlanPhase.DELOAD) {
+            (atDoneWeek - incrementKg * doneWeekIndex) * STRENGTH_DELOAD_FACTOR
+        } else {
+            atDoneWeek + incrementKg * (weekIndex - doneWeekIndex)
+        }
+        return weight.coerceAtLeast(0.0)
     }
 
     /** GENERAL_FITNESS: blends both styles — reps step up like HYPERTROPHY, but deload is more
@@ -494,7 +523,7 @@ object MonthlyPlanGenerator {
 
     private fun applyProgression(
         pick: ExercisePick,
-        seedWeight: Double?,
+        best: LiftedSet?,
         planGoal: TrainingGoal,
         repStyleOverride: TrainingGoal?,
         phase: PlanPhase,
@@ -503,6 +532,8 @@ object MonthlyPlanGenerator {
         val goal = repStyleOverride ?: planGoal
         val exercise = pick.exercise
         val baseSets = midpoint(exercise.suggestedSetsMin, exercise.suggestedSetsMax)
+        // Every goal starts its block at the exercise's fewest suggested reps.
+        val seedWeight = best?.let { LoadCalculator.weightFor(it, exercise.suggestedRepsMin) }
         val (sets, reps, weight) = when (goal) {
             TrainingGoal.HYPERTROPHY -> hypertrophyProgression(baseSets, exercise.suggestedRepsMin, exercise.suggestedRepsMax, seedWeight, phase, weekIndex)
             TrainingGoal.STRENGTH -> strengthProgression(baseSets, exercise.suggestedRepsMin, seedWeight, incrementKgFor(exercise), phase, weekIndex)

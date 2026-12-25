@@ -467,6 +467,7 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                         databaseReady = container.databaseReady,
                         monthlyPlanDayId = monthlyPlanDayId,
                         defaultRestSeconds = { container.profileRepository.getSettings().restSeconds },
+                        useAscendingSets = { container.profileRepository.getSettings().ascendingSets },
                     ),
                 )
                 WorkoutScreen(

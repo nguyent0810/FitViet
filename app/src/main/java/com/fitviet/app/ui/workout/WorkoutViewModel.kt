@@ -9,6 +9,8 @@ import com.fitviet.app.data.repository.CommunityRepository
 import com.fitviet.app.data.repository.ExerciseRepository
 import com.fitviet.app.data.repository.MonthlyPlanRepository
 import com.fitviet.app.data.repository.WorkoutRepository
+import com.fitviet.app.domain.LiftedSet
+import com.fitviet.app.domain.LoadCalculator
 import com.fitviet.app.domain.MonthlyPlanProgress
 import com.fitviet.app.domain.MonthlyPlanProgressSummary
 import com.fitviet.app.domain.SessionPersonalRecord
@@ -138,6 +140,8 @@ class WorkoutViewModel(
     // The user's preferred rest length. Read once per session start (not per rest) so a session's
     // rests stay consistent with each other; clamped to MIN_REST_SECONDS..MAX_REST_SECONDS.
     private val defaultRestSeconds: suspend () -> Int = { DEFAULT_REST_SECONDS },
+    // The user's "Kiểu set" setting, also read once per session start.
+    private val useAscendingSets: suspend () -> Boolean = { false },
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(WorkoutUiState())
     val uiState: StateFlow<WorkoutUiState> = _uiState.asStateFlow()
@@ -244,7 +248,7 @@ class WorkoutViewModel(
             return
         }
         val resolved = MonthlyPlanDayWorkoutPlanner.resolveDay(monthlyPlanDayId, monthlyPlanRepository, exerciseRepository, workoutRepository)
-        val blocks = resolved?.let { ProgramDayWorkoutPlanner.buildBlocks(it.items) }.orEmpty()
+        val blocks = resolved?.let { ProgramDayWorkoutPlanner.buildBlocks(it.items, useAscendingSets()) }.orEmpty()
         if (resolved == null || blocks.isEmpty()) {
             _uiState.value = WorkoutUiState(isLoading = false, phase = WorkoutPhase.NoSessionToday(NoSessionReason.UNAVAILABLE))
             return
@@ -402,16 +406,20 @@ class WorkoutViewModel(
             }
         } else {
             val nextIndex = state.currentSetIndex + 1
-            val nextPlanned = block.plannedSets[nextIndex]
+            val plannedSets = plannedSetsAfter(block, state.currentSetIndex, PlannedSet(logged.weightKg, logged.reps))
+            val nextPlanned = plannedSets[nextIndex]
             // The weight actually lifted carries over, so someone training heavier (or lighter) than
             // the plan sets it once per exercise, not once per set. A plan that itself changes the
             // weight between these two sets still wins.
-            val planKeepsWeight = nextPlanned.weightKg == block.plannedSets[state.currentSetIndex].weightKg
+            val planKeepsWeight = nextPlanned.weightKg == plannedSets[state.currentSetIndex].weightKg
             _uiState.update {
                 it.copy(
                     currentSetIndex = nextIndex,
                     loggedSetsThisExercise = loggedSets,
-                    editableWeightKg = if (planKeepsWeight) state.editableWeightKg else nextPlanned.weightKg,
+                    blocks = it.blocks.mapIndexed { index, existing ->
+                        if (index == state.currentBlockIndex) WorkoutBlockPlan.Straight(block.copy(plannedSets = plannedSets)) else existing
+                    },
+                    editableWeightKg = if (planKeepsWeight) state.editableWeightKg else nextPlanned.weightKg.coerceAtMost(MAX_EDITABLE_WEIGHT_KG),
                     editableReps = nextPlanned.reps,
                     phase = WorkoutPhase.StraightRest,
                     restSecondsRemaining = sessionRestSeconds,
@@ -419,6 +427,14 @@ class WorkoutViewModel(
             }
             startRestTimer()
         }
+    }
+
+    /** [block]'s sets once set [doneIndex] was done as [done]. Only an ascending exercise is planned
+     * again, and only when the user did something other than suggested. */
+    private fun plannedSetsAfter(block: StraightBlockPlan, doneIndex: Int, done: PlannedSet): List<PlannedSet> {
+        if (!block.isAscending || done == block.plannedSets[doneIndex]) return block.plannedSets
+        val remaining = LoadCalculator.ascendingSetsAfter(LiftedSet(done.weightKg, done.reps), block.plannedSets.lastIndex - doneIndex)
+        return block.plannedSets.take(doneIndex) + done + remaining.map { PlannedSet(it.weightKg, it.reps) }
     }
 
     fun skipRest() = debounced {
@@ -861,6 +877,7 @@ class WorkoutViewModel(
         private val databaseReady: Deferred<Unit>,
         private val monthlyPlanDayId: Long? = null,
         private val defaultRestSeconds: suspend () -> Int = { DEFAULT_REST_SECONDS },
+        private val useAscendingSets: suspend () -> Boolean = { false },
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T = WorkoutViewModel(
@@ -871,6 +888,7 @@ class WorkoutViewModel(
             databaseReady = databaseReady,
             monthlyPlanDayId = monthlyPlanDayId,
             defaultRestSeconds = defaultRestSeconds,
+            useAscendingSets = useAscendingSets,
         ) as T
     }
 }

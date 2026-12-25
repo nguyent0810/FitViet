@@ -167,6 +167,7 @@ import com.fitviet.app.data.local.entity.WorkoutSessionEntity
     // v24 (first non-destructive bump — see MIGRATION_23_24): new `settings.restSeconds` column,
     // the user's chosen rest time between sets.
     // v25 (MIGRATION_24_25): new nullable `community_posts.createdAtMillis` column.
+    // v26 (MIGRATION_25_26): new `settings.ascendingSets` column.
     version = FitVietDatabase.SCHEMA_VERSION,
     exportSchema = true,
 )
@@ -205,7 +206,7 @@ abstract class FitVietDatabase : RoomDatabase() {
         /** The single source of truth for the schema version — used by the `@Database` annotation
          * above and by [com.fitviet.app.data.backup.BackupManager] to reject backups written by a
          * newer app. Bumping it requires a new `Migration` (see the policy comment above). */
-        const val SCHEMA_VERSION = 25
+        const val SCHEMA_VERSION = 26
 
         /** The oldest version a real [Migration] chain exists from. Anything older is rebuilt
          * destructively; a backup older than this is refused rather than silently wiped. */
@@ -237,6 +238,13 @@ abstract class FitVietDatabase : RoomDatabase() {
                     ) WHERE postType = 3
                     """.trimIndent(),
                 )
+            }
+        }
+
+        /** v25 -> v26: adds `settings.ascendingSets`, off for everyone who already uses the app. */
+        val MIGRATION_25_26: Migration = object : Migration(25, 26) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE settings ADD COLUMN ascendingSets INTEGER NOT NULL DEFAULT 0")
             }
         }
 
@@ -290,7 +298,7 @@ abstract class FitVietDatabase : RoomDatabase() {
 
         private fun build(appContext: Context): FitVietDatabase =
             Room.databaseBuilder(appContext, FitVietDatabase::class.java, DATABASE_NAME)
-                .addMigrations(MIGRATION_23_24, MIGRATION_24_25)
+                .addMigrations(MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26)
                 // Pre-v23 databases only ever existed on pre-release builds: rebuild + reseed.
                 .fallbackToDestructiveMigrationFrom(*(1 until OLDEST_MIGRATABLE_VERSION).toList().toIntArray())
                 .fallbackToDestructiveMigrationOnDowngrade()

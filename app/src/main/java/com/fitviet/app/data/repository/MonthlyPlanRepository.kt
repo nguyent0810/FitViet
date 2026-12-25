@@ -23,6 +23,8 @@ import com.fitviet.app.domain.CompletedSet
 import com.fitviet.app.domain.CustomSplitCodec
 import com.fitviet.app.domain.CustomSplitDay
 import com.fitviet.app.domain.ExerciseDifficulty
+import com.fitviet.app.domain.LiftedSet
+import com.fitviet.app.domain.LoadCalculator
 import com.fitviet.app.domain.MissedWorkoutDetector
 import com.fitviet.app.domain.MonthlyPlanDayCardEstimator
 import com.fitviet.app.domain.MonthlyPlanDayStatus
@@ -218,15 +220,14 @@ interface MonthlyPlanRepository {
 
     /** The PR-integration hook — call this instead of bare
      * [WorkoutRepository.completeSession] whenever the just-finished session came from a monthly
-     * plan day. Bumps [MonthlyPlanExerciseEntity.targetWeightKg] on that exercise's future,
-     * unlocked rows within the same plan when a logged set beats the generation-time PR by a real
-     * margin — never touches completed/locked history. */
+     * plan day. Raises [MonthlyPlanExerciseEntity.targetWeightKg] on that exercise's future,
+     * unlocked rows within the same plan when the user has shown they can lift clearly more than
+     * this day asked for, at this day's reps — never touches completed/locked history. */
     suspend fun onMonthlyPlanSessionCompleted(monthlyPlanDayId: Long)
 }
 
-/** A fresh PR must beat what generation seeded by more than this to trigger a future-week bump —
- * avoids re-triggering on measurement/rounding noise (e.g. 40.0kg vs 40.5kg isn't "a new PR" for
- * planning purposes). */
+/** The weight the user can lift for a day's reps must beat what that day asked for by at least this
+ * much to raise future weeks — avoids re-triggering on rounding noise. */
 private const val PR_BUMP_THRESHOLD_KG = 2.5
 
 class RoomMonthlyPlanRepository(
@@ -472,8 +473,8 @@ class RoomMonthlyPlanRepository(
      * list and didn't choose this exercise. Never a superset member. */
     private suspend fun buildUserAddedRow(day: MonthlyPlanDayEntity, exercise: ExerciseEntity, orderIndex: Int): MonthlyPlanExerciseEntity {
         val tier = AddExerciseToTodayPlanner.tierFor(exercise.movementType)
-        val personalBestKg = setLogDao.getPersonalBest(exercise.id)?.weightKg
-        val generated = generatorPrescriptionFor(day, exercise, tier, personalBestKg)
+        val strongestSet = setLogDao.getStrongestSet(exercise.id)
+        val generated = generatorPrescriptionFor(day, exercise, tier, strongestSet)
         val base = if (generated != null) {
             generated.toEntity(day.id)
         } else {
@@ -487,7 +488,7 @@ class RoomMonthlyPlanRepository(
                 targetSets = fallback.targetSets,
                 targetRepsMin = fallback.targetRepsMin,
                 targetRepsMax = fallback.targetRepsMax,
-                targetWeightKg = personalBestKg,
+                targetWeightKg = strongestSet?.let { LoadCalculator.weightFor(it, fallback.targetRepsMin) },
             )
         }
         return base.copy(
@@ -510,7 +511,7 @@ class RoomMonthlyPlanRepository(
         day: MonthlyPlanDayEntity,
         exercise: ExerciseEntity,
         tier: com.fitviet.app.domain.ExerciseTier,
-        personalBestKg: Double?,
+        strongestSet: LiftedSet?,
     ): MonthlyPlanExerciseDraft? {
         val group = MuscleGroup.entries.firstOrNull { it.name == exercise.muscleGroupCode } ?: return null
         val week = monthlyPlanWeekDao.getById(day.monthlyPlanWeekId) ?: return null
@@ -528,7 +529,7 @@ class RoomMonthlyPlanRepository(
                 equipmentProfile = null,
                 sessionDurationTargetMinutes = plan.sessionDurationTargetMinutes,
                 catalog = listOf(exercise),
-                personalBests = if (personalBestKg != null) mapOf(exercise.id to personalBestKg) else emptyMap(),
+                personalBests = if (strongestSet != null) mapOf(exercise.id to strongestSet) else emptyMap(),
                 today = LocalDate.ofEpochDay(day.effectiveEpochDay),
             )
             MonthlyPlanGenerator.generateDayExercises(
@@ -591,13 +592,20 @@ class RoomMonthlyPlanRepository(
     override suspend fun onMonthlyPlanSessionCompleted(monthlyPlanDayId: Long) = database.withTransaction {
         val day = monthlyPlanDayDao.getById(monthlyPlanDayId) ?: return@withTransaction
         val week = monthlyPlanWeekDao.getById(day.monthlyPlanWeekId) ?: return@withTransaction
+        // Doing more than an easy week asks for says nothing new.
+        if (week.phase == PlanPhase.DELOAD.name) return@withTransaction
+        val plan = monthlyPlanDao.getById(week.monthlyPlanId) ?: return@withTransaction
+        val customDays = loadCustomSplitDays(plan)
+        fun styleOf(planDay: MonthlyPlanDayEntity) =
+            slotForDay(plan, customDays, planDay)?.repStyleOverride ?: TrainingGoal.valueOf(plan.goal)
         val completedExerciseIds = setLogDao.getCompletedExerciseIdsForMonthlyPlanDay(monthlyPlanDayId).toSet()
         val loggedExercises = monthlyPlanExerciseDao.getForDay(monthlyPlanDayId)
             .filter { it.exerciseId in completedExerciseIds }
         loggedExercises.forEach { logged ->
-            val freshPr = setLogDao.getPersonalBest(logged.exerciseId)?.weightKg ?: return@forEach
-            val seededAt = logged.targetWeightKg ?: 0.0
-            if (freshPr - seededAt < PR_BUMP_THRESHOLD_KG) return@forEach
+            val best = setLogDao.getStrongestSet(logged.exerciseId) ?: return@forEach
+            val exercise = exerciseDao.getById(logged.exerciseId) ?: return@forEach
+            val couldLift = LoadCalculator.weightFor(best, logged.targetRepsMin)
+            if (couldLift - (logged.targetWeightKg ?: 0.0) < PR_BUMP_THRESHOLD_KG) return@forEach
 
             val futureRows = monthlyPlanExerciseDao.getForPlanAndExercise(week.monthlyPlanId, logged.exerciseId)
                 .filter { it.monthlyPlanDayId != monthlyPlanDayId }
@@ -606,8 +614,19 @@ class RoomMonthlyPlanRepository(
                 // in the block that just hasn't been reached yet is exactly as eligible as a later
                 // one; a day that already has a session (this one included) is never touched.
                 if (workoutSessionDao.countForMonthlyPlanDay(row.monthlyPlanDayId) == 0) {
+                    val rowDay = monthlyPlanDayDao.getById(row.monthlyPlanDayId) ?: return@forEach
+                    val rowWeek = monthlyPlanWeekDao.getById(rowDay.monthlyPlanWeekId) ?: return@forEach
+                    val newWeight = MonthlyPlanGenerator.reseededWeight(
+                        best = best,
+                        exercise = exercise,
+                        style = styleOf(rowDay),
+                        doneWeekIndex = week.weekIndex,
+                        phase = PlanPhase.valueOf(rowWeek.phase),
+                        weekIndex = rowWeek.weekIndex,
+                    )
+                    if (newWeight <= (row.targetWeightKg ?: 0.0)) return@forEach
                     monthlyPlanExerciseDao.deleteAll(listOf(row))
-                    monthlyPlanExerciseDao.insertAll(listOf(row.copy(targetWeightKg = freshPr)))
+                    monthlyPlanExerciseDao.insertAll(listOf(row.copy(targetWeightKg = newWeight)))
                 }
             }
         }
@@ -677,7 +696,7 @@ class RoomMonthlyPlanRepository(
         val catalog = exerciseDao.getAllOnce()
 
         val personalBests = catalog.mapNotNull { exercise ->
-            setLogDao.getPersonalBest(exercise.id)?.weightKg?.let { exercise.id to it }
+            setLogDao.getStrongestSet(exercise.id)?.let { exercise.id to it }
         }.toMap()
 
         val usageSinceMillis = today.minusDays(28).atStartOfDay(zone).toInstant().toEpochMilli()

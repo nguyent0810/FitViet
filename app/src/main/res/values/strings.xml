@@ -652,6 +652,12 @@
     <string name="settings_rest_seconds">%1$d giây</string>
     <string name="settings_rest_sheet_title">Thời gian nghỉ giữa các set</string>
     <string name="settings_rest_sheet_hint">Đồng hồ nghỉ sẽ đếm ngược từ mức này sau mỗi set.</string>
+    <string name="settings_set_style_row">Kiểu set</string>
+    <string name="settings_set_style_hint">Áp dụng từ buổi tập tiếp theo. Bạn vẫn chỉnh được từng set trong lúc tập.</string>
+    <string name="settings_set_style_straight">Cố định</string>
+    <string name="settings_set_style_straight_desc">Mọi set cùng mức tạ và số rep.</string>
+    <string name="settings_set_style_ascending">Tăng dần</string>
+    <string name="settings_set_style_ascending_desc">Mỗi set nặng hơn và ít rep hơn, ví dụ 50 × 15, 55 × 11, 60 × 8, 65 × 5. Tạ nhẹ có thể giữ nguyên vài set.</string>
     <string name="settings_section_data">DỮ LIỆU</string>
     <string name="settings_backup_value">Lưu ra tệp ›</string>
     <string name="settings_restore_row">Khôi phục từ bản sao lưu</string>

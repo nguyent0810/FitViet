@@ -44,7 +44,10 @@ object MonthlyPlanDayWorkoutPlanner {
                 // MonthlyPlanGenerator's progression step) — only falls back to a fresh
                 // recommendation/default when that row genuinely has none.
                 recommendedWeightKg = planExercise.targetWeightKg
-                    ?: workoutRepository.getRecommendedWeight(exercise.id)
+                    ?: workoutRepository.getRecommendedWeight(
+                        exercise.id,
+                        ProgramDayWorkoutPlanner.midpointReps(planExercise.targetRepsMin, planExercise.targetRepsMax),
+                    )
                     ?: ProgramDayWorkoutPlanner.defaultWeightKg(exercise),
                 supersetGroup = planExercise.supersetGroup,
             )

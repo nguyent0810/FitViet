@@ -631,6 +631,12 @@
     <string name="settings_rest_seconds">%1$d sec</string>
     <string name="settings_rest_sheet_title">Rest time between sets</string>
     <string name="settings_rest_sheet_hint">The rest timer counts down from this after each set.</string>
+    <string name="settings_set_style_row">Set style</string>
+    <string name="settings_set_style_hint">Applies from your next workout. You can still change every set while training.</string>
+    <string name="settings_set_style_straight">Same every set</string>
+    <string name="settings_set_style_straight_desc">Every set uses the same weight and reps.</string>
+    <string name="settings_set_style_ascending">Ascending</string>
+    <string name="settings_set_style_ascending_desc">Each set is heavier with fewer reps, e.g. 50 × 15, 55 × 11, 60 × 8, 65 × 5. Light weights may repeat some sets.</string>
     <string name="settings_section_data">DATA</string>
     <string name="settings_backup_value">Save to file ›</string>
     <string name="settings_restore_row">Restore from backup</string>

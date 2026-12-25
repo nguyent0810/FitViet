@@ -77,6 +77,7 @@ fun SettingsScreen(
     val versionName = remember(context) { appVersionName(context) }
 
     var showRestPicker by rememberSaveable { mutableStateOf(false) }
+    var showSetStylePicker by rememberSaveable { mutableStateOf(false) }
     // The picked file, held until the user confirms overwriting their data. Saveable: the picker is
     // another activity, and the confirm dialog must survive a rotation too.
     var pendingRestoreUri by rememberSaveable { mutableStateOf<Uri?>(null) }
@@ -131,6 +132,15 @@ fun SettingsScreen(
                 valueColor = HrColors.Accent,
                 valueBold = true,
                 onClick = { showRestPicker = true },
+            )
+            SettingsRow(
+                label = stringResource(R.string.settings_set_style_row),
+                value = stringResource(
+                    if (uiState.settings.ascendingSets) R.string.settings_set_style_ascending else R.string.settings_set_style_straight,
+                ) + " ›",
+                valueColor = HrColors.Accent,
+                valueBold = true,
+                onClick = { showSetStylePicker = true },
                 showDivider = false,
             )
         }
@@ -172,6 +182,17 @@ fun SettingsScreen(
                 showRestPicker = false
             },
             onDismiss = { showRestPicker = false },
+        )
+    }
+
+    if (showSetStylePicker) {
+        SetStylePickerSheet(
+            ascending = uiState.settings.ascendingSets,
+            onSelect = { ascending ->
+                viewModel.setAscendingSets(ascending)
+                showSetStylePicker = false
+            },
+            onDismiss = { showSetStylePicker = false },
         )
     }
 

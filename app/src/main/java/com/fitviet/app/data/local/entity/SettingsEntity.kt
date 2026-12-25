@@ -87,6 +87,9 @@ data class SettingsEntity(
      * `FitVietDatabase.MIGRATION_23_24`, and Room's schema validation accepts a database-side
      * default the entity doesn't declare (but not the other way round). */
     val restSeconds: Int = DEFAULT_REST_SECONDS,
+    /** Schema v26 — "Kiểu set": true = each set heavier with fewer reps, false = all sets alike.
+     * Same rule as [restSeconds]: the SQL default lives only in the migration. */
+    val ascendingSets: Boolean = false,
 ) {
     companion object {
         const val SINGLETON_ID = 0
