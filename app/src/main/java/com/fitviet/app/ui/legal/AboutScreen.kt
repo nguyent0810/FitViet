@@ -1,0 +1,79 @@
+package com.fitviet.app.ui.legal
+
+import android.content.Context
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.pm.PackageInfoCompat
+import com.fitviet.app.R
+import com.fitviet.app.ui.theme.HrBody
+import com.fitviet.app.ui.theme.HrColors
+import com.fitviet.app.ui.theme.HrDisplay
+import com.fitviet.app.ui.theme.HrShapes
+
+@Composable
+fun AboutScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val version = remember(context) { appVersion(context) }
+    LegalPage(title = stringResource(R.string.about_title), onBack = onBack) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Box(
+                modifier = Modifier.size(88.dp).clip(HrShapes.CardHero).background(HrColors.BgDeep),
+                contentAlignment = Alignment.Center,
+            ) {
+                // Decorative: the app name right below says the same thing.
+                Image(painter = painterResource(R.drawable.ic_launcher_foreground), contentDescription = null, modifier = Modifier.size(88.dp))
+            }
+            Text(
+                text = stringResource(R.string.app_name),
+                fontFamily = HrDisplay,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 26.sp,
+                color = HrColors.TextHi,
+            )
+            Text(
+                text = stringResource(R.string.about_version, version.first, version.second),
+                fontFamily = HrBody,
+                fontSize = 13.sp,
+                color = HrColors.Accent,
+            )
+            Text(
+                text = stringResource(R.string.about_tagline),
+                fontFamily = HrBody,
+                fontSize = 14.sp,
+                color = HrColors.TextMid,
+                textAlign = TextAlign.Center,
+            )
+        }
+        LegalCard { LegalBodyText(text = stringResource(R.string.about_body)) }
+        LegalCaption(text = stringResource(R.string.about_offline_note))
+    }
+}
+
+/** versionName and versionCode of the installed build (versionCode comes from CI, see app/build.gradle.kts). */
+private fun appVersion(context: Context): Pair<String, Int> {
+    val info = context.packageManager.getPackageInfo(context.packageName, 0)
+    return info.versionName.orEmpty() to PackageInfoCompat.getLongVersionCode(info).toInt()
+}

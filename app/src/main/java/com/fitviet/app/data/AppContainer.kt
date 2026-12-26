@@ -2,6 +2,7 @@ package com.fitviet.app.data
 
 import android.content.Context
 import com.fitviet.app.data.backup.BackupManager
+import com.fitviet.app.data.legal.LegalPreferences
 import com.fitviet.app.data.local.FitVietDatabase
 import com.fitviet.app.data.local.seed.DatabaseSeeder
 import com.fitviet.app.data.repository.CommunityRepository
@@ -89,6 +90,8 @@ class AppContainer(context: Context) {
         settingsDao = database.settingsDao(),
         communityPostDao = database.communityPostDao(),
     )
+    /** Health-notice acknowledgement (SharedPreferences, not Room; survives "Reset app"). */
+    val legalPreferences = LegalPreferences(context)
     /** Whole-database backup/restore to a user-picked file (Settings › Dữ liệu). */
     val backupManager = BackupManager(context.applicationContext, database)
     /** Arms/cancels the real `AlarmManager` alarms behind workout reminders. Exposed only for
