@@ -12,13 +12,13 @@ interface UserMealPlanDao {
     // ORDER BY id DESC is a defensive tiebreaker: the single-ACTIVE-plan invariant is only
     // application-enforced (via supersedeActive() below), not a database constraint, so this
     // stays deterministic (newest wins) even if that invariant is ever violated by a future bug.
-    @Query("SELECT * FROM user_meal_plans WHERE status = 'ACTIVE' ORDER BY id DESC LIMIT 1")
+    @Query("SELECT * FROM user_meal_plans WHERE status = 'ACTIVE' AND deletedAt IS NULL ORDER BY id DESC LIMIT 1")
     fun observeActive(): Flow<UserMealPlanEntity?>
 
-    @Query("SELECT * FROM user_meal_plans WHERE status = 'ACTIVE' ORDER BY id DESC LIMIT 1")
+    @Query("SELECT * FROM user_meal_plans WHERE status = 'ACTIVE' AND deletedAt IS NULL ORDER BY id DESC LIMIT 1")
     suspend fun getActive(): UserMealPlanEntity?
 
-    @Query("SELECT * FROM user_meal_plans WHERE id = :id")
+    @Query("SELECT * FROM user_meal_plans WHERE id = :id AND deletedAt IS NULL")
     suspend fun getById(id: Long): UserMealPlanEntity?
 
     @Insert
@@ -29,6 +29,6 @@ interface UserMealPlanDao {
 
     /** Supersedes any currently-ACTIVE plan before a new one is generated — same
      * "flip status, never delete" pattern [MonthlyPlanRepository] uses for [MonthlyPlanEntity]. */
-    @Query("UPDATE user_meal_plans SET status = 'SUPERSEDED' WHERE status = 'ACTIVE'")
+    @Query("UPDATE user_meal_plans SET status = 'SUPERSEDED' WHERE status = 'ACTIVE' AND deletedAt IS NULL")
     suspend fun supersedeActive()
 }

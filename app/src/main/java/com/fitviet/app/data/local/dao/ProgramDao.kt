@@ -9,13 +9,13 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ProgramDao {
-    @Query("SELECT * FROM programs ORDER BY id")
+    @Query("SELECT * FROM programs WHERE deletedAt IS NULL ORDER BY id")
     fun observeAll(): Flow<List<ProgramEntity>>
 
-    @Query("SELECT * FROM programs WHERE id = :id")
+    @Query("SELECT * FROM programs WHERE id = :id AND deletedAt IS NULL")
     suspend fun getById(id: Long): ProgramEntity?
 
-    @Query("SELECT * FROM programs ORDER BY id")
+    @Query("SELECT * FROM programs WHERE deletedAt IS NULL ORDER BY id")
     suspend fun getAllOnce(): List<ProgramEntity>
 
     @Query("SELECT COUNT(*) FROM programs")

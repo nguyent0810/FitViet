@@ -8,10 +8,10 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface SplitTemplateDao {
-    @Query("SELECT * FROM split_templates ORDER BY id")
+    @Query("SELECT * FROM split_templates WHERE deletedAt IS NULL ORDER BY id")
     fun observeAll(): Flow<List<SplitTemplateEntity>>
 
-    @Query("SELECT * FROM split_templates WHERE id = :id")
+    @Query("SELECT * FROM split_templates WHERE id = :id AND deletedAt IS NULL")
     suspend fun getById(id: Long): SplitTemplateEntity?
 
     @Insert

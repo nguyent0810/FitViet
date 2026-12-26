@@ -51,7 +51,7 @@ class RemindersRepository(
 
     suspend fun delete(reminder: ReminderEntity) {
         alarmMutex.withLock {
-            reminderDao.delete(reminder)
+            reminderDao.softDelete(reminder.id, System.currentTimeMillis())
             syncAlarm(reminder.id)
         }
     }

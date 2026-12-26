@@ -9,13 +9,13 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface MeasurementDao {
-    @Query("SELECT * FROM measurements ORDER BY epochDay DESC, id DESC")
+    @Query("SELECT * FROM measurements WHERE deletedAt IS NULL ORDER BY epochDay DESC, id DESC")
     fun observeAll(): Flow<List<MeasurementEntity>>
 
-    @Query("SELECT * FROM measurements ORDER BY epochDay DESC, id DESC LIMIT 1")
+    @Query("SELECT * FROM measurements WHERE deletedAt IS NULL ORDER BY epochDay DESC, id DESC LIMIT 1")
     fun observeLatest(): Flow<MeasurementEntity?>
 
-    @Query("SELECT * FROM measurements ORDER BY epochDay DESC, id DESC LIMIT 2")
+    @Query("SELECT * FROM measurements WHERE deletedAt IS NULL ORDER BY epochDay DESC, id DESC LIMIT 2")
     suspend fun getLatestTwo(): List<MeasurementEntity>
 
     @Insert
@@ -24,8 +24,9 @@ interface MeasurementDao {
     @Update
     suspend fun update(measurement: MeasurementEntity)
 
-    @Query("DELETE FROM measurements WHERE id = :id")
-    suspend fun deleteById(id: Long)
+    /** P1-12 — the user-facing delete is a soft delete. */
+    @Query("UPDATE measurements SET deletedAt = :nowMillis, updatedAt = :nowMillis WHERE id = :id AND deletedAt IS NULL")
+    suspend fun softDeleteById(id: Long, nowMillis: Long)
 
     /** Feature #6 (Gate 37) — the destructive "reset app data" settings action. */
     @Query("DELETE FROM measurements")

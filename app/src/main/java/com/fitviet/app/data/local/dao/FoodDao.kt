@@ -3,18 +3,19 @@ package com.fitviet.app.data.local.dao
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Update
 import com.fitviet.app.data.local.entity.FoodEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface FoodDao {
-    @Query("SELECT * FROM foods ORDER BY id")
+    @Query("SELECT * FROM foods WHERE deletedAt IS NULL ORDER BY id")
     fun observeAll(): Flow<List<FoodEntity>>
 
     /** Gate B4 — one-shot equivalent of [observeAll], same idiom as `ExerciseDao.getAllOnce()`;
      * used by [com.fitviet.app.data.local.seed.DatabaseSeeder] to resolve seed recipe ingredients'
      * food names to real ids without collecting a [Flow]. */
-    @Query("SELECT * FROM foods ORDER BY id")
+    @Query("SELECT * FROM foods WHERE deletedAt IS NULL ORDER BY id")
     suspend fun getAllOnce(): List<FoodEntity>
 
     @Query("SELECT COUNT(*) FROM foods")
@@ -29,10 +30,11 @@ interface FoodDao {
      * instead, see [searchByNormalizedName]'s own doc), so this query currently has no reachable
      * non-null caller — left in place rather than deleted since a future category filter UI is a
      * plausible, cheap re-add against an already-correct query. */
-    @Query("SELECT * FROM foods WHERE category = :category ORDER BY nameVi")
+    @Query("SELECT * FROM foods WHERE category = :category AND deletedAt IS NULL ORDER BY nameVi")
     fun observeByCategory(category: String): Flow<List<FoodEntity>>
 
     /** Gate B1 — bulk-resolve ingredient rows for a recipe (Part B/C: [com.fitviet.app.data.local.entity.RecipeIngredientEntity].foodId). */
+    // Not filtered by `deletedAt`: recipes keep resolving an ingredient the user later deleted.
     @Query("SELECT * FROM foods WHERE id IN (:ids)")
     suspend fun getByIds(ids: List<Long>): List<FoodEntity>
 
@@ -43,6 +45,31 @@ interface FoodDao {
      * DB query, since [com.fitviet.app.data.repository.RecipeRepository.observeFoods] already
      * returns the full unfiltered list for this screen's other purposes. Left in place, not
      * deleted, for the same reason as [observeByCategory] above. */
-    @Query("SELECT * FROM foods WHERE normalizedName LIKE '%' || :query || '%' ORDER BY nameVi")
+    @Query("SELECT * FROM foods WHERE normalizedName LIKE '%' || :query || '%' AND deletedAt IS NULL ORDER BY nameVi")
     fun searchByNormalizedName(query: String): Flow<List<FoodEntity>>
+
+    /** P1-5 — foods logged most recently first ("Món gần đây"). */
+    @Query("SELECT * FROM foods WHERE lastUsedAt IS NOT NULL AND deletedAt IS NULL ORDER BY lastUsedAt DESC LIMIT :limit")
+    fun observeRecent(limit: Int): Flow<List<FoodEntity>>
+
+    @Query("SELECT * FROM foods WHERE isFavorite = 1 AND deletedAt IS NULL ORDER BY nameVi")
+    fun observeFavorites(): Flow<List<FoodEntity>>
+
+    @Query("UPDATE foods SET lastUsedAt = :nowMillis WHERE id = :id")
+    suspend fun markUsed(id: Long, nowMillis: Long)
+
+    @Query("UPDATE foods SET isFavorite = :favorite WHERE id = :id")
+    suspend fun setFavorite(id: Long, favorite: Boolean)
+
+    /** P1-5 — inserts a user-added food (pass `source = FoodSource.USER.name` and a
+     * `normalizedName` from [com.fitviet.app.util.VietnameseText.normalize]). */
+    @Insert
+    suspend fun insert(food: FoodEntity): Long
+
+    @Update
+    suspend fun update(food: FoodEntity)
+
+    /** Only user-added foods can be deleted (soft); seed rows stay. */
+    @Query("UPDATE foods SET deletedAt = :nowMillis, updatedAt = :nowMillis WHERE id = :id AND source != 'SEED' AND deletedAt IS NULL")
+    suspend fun softDeleteUserFood(id: Long, nowMillis: Long)
 }

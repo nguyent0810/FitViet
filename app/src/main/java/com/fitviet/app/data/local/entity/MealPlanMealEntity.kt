@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.fitviet.app.data.local.SyncIds
 
 /** One planned meal within a [MealPlanDayEntity] — [slot] reuses [MealEntity.slot]'s existing
  * string convention ("Bữa sáng"/"Bữa trưa"/"Bữa tối"/"Bữa phụ"), matching [RecipeEntity.category]'s
@@ -32,7 +33,7 @@ import androidx.room.PrimaryKey
             onDelete = ForeignKey.CASCADE,
         ),
     ],
-    indices = [Index("mealPlanDayId"), Index("recipeId")],
+    indices = [Index("mealPlanDayId"), Index("recipeId"), Index(value = ["uuid"], unique = true)],
 )
 data class MealPlanMealEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -47,4 +48,10 @@ data class MealPlanMealEntity(
     val proteinG: Int,
     val carbG: Int,
     val fatG: Int,
+    /** P1-12 sync identity: stable across devices, unlike [id]. */
+    val uuid: String = SyncIds.newUuid(),
+    /** Last local write (epoch millis). A trigger bumps it on every UPDATE, see [com.fitviet.app.data.local.SyncSchema]. */
+    val updatedAt: Long = System.currentTimeMillis(),
+    /** Soft-delete time. A row with a value is hidden from every read query. */
+    val deletedAt: Long? = null,
 )

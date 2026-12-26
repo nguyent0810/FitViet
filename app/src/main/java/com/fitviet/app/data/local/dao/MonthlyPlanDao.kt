@@ -9,10 +9,10 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface MonthlyPlanDao {
-    @Query("SELECT * FROM monthly_plans WHERE id = :id")
+    @Query("SELECT * FROM monthly_plans WHERE id = :id AND deletedAt IS NULL")
     suspend fun getById(id: Long): MonthlyPlanEntity?
 
-    @Query("SELECT * FROM monthly_plans WHERE id = :id")
+    @Query("SELECT * FROM monthly_plans WHERE id = :id AND deletedAt IS NULL")
     fun observeById(id: Long): Flow<MonthlyPlanEntity?>
 
     @Insert

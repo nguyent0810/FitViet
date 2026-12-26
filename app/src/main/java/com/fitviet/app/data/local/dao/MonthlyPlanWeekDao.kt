@@ -8,13 +8,13 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface MonthlyPlanWeekDao {
-    @Query("SELECT * FROM monthly_plan_weeks WHERE monthlyPlanId = :monthlyPlanId ORDER BY weekIndex")
+    @Query("SELECT * FROM monthly_plan_weeks WHERE monthlyPlanId = :monthlyPlanId AND deletedAt IS NULL ORDER BY weekIndex")
     fun observeForPlan(monthlyPlanId: Long): Flow<List<MonthlyPlanWeekEntity>>
 
-    @Query("SELECT * FROM monthly_plan_weeks WHERE monthlyPlanId = :monthlyPlanId ORDER BY weekIndex")
+    @Query("SELECT * FROM monthly_plan_weeks WHERE monthlyPlanId = :monthlyPlanId AND deletedAt IS NULL ORDER BY weekIndex")
     suspend fun getForPlan(monthlyPlanId: Long): List<MonthlyPlanWeekEntity>
 
-    @Query("SELECT * FROM monthly_plan_weeks WHERE id = :id")
+    @Query("SELECT * FROM monthly_plan_weeks WHERE id = :id AND deletedAt IS NULL")
     suspend fun getById(id: Long): MonthlyPlanWeekEntity?
 
     @Insert

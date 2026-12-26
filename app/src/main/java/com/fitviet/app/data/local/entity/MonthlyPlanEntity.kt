@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.fitviet.app.data.local.SyncIds
 
 /**
  * The "Hit & Run" one-tap generated multi-week plan (4-5 weeks) — a parallel model to
@@ -23,7 +24,7 @@ import androidx.room.PrimaryKey
             onDelete = ForeignKey.SET_NULL,
         ),
     ],
-    indices = [Index("customSplitTemplateId")],
+    indices = [Index("customSplitTemplateId"), Index(value = ["uuid"], unique = true)],
 )
 data class MonthlyPlanEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -51,4 +52,10 @@ data class MonthlyPlanEntity(
     val customSplitTemplateId: Long? = null,
     /** [com.fitviet.app.domain.MonthlyPlanStatus.name]. */
     val status: String,
+    /** P1-12 sync identity: stable across devices, unlike [id]. */
+    val uuid: String = SyncIds.newUuid(),
+    /** Last local write (epoch millis). A trigger bumps it on every UPDATE, see [com.fitviet.app.data.local.SyncSchema]. */
+    val updatedAt: Long = System.currentTimeMillis(),
+    /** Soft-delete time. A row with a value is hidden from every read query. */
+    val deletedAt: Long? = null,
 )

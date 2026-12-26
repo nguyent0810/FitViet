@@ -12,7 +12,7 @@ interface ProgramExerciseDao {
         """
         SELECT pe.* FROM program_exercises pe
         INNER JOIN program_days pd ON pd.id = pe.programDayId
-        WHERE pd.programId = :programId
+        WHERE pd.programId = :programId AND pe.deletedAt IS NULL AND pd.deletedAt IS NULL
         ORDER BY pe.orderIndex
         """,
     )

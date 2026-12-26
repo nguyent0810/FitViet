@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.fitviet.app.data.local.SyncIds
 
 /** One exercise assignment within a [MonthlyPlanDayEntity] — unlike [ProgramExerciseEntity]
  * (shared/repeated across every week of a program), this table has a full row set **per day per
@@ -26,7 +27,7 @@ import androidx.room.PrimaryKey
             onDelete = ForeignKey.CASCADE,
         ),
     ],
-    indices = [Index("monthlyPlanDayId"), Index("exerciseId")],
+    indices = [Index("monthlyPlanDayId"), Index("exerciseId"), Index(value = ["uuid"], unique = true)],
 )
 data class MonthlyPlanExerciseEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -49,4 +50,10 @@ data class MonthlyPlanExerciseEntity(
     /** Same convention as [ProgramExerciseEntity.supersetGroup] — reuses
      * [com.fitviet.app.ui.workout.ProgramDayWorkoutPlanner.resolveGroupings] unmodified. */
     val supersetGroup: String? = null,
+    /** P1-12 sync identity: stable across devices, unlike [id]. */
+    val uuid: String = SyncIds.newUuid(),
+    /** Last local write (epoch millis). A trigger bumps it on every UPDATE, see [com.fitviet.app.data.local.SyncSchema]. */
+    val updatedAt: Long = System.currentTimeMillis(),
+    /** Soft-delete time. A row with a value is hidden from every read query. */
+    val deletedAt: Long? = null,
 )

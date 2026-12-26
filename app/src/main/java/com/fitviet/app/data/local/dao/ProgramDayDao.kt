@@ -8,10 +8,10 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ProgramDayDao {
-    @Query("SELECT * FROM program_days WHERE programId = :programId ORDER BY dayOfWeek")
+    @Query("SELECT * FROM program_days WHERE programId = :programId AND deletedAt IS NULL ORDER BY dayOfWeek")
     fun observeForProgram(programId: Long): Flow<List<ProgramDayEntity>>
 
-    @Query("SELECT COUNT(*) FROM program_days WHERE programId = :programId")
+    @Query("SELECT COUNT(*) FROM program_days WHERE programId = :programId AND deletedAt IS NULL")
     suspend fun countForProgram(programId: Long): Int
 
     @Insert

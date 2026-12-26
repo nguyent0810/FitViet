@@ -160,7 +160,7 @@ class RoomMealPlanRepository(
             .eachCount()
         val newDrafts = MealPlanGenerator.generateDay(inputFrom(plan), day.dayOfWeek, usedElsewhereInPlan)
 
-        mealPlanMealDao.deleteForDay(dayId)
+        mealPlanMealDao.softDeleteForDay(dayId, System.currentTimeMillis())
         writeDayMeals(dayId, newDrafts)
         mealPlanDayDao.update(day.copy(totalKcalTarget = newDrafts.sumOf { it.totals.kcal }))
         MealPlanOperationResult.Success
@@ -175,7 +175,7 @@ class RoomMealPlanRepository(
         val draftsByDayOfWeek = newDrafts.groupBy { it.dayOfWeek }
 
         days.forEach { day ->
-            mealPlanMealDao.deleteForDay(day.id)
+            mealPlanMealDao.softDeleteForDay(day.id, System.currentTimeMillis())
             val dayDrafts = draftsByDayOfWeek[day.dayOfWeek].orEmpty()
             writeDayMeals(day.id, dayDrafts)
             mealPlanDayDao.update(day.copy(totalKcalTarget = dayDrafts.sumOf { it.totals.kcal }))

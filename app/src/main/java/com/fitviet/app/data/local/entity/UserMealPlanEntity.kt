@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.fitviet.app.data.local.SyncIds
 
 /**
  * A user's saved/generated meal plan — parallel to [MonthlyPlanEntity]'s ACTIVE/SUPERSEDED
@@ -24,7 +25,7 @@ import androidx.room.PrimaryKey
             onDelete = ForeignKey.SET_NULL,
         ),
     ],
-    indices = [Index("sourceTemplateId")],
+    indices = [Index("sourceTemplateId"), Index(value = ["uuid"], unique = true)],
 )
 data class UserMealPlanEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -41,4 +42,10 @@ data class UserMealPlanEntity(
     val sourceTemplateId: Long? = null,
     /** [com.fitviet.app.domain.MealPlanStatus.name]. */
     val status: String,
+    /** P1-12 sync identity: stable across devices, unlike [id]. */
+    val uuid: String = SyncIds.newUuid(),
+    /** Last local write (epoch millis). A trigger bumps it on every UPDATE, see [com.fitviet.app.data.local.SyncSchema]. */
+    val updatedAt: Long = System.currentTimeMillis(),
+    /** Soft-delete time. A row with a value is hidden from every read query. */
+    val deletedAt: Long? = null,
 )

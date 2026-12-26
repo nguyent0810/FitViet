@@ -32,22 +32,54 @@ data class SetBreakdownRow(
     val completedAt: Long,
 )
 
+/** SQL fragments shared by [SetLogDao] queries and `FitVietMigrationTest`. */
+object SetLogSql {
+    /** A set that counts toward volume, PRs and stats: not a warm-up and not deleted. Expects the
+     * `set_logs` alias `s`. */
+    const val COUNTED_SET = "s.isWarmup = 0 AND s.deletedAt IS NULL"
+
+    /** [SetLogDao.observePersonalBests]' query, also run by the JVM test. */
+    const val PERSONAL_BESTS = """
+        SELECT e.id AS exerciseId, e.nameVi AS nameVi, MAX(s.weightKg) AS maxWeightKg
+        FROM set_logs s
+        INNER JOIN exercises e ON e.id = s.exerciseId
+        INNER JOIN workout_sessions w ON w.id = s.sessionId
+        WHERE s.isDone = 1 AND w.completedAt IS NOT NULL AND $COUNTED_SET AND w.deletedAt IS NULL
+        GROUP BY s.exerciseId
+        ORDER BY maxWeightKg DESC
+        LIMIT :limit
+    """
+
+    /** [SetLogDao.observeCompletedSetBreakdown]' query, also run by the JVM test. */
+    const val COMPLETED_SET_BREAKDOWN = """
+        SELECT s.exerciseId AS exerciseId, e.muscleGroupCode AS muscleGroupCode, e.movementType AS movementType,
+               s.weightKg AS weightKg, s.reps AS reps, w.completedAt AS completedAt
+        FROM set_logs s
+        INNER JOIN exercises e ON e.id = s.exerciseId
+        INNER JOIN workout_sessions w ON w.id = s.sessionId
+        WHERE s.isDone = 1 AND w.completedAt IS NOT NULL AND w.completedAt >= :sinceMillis
+            AND $COUNTED_SET AND w.deletedAt IS NULL
+        """
+
+    /** [SetLogDao.getStrongestSet]' query, also run by the JVM test. */
+    const val STRONGEST_SET = """
+        SELECT s.weightKg AS weightKg, s.reps AS reps FROM set_logs s
+        INNER JOIN workout_sessions w ON w.id = s.sessionId
+        WHERE s.exerciseId = :exerciseId AND s.isDone = 1 AND s.reps > 0 AND w.completedAt IS NOT NULL
+            AND $COUNTED_SET AND w.deletedAt IS NULL
+        ORDER BY s.weightKg * (1 + MIN(s.reps, ${LoadCalculator.MAX_ESTIMATE_REPS}) / ${LoadCalculator.EPLEY_DIVISOR}) DESC, s.reps DESC
+        LIMIT 1
+        """
+}
+
 @Dao
 interface SetLogDao {
-    @Query("SELECT * FROM set_logs WHERE sessionId = :sessionId ORDER BY exerciseOrder, setIndex")
+    @Query("SELECT * FROM set_logs WHERE sessionId = :sessionId AND deletedAt IS NULL ORDER BY exerciseOrder, setIndex")
     fun observeForSession(sessionId: Long): Flow<List<SetLogEntity>>
 
     /** The completed set showing the most strength, by [LoadCalculator]'s estimate: 50 kg x 6 beats
      * both 52.5 kg x 1 and 40 kg x 12. */
-    @Query(
-        """
-        SELECT s.weightKg AS weightKg, s.reps AS reps FROM set_logs s
-        INNER JOIN workout_sessions w ON w.id = s.sessionId
-        WHERE s.exerciseId = :exerciseId AND s.isDone = 1 AND s.reps > 0 AND w.completedAt IS NOT NULL
-        ORDER BY s.weightKg * (1 + MIN(s.reps, ${LoadCalculator.MAX_ESTIMATE_REPS}) / ${LoadCalculator.EPLEY_DIVISOR}) DESC, s.reps DESC
-        LIMIT 1
-        """,
-    )
+    @Query(SetLogSql.STRONGEST_SET)
     suspend fun getStrongestSet(exerciseId: Long): LiftedSet?
 
     /** Redesign Gate 6d — the heaviest set, excluding one session's own sets, so a
@@ -59,18 +91,20 @@ interface SetLogDao {
         SELECT s.* FROM set_logs s
         INNER JOIN workout_sessions w ON w.id = s.sessionId
         WHERE s.exerciseId = :exerciseId AND s.isDone = 1 AND w.completedAt IS NOT NULL AND s.sessionId != :excludeSessionId
+            AND ${SetLogSql.COUNTED_SET} AND w.deletedAt IS NULL
         ORDER BY s.weightKg DESC LIMIT 1
         """,
     )
     suspend fun getPersonalBestExcludingSession(exerciseId: Long, excludeSessionId: Long): SetLogEntity?
 
     /** Redesign Gate 6d — one-shot equivalent of [observeForSession] for `WorkoutRepository`'s
-     * post-completion PR check, which reads once rather than observing. */
-    @Query("SELECT * FROM set_logs WHERE sessionId = :sessionId AND isDone = 1")
+     * post-completion PR check, which reads once rather than observing. Warm-up sets are left out:
+     * they never count as a PR. */
+    @Query("SELECT * FROM set_logs WHERE sessionId = :sessionId AND isDone = 1 AND isWarmup = 0 AND deletedAt IS NULL")
     suspend fun getSetsForSessionOnce(sessionId: Long): List<SetLogEntity>
 
     /** P0-1 — every set of one session in logging order, for rebuilding a resumed session. */
-    @Query("SELECT * FROM set_logs WHERE sessionId = :sessionId ORDER BY exerciseOrder, setIndex, id")
+    @Query("SELECT * FROM set_logs WHERE sessionId = :sessionId AND deletedAt IS NULL ORDER BY exerciseOrder, setIndex, id")
     suspend fun getAllForSession(sessionId: Long): List<SetLogEntity>
 
     /** Exercises actually performed on a session linked to this monthly-plan day. */
@@ -79,36 +113,19 @@ interface SetLogDao {
         SELECT DISTINCT s.exerciseId
         FROM set_logs s
         INNER JOIN workout_sessions w ON w.id = s.sessionId
-        WHERE w.monthlyPlanDayId = :monthlyPlanDayId AND s.isDone = 1
+        WHERE w.monthlyPlanDayId = :monthlyPlanDayId AND s.isDone = 1 AND s.deletedAt IS NULL AND w.deletedAt IS NULL
         """,
     )
     suspend fun getCompletedExerciseIdsForMonthlyPlanDay(monthlyPlanDayId: Long): List<Long>
 
-    @Query(
-        """
-        SELECT e.id AS exerciseId, e.nameVi AS nameVi, MAX(s.weightKg) AS maxWeightKg
-        FROM set_logs s
-        INNER JOIN exercises e ON e.id = s.exerciseId
-        INNER JOIN workout_sessions w ON w.id = s.sessionId
-        WHERE s.isDone = 1 AND w.completedAt IS NOT NULL
-        GROUP BY s.exerciseId
-        ORDER BY maxWeightKg DESC
-        LIMIT :limit
-        """,
-    )
+    @Query(SetLogSql.PERSONAL_BESTS)
     fun observePersonalBests(limit: Int): Flow<List<PersonalBestRow>>
 
-    @Query(
-        """
-        SELECT s.exerciseId AS exerciseId, e.muscleGroupCode AS muscleGroupCode, e.movementType AS movementType,
-               s.weightKg AS weightKg, s.reps AS reps, w.completedAt AS completedAt
-        FROM set_logs s
-        INNER JOIN exercises e ON e.id = s.exerciseId
-        INNER JOIN workout_sessions w ON w.id = s.sessionId
-        WHERE s.isDone = 1 AND w.completedAt IS NOT NULL
-        """,
-    )
-    fun observeCompletedSetBreakdown(): Flow<List<SetBreakdownRow>>
+    /** Completed, counted sets of sessions finished at or after [sinceMillis]. Bounded so a
+     * long-lived install doesn't reload every set ever logged on each emission: callers pass the
+     * earliest day they actually display. */
+    @Query(SetLogSql.COMPLETED_SET_BREAKDOWN)
+    fun observeCompletedSetBreakdown(sinceMillis: Long): Flow<List<SetBreakdownRow>>
 
     /** Feature #10 (Gate 46) — every completed set for one exercise, across all sessions. Unlike
      * [observePersonalBests] (global, cross-exercise, row-count-limited, `MAX(weightKg)` only —
@@ -121,6 +138,7 @@ interface SetLogDao {
         FROM set_logs s
         INNER JOIN workout_sessions w ON w.id = s.sessionId
         WHERE s.exerciseId = :exerciseId AND s.isDone = 1 AND w.completedAt IS NOT NULL
+            AND ${SetLogSql.COUNTED_SET} AND w.deletedAt IS NULL
         ORDER BY w.completedAt DESC
         """,
     )
@@ -135,6 +153,7 @@ interface SetLogDao {
         FROM set_logs s
         INNER JOIN workout_sessions w ON w.id = s.sessionId
         WHERE s.isDone = 1 AND w.completedAt IS NOT NULL AND w.completedAt >= :sinceEpochMillis
+            AND s.deletedAt IS NULL AND w.deletedAt IS NULL
         GROUP BY s.exerciseId
         ORDER BY completedAt DESC
         """,
@@ -149,4 +168,8 @@ interface SetLogDao {
 
     @Update
     suspend fun update(setLog: SetLogEntity)
+
+    /** P1-12 — removes one logged set from the session (soft delete). */
+    @Query("UPDATE set_logs SET deletedAt = :nowMillis, updatedAt = :nowMillis WHERE id = :id AND deletedAt IS NULL")
+    suspend fun softDelete(id: Long, nowMillis: Long)
 }

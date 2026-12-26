@@ -8,10 +8,11 @@ import com.fitviet.app.data.local.entity.WorkoutSessionEntity
 import com.fitviet.app.domain.DashboardStatsCalculator
 import com.fitviet.app.domain.ExerciseHistoryCalculator
 import com.fitviet.app.domain.ExerciseHistoryEntry
-import com.fitviet.app.domain.LoggedSetPoint
 import com.fitviet.app.domain.LoadCalculator
+import com.fitviet.app.domain.LoggedSetPoint
 import com.fitviet.app.domain.PersonalRecordCalculator
 import com.fitviet.app.domain.SessionPersonalRecord
+import com.fitviet.app.domain.WorkoutSessionSource
 import com.fitviet.app.ui.workout.LoggedSet
 import java.time.Instant
 import java.time.LocalDate
@@ -99,7 +100,14 @@ class RoomWorkoutRepository(
     private val exerciseDao: ExerciseDao,
 ) : WorkoutRepository {
     override suspend fun startSession(dayLabel: String, startedAtMillis: Long, monthlyPlanDayId: Long?): Long =
-        workoutSessionDao.insert(WorkoutSessionEntity(dayLabel = dayLabel, startedAt = startedAtMillis, monthlyPlanDayId = monthlyPlanDayId))
+        workoutSessionDao.insert(
+            WorkoutSessionEntity(
+                dayLabel = dayLabel,
+                startedAt = startedAtMillis,
+                monthlyPlanDayId = monthlyPlanDayId,
+                source = if (monthlyPlanDayId == null) WorkoutSessionSource.FREE.name else WorkoutSessionSource.PLAN.name,
+            ),
+        )
 
     override suspend fun getRecommendedWeight(exerciseId: Long, reps: Int): Double? =
         setLogDao.getStrongestSet(exerciseId)?.let { LoadCalculator.weightFor(it, reps) }

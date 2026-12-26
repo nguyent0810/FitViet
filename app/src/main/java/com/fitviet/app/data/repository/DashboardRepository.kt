@@ -200,7 +200,12 @@ class DashboardRepository(
                 .observeResumableSession(System.currentTimeMillis() - WorkoutRepository.STALE_SESSION_MILLIS)
                 .map { row -> row?.let { ResumableWorkout(it.sessionId, it.monthlyPlanDayId, it.dayLabel, it.startedAt, it.setCount) } }
 
-            combine(stage1Flow, planFlow, setLogDao.observeCompletedSetBreakdown(), resumableFlow) { stage1, planData, setBreakdown, resumable ->
+            // Sets are only shown for this week (muscle balance, since Monday) and the rolling 7 days
+            // (PR count), so the scan starts at the earlier of the two.
+            val setsSince = minOf(today.with(DayOfWeek.MONDAY), today.minusDays(6))
+            val setBreakdownFlow = setLogDao.observeCompletedSetBreakdown(setsSince.atStartOfDay(zone).toInstant().toEpochMilli())
+
+            combine(stage1Flow, planFlow, setBreakdownFlow, resumableFlow) { stage1, planData, setBreakdown, resumable ->
                 val completedSets = setBreakdown.map { row ->
                     CompletedSet(
                         date = Instant.ofEpochMilli(row.completedAt).atZone(zone).toLocalDate(),
