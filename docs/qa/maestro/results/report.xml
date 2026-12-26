@@ -1,25 +1,25 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <testsuites>
-  <testsuite name="FitViet Maestro E2E" device="MuMu 127.0.0.1:16416 (Android 12, 1080x1920)" tests="8" failures="0" time="363.8">
-    <testcase id="01 Onboarding - 4 steps, disclaimer, workout player" name="01 Onboarding - 4 steps, disclaimer, workout player" classname="01 Onboarding - 4 steps, disclaimer, workout player" file=".maestro\01_onboarding.yaml" time="17.72" timestamp="2026-12-26T23:06:16" status="SUCCESS">
+  <testsuite name="FitViet Maestro E2E" device="MuMu 127.0.0.1:16416 (Android 12, 1080x1920)" tests="8" failures="0" time="377.3">
+    <testcase id="01 Onboarding - 4 steps, disclaimer, workout player" name="01 Onboarding - 4 steps, disclaimer, workout player" classname="01 Onboarding - 4 steps, disclaimer, workout player" file=".maestro\01_onboarding.yaml" time="18.439" timestamp="2026-12-26T23:20:40" status="SUCCESS">
       <properties>
         <property name="tags" value="smoke" />
       </properties>
     </testcase>
-    <testcase id="02 Workout core - sets, edit, add exercise, finish" name="02 Workout core - sets, edit, add exercise, finish" classname="02 Workout core - sets, edit, add exercise, finish" file=".maestro\02_workout_core.yaml" time="72.942" timestamp="2026-12-26T23:07:14" status="SUCCESS">
+    <testcase id="02 Workout core - sets, edit, add exercise, finish" name="02 Workout core - sets, edit, add exercise, finish" classname="02 Workout core - sets, edit, add exercise, finish" file=".maestro\02_workout_core.yaml" time="79.775" timestamp="2026-12-26T23:21:38" status="SUCCESS">
       <properties>
         <property name="tags" value="smoke" />
       </properties>
     </testcase>
-    <testcase id="03 Resume a workout after the app is killed" name="03 Resume a workout after the app is killed" classname="03 Resume a workout after the app is killed" file=".maestro\03_resume_after_kill.yaml" time="28.838" timestamp="2026-12-26T23:09:03" status="SUCCESS">
+    <testcase id="03 Resume a workout after the app is killed" name="03 Resume a workout after the app is killed" classname="03 Resume a workout after the app is killed" file=".maestro\03_resume_after_kill.yaml" time="28.633" timestamp="2026-12-26T23:23:30" status="SUCCESS">
       <properties>
         <property name="tags" value="smoke" />
       </properties>
     </testcase>
-    <testcase id="04 Free and backdated workouts from Home quick actions" name="04 Free and backdated workouts from Home quick actions" classname="04 Free and backdated workouts from Home quick actions" file=".maestro\04_free_and_backdated.yaml" time="82.229" timestamp="2026-12-26T23:10:05" status="SUCCESS" />
-    <testcase id="05 Nutrition quick-add, portion, delete and undo" name="05 Nutrition quick-add, portion, delete and undo" classname="05 Nutrition quick-add, portion, delete and undo" file=".maestro\05_nutrition.yaml" time="42.067" timestamp="2026-12-26T23:12:12" status="SUCCESS" />
-    <testcase id="06 Weight check-in from Home shows in Progress" name="06 Weight check-in from Home shows in Progress" classname="06 Weight check-in from Home shows in Progress" file=".maestro\06_measurements.yaml" time="28.948" timestamp="2026-12-26T23:13:26" status="SUCCESS" />
-    <testcase id="07 Theme switch and legal pages in Settings" name="07 Theme switch and legal pages in Settings" classname="07 Theme switch and legal pages in Settings" file=".maestro\07_theme_settings.yaml" time="47.348" timestamp="2026-12-26T23:14:33" status="SUCCESS" />
-    <testcase id="08 Exercise library search, filter, detail, add to today" name="08 Exercise library search, filter, detail, add to today" classname="08 Exercise library search, filter, detail, add to today" file=".maestro\08_exercise_library.yaml" time="43.685" timestamp="2026-12-26T23:16:01" status="SUCCESS" />
+    <testcase id="04 Free and backdated workouts from Home quick actions" name="04 Free and backdated workouts from Home quick actions" classname="04 Free and backdated workouts from Home quick actions" file=".maestro\04_free_and_backdated.yaml" time="84.302" timestamp="2026-12-26T23:26:40" status="SUCCESS" />
+    <testcase id="05 Nutrition quick-add, portion, delete and undo" name="05 Nutrition quick-add, portion, delete and undo" classname="05 Nutrition quick-add, portion, delete and undo" file=".maestro\05_nutrition.yaml" time="41.007" timestamp="2026-12-26T23:28:43" status="SUCCESS" />
+    <testcase id="06 Weight check-in from Home shows in Progress" name="06 Weight check-in from Home shows in Progress" classname="06 Weight check-in from Home shows in Progress" file=".maestro\06_measurements.yaml" time="29.358" timestamp="2026-12-26T23:37:47" status="SUCCESS" />
+    <testcase id="07 Theme switch and legal pages in Settings" name="07 Theme switch and legal pages in Settings" classname="07 Theme switch and legal pages in Settings" file=".maestro\07_theme_settings.yaml" time="45.433" timestamp="2026-12-26T23:38:52" status="SUCCESS" />
+    <testcase id="08 Exercise library search, filter, detail, add to today" name="08 Exercise library search, filter, detail, add to today" classname="08 Exercise library search, filter, detail, add to today" file=".maestro\08_exercise_library.yaml" time="50.392" timestamp="2026-12-26T23:40:14" status="SUCCESS" />
   </testsuite>
 </testsuites>

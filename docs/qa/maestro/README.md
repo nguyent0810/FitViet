@@ -17,7 +17,7 @@ P1-14 safety net: if one of them breaks, a core workflow is broken for users.
 Every flow starts from a fresh install state (`clearState`), so flows don't depend on each other and
 can run in any order. Shared steps are in `.maestro/common/`.
 
-Latest local run (2026-12-26, MuMu Player, Android 12, 1080×1920, Maestro 2.14.0): **8/8 passed**.
+Latest local run (2026-12-26, after merging master 60a33db; MuMu Player, Android 12, 1080×1920, Maestro 2.14.0): **8/8 passed**.
 JUnit report in `results/report.xml`, named screenshots in `results/screenshots/`. Flows were run
 one at a time on a shared emulator and their reports merged into one file.
 
