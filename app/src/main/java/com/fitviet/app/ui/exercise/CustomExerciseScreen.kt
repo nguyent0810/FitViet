@@ -14,85 +14,179 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
 import com.fitviet.app.domain.CustomExerciseError
 import com.fitviet.app.domain.MovementType
 import com.fitviet.app.domain.MuscleGroup
+import com.fitviet.app.feedback.HapticEvent
 import com.fitviet.app.ui.common.HrBackChip
+import com.fitviet.app.ui.common.HrEmptyState
+import com.fitviet.app.ui.common.HrLoading
 import com.fitviet.app.ui.common.HrSelectableChip
-import com.fitviet.app.ui.theme.Danger
+import com.fitviet.app.ui.common.LocalHrMessenger
+import com.fitviet.app.ui.common.rememberHrHaptics
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
-import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
-import com.fitviet.app.ui.theme.HrDisplay
+import com.fitviet.app.ui.theme.HrDimens
 import com.fitviet.app.ui.theme.HrShapes
+import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.util.labelRes
 
-/** P1-7 — "Tạo bài tập riêng": name, muscle group, type, equipment and optional notes. On save it
- * hands the new exercise's id to [onSaved] (the nav host opens its detail screen). */
+/**
+ * P1-7 — "Tạo bài tập riêng": name, muscle group, type, equipment and optional notes. On save it
+ * hands the exercise's id to [onSaved] (the nav host opens its detail screen).
+ *
+ * W3-A — the same form edits an existing custom exercise ("Sửa bài tập riêng") and can delete it,
+ * after a confirmation; [onDeleted] then leaves both the form and the exercise's detail.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun CustomExerciseScreen(viewModel: CustomExerciseViewModel, onBack: () -> Unit, onSaved: (Long) -> Unit) {
+fun CustomExerciseScreen(
+    viewModel: CustomExerciseViewModel,
+    onBack: () -> Unit,
+    onSaved: (Long) -> Unit,
+    onDeleted: () -> Unit = onBack,
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val haptics = rememberHrHaptics()
+    val messenger = LocalHrMessenger.current
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(uiState.savedExerciseId) {
-        uiState.savedExerciseId?.let(onSaved)
+        uiState.savedExerciseId?.let {
+            haptics.perform(HapticEvent.Confirm)
+            onSaved(it)
+        }
+    }
+    // A refused save (blank/taken name, no muscle group) buzzes Reject next to the inline error.
+    LaunchedEffect(uiState.errors, uiState.missingMuscleGroup) {
+        if (uiState.errors.isNotEmpty() || uiState.missingMuscleGroup) haptics.perform(HapticEvent.Reject)
+    }
+    LaunchedEffect(uiState.deleted) {
+        if (uiState.deleted) {
+            haptics.perform(HapticEvent.Confirm)
+            messenger.show(R.string.w3a_custom_deleted, uiState.name.trim())
+            onDeleted()
+        }
+    }
+    LaunchedEffect(uiState.deleteFailed) {
+        if (uiState.deleteFailed) {
+            messenger.showError(R.string.w3a_custom_delete_failed)
+            viewModel.consumeDeleteFailed()
+        }
     }
 
+    Column(modifier = Modifier.fillMaxSize().background(HrColors.Bg)) {
+        Row(
+            modifier = Modifier.padding(horizontal = Dimens.ScreenPaddingHorizontal, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            HrBackChip(onClick = onBack)
+        }
+        when {
+            uiState.isLoading -> HrLoading(modifier = Modifier.padding(horizontal = Dimens.ScreenPaddingHorizontal))
+            uiState.notFound && uiState.isEditing -> HrEmptyState(
+                title = stringResource(R.string.w3_exercise_not_found),
+                actionLabel = stringResource(R.string.w3_common_back),
+                onAction = onBack,
+            )
+            else -> CustomExerciseForm(
+                uiState = uiState,
+                viewModel = viewModel,
+                onDelete = { confirmDelete = true },
+            )
+        }
+    }
+
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            containerColor = HrColors.Surface,
+            title = { Text(stringResource(R.string.w3a_custom_delete_title, uiState.name.trim()), style = HrType.titleM, color = HrColors.TextHi) },
+            text = { Text(stringResource(R.string.w3a_custom_delete_body), style = HrType.bodyM, color = HrColors.TextMid) },
+            confirmButton = {
+                TextButton(onClick = { confirmDelete = false; viewModel.delete() }) {
+                    Text(stringResource(R.string.w3a_custom_delete_confirm), style = HrType.labelL, color = HrColors.Danger)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) {
+                    Text(stringResource(R.string.workout_entry_cancel), style = HrType.labelL, color = HrColors.TextMid)
+                }
+            },
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CustomExerciseForm(uiState: CustomExerciseUiState, viewModel: CustomExerciseViewModel, onDelete: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(HrColors.Bg)
             .imePadding()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = Dimens.ScreenPaddingHorizontal, vertical = 16.dp),
+            .padding(start = Dimens.ScreenPaddingHorizontal, end = Dimens.ScreenPaddingHorizontal, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(Dimens.SectionGapLarge),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            HrBackChip(onClick = onBack)
-        }
         Text(
-            text = stringResource(R.string.custom_exercise_title),
-            fontFamily = HrDisplay,
-            fontWeight = FontWeight.ExtraBold,
-            fontSize = 26.sp,
+            text = stringResource(if (uiState.isEditing) R.string.w3a_custom_edit_title else R.string.custom_exercise_title),
+            style = HrType.headlineL,
             color = HrColors.TextHi,
+            modifier = Modifier.semantics { heading() },
         )
 
-        FormSection(label = stringResource(R.string.custom_exercise_name_label)) {
+        val nameLabel = stringResource(R.string.custom_exercise_name_label)
+        FormSection(label = nameLabel) {
+            val nameError = nameErrorRes(uiState.errors)?.let { stringResource(it) }
             FormTextField(
                 value = uiState.name,
                 onValueChange = viewModel::updateName,
                 placeholder = stringResource(R.string.custom_exercise_name_placeholder),
+                label = nameLabel,
+                error = nameError,
                 singleLine = true,
             )
-            nameErrorRes(uiState.errors)?.let { ErrorText(stringResource(it)) }
+            nameError?.let { ErrorText(it) }
         }
 
         FormSection(label = stringResource(R.string.custom_exercise_group_label)) {
             FlowRow(
                 modifier = Modifier.selectableGroup(),
-                horizontalArrangement = Arrangement.spacedBy(7.dp),
-                verticalArrangement = Arrangement.spacedBy(7.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 MuscleGroup.entries.forEach { group ->
                     HrSelectableChip(
@@ -106,7 +200,11 @@ fun CustomExerciseScreen(viewModel: CustomExerciseViewModel, onBack: () -> Unit,
         }
 
         FormSection(label = stringResource(R.string.custom_exercise_type_label)) {
-            Row(modifier = Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            FlowRow(
+                modifier = Modifier.selectableGroup(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 HrSelectableChip(
                     label = stringResource(R.string.custom_exercise_type_compound),
                     selected = uiState.movementType == MovementType.COMPOUND,
@@ -123,8 +221,8 @@ fun CustomExerciseScreen(viewModel: CustomExerciseViewModel, onBack: () -> Unit,
         FormSection(label = stringResource(R.string.custom_exercise_equipment_label)) {
             FlowRow(
                 modifier = Modifier.selectableGroup(),
-                horizontalArrangement = Arrangement.spacedBy(7.dp),
-                verticalArrangement = Arrangement.spacedBy(7.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 CUSTOM_EXERCISE_EQUIPMENT.forEach { value ->
                     HrSelectableChip(
@@ -136,33 +234,60 @@ fun CustomExerciseScreen(viewModel: CustomExerciseViewModel, onBack: () -> Unit,
             }
         }
 
-        FormSection(label = stringResource(R.string.custom_exercise_notes_label)) {
+        val notesLabel = stringResource(R.string.custom_exercise_notes_label)
+        FormSection(label = notesLabel) {
             FormTextField(
                 value = uiState.notes,
                 onValueChange = viewModel::updateNotes,
                 placeholder = stringResource(R.string.custom_exercise_notes_placeholder),
+                label = notesLabel,
+                error = null,
                 singleLine = false,
             )
         }
 
-        val canSave = uiState.name.isNotBlank() && !uiState.isSaving && uiState.savedExerciseId == null
-        Box(
+        val canSave = uiState.name.isNotBlank() && !uiState.isSaving && uiState.savedExerciseId == null && !uiState.isDeleting
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = Dimens.MinTouchTarget)
+                .heightIn(min = HrDimens.CtaHeight)
                 .clip(HrShapes.ButtonCta)
-                .background(if (canSave) HrColors.Accent else HrColors.Surface)
-                .let { if (canSave) it.clickable(role = Role.Button, onClick = viewModel::save) else it }
-                .padding(vertical = 16.dp),
-            contentAlignment = Alignment.Center,
+                .background(if (canSave) HrColors.AccentFill else HrColors.BarDim)
+                .clickable(enabled = canSave, role = Role.Button, onClick = viewModel::save)
+                .padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (uiState.isSaving) {
+                CircularProgressIndicator(color = HrColors.OnAccent, strokeWidth = 2.dp, modifier = Modifier.size(18.dp).padding(end = 2.dp))
+            }
             Text(
-                text = stringResource(R.string.custom_exercise_save),
-                fontFamily = HrBody,
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
-                color = if (canSave) HrColors.OnAccent else HrColors.TextFaint,
+                text = stringResource(if (uiState.isEditing) R.string.w3a_custom_save_changes else R.string.custom_exercise_save),
+                style = HrType.button,
+                color = if (canSave || uiState.isSaving) HrColors.OnAccent else HrColors.TextLow,
+                modifier = Modifier.padding(start = if (uiState.isSaving) 10.dp else 0.dp),
             )
+        }
+        if (uiState.isEditing) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = Dimens.MinTouchTarget)
+                    .clip(HrShapes.ButtonCta)
+                    .border(1.dp, HrColors.DangerBorder, HrShapes.ButtonCta)
+                    .clickable(enabled = !uiState.isDeleting && !uiState.isSaving, role = Role.Button, onClick = onDelete)
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(FitVietIcons.Trash, contentDescription = null, tint = HrColors.Danger, modifier = Modifier.size(18.dp))
+                Text(
+                    text = stringResource(R.string.w3a_custom_delete),
+                    style = HrType.labelL,
+                    color = HrColors.Danger,
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+            }
         }
     }
 }
@@ -187,38 +312,55 @@ private fun equipmentLabelRes(value: String): Int = when (value) {
 @Composable
 private fun FormSection(label: String, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(text = label, fontFamily = HrBody, fontSize = 13.sp, color = HrColors.TextLow)
+        Text(text = label, style = HrType.labelS, color = HrColors.TextLow)
         content()
     }
 }
 
 @Composable
 private fun ErrorText(text: String) {
-    Text(text = text, fontFamily = HrBody, fontSize = 12.sp, color = Danger)
+    Text(
+        text = text,
+        style = HrType.bodyXS,
+        color = HrColors.Danger,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
 }
 
-/** Same look as the profile name field (SurfaceInput box, placeholder overlay). */
+/** Same look as the profile name field (SurfaceInput box, placeholder overlay). The field carries
+ * its section label (TalkBack otherwise reads only "edit box") and any error. */
 @Composable
-private fun FormTextField(value: String, onValueChange: (String) -> Unit, placeholder: String, singleLine: Boolean) {
+private fun FormTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    label: String,
+    error: String?,
+    singleLine: Boolean,
+) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = if (singleLine) Dimens.MinTouchTarget else 110.dp)
             .clip(HrShapes.CardSmall)
             .background(HrColors.SurfaceInput)
-            .border(1.dp, HrColors.Border, HrShapes.CardSmall)
+            .border(1.dp, if (error != null) HrColors.Danger else HrColors.Border, HrShapes.CardSmall)
             .padding(horizontal = 16.dp, vertical = 12.dp),
+        contentAlignment = if (singleLine) Alignment.CenterStart else Alignment.TopStart,
     ) {
         if (value.isEmpty()) {
-            Text(text = placeholder, fontFamily = HrBody, fontSize = 15.sp, lineHeight = 21.sp, color = HrColors.TextFaint)
+            Text(text = placeholder, style = HrType.bodyL, color = HrColors.TextFaint)
         }
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
             singleLine = singleLine,
-            textStyle = TextStyle(fontFamily = HrBody, fontSize = 15.sp, lineHeight = 21.sp, color = HrColors.TextHi),
+            textStyle = HrType.bodyL.copy(color = HrColors.TextHi),
             cursorBrush = SolidColor(HrColors.Accent),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().semantics {
+                contentDescription = label
+                if (error != null) error(error)
+            },
         )
     }
 }

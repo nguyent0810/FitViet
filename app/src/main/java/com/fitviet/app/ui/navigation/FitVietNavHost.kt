@@ -134,6 +134,7 @@ import com.fitviet.app.util.LocaleController
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 
 @Composable
 fun FitVietNavHost(container: AppContainer) {
@@ -165,6 +166,20 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
     val messenger = LocalHrMessenger.current
     // W2-I — a program file opened from another app (Zalo, Files) lands on the import preview.
     ProgramFileIntentEffect(onProgramFile = { uri -> navController.openProgramImport(uri) })
+    // W3-A — the live workout notification reopens the workout screen, also after process death
+    // (the interrupted plan session resumes from Room, exactly like Home's "Tiếp tục buổi tập").
+    val liveWorkoutScope = androidx.compose.runtime.rememberCoroutineScope()
+    com.fitviet.app.ui.workout.LiveWorkoutIntentEffect(onOpenRequest = {
+        liveWorkoutScope.launch {
+            val resumable = container.workoutRepository.observeResumableSession(System.currentTimeMillis()).first()
+            val route = navController.currentDestination?.route
+            com.fitviet.app.ui.workout.LiveWorkoutIntent.planDayToOpen(
+                currentRoute = route,
+                isOnboarding = route == FitVietDestination.Onboarding.route,
+                resumablePlanDayId = resumable?.monthlyPlanDayId,
+            )?.let { dayId -> navController.navigate(FitVietDestination.Workout.createRoute(monthlyPlanDayId = dayId)) }
+        }
+    })
 
     val windowLayout = LocalWindowLayout.current
     // W3-I — the rail stays put while drilling into a screen (moving content sideways on every push
@@ -566,6 +581,8 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                         onBack = { navController.popBackStack() },
                         // W3 — "Bài thay thế": open the swap's own detail on top of this one.
                         onOpenExercise = { id -> navController.navigate(FitVietDestination.ExerciseDetail.createRoute(id)) },
+                        // W3-A — custom exercises can be edited (and deleted from the edit form).
+                        onEditCustom = { id -> navController.navigate(FitVietDestination.CustomExerciseEdit.createRoute(id)) },
                     )
                 }
             }
@@ -750,6 +767,29 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                         navController.navigate(FitVietDestination.ExerciseDetail.createRoute(exerciseId)) {
                             popUpTo(FitVietDestination.CustomExerciseNew.route) { inclusive = true }
                         }
+                    },
+                )
+            }
+            // W3-A — edit/delete a custom exercise. Saving reopens a fresh detail (its ViewModel reads the
+            // exercise once); deleting leaves the detail too, back to wherever it was opened from.
+            composable(
+                route = FitVietDestination.CustomExerciseEdit.route,
+                arguments = listOf(navArgument(FitVietDestination.CustomExerciseEdit.ARG_EXERCISE_ID) { type = NavType.LongType }),
+            ) { backStackEntry ->
+                val exerciseId = backStackEntry.arguments?.getLong(FitVietDestination.CustomExerciseEdit.ARG_EXERCISE_ID) ?: 0L
+                val viewModel: CustomExerciseViewModel = viewModel(
+                    factory = CustomExerciseViewModel.Factory(container.exerciseRepository, exerciseId) { id -> container.exerciseRepository.getById(id) },
+                )
+                CustomExerciseScreen(
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() },
+                    onSaved = { id ->
+                        navController.navigate(FitVietDestination.ExerciseDetail.createRoute(id)) {
+                            popUpTo(FitVietDestination.ExerciseDetail.route) { inclusive = true }
+                        }
+                    },
+                    onDeleted = {
+                        if (!navController.popBackStack(FitVietDestination.ExerciseDetail.route, inclusive = true)) navController.popBackStack()
                     },
                 )
             }

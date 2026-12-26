@@ -7,6 +7,9 @@ import com.fitviet.app.data.repository.CustomExerciseRepository
 import com.fitviet.app.data.repository.CustomExerciseResult
 import com.fitviet.app.domain.CustomExerciseError
 import com.fitviet.app.domain.CustomExerciseInput
+import com.fitviet.app.domain.CustomExerciseRules
+import com.fitviet.app.data.local.entity.ExerciseEntity
+import kotlinx.coroutines.CancellationException
 import com.fitviet.app.domain.MovementType
 import com.fitviet.app.domain.MuscleGroup
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,12 +33,66 @@ data class CustomExerciseUiState(
     val missingMuscleGroup: Boolean = false,
     val isSaving: Boolean = false,
     val savedExerciseId: Long? = null,
+    /** W3-A — editing an existing custom exercise (vs. creating one). */
+    val isEditing: Boolean = false,
+    /** Edit mode only: the exercise is still being read. */
+    val isLoading: Boolean = false,
+    /** Edit mode only: the exercise no longer exists (deleted elsewhere) or could not be read. */
+    val notFound: Boolean = false,
+    val isDeleting: Boolean = false,
+    /** Set once the exercise was deleted; the screen then leaves. */
+    val deleted: Boolean = false,
+    /** A delete that failed (the row was already gone or the write threw). */
+    val deleteFailed: Boolean = false,
 )
 
-/** P1-7 — the minimal "Tạo bài tập riêng" form (create only; editing reuses the repository API later). */
-class CustomExerciseViewModel(private val repository: CustomExerciseRepository) : ViewModel() {
-    private val _uiState = MutableStateFlow(CustomExerciseUiState())
+/**
+ * P1-7 — the "Tạo bài tập riêng" form; since W3-A also "Sửa bài tập riêng" ([editingId] set): the
+ * form is prefilled from the stored row ([CustomExerciseRules.toInput]), saving goes through
+ * [CustomExerciseRepository.updateCustom] and the exercise can be deleted (soft delete: logged
+ * sessions keep showing its name).
+ */
+class CustomExerciseViewModel(
+    private val repository: CustomExerciseRepository,
+    private val editingId: Long? = null,
+    private val load: suspend (Long) -> ExerciseEntity? = { null },
+) : ViewModel() {
+    private val _uiState = MutableStateFlow(CustomExerciseUiState(isEditing = editingId != null, isLoading = editingId != null))
     val uiState: StateFlow<CustomExerciseUiState> = _uiState.asStateFlow()
+
+    /** The stored exercise as form input, so fields the form doesn't show (sets/reps range, rest,
+     * difficulty, secondary muscles) survive an edit unchanged. */
+    private var baseInput: CustomExerciseInput? = null
+
+    init {
+        if (editingId != null) {
+            viewModelScope.launch {
+                val entity = try {
+                    load(editingId)?.takeIf { it.isCustom && it.deletedAt == null }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    null
+                }
+                if (entity == null) {
+                    _uiState.update { it.copy(isLoading = false, notFound = true) }
+                } else {
+                    val input = CustomExerciseRules.toInput(entity)
+                    baseInput = input
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            name = input.name,
+                            muscleGroup = input.muscleGroup,
+                            movementType = input.movementType,
+                            equipment = input.equipment,
+                            notes = input.notes,
+                        )
+                    }
+                }
+            }
+        }
+    }
 
     fun updateName(value: String) = _uiState.update { it.copy(name = value, errors = it.errors - NAME_ERRORS) }
     fun selectMuscleGroup(group: MuscleGroup) = _uiState.update { it.copy(muscleGroup = group, missingMuscleGroup = false) }
@@ -45,7 +102,7 @@ class CustomExerciseViewModel(private val repository: CustomExerciseRepository) 
 
     fun save() {
         val state = _uiState.value
-        if (state.isSaving || state.savedExerciseId != null) return
+        if (state.isSaving || state.savedExerciseId != null || state.isLoading || state.deleted) return
         val group = state.muscleGroup
         if (group == null) {
             _uiState.update { it.copy(missingMuscleGroup = true) }
@@ -53,24 +110,55 @@ class CustomExerciseViewModel(private val repository: CustomExerciseRepository) 
         }
         _uiState.update { it.copy(isSaving = true) }
         viewModelScope.launch {
-            val input = CustomExerciseInput(
+            val input = baseInput?.copy(
+                name = state.name,
+                muscleGroup = group,
+                movementType = state.movementType,
+                equipment = state.equipment,
+                notes = state.notes,
+            ) ?: CustomExerciseInput(
                 name = state.name,
                 muscleGroup = group,
                 movementType = state.movementType,
                 equipment = state.equipment,
                 notes = state.notes,
             )
-            when (val result = repository.createCustom(input)) {
+            val result = if (editingId != null) repository.updateCustom(editingId, input) else repository.createCustom(input)
+            when (result) {
                 is CustomExerciseResult.Saved -> _uiState.update { it.copy(isSaving = false, savedExerciseId = result.exerciseId) }
                 is CustomExerciseResult.Invalid -> _uiState.update { it.copy(isSaving = false, errors = result.errors) }
-                CustomExerciseResult.NotFound -> _uiState.update { it.copy(isSaving = false) }
+                CustomExerciseResult.NotFound -> _uiState.update { it.copy(isSaving = false, notFound = true) }
             }
         }
     }
 
-    class Factory(private val repository: CustomExerciseRepository) : ViewModelProvider.Factory {
+    /** Edit mode only. Soft-deletes the exercise; the screen leaves once [CustomExerciseUiState.deleted]. */
+    fun delete() {
+        val id = editingId ?: return
+        val state = _uiState.value
+        if (state.isDeleting || state.deleted || state.isSaving) return
+        _uiState.update { it.copy(isDeleting = true, deleteFailed = false) }
+        viewModelScope.launch {
+            val ok = try {
+                repository.deleteCustom(id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                false
+            }
+            _uiState.update { it.copy(isDeleting = false, deleted = ok, deleteFailed = !ok) }
+        }
+    }
+
+    fun consumeDeleteFailed() = _uiState.update { it.copy(deleteFailed = false) }
+
+    class Factory(
+        private val repository: CustomExerciseRepository,
+        private val editingId: Long? = null,
+        private val load: suspend (Long) -> ExerciseEntity? = { null },
+    ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
-        override fun <T : ViewModel> create(modelClass: Class<T>): T = CustomExerciseViewModel(repository) as T
+        override fun <T : ViewModel> create(modelClass: Class<T>): T = CustomExerciseViewModel(repository, editingId, load) as T
     }
 
     private companion object {
