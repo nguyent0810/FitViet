@@ -92,6 +92,8 @@ class AppContainer(
     val workoutPreferences = com.fitviet.app.data.preferences.WorkoutPreferences(context)
     /** P1-2 background "rest is over" alarm. */
     val restTimerAlarm: com.fitviet.app.reminders.RestTimerAlarm = com.fitviet.app.reminders.AlarmRestTimerAlarm(context)
+    /** W1-B ongoing "buổi tập đang diễn ra" notification. */
+    val workoutLiveSink: com.fitviet.app.workoutlive.WorkoutLiveSink = com.fitviet.app.workoutlive.WorkoutLiveNotifier.get(context)
     // Declared before dashboardRepository, which now takes it as a constructor dependency
     // (Gate 1c — DashboardRepository's Today-card resolution moved to MonthlyPlanRepository
     // .observeTodaySession, shared with WorkoutViewModel's single session entry point, so it no
@@ -151,6 +153,7 @@ class AppContainer(
         measurementDao = database.measurementDao(),
         progressPhotoDao = database.progressPhotoDao(),
         weekStreakRepository = weekStreakRepository,
+        exerciseDao = database.exerciseDao(),
     )
     val communityRepository = CommunityRepository(database.communityPostDao(), database.settingsDao())
     val handbookRepository = HandbookRepository(database.exerciseDao(), database.foodDao())

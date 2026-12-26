@@ -13,6 +13,9 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <!-- P1-2: the workout screen vibrates when a rest ends while it is on screen. -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- W1-B: lets the live workout notification be promoted to a Live Update on Android 16+
+         (normal permission, granted at install; the user can still turn it off per app). -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
 
     <!-- Health Connect (P1-10, optional, off by default; see health/). Write finished workouts and
          weights; read weights only for the user-started import. Nothing is requested until the user
@@ -100,6 +103,11 @@
         <!-- P1-2: target of the "rest is over" alarm (AlarmRestTimerAlarm). Not exported. -->
         <receiver
             android:name=".reminders.RestTimerReceiver"
+            android:exported="false" />
+
+        <!-- W1-B: "+15 giây" / "Bỏ qua" on the live workout notification. Not exported. -->
+        <receiver
+            android:name=".workoutlive.WorkoutLiveActionReceiver"
             android:exported="false" />
 
         <!-- Re-arms all reminder alarms after a reboot, an app update, or a clock/time-zone change.

@@ -3314,6 +3314,83 @@ Versions checked against Google Maven / Maven Central metadata and the AGP 9.5 r
   debug TypeTestRoomActivity.
 - CI installs `platforms;android-37.2` and `build-tools;36.0.0`.
 
+## W1-A share cards + W2-D finish screen (round 2, 2026-12-27)
+
+- **Share cards** (`ui/share/`): `ShareCardModel` (pure: names shortened at a word boundary, NFC so marks never
+  split; ≤ 3 PRs heaviest first plus "+N"; ≤ 4 muscle groups; reps instead of "0 kg" for bodyweight work; no
+  body-weight field at all), `ShareCard` (3 templates Tổng quan / Kỷ lục / Tối giản × 9:16 1080×1920 and 4:5
+  1080×1350 × dark/light; the minimal light card is brand lime), `ShareCardSheet` (full-height sheet: preview,
+  template/ratio/theme segments, "Chia sẻ ảnh", "Lưu ảnh", "Gửi dạng chữ"). The card is laid out at density 1
+  (1 dp = 1 sp = 1 px) inside `ShareCardFrame`, ignores the font-size setting, and the preview records the same
+  drawing into a `GraphicsLayer`, so the exported PNG is exactly what the preview shows. Smallest card text is
+  28 px (`ShareCardTypeTest`).
+- **Saving**: `util/ShareImage.saveBitmapToGallery` writes to `Pictures/FitViet` through MediaStore (pending
+  until written, deleted on failure), no permission on API 29+. On API 26–28 the "Lưu ảnh" button is hidden
+  (share only; no storage permission requested). Share intents now carry `ClipData` for the share-sheet
+  thumbnail. Results show inside the sheet (it covers the app snackbar host).
+- **Finish screen** (`ui/workout/finish/`, `SessionFinishedContent` keeps its signature): headline per moment
+  (BUỔI ĐẦU TIÊN! / ĐẠT TUẦN! / KỶ LỤC MỚI! / XONG!), three count-up numbers (kg or reps, sets, time; kcal as a
+  caption), records, "So với lần trước" (same exercises vs `previousSets`, lighter days are not red), this week's
+  segmented ring moving one notch, muscles, optional feel (Nhẹ nhàng / Vừa sức / Rất nặng) and note, then
+  Share (primary) / Lưu thành mẫu / Về Hôm nay pinned at the bottom. Confetti only for a record or the week goal.
+  Sections arrive in sequence; reduced motion shows everything at once.
+- **No WorkoutViewModel change**: `toFinishSummary()` maps the finished `WorkoutUiState`; `FinishViewModel`
+  reads the week streak once (`WeekStreakRepository.current`), counts completed sessions (first-session check),
+  finds the saved row (latest-written completed session with the same label and duration) and saves the note
+  (debounced, to `workout_sessions.notes`) and the feel (SharedPreferences `session_feel`, keyed by session uuid,
+  read API `SessionFeelPreferences.feelFor`; nothing displays it yet).
+- **Debug gallery** `debug/ShareGalleryActivity`: exports every card PNG through the real capture path and renders
+  the finish screen variants from sample data (adb commands in its KDoc).
+- Maestro 02/04 now wait for the `finish_title` id instead of the text "XONG!" (the first session says
+  "BUỔI ĐẦU TIÊN!").
+- Shots: `docs/ui/r2-share/cards/` (real exported PNGs), `docs/ui/r2-share/finish/` (4 variants dark/light,
+  font 2.0, sheet). Before: `docs/ui/w3-workout-player/13-finished-dark.png`.
+- New strings: `res/values*/strings_w1a.xml`, `strings_w2d.xml`. Now unused (left for W3-D): 
+  `workout_session_finished_subtitle_*`, `wp_finished_prs/muscles/notes`, `workout_share_chooser_title`.
+
+## W1-B: live "buổi tập đang diễn ra" notification (`r2-live-notification`)
+
+- **What**: while a workout runs, one ongoing notification (`workoutlive/WorkoutLiveNotifier`, channel
+  `workout_live`). Logging: title = exercise, text = "Set 3/4 · 60 kg × 8" (warm-ups "Khởi động 1/2",
+  superset rounds "Vòng 2/3", bodyweight "12 lần"), header = session name as the app shows it ("Thân trên A")
+  plus the session time counting up, progress bar = set rows done. Resting: "Đang nghỉ · Tiếp theo: …", system
+  chronometer counting down to the rest deadline, actions "+15 giây" and "Bỏ qua". Tapping it brings the app
+  back. Removed when the session finishes, is discarded or the workout screen goes away. Backdated sessions
+  never show it.
+- **No foreground service**: posted on events only (state is mapped without ticking fields, then
+  `distinctUntilChanged`, then a 150 ms conflating debounce), the chronometer does the counting, so it keeps
+  counting after the process is killed.
+- **Channel**: default importance but no sound, no vibration, no badge, every post silent + only-alert-once.
+  A low-importance channel (as planned) lands in Android's collapsed "Silent" section where the set and the
+  actions are hidden; checked on MuMu, so it was changed.
+- **Android 16+ (API 36)**: platform `ProgressStyle` with one segment per exercise/superset,
+  `setShortCriticalText` ("Set 3/4") for the status-bar chip (none during rest so the chip shows the
+  countdown), and `setRequestPromotedOngoing(true)` when `NotificationManagerCompat.canPostPromotedNotifications()`
+  allows it; `POST_PROMOTED_NOTIFICATIONS` declared. Below 36: standard template + `setProgress`. Not
+  colorized, no custom views (Live Update rules). The promoted path is unit-tested only
+  (`LivePresentation`); MuMu is Android 12.
+- **Actions with the process killed**: every published state is saved in plain prefs (`WorkoutLiveStore`,
+  file `workout_live`). `WorkoutLiveActionReceiver` sends the action to the live ViewModel when one exists,
+  otherwise updates the saved state and re-arms (`+15 giây`) or cancels (`Bỏ qua`) the rest alarm and
+  re-posts. `RestTimerReceiver` (the existing rest-over alarm, still ringing as before) also re-renders the
+  saved state, so after a kill the notification moves from the countdown to the next set instead of a
+  negative timer.
+- **WorkoutViewModel**: only gains `liveSink: WorkoutLiveSink` (+ Factory arg), setters on
+  `restDeadlineMillis`/`sessionStartedAtMillis` that mirror into a small flow, one collector, the rest
+  controls object and two lines in `onCleared`. The deprecated `launch(NonCancellable)` in `discardSession`
+  is now `launch(start = UNDISPATCHED) { withContext(NonCancellable) { … } }`.
+- **Hot files touched (one line each)**: `AppContainer.kt` (`workoutLiveSink`), `FitVietNavHost.kt`
+  (`liveSink = container.workoutLiveSink`), `AndroidManifest.xml` (permission + receiver).
+- **Verified on MuMu (Android 12)**, screenshots and `dumpsys notification` extracts in `docs/ui/r2-live/`:
+  working, resting, app process killed mid-rest (`am kill`: notification still counting), "+15 giây" tapped
+  with the process dead (process started for the broadcast, deadline +15 s, alarm re-armed and rang at the
+  new time), the rest-over alarm after a kill (rang, notification moved to the next set), "Bỏ qua" with the
+  process dead (notification moved on, alarm cancelled, no ring at the old deadline).
+- **Known gap**: after the process was killed, tapping the notification restores the task but lands on Home
+  (with the "Buổi tập dang dở" card on top, one tap to resume), not straight on the workout screen. The
+  navigation back stack is not restored after process death today; fixing that belongs to the navigation
+  owner. With the process alive the tap returns to the workout screen.
+
 ## W2-B Thành tựu and W2-C Tổng kết tháng/năm (round 2, 2026-12-27)
 
 - **Data, no schema change.** `data/highlights/HighlightsRepository` reads the training log through existing

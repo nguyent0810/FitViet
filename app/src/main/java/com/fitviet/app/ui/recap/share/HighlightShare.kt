@@ -1,8 +1,6 @@
 package com.fitviet.app.ui.recap.share
 
-import android.content.ClipData
 import android.content.Context
-import android.content.Intent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
@@ -25,6 +23,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.fitviet.app.util.saveBitmapForSharing
+import com.fitviet.app.util.shareImageIntent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -39,21 +38,14 @@ fun interface HighlightImageSharer {
 }
 
 /**
- * Today's implementation: a PNG in the cache (via the existing FileProvider path) sent through the
- * Android share sheet, with a [ClipData] so the sheet can show a thumbnail and [Intent.EXTRA_TITLE]
- * for its headline.
+ * Today's implementation, on the shared share utility (`util/ShareImage`): a PNG in the cache through
+ * the app's FileProvider, sent through the Android share sheet (the intent carries ClipData, so the
+ * sheet shows a thumbnail).
  */
 class ShareSheetImageSharer(private val context: Context) : HighlightImageSharer {
     override suspend fun share(image: ImageBitmap, fileName: String, title: String) {
         val uri = withContext(Dispatchers.IO) { saveBitmapForSharing(context, image.asAndroidBitmap(), fileName) }
-        val send = Intent(Intent.ACTION_SEND).apply {
-            type = "image/png"
-            putExtra(Intent.EXTRA_STREAM, uri)
-            putExtra(Intent.EXTRA_TITLE, title)
-            clipData = ClipData.newRawUri(title, uri)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
-        context.startActivity(Intent.createChooser(send, title))
+        context.startActivity(shareImageIntent(uri, title))
     }
 }
 

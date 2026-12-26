@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="finish_title_first">FIRST WORKOUT!</string>
+    <string name="finish_title_week">WEEK GOAL HIT!</string>
+    <string name="finish_title_pr">NEW RECORD!</string>
+    <string name="finish_subtitle_plan">Session %1$d of %2$d in your plan</string>
+    <string name="finish_stat_reps">Reps</string>
+    <string name="finish_kcal_hint">About %1$d kcal (estimate)</string>
+    <string name="finish_prs_title">New records · %1$d</string>
+    <string name="finish_compare_title">Compared with last time</string>
+    <string name="finish_compare_kg">%1$s kg</string>
+    <string name="finish_compare_reps">%1$s reps</string>
+    <string name="finish_compare_steady">Matched last time exactly</string>
+    <string name="finish_compare_lower">Lighter than last time. Easy days are part of progress too.</string>
+    <string name="finish_compare_row">%1$s kg × %2$d → %3$s kg × %4$d</string>
+    <string name="finish_first_title">Your first workout is logged</string>
+    <string name="finish_first_body">From next time, FitViet compares each exercise with the last time so you can see your progress.</string>
+    <string name="finish_week_title">This week</string>
+    <string name="finish_week_already_met">Above goal: %1$d of %2$d sessions this week.</string>
+    <string name="finish_week_remaining">%1$d more to reach this week\'s goal.</string>
+    <string name="finish_week_paused">On a break. This session is still saved to your log.</string>
+    <string name="finish_week_streak">%1$d-week streak</string>
+    <string name="finish_week_ring_description">%1$d of %2$d sessions done this week</string>
+    <string name="finish_muscles_title">Muscles trained</string>
+    <string name="finish_feel_title">How did it feel?</string>
+    <string name="finish_feel_optional">Optional</string>
+    <string name="finish_feel_easy">Easy</string>
+    <string name="finish_feel_good">Just right</string>
+    <string name="finish_feel_hard">Tough</string>
+    <string name="finish_notes_add">Add a note</string>
+    <string name="finish_notes_label">Note</string>
+    <string name="finish_notes_placeholder">Sleep, energy, any pain…</string>
+    <string name="finish_notes_saved">Saved</string>
+
+    <plurals name="finish_compare_scope">
+        <item quantity="one">Across %1$d exercise you did before</item>
+        <item quantity="other">Across %1$d exercises you did before</item>
+    </plurals>
+
+    <plurals name="finish_week_just_met">
+        <item quantity="one">Weekly goal reached! Your streak is now %1$d week.</item>
+        <item quantity="other">Weekly goal reached! Your streak is now %1$d weeks.</item>
+    </plurals>
+</resources>
