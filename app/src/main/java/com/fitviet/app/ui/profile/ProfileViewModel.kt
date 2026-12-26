@@ -126,7 +126,8 @@ class ProfileViewModel(private val repository: ProfileRepository) : ViewModel() 
         sheets.value = SheetState()
     }
 
-    fun saveMeasurement(values: MeasurementValues) {
+    /** [onSaved] runs after the write committed (Home's weight check-in confirms with a snackbar). */
+    fun saveMeasurement(values: MeasurementValues, onSaved: () -> Unit = {}) {
         val editing = sheets.value.editing
         // A brand-new check-in with every field blank is not a measurement (the sheet already keeps
         // its Save button disabled then); an EDIT that clears every field is the user's call.
@@ -137,6 +138,7 @@ class ProfileViewModel(private val repository: ProfileRepository) : ViewModel() 
         viewModelScope.launch {
             if (editing != null) repository.updateMeasurement(editing.id, values) else repository.addMeasurement(values)
             sheets.value = SheetState()
+            onSaved()
         }
     }
 

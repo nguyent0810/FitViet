@@ -312,9 +312,12 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     onQuickBackdatedWorkout = { navController.navigate(FitVietDestination.WorkoutBackdated.route) },
                     // W2-J: the Nutrition tab opens with the quick-add sheet already up (one-shot request).
                     onQuickLogMeal = { navController.navigate(com.fitviet.app.ui.nutrition.NutritionQuickAddRequest.ROUTE) },
-                    // Weight lives with the body measurements on Profile: open it with the
-                    // check-in sheet already up, so logging weight is one tap from Home.
-                    onQuickUpdateWeight = { navController.navigate(FitVietDestination.ProfileMeasure.route) },
+                    // r2-craft-rest: the weight check-in sheet opens on Home and saving stays on Home
+                    // (snackbar with "Xem" to Profile) instead of landing on Profile.
+                    onQuickUpdateWeight = com.fitviet.app.ui.dashboard.homeWeightCheckIn(
+                        repository = container.profileRepository,
+                        onOpenProfile = { navController.navigate(FitVietDestination.Profile.route) },
+                    ),
                     onOpenNutrition = { navController.navigateToTab(FitVietDestination.Nutrition) },
                     onOpenReminders = { navController.navigate(FitVietDestination.Reminders.route) },
                     onOpenExercise = { id -> navController.navigate(FitVietDestination.ExerciseDetail.createRoute(id)) },
@@ -370,40 +373,43 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                 val programsQuickGenerateViewModel: QuickGenerateViewModel = viewModel(
                     factory = QuickGenerateViewModel.Factory(container.onboardingRepository, container.monthlyPlanRepository),
                 )
-                ProgramsListScreen(
-                    viewModel = viewModel,
-                    // W2-I — a card opens the program's detail; starting happens there.
-                    onOpenProgram = { id -> navController.navigate(FitVietDestination.ProgramDetail.createRoute(id)) },
-                    onImportFile = { uri -> navController.openProgramImport(uri) },
-                    onExerciseClick = { exercise ->
-                        navController.navigate(FitVietDestination.ExerciseDetail.createRoute(exercise.id))
-                    },
-                    quickGenerateViewModel = programsQuickGenerateViewModel,
-                    // Same await-the-write-before-navigating/error-snackbar pattern as Dashboard's
-                    // own onGenerateConfirmed.
-                    onGenerateConfirmed = {
-                        programsCoroutineScope.launchReportingErrors(messenger, "Programs", "monthlyPlanRepository.generate() failed") {
-                            if (programsQuickGenerateViewModel.generate()) {
-                                navController.navigate(FitVietDestination.Home.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
+                // r2-craft-rest: program card → detail hero container transform.
+                ProvideNavAnimatedScope(this) {
+                    ProgramsListScreen(
+                        viewModel = viewModel,
+                        // W2-I — a card opens the program's detail; starting happens there.
+                        onOpenProgram = { id -> navController.navigate(FitVietDestination.ProgramDetail.createRoute(id)) },
+                        onImportFile = { uri -> navController.openProgramImport(uri) },
+                        onExerciseClick = { exercise ->
+                            navController.navigate(FitVietDestination.ExerciseDetail.createRoute(exercise.id))
+                        },
+                        quickGenerateViewModel = programsQuickGenerateViewModel,
+                        // Same await-the-write-before-navigating/error-snackbar pattern as Dashboard's
+                        // own onGenerateConfirmed.
+                        onGenerateConfirmed = {
+                            programsCoroutineScope.launchReportingErrors(messenger, "Programs", "monthlyPlanRepository.generate() failed") {
+                                if (programsQuickGenerateViewModel.generate()) {
+                                    navController.navigate(FitVietDestination.Home.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
                                 }
                             }
-                        }
-                    },
-                    // Redesign Phase 3a — the plan progress/today card cluster's own nav targets.
-                    onStartMonthlyPlanDay = { dayId ->
-                        navController.navigate(FitVietDestination.Workout.createRoute(monthlyPlanDayId = dayId))
-                    },
-                    onOpenMonthlyPlanDay = { dayId ->
-                        navController.navigate(FitVietDestination.MonthlyPlanDayDetail.createRoute(dayId))
-                    },
-                    onViewFullMonth = { navController.navigate(FitVietDestination.MonthlyPlanDetail.route) },
-                    // Redesign Phase 3b — now the sole entry point: Handbook's own bottom-nav tab
-                    // is gone (see BottomNavBar's own doc), so this is the only way in.
-                    onOpenExerciseLibrary = { navController.navigate(FitVietDestination.Handbook.route) },
-                )
+                        },
+                        // Redesign Phase 3a — the plan progress/today card cluster's own nav targets.
+                        onStartMonthlyPlanDay = { dayId ->
+                            navController.navigate(FitVietDestination.Workout.createRoute(monthlyPlanDayId = dayId))
+                        },
+                        onOpenMonthlyPlanDay = { dayId ->
+                            navController.navigate(FitVietDestination.MonthlyPlanDayDetail.createRoute(dayId))
+                        },
+                        onViewFullMonth = { navController.navigate(FitVietDestination.MonthlyPlanDetail.route) },
+                        // Redesign Phase 3b — now the sole entry point: Handbook's own bottom-nav tab
+                        // is gone (see BottomNavBar's own doc), so this is the only way in.
+                        onOpenExerciseLibrary = { navController.navigate(FitVietDestination.Handbook.route) },
+                    )
+                }
             }
             // W2-I — program detail and program-file import preview.
             programRoutes(container, navController)

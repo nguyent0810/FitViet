@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fitviet.app.R
+import com.fitviet.app.ui.common.overlineCase
 import com.fitviet.app.domain.ActivityHeatmap
 import com.fitviet.app.domain.HeatDay
 import com.fitviet.app.domain.MuscleMapData
@@ -296,7 +297,7 @@ private fun RegionPanel(data: MuscleMapData, region: MuscleRegion, level: Int, o
             color = HrColors.TextLow,
         )
         Text(
-            text = stringResource(R.string.w2h_region_exercises),
+            text = stringResource(R.string.w2h_region_exercises).overlineCase(),
             style = HrType.overline,
             color = HrColors.TextFaint,
             modifier = Modifier.padding(top = 8.dp),

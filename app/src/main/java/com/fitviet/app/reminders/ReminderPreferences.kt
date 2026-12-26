@@ -31,6 +31,12 @@ class ReminderPreferences private constructor(context: Context) {
         _dismissedSuggestion.value = key
     }
 
+    /** "Đặt lại ứng dụng": forget the daily cap and any suggestion put aside. */
+    fun reset() {
+        prefs.edit { clear() }
+        _dismissedSuggestion.value = null
+    }
+
     companion object {
         private const val PREFS_NAME = "reminder_smart"
         private const val KEY_LAST_NOTIFIED_DAY = "last_notified_day"

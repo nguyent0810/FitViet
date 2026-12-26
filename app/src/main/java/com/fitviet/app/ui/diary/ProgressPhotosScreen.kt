@@ -16,6 +16,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -34,12 +35,14 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -56,6 +59,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -71,6 +75,7 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
@@ -413,12 +418,68 @@ private fun CompareView(
                     .background(HrColors.AccentFill),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(text = "‹ ›", style = HrType.labelM, color = HrColors.OnAccent)
+                Row {
+                    Icon(FitVietIcons.ChevronLeft, contentDescription = null, tint = HrColors.OnAccent, modifier = Modifier.size(18.dp))
+                    Icon(FitVietIcons.ChevronRight, contentDescription = null, tint = HrColors.OnAccent, modifier = Modifier.size(18.dp))
+                }
             }
             DateBadge(text = stringResource(R.string.photos_before, "${beforeDate.dayOfMonth}/${beforeDate.monthValue}/${beforeDate.year}"), modifier = Modifier.align(Alignment.TopStart))
             DateBadge(text = stringResource(R.string.photos_after, "${afterDate.dayOfMonth}/${afterDate.monthValue}/${afterDate.year}"), modifier = Modifier.align(Alignment.TopEnd))
         }
         Text(text = stringResource(R.string.photos_compare_hint), style = HrType.bodyXS, color = HrColors.TextLow)
+        // r2-craft-rest: tap alternative to dragging (and a precise one for TalkBack / Switch Access).
+        CompareStepper(split = split, onSplit = { split = it })
+    }
+}
+
+@Composable
+private fun CompareStepper(split: Float, onSplit: (Float) -> Unit) {
+    val haptics = rememberHrHaptics()
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        CompareStepButton(FitVietIcons.ChevronLeft, stringResource(R.string.r2cr_compare_step_left), enabled = split > 0f) {
+            haptics.perform(HapticEvent.Tick)
+            onSplit(CompareSplit.step(split, -1))
+        }
+        val percent = CompareSplit.beforePercent(split)
+        Text(
+            text = stringResource(R.string.r2cr_compare_center, percent, 100 - percent),
+            style = HrType.labelM,
+            color = HrColors.TextMid,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .weight(1f)
+                .heightIn(min = Dimens.MinTouchTarget)
+                .clip(HrShapes.ButtonSmall)
+                .clickable(role = Role.Button, onClickLabel = stringResource(R.string.r2cr_compare_reset)) {
+                    haptics.perform(HapticEvent.Tick)
+                    onSplit(0.5f)
+                }
+                .wrapContentHeight(),
+        )
+        CompareStepButton(FitVietIcons.ChevronRight, stringResource(R.string.r2cr_compare_step_right), enabled = split < 1f) {
+            haptics.perform(HapticEvent.Tick)
+            onSplit(CompareSplit.step(split, 1))
+        }
+    }
+}
+
+@Composable
+private fun CompareStepButton(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(Dimens.MinTouchTarget)
+            .clip(HrShapes.ButtonSmall)
+            .background(HrColors.Surface)
+            .border(1.dp, HrColors.Border, HrShapes.ButtonSmall)
+            .clickable(enabled = enabled, role = Role.Button, onClickLabel = label, onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = null, tint = if (enabled) HrColors.TextHi else HrColors.TextFaint, modifier = Modifier.size(22.dp))
     }
 }
 

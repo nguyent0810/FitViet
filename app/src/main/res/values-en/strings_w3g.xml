@@ -2,7 +2,7 @@
 <!-- W3-G: import workout history from Hevy / Strong CSV. -->
 <resources>
     <string name="import_row">Import from Hevy or Strong</string>
-    <string name="import_row_value">CSV file ›</string>
+    <string name="import_row_value">CSV file</string>
     <string name="import_title">Import workout history</string>
     <string name="import_intro_title">Bring your history to FitViet</string>
     <string name="import_intro_body">Logged workouts in Hevy or Strong? Import that app\'s export to keep your sessions, weights and records.</string>

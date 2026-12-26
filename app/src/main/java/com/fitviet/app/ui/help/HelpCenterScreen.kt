@@ -49,6 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
+import com.fitviet.app.ui.common.overlineCase
 import com.fitviet.app.ui.common.HrEmptyState
 import com.fitviet.app.ui.common.HrErrorState
 import com.fitviet.app.ui.common.HrLoading
@@ -171,7 +172,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.resultItems(
     }
     item(key = "results_count") {
         Text(
-            text = pluralStringResource(R.plurals.help_results_count, state.hits.size, state.hits.size),
+            text = pluralStringResource(R.plurals.help_results_count, state.hits.size, state.hits.size).overlineCase(),
             style = HrType.overline,
             color = HrColors.TextLow,
             modifier = Modifier.padding(top = 4.dp).semantics { liveRegion = LiveRegionMode.Polite },
@@ -249,7 +250,7 @@ private fun WhatsNewCard(release: Release, onClick: () -> Unit) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(imageVector = FitVietIcons.Spark, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(16.dp))
-            Text(text = eyebrow, style = HrType.overline, color = HrColors.Accent)
+            Text(text = eyebrow.overlineCase(), style = HrType.overline, color = HrColors.Accent)
         }
         Text(text = release.title, style = HrType.titleL, color = HrColors.TextHi)
         if (release.summary.isNotBlank()) Text(text = release.summary, style = HrType.bodyM, color = HrColors.TextMid)
@@ -302,7 +303,7 @@ private fun ResultCard(hit: HelpHit, categoryTitle: String, icon: androidx.compo
     ) {
         HelpIconBadge(icon = icon, size = 34)
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(text = categoryTitle.uppercase(), style = HrType.overline, color = HrColors.TextLow)
+            Text(text = categoryTitle.overlineCase(), style = HrType.overline, color = HrColors.TextLow)
             Text(text = hit.article.title, style = HrType.labelL, color = HrColors.TextHi)
             hit.snippet?.let { Text(text = it, style = HrType.bodyS, color = HrColors.TextMid, maxLines = 3, overflow = TextOverflow.Ellipsis) }
         }

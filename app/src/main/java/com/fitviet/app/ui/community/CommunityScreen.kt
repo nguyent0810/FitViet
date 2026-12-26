@@ -41,7 +41,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.CommunityPostEntity
@@ -50,6 +49,7 @@ import com.fitviet.app.domain.PostAge
 import com.fitviet.app.ui.common.prBadgeLabel
 import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.HrBody
+import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
 import com.fitviet.app.ui.theme.HrDisplay
@@ -106,7 +106,7 @@ fun CommunityScreen(viewModel: CommunityViewModel) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item(key = "title", contentType = "header") {
-            Text(text = stringResource(R.string.community_title), fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 30.sp, color = HrColors.TextHi)
+            Text(text = stringResource(R.string.community_title), style = HrType.headlineL, color = HrColors.TextHi)
         }
         item(key = "tabs", contentType = "header") {
             TabRow(selectedTab = uiState.selectedTab, onSelect = viewModel::selectTab)
@@ -118,8 +118,7 @@ fun CommunityScreen(viewModel: CommunityViewModel) {
             item(key = "empty", contentType = "note") {
                 Text(
                     text = stringResource(R.string.community_empty),
-                    fontFamily = HrBody,
-                    fontSize = 14.sp,
+                    style = HrType.bodyM,
                     color = HrColors.TextLow,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(vertical = 28.dp),
@@ -140,9 +139,7 @@ fun CommunityScreen(viewModel: CommunityViewModel) {
         item(key = "footer", contentType = "note") {
             Text(
                 text = stringResource(R.string.community_footer_note),
-                fontFamily = HrBody,
-                fontSize = 11.sp,
-                lineHeight = 15.sp,
+                style = HrType.bodyXS,
                 color = HrColors.TextFaint,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
@@ -173,9 +170,8 @@ private fun TabRow(selectedTab: Int, onSelect: (Int) -> Unit) {
             ) {
                 Text(
                     text = stringResource(tab.labelRes),
-                    fontFamily = HrBody,
+                    style = HrType.bodyS,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp,
                     color = if (selected) HrColors.OnAccent else HrColors.TextMid,
                     maxLines = 1,
                     softWrap = false,
@@ -197,7 +193,7 @@ private fun PostCard(post: CommunityPostEntity, onLikeClick: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         PostAuthorHeader(post)
-        Text(text = post.bodyText, fontFamily = HrBody, fontSize = 14.sp, lineHeight = 21.sp, color = HrColors.TextMid)
+        Text(text = post.bodyText, style = HrType.bodyM, color = HrColors.TextMid)
         post.badgeText?.let { badge ->
             Box(
                 modifier = Modifier
@@ -205,7 +201,7 @@ private fun PostCard(post: CommunityPostEntity, onLikeClick: () -> Unit) {
                     .border(1.dp, HrColors.BorderAccentDim, PillShape)
                     .padding(horizontal = 12.dp, vertical = 5.dp),
             ) {
-                Text(text = prBadgeLabel(badge), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 10.sp, color = HrColors.Accent)
+                Text(text = prBadgeLabel(badge), style = HrType.overline, color = HrColors.Accent)
             }
         }
         PostLikeCommentRow(post = post, onLikeClick = onLikeClick)
@@ -238,7 +234,7 @@ private fun WorkoutSharePostCard(post: CommunityPostEntity, onLikeClick: () -> U
     ) {
         PostAuthorHeader(post)
         if (post.bodyText.isNotBlank()) {
-            Text(text = post.bodyText, fontFamily = HrBody, fontSize = 14.sp, lineHeight = 21.sp, color = HrColors.TextMid)
+            Text(text = post.bodyText, style = HrType.bodyM, color = HrColors.TextMid)
         }
         // Gate 41's own mockup's "inset summary block" (not the Hit & Run redesign mock, which has
         // no stat grid here at all — see this file's own top doc) — visually separates "who posted"
@@ -255,7 +251,7 @@ private fun WorkoutSharePostCard(post: CommunityPostEntity, onLikeClick: () -> U
         ) {
             // There is no program title to show, only the day label — `programTitle` was dropped
             // from `CommunityPostEntity` entirely in Gate 6b (write-only since Gate 2b).
-            Text(text = post.dayLabel.orEmpty(), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = HrColors.TextHi)
+            Text(text = post.dayLabel.orEmpty(), style = HrType.labelL, fontWeight = FontWeight.Bold, color = HrColors.TextHi)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 HrSummaryTile(
                     value = formatMinutesSeconds(post.durationSeconds ?: 0),
@@ -286,7 +282,7 @@ private fun WorkoutSharePostCard(post: CommunityPostEntity, onLikeClick: () -> U
                         .border(1.dp, HrColors.BorderAccentDim, PillShape)
                         .padding(horizontal = 12.dp, vertical = 5.dp),
                 ) {
-                    Text(text = prBadgeLabel(badge), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 10.sp, color = HrColors.Accent)
+                    Text(text = prBadgeLabel(badge), style = HrType.overline, color = HrColors.Accent)
                 }
             }
         }
@@ -305,12 +301,12 @@ private fun PostAuthorHeader(post: CommunityPostEntity) {
                 .border(1.dp, HrColors.BorderAccentDim, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Text(text = post.authorInitial, fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = HrColors.Accent)
+            Text(text = post.authorInitial, style = HrType.labelL, fontWeight = FontWeight.Bold, color = HrColors.Accent)
         }
         Column {
-            Text(text = post.authorName, fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = HrColors.TextHi)
+            Text(text = post.authorName, style = HrType.labelL, fontWeight = FontWeight.Bold, color = HrColors.TextHi)
             val time = post.createdAtMillis?.let { postAgeLabel(it) } ?: post.timeLabel
-            if (time.isNotEmpty()) Text(text = time, fontFamily = HrBody, fontSize = 12.sp, color = HrColors.TextFaint)
+            if (time.isNotEmpty()) Text(text = time, style = HrType.bodyXS, color = HrColors.TextFaint)
         }
     }
 }
@@ -350,9 +346,7 @@ private fun PostLikeCommentRow(post: CommunityPostEntity, onLikeClick: () -> Uni
         ) {
             Text(
                 text = "${if (post.likedByUser) "♥" else "♡"} $likeCountText",
-                fontFamily = HrBody,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 13.sp,
+                style = HrType.labelS,
                 color = if (post.likedByUser) HrColors.Accent else HrColors.TextLow,
                 maxLines = 1,
                 softWrap = false,
@@ -372,8 +366,7 @@ private fun PostLikeCommentRow(post: CommunityPostEntity, onLikeClick: () -> Uni
                     if (post.postType == CommunityPostType.QA) R.string.community_replies else R.string.community_comments,
                     post.commentCount,
                 ),
-                fontFamily = HrBody,
-                fontSize = 13.sp,
+                style = HrType.bodyS,
                 color = HrColors.TextLow,
                 maxLines = 1,
                 softWrap = false,
@@ -382,9 +375,7 @@ private fun PostLikeCommentRow(post: CommunityPostEntity, onLikeClick: () -> Uni
         if (post.hasBestAnswerMarker) {
             Text(
                 text = stringResource(R.string.community_best_answer),
-                fontFamily = HrBody,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 13.sp,
+                style = HrType.labelS,
                 color = HrColors.Accent,
                 modifier = Modifier.align(Alignment.CenterVertically),
             )

@@ -46,6 +46,7 @@ import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.ExerciseEntity
 import com.fitviet.app.ui.common.HrAutoShrinkText
 import com.fitviet.app.ui.common.HrEmptyState
+import com.fitviet.app.ui.common.HrTextLink
 import com.fitviet.app.ui.common.ShimmerBlock
 import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.quickgenerate.GenerateSheet
@@ -118,8 +119,7 @@ fun ProgramsListScreen(
                     text = stringResource(R.string.programs_title),
                     maxFontSize = 30.sp,
                     minFontSize = 20.sp,
-                    fontFamily = HrDisplay,
-                    fontWeight = FontWeight.ExtraBold,
+                    style = HrType.displayS,
                     color = HrColors.TextHi,
                     modifier = Modifier.weight(1f).padding(end = 12.dp).semantics { heading() },
                 )
@@ -154,14 +154,10 @@ fun ProgramsListScreen(
                         )
                     }
                     // Always reachable while a plan is active, also on its last day.
-                    Text(
+                    HrTextLink(
                         text = stringResource(R.string.programs_view_full_month),
-                        style = HrType.labelS,
-                        color = HrColors.Accent,
-                        modifier = Modifier
-                            .heightIn(min = Dimens.MinTouchTarget)
-                            .clickable(role = Role.Button, onClick = onViewFullMonth)
-                            .padding(vertical = 12.dp),
+                        onClick = onViewFullMonth,
+                        horizontalPadding = 0.dp,
                     )
                 }
             }

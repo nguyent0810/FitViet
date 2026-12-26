@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -32,13 +33,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.fitviet.app.R
 import com.fitviet.app.ui.common.HrBackChip
-import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
-import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.HrType
 import kotlinx.coroutines.Dispatchers
@@ -83,11 +81,9 @@ fun CreditsScreen(onBack: () -> Unit) {
                 HrBackChip(onClick = onBack)
                 Text(
                     text = stringResource(R.string.credits_title),
-                    fontFamily = HrDisplay,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 22.sp,
+                    style = HrType.headlineM,
                     color = HrColors.TextHi,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).semantics { heading() },
                 )
             }
         }
@@ -121,12 +117,10 @@ fun CreditsScreen(onBack: () -> Unit) {
         item(key = "food-data-title") { SectionTitle(stringResource(R.string.credits_section_food_data)) }
         item(key = "food-data") {
             CreditCard(onClick = { uriHandler.openSafely(USDA_FDC_URL) }) {
-                Text(text = USDA_FDC_NAME, fontFamily = HrBody, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = HrColors.TextHi)
+                Text(text = USDA_FDC_NAME, style = HrType.labelM, color = HrColors.TextHi)
                 Text(
                     text = stringResource(R.string.credits_food_data_body),
-                    fontFamily = HrBody,
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp,
+                    style = HrType.bodyXS,
                     color = HrColors.TextLow,
                 )
             }
@@ -139,8 +133,8 @@ fun CreditsScreen(onBack: () -> Unit) {
         item(key = "fonts-title") { SectionTitle(stringResource(R.string.credits_section_fonts)) }
         items(BUNDLED_FONTS, key = { "font-${it.name}" }) { font ->
             CreditCard(onClick = { uriHandler.openSafely(font.projectUrl) }) {
-                Text(text = font.name, fontFamily = HrBody, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = HrColors.TextHi)
-                Text(text = "${font.copyright} · $OFL_NAME", fontFamily = HrBody, fontSize = 12.sp, lineHeight = 16.sp, color = HrColors.TextLow)
+                Text(text = font.name, style = HrType.labelM, color = HrColors.TextHi)
+                Text(text = "${font.copyright} · $OFL_NAME", style = HrType.bodyXS, color = HrColors.TextLow)
             }
         }
         item(key = "ofl") {
@@ -153,9 +147,8 @@ fun CreditsScreen(onBack: () -> Unit) {
 private fun SectionTitle(text: String) {
     Text(
         text = text,
-        fontFamily = HrDisplay,
+        style = HrType.titleS,
         fontWeight = FontWeight.Bold,
-        fontSize = 16.sp,
         color = HrColors.TextHi,
         modifier = Modifier.padding(top = 10.dp),
     )
@@ -163,16 +156,14 @@ private fun SectionTitle(text: String) {
 
 @Composable
 private fun BodyText(text: String) {
-    Text(text = text, fontFamily = HrBody, fontSize = 12.sp, lineHeight = 17.sp, color = HrColors.TextLow)
+    Text(text = text, style = HrType.bodyXS, color = HrColors.TextLow)
 }
 
 @Composable
 private fun LinkText(text: String, onClick: () -> Unit) {
     Text(
         text = text,
-        fontFamily = HrBody,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 13.sp,
+        style = HrType.labelS,
         color = HrColors.Accent,
         modifier = Modifier
             .heightIn(min = 44.dp)
@@ -184,7 +175,7 @@ private fun LinkText(text: String, onClick: () -> Unit) {
 @Composable
 private fun LicenseHeader(license: CreditLicense, count: Int, onOpen: () -> Unit) {
     Column(modifier = Modifier.padding(top = 6.dp)) {
-        Text(text = license.name, fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = HrColors.TextHi)
+        Text(text = license.name, style = HrType.bodyM, fontWeight = FontWeight.Bold, color = HrColors.TextHi)
         BodyText(stringResource(R.string.credits_file_count, license.id, count))
         if (license.url.isNotBlank()) LinkText(text = stringResource(R.string.credits_view_license), onClick = onOpen)
     }
@@ -195,22 +186,17 @@ private fun MediaCreditRow(credit: MediaCredit, onOpen: () -> Unit) {
     CreditCard(onClick = onOpen) {
         Text(
             text = credit.exercises.joinToString(" · "),
-            fontFamily = HrBody,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 13.sp,
+            style = HrType.labelS,
             color = HrColors.TextHi,
         )
         Text(
             text = stringResource(R.string.credits_by_author, credit.author, credit.provider),
-            fontFamily = HrBody,
-            fontSize = 12.sp,
-            lineHeight = 16.sp,
+            style = HrType.bodyXS,
             color = HrColors.TextLow,
         )
         Text(
             text = if (credit.modified) stringResource(R.string.credits_file_modified, credit.file) else credit.file,
-            fontFamily = HrBody,
-            fontSize = 11.sp,
+            style = HrType.bodyXS,
             color = HrColors.TextFaint,
         )
     }
