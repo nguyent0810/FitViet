@@ -10,7 +10,7 @@ name: "07 Theme switch and legal pages in Settings"
 - tapOn: "Giao diện"
 - tapOn: "Sáng"
 - scrollUntilVisible:
-    element: "Sáng ›"
+    element: "Sáng"
 - takeScreenshot: 07_settings_light
 # Legal pages open and come back.
 - scrollUntilVisible:
@@ -32,4 +32,4 @@ name: "07 Theme switch and legal pages in Settings"
 - tapOn: "Giao diện"
 - tapOn: "Tối"
 - scrollUntilVisible:
-    element: "Tối ›"
+    element: "Tối"

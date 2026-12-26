@@ -1,5 +1,5 @@
 appId: com.fitviet.app
-name: "06 Weight check-in from Home shows in Progress"
+name: "06 Weight check-in from Home stays on Home and shows in Progress"
 ---
 - runFlow: common/onboard_to_home.yaml
 - scrollUntilVisible:
@@ -13,10 +13,10 @@ name: "06 Weight check-in from Home shows in Progress"
 - inputText: "68.5"
 - hideKeyboard
 - tapOn: "Lưu"
-# Saving lands on Profile with the new value.
-- assertVisible: "Số đo cơ thể"
-- assertVisible: "68,5 kg"
-- tapOn: "Quay lại"
+# Saving stays on Home and confirms with a snackbar ("Xem" opens Profile).
+- assertVisible: "Đã lưu cân nặng: 68,5 kg"
+- assertVisible:
+    id: "nav_home"
 - tapOn:
     id: "nav_diary"
 - scrollUntilVisible:
