@@ -43,7 +43,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.fitviet.app.R
 import com.fitviet.app.data.preferences.ThemePreferences
-import com.fitviet.app.ui.common.HrIcons
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.FitVietTheme
 import com.fitviet.app.ui.theme.HrColors
@@ -120,7 +120,7 @@ private fun CrashReportDialog(hasEmailApp: Boolean, onSend: (comment: String) ->
                 modifier = Modifier.size(52.dp).clip(CircleShape).background(HrColors.SurfaceAccent),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(imageVector = HrIcons.Alert, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(26.dp))
+                Icon(imageVector = FitVietIcons.Alert, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(26.dp))
             }
             Text(
                 text = stringResource(R.string.crash_dialog_title),
