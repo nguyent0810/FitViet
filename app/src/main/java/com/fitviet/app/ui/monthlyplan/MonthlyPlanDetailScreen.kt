@@ -203,7 +203,7 @@ private fun RegenerateActionRow(label: String, enabled: Boolean, onClick: () -> 
         modifier = Modifier
             .fillMaxWidth()
             .clip(HrShapes.ButtonCta)
-            .background(if (enabled) HrColors.Accent else HrColors.BarDim)
+            .background(if (enabled) HrColors.AccentFill else HrColors.BarDim)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(vertical = 15.dp),
         contentAlignment = Alignment.Center,

@@ -18,10 +18,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.fitviet.app.ui.theme.Dimens
-import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
+import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.ui.theme.PillShape
 
 /**
@@ -50,17 +49,16 @@ fun <T> RangePills(
                 modifier = Modifier
                     .heightIn(min = Dimens.MinTouchTarget)
                     .clip(PillShape)
-                    .background(if (isSelected) HrColors.Accent else HrColors.Surface)
-                    .border(1.dp, if (isSelected) HrColors.Accent else HrColors.Border, PillShape)
+                    .background(if (isSelected) HrColors.AccentFill else HrColors.Surface)
+                    .border(1.dp, if (isSelected) HrColors.AccentFill else HrColors.Border, PillShape)
                     .selectable(selected = isSelected, role = Role.RadioButton, onClick = { onSelect(value) })
                     .padding(horizontal = 14.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = stringResource(labelRes),
-                    fontFamily = HrBody,
+                    style = HrType.labelS,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp,
                     color = if (isSelected) HrColors.OnAccent else HrColors.TextMid,
                     maxLines = 1,
                 )

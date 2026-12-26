@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
+import com.fitviet.app.ui.common.HrEmptyState
 import com.fitviet.app.data.local.dao.PersonalBestRow
 import com.fitviet.app.data.local.entity.WorkoutSessionEntity
 import com.fitviet.app.domain.DayVolume
@@ -79,6 +80,7 @@ fun DiaryScreen(
     onOpenCalendar: () -> Unit,
     onOpenWeeklyRecap: () -> Unit,
     onOpenMeasurements: () -> Unit,
+    onStartWorkout: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -132,7 +134,7 @@ fun DiaryScreen(
             )
             ProgressLinkRow(label = stringResource(R.string.progress_open_measurements), onClick = onOpenMeasurements)
             if (!hasAnySession) {
-                DiaryEmptyCard()
+                DiaryEmptyCard(onStartWorkout = onStartWorkout)
             } else {
                 WeeklyVolumeCard(last4Weeks = uiState.last4Weeks, selectedIndex = uiState.selectedWeekIndex, onSelect = viewModel::selectWeek)
                 Box(
@@ -159,33 +161,19 @@ fun DiaryScreen(
 }
 
 /** The whole Diary's empty state for a user who has never completed a session — one card that says
- * what will appear here and how to get it, in place of five individually-empty stat cards. */
+ * what will appear here and offers the one action that fills it (plan §4.6). */
 @Composable
-private fun DiaryEmptyCard() {
-    Column(
+private fun DiaryEmptyCard(onStartWorkout: () -> Unit) {
+    HrEmptyState(
+        title = stringResource(R.string.diary_empty_title),
+        body = stringResource(R.string.diary_empty_body),
+        actionLabel = stringResource(R.string.diary_empty_action),
+        onAction = onStartWorkout,
         modifier = Modifier
-            .fillMaxWidth()
             .clip(HrShapes.CardRegular)
             .background(HrColors.Surface)
-            .border(1.dp, HrColors.Border, HrShapes.CardRegular)
-            .padding(Dimens.CardPaddingLarge),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(
-            text = stringResource(R.string.diary_empty_title),
-            fontFamily = HrDisplay,
-            fontWeight = FontWeight.ExtraBold,
-            fontSize = 17.sp,
-            color = HrColors.TextHi,
-        )
-        Text(
-            text = stringResource(R.string.diary_empty_body),
-            fontFamily = HrBody,
-            fontSize = 13.sp,
-            lineHeight = 19.sp,
-            color = HrColors.TextLow,
-        )
-    }
+            .border(1.dp, HrColors.Border, HrShapes.CardRegular),
+    )
 }
 
 @Composable
@@ -201,12 +189,12 @@ private fun DayStrip(last7Days: List<DayVolume>, trainedDates: Set<LocalDate>, s
             val done = day.date in trainedDates || day.volumeKg > 0.0
             val isRest = !done && day.date.isBefore(today)
             val bg = when {
-                selected -> HrColors.Accent
+                selected -> HrColors.AccentFill
                 done -> HrColors.SurfaceAccent
                 else -> HrColors.Surface
             }
             val border = when {
-                selected -> HrColors.Accent
+                selected -> HrColors.AccentFill
                 done -> HrColors.BorderAccentDim
                 else -> HrColors.Border
             }

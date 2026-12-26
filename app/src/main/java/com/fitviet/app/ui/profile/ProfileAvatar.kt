@@ -35,14 +35,27 @@ import com.fitviet.app.ui.theme.HrColors
  * that already had an avatar chosen keeps the same *role* (e.g. "the carb-tint one"), just
  * repainted in the new palette, same as every other Hr-migrated screen's colors did.
  */
-enum class AvatarStyle(val shape: Shape, val background: Color, val border: Color?, val content: Color) {
-    ACCENT_FILLED(CircleShape, HrColors.Accent, null, HrColors.OnAccent),
-    ACCENT_OUTLINE(RoundedCornerShape(16.dp), Color.Transparent, HrColors.Accent, HrColors.Accent),
-    CARB_FILLED(CircleShape, HrColors.MacroCarb, null, HrColors.OnAccent),
-    CARB_OUTLINE(RoundedCornerShape(16.dp), Color.Transparent, HrColors.MacroCarb, HrColors.MacroCarb),
-    FAT_FILLED(CircleShape, HrColors.MacroFat, null, HrColors.OnAccent),
-    FAT_OUTLINE(RoundedCornerShape(16.dp), Color.Transparent, HrColors.MacroFat, HrColors.MacroFat),
+enum class AvatarStyle(val shape: Shape, private val filled: Boolean) {
+    ACCENT_FILLED(CircleShape, true),
+    ACCENT_OUTLINE(RoundedCornerShape(16.dp), false),
+    CARB_FILLED(CircleShape, true),
+    CARB_OUTLINE(RoundedCornerShape(16.dp), false),
+    FAT_FILLED(CircleShape, true),
+    FAT_OUTLINE(RoundedCornerShape(16.dp), false),
     ;
+
+    // Getters, not constructor values: enum entries are created once, so captured colours would not
+    // follow a dark/light theme switch (P1-11).
+    private val tone: Color
+        get() = when (this) {
+            ACCENT_FILLED -> HrColors.AccentFill
+            ACCENT_OUTLINE -> HrColors.Accent
+            CARB_FILLED, CARB_OUTLINE -> HrColors.MacroCarb
+            FAT_FILLED, FAT_OUTLINE -> HrColors.MacroFat
+        }
+    val background: Color get() = if (filled) tone else Color.Transparent
+    val border: Color? get() = if (filled) null else tone
+    val content: Color get() = if (filled) HrColors.OnAccent else tone
 
     companion object {
         val Default = ACCENT_FILLED
@@ -99,7 +112,7 @@ fun MonogramAvatar(
             // [borderWidth] selection ring (grid picker's "this one is chosen" indicator) is a
             // separate, wider stroke that overrides it when both apply — a selected outline swatch
             // should read as "selected," not blend its own thin border into the ring.
-            .let { if (avatarStyle.border != null && borderWidth == 0.dp) it.border(1.5.dp, avatarStyle.border, avatarStyle.shape) else it }
+            .let { m -> avatarStyle.border.let { b -> if (b != null && borderWidth == 0.dp) m.border(1.5.dp, b, avatarStyle.shape) else m } }
             .let { if (borderWidth > 0.dp) it.border(borderWidth, HrColors.Accent, avatarStyle.shape) else it },
         contentAlignment = Alignment.Center,
     ) {

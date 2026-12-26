@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -48,6 +49,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.Role
 import com.fitviet.app.data.local.entity.SettingsEntity
 import com.fitviet.app.domain.MeasurementDeltas
 import com.fitviet.app.domain.WeightHistoryRange
@@ -62,12 +68,12 @@ import com.fitviet.app.domain.ExerciseDifficulty
 import com.fitviet.app.domain.NutritionGoal
 import com.fitviet.app.util.labelRes
 import com.fitviet.app.util.titleRes
-import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
 import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.Dimens
+import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.ui.theme.premiumShadow
 import com.fitviet.app.util.formatLengthUnit
 import com.fitviet.app.util.formatOneDecimal
@@ -113,7 +119,7 @@ fun ProfileScreen(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             HrBackChip(onClick = onBack)
-            Text(text = stringResource(R.string.profile_back), fontFamily = HrBody, fontSize = 13.sp, color = HrColors.TextLow)
+            Text(text = stringResource(R.string.profile_back), style = HrType.bodyS, color = HrColors.TextLow)
         }
         // Data-driven content waits for the first real read (see ProfileUiState.isLoaded) —
         // typically within a frame or two of opening.
@@ -171,6 +177,7 @@ fun ProfileScreen(
  */
 @Composable
 private fun ProfileHeader(settings: SettingsEntity, weeksWithApp: Int?, onAvatarClick: () -> Unit) {
+    val avatarLabel = stringResource(R.string.profile_edit_avatar_label)
     val displayName = displayNameOrFallback(settings.displayName)
     val tenure = when {
         weeksWithApp == null -> null
@@ -188,14 +195,17 @@ private fun ProfileHeader(settings: SettingsEntity, weeksWithApp: Int?, onAvatar
             size = 60.dp,
             style = TextStyle(fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 23.sp),
             borderWidth = 2.dp,
-            modifier = Modifier.clickable(onClick = onAvatarClick),
+            modifier = Modifier
+                .clickable(role = Role.Button, onClick = onAvatarClick)
+                .clearAndSetSemantics {
+                    contentDescription = avatarLabel
+                    role = Role.Button
+                },
         )
         Column {
             Text(
                 text = displayName,
-                fontFamily = HrDisplay,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 23.sp,
+                style = HrType.headlineM,
                 color = HrColors.TextHi,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -206,9 +216,7 @@ private fun ProfileHeader(settings: SettingsEntity, weeksWithApp: Int?, onAvatar
                 } else {
                     stringResource(R.string.profile_meta_short, levelTitle, goalTitle)
                 },
-                fontFamily = HrBody,
-                fontSize = 12.sp,
-                lineHeight = 17.sp,
+                style = HrType.bodyXS,
                 color = HrColors.TextLow,
                 modifier = Modifier.padding(top = 2.dp),
             )
@@ -240,36 +248,34 @@ private fun MeasurementsCard(
             .padding(Dimens.CardPaddingLarge),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(text = stringResource(R.string.profile_measurements_title), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = HrColors.TextHi)
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text(text = stringResource(R.string.profile_measurements_title), style = HrType.labelL, fontWeight = FontWeight.Bold, color = HrColors.TextHi)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (hasMeasurements) {
                     Box(
                         modifier = Modifier
-                            .heightIn(min = 44.dp)
-                            .clickable(onClick = onHistoryClick)
+                            .heightIn(min = Dimens.MinTouchTarget)
+                            .clickable(role = Role.Button, onClick = onHistoryClick)
                             .padding(horizontal = 8.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
                             text = stringResource(R.string.profile_history_button),
-                            fontFamily = HrBody,
-                            fontSize = 13.sp,
+                            style = HrType.bodyS,
                             color = HrColors.TextLow,
                         )
                     }
                 }
                 Box(
                     modifier = Modifier
-                        .heightIn(min = 44.dp)
-                        .clickable(onClick = onUpdateClick)
+                        .heightIn(min = Dimens.MinTouchTarget)
+                        .clickable(role = Role.Button, onClick = onUpdateClick)
                         .padding(start = 4.dp),
                     contentAlignment = Alignment.CenterEnd,
                 ) {
                     Text(
                         text = stringResource(R.string.profile_update_cta),
-                        fontFamily = HrBody,
-                        fontSize = 13.sp,
+                        style = HrType.labelS,
                         color = HrColors.Accent,
                         fontWeight = FontWeight.Bold,
                     )
@@ -279,15 +285,14 @@ private fun MeasurementsCard(
         if (!hasMeasurements) {
             Text(
                 text = stringResource(R.string.profile_measurements_empty),
-                fontFamily = HrBody,
-                fontSize = 13.sp,
+                style = HrType.bodyS,
                 lineHeight = 19.sp,
                 color = HrColors.TextLow,
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(HrShapes.ButtonSmall)
                     .background(HrColors.SurfaceInput)
-                    .clickable(onClick = onUpdateClick)
+                    .clickable(role = Role.Button, onClick = onUpdateClick)
                     .padding(horizontal = 14.dp, vertical = 14.dp),
             )
         } else {
@@ -344,23 +349,22 @@ private fun MeasurementTile(
         modifier = modifier
             .clip(HrShapes.ButtonSmall)
             .background(HrColors.SurfaceInput)
+            // One TalkBack stop per tile: "72 kg, Cân nặng, +0.5".
+            .semantics(mergeDescendants = true) {}
             .padding(vertical = 11.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
             text = value?.let(::format) ?: "–",
-            fontFamily = HrDisplay,
-            fontWeight = FontWeight.ExtraBold,
-            fontSize = 16.sp,
+            style = HrType.titleS,
             color = HrColors.TextHi,
         )
-        Text(text = label, fontFamily = HrBody, fontSize = 10.sp, color = HrColors.TextLow, modifier = Modifier.padding(top = 2.dp))
+        Text(text = label, style = HrType.caption, color = HrColors.TextLow, modifier = Modifier.padding(top = 2.dp))
         if (delta != null && delta != 0.0) {
             val positive = delta > 0
             Text(
                 text = "${if (positive) "+" else "−"}${format(abs(delta))}",
-                fontFamily = HrBody,
-                fontSize = 10.sp,
+                style = HrType.caption,
                 color = if (positive) HrColors.Accent else HrColors.TextLow,
                 fontWeight = if (positive) FontWeight.Bold else FontWeight.Normal,
             )
@@ -391,7 +395,7 @@ private fun WeightHistoryCard(
             .padding(Dimens.CardPaddingLarge),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(text = stringResource(R.string.profile_weight_history_title), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = HrColors.TextHi)
+        Text(text = stringResource(R.string.profile_weight_history_title), style = HrType.labelL, fontWeight = FontWeight.Bold, color = HrColors.TextHi)
         // A line needs 2 points. With fewer than 2 weigh-ins in total there is nothing any range
         // could show, so the range pills are hidden too (three dead toggles over an empty card);
         // with enough weigh-ins overall but too few inside the selected range, the pills stay and
@@ -405,8 +409,7 @@ private fun WeightHistoryCard(
                 text = stringResource(
                     if (hasEnoughOverall) R.string.profile_weight_history_empty_range else R.string.profile_weight_history_empty,
                 ),
-                fontFamily = HrBody,
-                fontSize = 13.sp,
+                style = HrType.bodyS,
                 lineHeight = 19.sp,
                 color = HrColors.TextLow,
             )
@@ -439,13 +442,21 @@ private fun WeightLineChart(points: List<WeightPoint>, useImperial: Boolean) {
     }
 
     Column {
-        Row(modifier = Modifier.fillMaxWidth().height(120.dp)) {
+        val chartDescription = pluralStringResource(
+            R.plurals.profile_weight_chart_cd,
+            points.size,
+            points.size,
+            formatWeightUnit(points.first().weightKg, useImperial),
+            formatWeightUnit(points.last().weightKg, useImperial),
+        )
+        // The line is drawn on a Canvas, which TalkBack cannot read: describe it in words.
+        Row(modifier = Modifier.fillMaxWidth().height(120.dp).clearAndSetSemantics { contentDescription = chartDescription }) {
             Column(
                 modifier = Modifier.fillMaxHeight().padding(end = 8.dp),
                 verticalArrangement = Arrangement.SpaceBetween,
             ) {
-                Text(text = formatOneDecimal(maxValue), fontFamily = HrBody, fontSize = 11.sp, color = HrColors.TextLow)
-                Text(text = formatOneDecimal(minValue), fontFamily = HrBody, fontSize = 11.sp, color = HrColors.TextLow)
+                Text(text = formatOneDecimal(maxValue), style = HrType.caption, color = HrColors.TextLow)
+                Text(text = formatOneDecimal(minValue), style = HrType.caption, color = HrColors.TextLow)
             }
             Canvas(modifier = Modifier.weight(1f).fillMaxHeight()) {
                 val pointGapPx = 5.dp.toPx()
@@ -507,9 +518,9 @@ private fun WeightLineChart(points: List<WeightPoint>, useImperial: Boolean) {
             }
         }
         Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(text = shortDateLabel(points.first().date), fontFamily = HrBody, fontSize = 11.sp, color = HrColors.TextLow)
+            Text(text = shortDateLabel(points.first().date), style = HrType.caption, color = HrColors.TextLow)
             if (points.size > 1) {
-                Text(text = shortDateLabel(points.last().date), fontFamily = HrBody, fontSize = 11.sp, color = HrColors.TextLow)
+                Text(text = shortDateLabel(points.last().date), style = HrType.caption, color = HrColors.TextLow)
             }
         }
     }
@@ -554,8 +565,8 @@ private fun DonateCard(donated: Boolean, onDonateClick: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (donated) {
-            Text(text = stringResource(R.string.profile_donated_title), fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = HrColors.Accent)
-            Text(text = stringResource(R.string.profile_donated_body), fontFamily = HrBody, fontSize = 12.sp, lineHeight = 18.sp, color = HrColors.TextMid)
+            Text(text = stringResource(R.string.profile_donated_title), style = HrType.titleS, color = HrColors.Accent)
+            Text(text = stringResource(R.string.profile_donated_body), style = HrType.bodyXS, lineHeight = 18.sp, color = HrColors.TextMid)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -565,11 +576,11 @@ private fun DonateCard(donated: Boolean, onDonateClick: () -> Unit) {
                     .padding(vertical = 10.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(text = stringResource(R.string.profile_donated_undo), fontFamily = HrBody, fontSize = 13.sp, color = HrColors.TextLow)
+                Text(text = stringResource(R.string.profile_donated_undo), style = HrType.bodyS, color = HrColors.TextLow)
             }
         } else {
-            Text(text = stringResource(R.string.profile_donate_title), fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = HrColors.TextHi)
-            Text(text = stringResource(R.string.profile_donate_body), fontFamily = HrBody, fontSize = 12.sp, lineHeight = 18.sp, color = HrColors.TextMid)
+            Text(text = stringResource(R.string.profile_donate_title), style = HrType.titleS, color = HrColors.TextHi)
+            Text(text = stringResource(R.string.profile_donate_body), style = HrType.bodyXS, lineHeight = 18.sp, color = HrColors.TextMid)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -579,7 +590,7 @@ private fun DonateCard(donated: Boolean, onDonateClick: () -> Unit) {
                     .padding(vertical = 12.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(text = stringResource(R.string.profile_donate_cta), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = HrColors.Accent)
+                Text(text = stringResource(R.string.profile_donate_cta), style = HrType.button, color = HrColors.Accent)
             }
         }
     }

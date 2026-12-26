@@ -71,7 +71,7 @@
     <string name="quick_generate_change_split">Đổi kiểu chia</string>
     <string name="quick_generate_cta_with_month">Tạo plan tháng %1$d →</string>
     <string name="quick_generate_generating">Đang tạo lịch…</string>
-    <string name="quick_generate_error">Không thể tạo lịch tháng: %1$s</string>
+    <string name="quick_generate_error">Chưa tạo được lịch tập. Thử lại sau giây lát nhé.</string>
     <!-- Redesign Gate 2c — Dashboard's empty-state card (mock's exact copy). -->
     <string name="dashboard_generate_cta_title">Chưa có kế hoạch</string>
     <string name="dashboard_generate_cta_body">Trả lời sẵn từ hồ sơ của bạn — chỉ cần xác nhận</string>

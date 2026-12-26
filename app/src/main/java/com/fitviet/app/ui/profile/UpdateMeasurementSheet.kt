@@ -76,7 +76,7 @@ fun UpdateMeasurementSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(HrShapes.ButtonCta)
-                    .background(HrColors.Accent)
+                    .background(HrColors.AccentFill)
                     .clickable {
                         onSave(
                             weight.toMeasurementOrNull(),

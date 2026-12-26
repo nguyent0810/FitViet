@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -74,6 +75,7 @@ import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
 import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
+import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.ui.theme.PillShape
 import com.fitviet.app.util.formatCompactKg
 import com.fitviet.app.util.formatVi
@@ -289,8 +291,7 @@ private fun GreetingHeader(today: LocalDate, displayName: String, avatarId: Int,
                     today.dayOfMonth,
                     today.monthValue,
                 ),
-                fontFamily = HrBody,
-                fontSize = 13.sp,
+                style = HrType.bodyS,
                 color = HrColors.TextLow,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -343,25 +344,21 @@ private fun ResumeWorkoutCard(workout: ResumableWorkout, onResume: () -> Unit, o
     ) {
         Text(
             text = stringResource(R.string.dashboard_resume_label),
-            fontFamily = HrBody,
+            style = HrType.caption,
             fontWeight = FontWeight.Bold,
-            fontSize = 11.sp,
             letterSpacing = 1.5.sp,
             color = HrColors.Accent,
         )
         Text(
             text = workout.dayLabel,
-            fontFamily = HrDisplay,
-            fontWeight = FontWeight.ExtraBold,
-            fontSize = 34.sp,
+            style = HrType.displayM,
             lineHeight = 38.sp,
             color = HrColors.TextHi,
             modifier = Modifier.padding(top = 2.dp),
         )
         Text(
             text = pluralStringResource(R.plurals.dashboard_resume_meta, workout.setCount, workout.setCount, startedAt),
-            fontFamily = HrBody,
-            fontSize = 14.sp,
+            style = HrType.bodyM,
             color = HrColors.TextLow,
         )
         Box(
@@ -370,15 +367,13 @@ private fun ResumeWorkoutCard(workout: ResumableWorkout, onResume: () -> Unit, o
                 .padding(top = 14.dp)
                 .pressScale(onClick = onResume)
                 .clip(HrShapes.ButtonCta)
-                .background(HrColors.Accent)
+                .background(HrColors.AccentFill)
                 .padding(vertical = 18.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = stringResource(R.string.dashboard_resume_cta),
-                fontFamily = HrDisplay,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 18.sp,
+                style = HrType.titleM,
                 color = HrColors.OnAccent,
             )
         }
@@ -447,9 +442,8 @@ private fun TodayCard(
             } else {
                 stringResource(R.string.dashboard_hero_label)
             },
-            fontFamily = HrBody,
+            style = HrType.caption,
             fontWeight = FontWeight.Bold,
-            fontSize = 11.sp,
             letterSpacing = 1.5.sp,
             color = HrColors.Accent,
         )
@@ -457,18 +451,14 @@ private fun TodayCard(
             is TodayMonthlyPlanCard.Training -> {
                 Text(
                     text = card.sessionType,
-                    fontFamily = HrDisplay,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 38.sp,
-                    lineHeight = 40.sp,
+                    style = HrType.displayM,
                     letterSpacing = (-0.5).sp,
                     color = HrColors.TextHi,
                     modifier = Modifier.padding(top = 2.dp),
                 )
                 Text(
                     text = stringResource(R.string.dashboard_hero_meta_monthly_plan, card.exerciseCount, card.estimatedDurationMinutes),
-                    fontFamily = HrBody,
-                    fontSize = 14.sp,
+                    style = HrType.bodyM,
                     color = HrColors.TextLow,
                 )
             }
@@ -495,15 +485,13 @@ private fun TodayCard(
                     .padding(top = 14.dp)
                     .pressScale(onClick = if (card is TodayMonthlyPlanCard.Training) onStart else onGenerateMonthlyPlan)
                     .clip(HrShapes.ButtonCta)
-                    .background(HrColors.Accent)
+                    .background(HrColors.AccentFill)
                     .padding(vertical = 18.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = stringResource(ctaLabelRes),
-                    fontFamily = HrDisplay,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 18.sp,
+                    style = HrType.titleM,
                     color = HrColors.OnAccent,
                 )
             }
@@ -523,8 +511,7 @@ private fun TodayCard(
                 TodayCardLink(text = stringResource(R.string.dashboard_preview_link), onClick = onPreview)
                 Text(
                     text = "·",
-                    fontFamily = HrBody,
-                    fontSize = 13.sp,
+                    style = HrType.bodyS,
                     color = HrColors.BorderSoft,
                     modifier = Modifier.align(Alignment.CenterVertically).clearAndSetSemantics { },
                 )
@@ -550,9 +537,7 @@ private fun TodayCardLink(text: String, onClick: () -> Unit) {
     ) {
         Text(
             text = text,
-            fontFamily = HrBody,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 13.sp,
+            style = HrType.labelS,
             color = HrColors.TextLow,
         )
     }
@@ -562,17 +547,14 @@ private fun TodayCardLink(text: String, onClick: () -> Unit) {
 private fun TodayCardStatusText(@StringRes titleRes: Int, @StringRes metaRes: Int) {
     Text(
         text = stringResource(titleRes),
-        fontFamily = HrDisplay,
-        fontWeight = FontWeight.ExtraBold,
-        fontSize = 30.sp,
+        style = HrType.displayS,
         lineHeight = 32.sp,
         color = HrColors.TextHi,
         modifier = Modifier.padding(top = 2.dp),
     )
     Text(
         text = stringResource(metaRes),
-        fontFamily = HrBody,
-        fontSize = 14.sp,
+        style = HrType.bodyM,
         color = HrColors.TextLow,
     )
 }
@@ -594,17 +576,14 @@ private fun EmptyPlanCard(onClick: () -> Unit) {
     ) {
         Text(
             text = stringResource(R.string.dashboard_generate_cta_title),
-            fontFamily = HrDisplay,
-            fontWeight = FontWeight.ExtraBold,
-            fontSize = 26.sp,
+            style = HrType.headlineL,
             lineHeight = 30.sp,
             color = HrColors.TextHi,
             textAlign = TextAlign.Center,
         )
         Text(
             text = stringResource(R.string.dashboard_generate_cta_body),
-            fontFamily = HrBody,
-            fontSize = 14.sp,
+            style = HrType.bodyM,
             color = HrColors.TextLow,
             textAlign = TextAlign.Center,
         )
@@ -614,15 +593,13 @@ private fun EmptyPlanCard(onClick: () -> Unit) {
                 .padding(top = 8.dp)
                 .pressScale(onClick = onClick)
                 .clip(HrShapes.ButtonCta)
-                .background(HrColors.Accent)
+                .background(HrColors.AccentFill)
                 .padding(vertical = 16.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = stringResource(R.string.dashboard_generate_cta_button),
-                fontFamily = HrDisplay,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 16.sp,
+                style = HrType.titleS,
                 color = HrColors.OnAccent,
             )
         }
@@ -653,11 +630,9 @@ private fun MissedDayDialog(missedDay: MonthlyPlanDayEntity, onPushToday: () -> 
                 )
                 Text(
                     text = stringResource(R.string.dashboard_missed_day_view_plan),
-                    fontFamily = HrBody,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 14.sp,
+                    style = HrType.labelM,
                     color = HrColors.Accent,
-                    modifier = Modifier.clickable(onClick = onViewPlan),
+                    modifier = Modifier.heightIn(min = Dimens.MinTouchTarget).clickable(role = Role.Button, onClick = onViewPlan).wrapContentHeight(),
                 )
             }
         },
@@ -706,13 +681,13 @@ private fun StatTile(value: String, label: String, modifier: Modifier = Modifier
             .semantics(mergeDescendants = true) { }
             .padding(horizontal = 6.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        // Top, not Center: when one label wraps to two lines (font scale 1.3) the values of all four
+        // tiles stay on one baseline instead of the wrapped tile's value jumping up.
+        verticalArrangement = Arrangement.Top,
     ) {
         Text(
             text = value,
-            fontFamily = HrDisplay,
-            fontWeight = FontWeight.ExtraBold,
-            fontSize = 20.sp,
+            style = HrType.titleL,
             color = if (accentValue) HrColors.Accent else HrColors.TextHi,
             maxLines = 1,
             softWrap = false,
@@ -720,9 +695,7 @@ private fun StatTile(value: String, label: String, modifier: Modifier = Modifier
         )
         Text(
             text = label,
-            fontFamily = HrBody,
-            fontSize = 11.sp,
-            lineHeight = 14.sp,
+            style = HrType.caption,
             color = HrColors.TextLow,
             textAlign = TextAlign.Center,
             maxLines = 2,
@@ -759,9 +732,8 @@ private fun WeekCard(cells: List<WeekDayCell>, todayCard: TodayMonthlyPlanCard) 
         ) {
             Text(
                 text = stringResource(R.string.dashboard_week_card_title),
-                fontFamily = HrBody,
+                style = HrType.labelM,
                 fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
                 color = HrColors.TextHi,
                 maxLines = 1,
             )
@@ -787,8 +759,7 @@ private fun WeekCard(cells: List<WeekDayCell>, todayCard: TodayMonthlyPlanCard) 
             if (subtitle != null) {
                 Text(
                     text = subtitle,
-                    fontFamily = HrBody,
-                    fontSize = 12.sp,
+                    style = HrType.bodyXS,
                     color = HrColors.TextLow,
                     textAlign = TextAlign.End,
                     maxLines = 1,
@@ -812,7 +783,7 @@ private fun WeekDayCircle(cell: WeekDayCell, modifier: Modifier = Modifier) {
     val isToday = cell.state == WeekDayCellState.TODAY_DONE || cell.state == WeekDayCellState.TODAY_PENDING
     val labelColor = if (isToday) HrColors.Accent else HrColors.TextFaint
     val style = when (cell.state) {
-        WeekDayCellState.TODAY_DONE -> WeekDayCircleStyle(HrColors.Accent, HrColors.Accent, HrColors.OnAccent, "✓")
+        WeekDayCellState.TODAY_DONE -> WeekDayCircleStyle(HrColors.AccentFill, HrColors.AccentFill, HrColors.OnAccent, "✓")
         WeekDayCellState.TODAY_PENDING -> WeekDayCircleStyle(null, HrColors.Accent, HrColors.Accent, "·")
         WeekDayCellState.DONE -> WeekDayCircleStyle(null, HrColors.BorderAccentDim, HrColors.Accent, "✓")
         WeekDayCellState.EMPTY -> WeekDayCircleStyle(null, HrColors.Border, HrColors.TextFaint, "–")
@@ -833,9 +804,8 @@ private fun WeekDayCircle(cell: WeekDayCell, modifier: Modifier = Modifier) {
     ) {
         Text(
             text = stringResource(cell.date.dayOfWeek.shortLabelRes()),
-            fontFamily = HrBody,
+            style = HrType.caption,
             fontWeight = FontWeight.Bold,
-            fontSize = 10.sp,
             color = labelColor,
             maxLines = 1,
             softWrap = false,
@@ -854,7 +824,7 @@ private fun WeekDayCircle(cell: WeekDayCell, modifier: Modifier = Modifier) {
                 .border(1.5.dp, style.border, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Text(text = style.glyph, fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = style.glyphColor)
+            Text(text = style.glyph, style = HrType.labelM, fontWeight = FontWeight.Bold, color = style.glyphColor)
         }
     }
 }
@@ -890,9 +860,8 @@ private fun VolumeCard(
         ) {
             Text(
                 text = stringResource(R.string.dashboard_weekly_volume_title),
-                fontFamily = HrBody,
+                style = HrType.labelM,
                 fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
                 color = HrColors.TextHi,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -956,8 +925,7 @@ private fun VolumeCard(
             if (!hasAnyVolume) {
                 Text(
                     text = stringResource(R.string.dashboard_volume_empty),
-                    fontFamily = HrBody,
-                    fontSize = 12.sp,
+                    style = HrType.bodyXS,
                     color = HrColors.TextLow,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.align(Alignment.Center).padding(horizontal = 12.dp),
@@ -973,9 +941,8 @@ private fun VolumeCard(
                 val isLast = index == series.lastIndex
                 Text(
                     text = barLabel(range, entry),
-                    fontFamily = HrBody,
+                    style = HrType.caption,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 10.sp,
                     color = if (isLast) HrColors.Accent else HrColors.TextFaint,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
@@ -1023,12 +990,10 @@ private fun FullDiaryLinkRow(onClick: () -> Unit) {
         // weight(1f) so a wrapped label (narrow screen / large font) can't push the chevron out.
         Text(
             text = stringResource(R.string.dashboard_full_diary_link),
-            fontFamily = HrBody,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 14.sp,
+            style = HrType.labelM,
             color = HrColors.TextMid,
             modifier = Modifier.weight(1f).padding(end = 10.dp),
         )
-        Text(text = "›", fontFamily = HrBody, fontSize = 16.sp, color = HrColors.TextFaint, modifier = Modifier.clearAndSetSemantics { })
+        Text(text = "›", style = HrType.bodyL, color = HrColors.TextFaint, modifier = Modifier.clearAndSetSemantics { })
     }
 }

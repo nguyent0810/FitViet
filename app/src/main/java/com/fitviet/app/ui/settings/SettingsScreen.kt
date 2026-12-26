@@ -3,7 +3,6 @@ package com.fitviet.app.ui.settings
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.net.Uri
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
@@ -40,13 +39,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
 import com.fitviet.app.data.backup.BackupManager
 import com.fitviet.app.data.backup.BackupResult
 import com.fitviet.app.data.local.entity.SettingsEntity
+import com.fitviet.app.data.preferences.ThemeMode
 import com.fitviet.app.ui.common.HrBackChip
+import com.fitviet.app.ui.common.HrMessageKind
+import com.fitviet.app.ui.common.HrMessenger
+import com.fitviet.app.ui.common.LocalHrMessenger
 import com.fitviet.app.ui.common.SettingsRow
 import com.fitviet.app.ui.navigation.FitVietDestination
 import com.fitviet.app.ui.nutrition.BodyProfileSheet
@@ -55,10 +57,9 @@ import com.fitviet.app.ui.theme.Danger
 import com.fitviet.app.ui.theme.DangerBorder
 import com.fitviet.app.ui.theme.DangerSurfaceSelected
 import com.fitviet.app.ui.theme.Dimens
-import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
-import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
+import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.util.formatVi
 import kotlinx.coroutines.delay
 
@@ -73,16 +74,20 @@ fun SettingsScreen(
     onResetComplete: () -> Unit,
     onOpenReminders: () -> Unit,
     onOpenLegalPage: (route: String) -> Unit = {},
+    themeMode: ThemeMode = ThemeMode.DEFAULT,
+    onThemeModeChange: (ThemeMode) -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isBackupBusy by viewModel.isBackupBusy.collectAsStateWithLifecycle()
     val backupEvent by viewModel.backupEvent.collectAsStateWithLifecycle()
     val bodyProfileForm by viewModel.bodyProfileForm.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val messenger = LocalHrMessenger.current
     val versionName = remember(context) { appVersionName(context) }
 
     var showRestPicker by rememberSaveable { mutableStateOf(false) }
     var showSetStylePicker by rememberSaveable { mutableStateOf(false) }
+    var showThemePicker by rememberSaveable { mutableStateOf(false) }
     // The picked file, held until the user confirms overwriting their data. Saveable: the picker is
     // another activity, and the confirm dialog must survive a rotation too.
     var pendingRestoreUri by rememberSaveable { mutableStateOf<Uri?>(null) }
@@ -103,7 +108,11 @@ fun SettingsScreen(
 
     LaunchedEffect(backupEvent) {
         val event = backupEvent ?: return@LaunchedEffect
-        Toast.makeText(context, context.getString(backupMessage(event)), Toast.LENGTH_LONG).show()
+        val succeeded = when (event) {
+            is BackupEvent.ExportFinished -> event.result == BackupResult.Success
+            is BackupEvent.RestoreFinished -> event.result == BackupResult.Success
+        }
+        messenger.show(backupMessage(event), kind = if (succeeded) HrMessageKind.Success else HrMessageKind.Error)
         if (event is BackupEvent.RestoreFinished && event.result == BackupResult.Success) {
             // Not consumed first: the staged file only takes effect after this restart.
             delay(RESTART_DELAY_MS)
@@ -123,7 +132,7 @@ fun SettingsScreen(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             HrBackChip(onClick = onBack)
-            Text(text = stringResource(R.string.settings_title), fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, color = HrColors.TextHi)
+            Text(text = stringResource(R.string.settings_title), style = HrType.headlineM, color = HrColors.TextHi)
         }
 
         SectionLabel(text = stringResource(R.string.settings_section_account))
@@ -169,17 +178,22 @@ fun SettingsScreen(
         NotificationsSection(reminderCount = uiState.reminderCount, onOpenReminders = onOpenReminders)
 
         SectionLabel(text = stringResource(R.string.settings_section_display))
-        DisplaySection(settings = uiState.settings, viewModel = viewModel)
+        DisplaySection(
+            settings = uiState.settings,
+            viewModel = viewModel,
+            themeMode = themeMode,
+            onOpenThemePicker = { showThemePicker = true },
+        )
 
         SectionLabel(text = stringResource(R.string.settings_section_data))
         DataSection(
             isBusy = isBackupBusy,
             onBackup = {
-                launchPicker(context) { exportLauncher.launch(BackupManager.suggestedFileName()) }
+                launchPicker(messenger) { exportLauncher.launch(BackupManager.suggestedFileName()) }
             },
             // Any type: providers label a .db file inconsistently, and BackupValidator is what
             // actually decides whether the file is acceptable.
-            onRestore = { launchPicker(context) { restoreLauncher.launch(arrayOf("*/*")) } },
+            onRestore = { launchPicker(messenger) { restoreLauncher.launch(arrayOf("*/*")) } },
         )
 
         ResetAppRow(onClick = viewModel::requestReset)
@@ -189,8 +203,7 @@ fun SettingsScreen(
 
         Text(
             text = stringResource(R.string.settings_version, versionName),
-            fontFamily = HrBody,
-            fontSize = 12.sp,
+            style = HrType.bodyXS,
             color = HrColors.TextFaint,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
@@ -214,6 +227,17 @@ fun SettingsScreen(
             onSave = viewModel::saveBodyProfile,
             onDismiss = viewModel::dismissBodyProfileSheet,
             showSkip = false,
+        )
+    }
+
+    if (showThemePicker) {
+        ThemePickerSheet(
+            selected = themeMode,
+            onSelect = { mode ->
+                onThemeModeChange(mode)
+                showThemePicker = false
+            },
+            onDismiss = { showThemePicker = false },
         )
     }
 
@@ -270,12 +294,12 @@ fun SettingsScreen(
     }
 }
 
-private fun launchPicker(context: Context, launch: () -> Unit) {
+private fun launchPicker(messenger: HrMessenger, launch: () -> Unit) {
     try {
         launch()
     } catch (e: ActivityNotFoundException) {
         // Some stripped-down devices ship without the system document picker.
-        Toast.makeText(context, context.getString(R.string.settings_file_picker_unavailable), Toast.LENGTH_LONG).show()
+        messenger.showError(R.string.settings_file_picker_unavailable)
     }
 }
 
@@ -309,10 +333,7 @@ private fun SettingsCard(content: @Composable () -> Unit) {
 private fun SectionLabel(text: String) {
     Text(
         text = text,
-        fontFamily = HrBody,
-        fontWeight = FontWeight.Bold,
-        fontSize = 11.sp,
-        letterSpacing = 1.sp,
+        style = HrType.overline,
         color = HrColors.TextFaint,
         modifier = Modifier.padding(bottom = 2.dp).semantics { heading() },
     )
@@ -348,9 +369,7 @@ private fun DataSection(isBusy: Boolean, onBackup: () -> Unit, onRestore: () -> 
         }
         Text(
             text = stringResource(R.string.settings_data_hint),
-            fontFamily = HrBody,
-            fontSize = 12.sp,
-            lineHeight = 17.sp,
+            style = HrType.bodyXS,
             color = HrColors.TextLow,
             modifier = Modifier.padding(horizontal = 4.dp),
         )
@@ -372,8 +391,26 @@ private fun NotificationsSection(reminderCount: Int, onOpenReminders: () -> Unit
 }
 
 @Composable
-private fun DisplaySection(settings: SettingsEntity, viewModel: SettingsViewModel) {
+private fun DisplaySection(
+    settings: SettingsEntity,
+    viewModel: SettingsViewModel,
+    themeMode: ThemeMode,
+    onOpenThemePicker: () -> Unit,
+) {
     SettingsCard {
+        SettingsRow(
+            label = stringResource(R.string.settings_theme_row),
+            value = stringResource(
+                when (themeMode) {
+                    ThemeMode.System -> R.string.settings_theme_system
+                    ThemeMode.Dark -> R.string.settings_theme_dark
+                    ThemeMode.Light -> R.string.settings_theme_light
+                },
+            ) + " ›",
+            valueColor = HrColors.Accent,
+            valueBold = true,
+            onClick = onOpenThemePicker,
+        )
         // English is labelled "Beta": some content (program names, tags) is still Vietnamese only.
         SettingsRow(
             label = stringResource(R.string.profile_settings_language),
@@ -428,6 +465,6 @@ private fun ResetAppRow(onClick: () -> Unit) {
             .padding(vertical = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text = stringResource(R.string.settings_reset_button), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Danger)
+        Text(text = stringResource(R.string.settings_reset_button), style = HrType.labelM, fontWeight = FontWeight.Bold, color = Danger)
     }
 }

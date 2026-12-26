@@ -92,7 +92,7 @@ fun ProfileEditScreen(viewModel: ProfileEditViewModel, onBack: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(HrShapes.ButtonCta)
-                    .background(if (canSave) HrColors.Accent else HrColors.Surface)
+                    .background(if (canSave) HrColors.AccentFill else HrColors.Surface)
                     .let { if (canSave) it.clickable(onClick = viewModel::save) else it }
                     .padding(vertical = 16.dp),
                 contentAlignment = Alignment.Center,

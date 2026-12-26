@@ -146,7 +146,7 @@ private fun CalendarDayRow(day: CalendarDayUiItem) {
                 color = HrColors.TextHi,
             )
             if (day.isToday) {
-                Box(modifier = Modifier.clip(PillShape).background(HrColors.Accent).padding(horizontal = 8.dp, vertical = 3.dp)) {
+                Box(modifier = Modifier.clip(PillShape).background(HrColors.AccentFill).padding(horizontal = 8.dp, vertical = 3.dp)) {
                     Text(text = stringResource(R.string.nutrition_calendar_today), fontFamily = HrBody, fontWeight = FontWeight.SemiBold, fontSize = 10.sp, color = HrColors.OnAccent)
                 }
             }

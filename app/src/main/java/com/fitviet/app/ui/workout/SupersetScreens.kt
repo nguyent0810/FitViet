@@ -63,7 +63,7 @@ fun SupersetWorkContent(uiState: WorkoutUiState, viewModel: WorkoutViewModel) {
         Box(
             modifier = Modifier
                 .clip(HrShapes.CardSmall)
-                .background(HrColors.Accent)
+                .background(HrColors.AccentFill)
                 .padding(horizontal = 6.dp, vertical = 2.dp),
         ) {
             Text(text = stringResource(R.string.superset_badge), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 10.sp, color = HrColors.OnAccent)
@@ -153,7 +153,7 @@ private fun SupersetExerciseRow(
 ) {
     val bg = if (isActive) HrColors.SurfaceAccent else HrColors.Surface
     val border = if (isActive) HrColors.Accent else HrColors.Border
-    val badgeBg = if (isActive) HrColors.Accent else if (isDone) HrColors.Accent else HrColors.BtnCircle
+    val badgeBg = if (isActive || isDone) HrColors.AccentFill else HrColors.BtnCircle
     val badgeColor = if (isActive) HrColors.OnAccent else if (isDone) HrColors.OnAccent else HrColors.TextFaint
     val tagRes = if (isActive) R.string.workout_tag_current else if (isDone) R.string.workout_tag_done else R.string.workout_tag_pending
     val tagColor = if (isActive) HrColors.Accent else HrColors.TextFaint

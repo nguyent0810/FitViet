@@ -638,7 +638,7 @@ private fun PlanTodayCard(card: TodayMonthlyPlanCard, dayOfPlan: Int?, onStart: 
                     .pressScale(onClick = { onStart(card.dayId) })
                     .heightIn(min = Dimens.MinTouchTarget)
                     .clip(HrShapes.ButtonSmall)
-                    .background(HrColors.Accent)
+                    .background(HrColors.AccentFill)
                     .padding(horizontal = 18.dp, vertical = 12.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -826,12 +826,23 @@ private fun FilterChips(selectedIndex: Int, onSelect: (Int) -> Unit) {
  * same cover, and glyph choice reads [program.tags] to hint at the program's focus (fat loss vs.
  * strength) rather than being purely decorative.
  */
-private val PROGRAM_COVER_GRADIENTS = listOf(
-    HrColors.GradientCardStart to HrColors.GradientCardEnd,
-    Color(0xFF1B2A20) to Color(0xFF0E1712),
-    Color(0xFF16241C) to Color(0xFF0B120D),
-    HrColors.SurfaceAccent to HrColors.BgDeep,
-)
+// A getter, not a list built once: the covers must follow a dark/light theme switch (P1-11).
+private val PROGRAM_COVER_GRADIENTS: List<Pair<Color, Color>>
+    get() = if (HrColors.isLight) {
+        listOf(
+            HrColors.GradientCardStart to HrColors.GradientCardEnd,
+            Color(0xFFDDEFD0) to Color(0xFFF3F8EE),
+            Color(0xFFE6F0DA) to Color(0xFFF7FAF2),
+            HrColors.SurfaceAccent to HrColors.BgDeep,
+        )
+    } else {
+        listOf(
+            HrColors.GradientCardStart to HrColors.GradientCardEnd,
+            Color(0xFF1B2A20) to Color(0xFF0E1712),
+            Color(0xFF16241C) to Color(0xFF0B120D),
+            HrColors.SurfaceAccent to HrColors.BgDeep,
+        )
+    }
 
 private enum class ProgramCoverGlyph { FLAME, BARBELL, CHART }
 
@@ -843,7 +854,7 @@ private fun glyphFor(program: ProgramEntity): ProgramCoverGlyph = when {
 
 @Composable
 private fun ProgramCoverArt(program: ProgramEntity, modifier: Modifier = Modifier) {
-    val gradient = remember(program.titleVi) {
+    val gradient = remember(program.titleVi, HrColors.isLight) {
         val index = (program.titleVi.hashCode().let { if (it == Int.MIN_VALUE) 0 else kotlin.math.abs(it) }) % PROGRAM_COVER_GRADIENTS.size
         PROGRAM_COVER_GRADIENTS[index]
     }

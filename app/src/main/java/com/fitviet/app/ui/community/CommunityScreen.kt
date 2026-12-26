@@ -165,8 +165,8 @@ private fun TabRow(selectedTab: Int, onSelect: (Int) -> Unit) {
                 modifier = Modifier
                     .heightIn(min = 44.dp)
                     .clip(PillShape)
-                    .background(if (selected) HrColors.Accent else Color.Transparent)
-                    .border(1.dp, if (selected) HrColors.Accent else HrColors.Border, PillShape)
+                    .background(if (selected) HrColors.AccentFill else Color.Transparent)
+                    .border(1.dp, if (selected) HrColors.AccentFill else HrColors.Border, PillShape)
                     .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(tab.tab) })
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center,

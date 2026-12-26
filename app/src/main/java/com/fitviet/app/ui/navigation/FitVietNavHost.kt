@@ -1,7 +1,6 @@
 package com.fitviet.app.ui.navigation
 
 import android.util.Log
-import android.widget.Toast
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.tween
@@ -21,7 +20,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -36,6 +34,9 @@ import com.fitviet.app.data.AppContainer
 import com.fitviet.app.domain.MuscleGroup
 import com.fitviet.app.ui.calendar.WorkoutCalendarScreen
 import com.fitviet.app.ui.calendar.WorkoutCalendarViewModel
+import com.fitviet.app.ui.common.HrMessenger
+import com.fitviet.app.ui.common.HrSnackbarHost
+import com.fitviet.app.ui.common.LocalHrMessenger
 import com.fitviet.app.ui.community.CommunityScreen
 import com.fitviet.app.ui.community.CommunityViewModel
 import com.fitviet.app.ui.credits.CreditsScreen
@@ -91,6 +92,7 @@ import com.fitviet.app.ui.workout.WorkoutScreen
 import com.fitviet.app.ui.workout.WorkoutViewModel
 import com.fitviet.app.util.LocaleController
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 @Composable
@@ -120,8 +122,11 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
     val navController = rememberNavController()
     val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
     val startDestination = if (startAtOnboarding) FitVietDestination.Onboarding.route else FitVietDestination.Home.route
+    val messenger = LocalHrMessenger.current
 
     Scaffold(
+        // P1-11: app-wide messages (LocalHrMessenger) appear above the bottom navigation.
+        snackbarHost = { HrSnackbarHost() },
         bottomBar = {
             if (currentRoute in BOTTOM_NAV_ROUTES) {
                 BottomNavBar(
@@ -154,7 +159,6 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     factory = OnboardingViewModel.Factory(container.onboardingRepository, container.monthlyPlanRepository),
                 )
                 val coroutineScope = rememberCoroutineScope()
-                val onboardingContext = LocalContext.current
                 // P0-8: the health notice must be acknowledged once before the first plan is made.
                 val disclaimerAcknowledged by container.legalPreferences.disclaimerAcknowledged.collectAsStateWithLifecycle()
                 var showDisclaimer by rememberSaveable { mutableStateOf(false) }
@@ -164,23 +168,12 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                 // same no-arg entry point the bottom-nav FAB uses — Gate 1d-i's today-anchored
                 // offsets guarantee the plan just generated always has a trainable day today.
                 val submitOnboarding: () -> Unit = {
-                    coroutineScope.launch {
-                        try {
-                            if (viewModel.submit()) {
-                                navController.navigate(FitVietDestination.Home.route) {
-                                    popUpTo(FitVietDestination.Onboarding.route) { inclusive = true }
-                                }
-                                navController.navigate(FitVietDestination.Workout.createRoute())
+                    coroutineScope.launchReportingErrors(messenger, "Onboarding", "submit() failed") {
+                        if (viewModel.submit()) {
+                            navController.navigate(FitVietDestination.Home.route) {
+                                popUpTo(FitVietDestination.Onboarding.route) { inclusive = true }
                             }
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            Log.e("Onboarding", "submit() failed", e)
-                            Toast.makeText(
-                                onboardingContext,
-                                onboardingContext.getString(R.string.quick_generate_error, e.message ?: e.javaClass.simpleName),
-                                Toast.LENGTH_LONG,
-                            ).show()
+                            navController.navigate(FitVietDestination.Workout.createRoute())
                         }
                     }
                 }
@@ -210,7 +203,6 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     factory = QuickGenerateViewModel.Factory(container.onboardingRepository, container.monthlyPlanRepository),
                 )
                 val dashboardCoroutineScope = rememberCoroutineScope()
-                val dashboardContext = LocalContext.current
                 DashboardScreen(
                     viewModel = viewModel,
                     onOpenProfile = { navController.navigate(FitVietDestination.Profile.route) },
@@ -226,27 +218,16 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     // Same await-the-write-before-navigating reasoning the retired QuickGenerateScreen
                     // call site used — a user-reported "tapping the button does nothing" bug once
                     // traced to this exact call silently swallowing whatever
-                    // monthlyPlanRepository.generate() throws, so this logs and Toasts on failure
+                    // monthlyPlanRepository.generate() throws, so this logs and shows an error snackbar (with Retry) on failure
                     // rather than leaving the UI looking unresponsive with zero feedback.
                     onGenerateConfirmed = {
-                        dashboardCoroutineScope.launch {
-                            try {
-                                if (dashboardQuickGenerateViewModel.generate()) {
-                                    navController.navigate(FitVietDestination.Home.route) {
-                                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
+                        dashboardCoroutineScope.launchReportingErrors(messenger, "Dashboard", "monthlyPlanRepository.generate() failed") {
+                            if (dashboardQuickGenerateViewModel.generate()) {
+                                navController.navigate(FitVietDestination.Home.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
                                 }
-                            } catch (e: CancellationException) {
-                                throw e
-                            } catch (e: Exception) {
-                                Log.e("Dashboard", "monthlyPlanRepository.generate() failed", e)
-                                Toast.makeText(
-                                    dashboardContext,
-                                    dashboardContext.getString(R.string.quick_generate_error, e.message ?: e.javaClass.simpleName),
-                                    Toast.LENGTH_LONG,
-                                ).show()
                             }
                         }
                     },
@@ -281,7 +262,6 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
             }
             composable(FitVietDestination.Programs.route) {
                 val programsCoroutineScope = rememberCoroutineScope()
-                val programsContext = LocalContext.current
                 val viewModel: ProgramsViewModel = viewModel(
                     factory = ProgramsViewModel.Factory(
                         container.programRepository,
@@ -299,31 +279,20 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                 )
                 ProgramsListScreen(
                     viewModel = viewModel,
-                    // Same await-then-navigate/try-catch-Toast pattern as onboarding's `onSubmit`/
+                    // Same await-then-navigate/report-errors pattern as onboarding's `onSubmit`/
                     // Quick Generate's `onGenerateClick` — straight into the live session on
                     // success, matching the redesign's "one tap, into training" ethos for a
                     // deliberate program pick (as opposed to Quick Generate's own customize-first
                     // sheet, which returns to Home instead).
                     onGenerateFromProgram = { program ->
-                        programsCoroutineScope.launch {
-                            try {
-                                if (viewModel.generateFromProgram(program)) {
-                                    navController.navigate(FitVietDestination.Home.route) {
-                                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
-                                    navController.navigate(FitVietDestination.Workout.createRoute())
+                        programsCoroutineScope.launchReportingErrors(messenger, "Programs", "generateFromProgram() failed") {
+                            if (viewModel.generateFromProgram(program)) {
+                                navController.navigate(FitVietDestination.Home.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
                                 }
-                            } catch (e: CancellationException) {
-                                throw e
-                            } catch (e: Exception) {
-                                Log.e("Programs", "generateFromProgram() failed", e)
-                                Toast.makeText(
-                                    programsContext,
-                                    programsContext.getString(R.string.quick_generate_error, e.message ?: e.javaClass.simpleName),
-                                    Toast.LENGTH_LONG,
-                                ).show()
+                                navController.navigate(FitVietDestination.Workout.createRoute())
                             }
                         }
                     },
@@ -334,27 +303,16 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                         navController.navigate(FitVietDestination.ExerciseDetail.createRoute(exercise.id))
                     },
                     quickGenerateViewModel = programsQuickGenerateViewModel,
-                    // Same await-the-write-before-navigating/error-Toast pattern as
+                    // Same await-the-write-before-navigating/error-snackbar pattern as
                     // onGenerateFromProgram above and Dashboard's own onGenerateConfirmed.
                     onGenerateConfirmed = {
-                        programsCoroutineScope.launch {
-                            try {
-                                if (programsQuickGenerateViewModel.generate()) {
-                                    navController.navigate(FitVietDestination.Home.route) {
-                                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
+                        programsCoroutineScope.launchReportingErrors(messenger, "Programs", "monthlyPlanRepository.generate() failed") {
+                            if (programsQuickGenerateViewModel.generate()) {
+                                navController.navigate(FitVietDestination.Home.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
                                 }
-                            } catch (e: CancellationException) {
-                                throw e
-                            } catch (e: Exception) {
-                                Log.e("Programs", "monthlyPlanRepository.generate() failed", e)
-                                Toast.makeText(
-                                    programsContext,
-                                    programsContext.getString(R.string.quick_generate_error, e.message ?: e.javaClass.simpleName),
-                                    Toast.LENGTH_LONG,
-                                ).show()
                             }
                         }
                     },
@@ -378,6 +336,7 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     onOpenCalendar = { navController.navigate(FitVietDestination.WorkoutCalendar.route) },
                     onOpenWeeklyRecap = { navController.navigate(FitVietDestination.DiaryWeeklyRecap.route) },
                     onOpenMeasurements = { navController.navigate(FitVietDestination.Profile.route) },
+                    onStartWorkout = { navController.navigate(FitVietDestination.Workout.createRoute()) },
                 )
             }
             composable(FitVietDestination.WorkoutCalendar.route) {
@@ -425,6 +384,8 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     },
                     onOpenReminders = { navController.navigate(FitVietDestination.Reminders.route) },
                     onOpenLegalPage = { route -> navController.navigate(route) },
+                    themeMode = container.themePreferences.mode.collectAsStateWithLifecycle().value,
+                    onThemeModeChange = container.themePreferences::setMode,
                 )
             }
             composable(FitVietDestination.PrivacyPolicy.route) {
@@ -671,5 +632,28 @@ private fun NavHostController.navigateToTab(destination: FitVietDestination) {
         popUpTo(graph.findStartDestination().id) { saveState = true }
         launchSingleTop = true
         restoreState = true
+    }
+}
+
+/**
+ * Launches [block]; if it throws, logs the exception under [tag] and shows a friendly, localized
+ * error snackbar with a Retry that runs [block] again. The raw exception message is never shown to
+ * the user (P1-11).
+ */
+private fun CoroutineScope.launchReportingErrors(
+    messenger: HrMessenger,
+    tag: String,
+    logMessage: String,
+    block: suspend () -> Unit,
+) {
+    launch {
+        try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(tag, logMessage, e)
+            messenger.showError(R.string.quick_generate_error, onRetry = { launchReportingErrors(messenger, tag, logMessage, block) })
+        }
     }
 }

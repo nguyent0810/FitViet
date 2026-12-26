@@ -187,7 +187,7 @@ fun GenerateSheet(
                     .fillMaxWidth()
                     .pressScale(onClick = onGenerateClick)
                     .clip(HrShapes.ButtonCta)
-                    .background(HrColors.Accent)
+                    .background(HrColors.AccentFill)
                     .padding(vertical = HrDimens.CtaPaddingVertical),
                 contentAlignment = Alignment.Center,
             ) {
@@ -217,8 +217,8 @@ private fun SheetPill(label: String, selected: Boolean, onClick: () -> Unit, mod
         modifier = modifier
             .heightIn(min = 44.dp)
             .clip(PillShape)
-            .background(if (selected) HrColors.Accent else HrColors.Surface)
-            .border(1.dp, if (selected) HrColors.Accent else HrColors.Border, PillShape)
+            .background(if (selected) HrColors.AccentFill else HrColors.Surface)
+            .border(1.dp, if (selected) HrColors.AccentFill else HrColors.Border, PillShape)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,

@@ -33,8 +33,8 @@ import com.fitviet.app.ui.theme.HrShapes
  * once Gate 3d's own drill-in screens (Handbook, Handbook muscle group, Exercise detail) needed the
  * same thing a second/third/fourth time (4 call sites total after this extraction).
  *
- * The visual chip stays 34dp (the pre-existing look every one of these screens already had), but
- * the actual tap target is 44dp ([com.fitviet.app.ui.theme.Dimens.MinTouchTarget]), via an outer
+ * The visual chip is 40dp (34dp before P1-11 raised the target to 48dp), but
+ * the actual tap target is 48dp ([com.fitviet.app.ui.theme.Dimens.MinTouchTarget]), via an outer
  * clickable box the visual chip sits inside. A same-sized 34dp *legacy*-token back chip elsewhere
  * in this codebase was already flagged and bumped to 44dp for the same reason (see PROGRESS.md's
  * own record of that fix) — this extraction fixes it correctly the first time here rather than
@@ -50,8 +50,8 @@ import com.fitviet.app.ui.theme.HrShapes
  *
  * Accessibility: the "‹" glyph means nothing to a screen reader (TalkBack reads it as "single left
  * pointing angle quotation mark"), so the glyph's own semantics are cleared and the tap target
- * announces as a button labelled "Quay lại"/"Back". The ripple is drawn on the visible 34dp chip
- * (shared interaction source), not as a 44dp square around it.
+ * announces as a button labelled "Quay lại"/"Back". The ripple is drawn on the visible 40dp chip
+ * (shared interaction source), not as a 48dp square around it.
  */
 @Composable
 fun HrBackChip(onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -71,7 +71,8 @@ fun HrBackChip(onClick: () -> Unit, modifier: Modifier = Modifier) {
     ) {
         Box(
             modifier = Modifier
-                .size(34.dp)
+                // 40dp (was 34dp): with the 48dp target, a 34dp chip left a visibly wide gap to the title.
+                .size(40.dp)
                 .clip(HrShapes.CardSmall)
                 .background(HrColors.Surface)
                 .border(1.dp, HrColors.Border, HrShapes.CardSmall)
@@ -81,7 +82,7 @@ fun HrBackChip(onClick: () -> Unit, modifier: Modifier = Modifier) {
             Text(
                 text = "‹",
                 fontFamily = HrBody,
-                fontSize = 18.sp,
+                fontSize = 20.sp,
                 color = HrColors.TextLow,
                 modifier = Modifier.clearAndSetSemantics { },
             )

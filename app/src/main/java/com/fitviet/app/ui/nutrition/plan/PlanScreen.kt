@@ -214,8 +214,8 @@ private fun DayTab(label: String, isSelected: Boolean, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .clip(PillShape)
-            .background(if (isSelected) HrColors.Accent else HrColors.Surface)
-            .border(1.dp, if (isSelected) HrColors.Accent else HrColors.Border, PillShape)
+            .background(if (isSelected) HrColors.AccentFill else HrColors.Surface)
+            .border(1.dp, if (isSelected) HrColors.AccentFill else HrColors.Border, PillShape)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 9.dp),
     ) {

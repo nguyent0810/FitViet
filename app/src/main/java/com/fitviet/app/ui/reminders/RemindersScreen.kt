@@ -281,7 +281,7 @@ private fun DeliveryWarningCard(title: String, body: String, action: String, onA
                 .padding(top = 4.dp)
                 .heightIn(min = Dimens.MinTouchTarget)
                 .clip(HrShapes.ButtonSmall)
-                .background(HrColors.Accent)
+                .background(HrColors.AccentFill)
                 .clickable(role = Role.Button, onClick = onAction)
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             contentAlignment = Alignment.Center,
@@ -403,7 +403,7 @@ private fun DayToggle(dayOfWeek: DayOfWeek, selected: Boolean, onToggle: () -> U
             modifier = Modifier
                 .size(34.dp)
                 .clip(CircleShape)
-                .background(if (selected) HrColors.Accent else HrColors.SurfaceInput),
+                .background(if (selected) HrColors.AccentFill else HrColors.SurfaceInput),
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -539,7 +539,7 @@ private fun TimeChangeSheet(reminder: ReminderEntity, onSave: (hour: Int, minute
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(HrShapes.ButtonCta)
-                    .background(HrColors.Accent)
+                    .background(HrColors.AccentFill)
                     .clickable(role = Role.Button) { onSave(hour, minute, label) }
                     .padding(vertical = 14.dp),
                 contentAlignment = Alignment.Center,

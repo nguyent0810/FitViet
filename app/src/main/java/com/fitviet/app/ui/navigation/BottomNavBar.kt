@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -135,6 +136,11 @@ fun BottomNavBar(
 @Composable
 private fun RowScope.NavItemView(item: NavItem, selected: Boolean, onClick: () -> Unit) {
     val tint = if (selected) HrColors.Accent else HrColors.TextLow
+    // P1-11: the five labels share a narrow bar, so above 1.15× system font scale the label stops
+    // growing (an icon sits right above it and TalkBack still reads the full text). Without the cap,
+    // "Dinh dưỡng" was cut to "Dinh dư…" at 1.3×.
+    val fontScale = LocalDensity.current.fontScale
+    val labelScale = if (fontScale > NAV_LABEL_MAX_FONT_SCALE) NAV_LABEL_MAX_FONT_SCALE / fontScale else 1f
     Column(
         modifier = Modifier
             // weight(1f) caps each item to an equal share of its side's width so a long
@@ -170,8 +176,8 @@ private fun RowScope.NavItemView(item: NavItem, selected: Boolean, onClick: () -
             text = stringResource(item.labelRes),
             fontFamily = HrBody,
             fontWeight = FontWeight.Bold,
-            fontSize = 11.sp,
-            lineHeight = 14.sp,
+            fontSize = (11f * labelScale).sp,
+            lineHeight = (14f * labelScale).sp,
             color = tint,
             maxLines = 1,
             softWrap = false,
@@ -192,7 +198,7 @@ private fun WorkoutFab(onClick: () -> Unit) {
             // the FAB then widens into a pill instead of clipping its own label.
             .defaultMinSize(minWidth = Dimens.FabSize, minHeight = Dimens.FabSize)
             .clip(CircleShape)
-            .background(color = HrColors.Accent, shape = CircleShape)
+            .background(color = HrColors.AccentFill, shape = CircleShape)
             // "TẬP" alone is a terse visual label; announce the action it performs instead.
             .semantics { contentDescription = fabDescription }
             .clickable(role = Role.Button, onClick = onClick)
@@ -211,3 +217,5 @@ private fun WorkoutFab(onClick: () -> Unit) {
         )
     }
 }
+
+private const val NAV_LABEL_MAX_FONT_SCALE = 1.15f

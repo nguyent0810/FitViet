@@ -1,6 +1,6 @@
 package com.fitviet.app.ui.diary
 
-import android.widget.Toast
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -43,6 +43,7 @@ import com.fitviet.app.R
 import com.fitviet.app.data.local.dao.PersonalBestRow
 import com.fitviet.app.domain.MuscleGroupWorkload
 import com.fitviet.app.ui.common.HrBackChip
+import com.fitviet.app.ui.common.LocalHrMessenger
 import com.fitviet.app.ui.common.entranceFade
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrBody
@@ -55,6 +56,7 @@ import com.fitviet.app.util.labelRes
 import com.fitviet.app.util.saveBitmapForSharing
 import com.fitviet.app.util.shareImageIntent
 import java.time.LocalDate
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -77,7 +79,7 @@ fun WeeklyRecapScreen(viewModel: WeeklyRecapViewModel, onBack: () -> Unit) {
     val graphicsLayer = rememberGraphicsLayer()
     var isSharing by remember { mutableStateOf(false) }
     val shareChooserTitle = stringResource(R.string.weekly_recap_share_chooser_title)
-    val shareFailedMessage = stringResource(R.string.weekly_recap_share_failed)
+    val messenger = LocalHrMessenger.current
 
     Column(modifier = Modifier.fillMaxSize().background(HrColors.BgDeep)) {
         Row(
@@ -160,7 +162,7 @@ fun WeeklyRecapScreen(viewModel: WeeklyRecapViewModel, onBack: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(HrShapes.ButtonCta)
-                    .background(HrColors.Accent)
+                    .background(HrColors.AccentFill)
                     .clickable(enabled = !isSharing) {
                         isSharing = true
                         coroutineScope.launch {
@@ -170,8 +172,11 @@ fun WeeklyRecapScreen(viewModel: WeeklyRecapViewModel, onBack: () -> Unit) {
                                     saveBitmapForSharing(context, bitmap, "weekly_recap.png")
                                 }
                                 context.startActivity(shareImageIntent(uri, shareChooserTitle))
+                            } catch (e: CancellationException) {
+                                throw e
                             } catch (e: Exception) {
-                                Toast.makeText(context, shareFailedMessage, Toast.LENGTH_SHORT).show()
+                                Log.w("WeeklyRecap", "Sharing the recap image failed", e)
+                                messenger.showError(R.string.weekly_recap_share_failed)
                             } finally {
                                 isSharing = false
                             }
