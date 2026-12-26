@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- P1-13 splash screen (androidx.core:core-splashscreen). Brand mark on the app background.
+         The manifest uses .Dark (the app's default theme). On Android 13+ MainActivity tells the
+         system which one to show on the next launch (SplashScreen#setSplashScreenTheme), so the
+         splash matches the theme chosen in Settings; on older versions it is always .Dark, which
+         is also the window colour the app used before. -->
+    <style name="Theme.FitViet.Starting.Dark" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_bg_dark</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.FitViet</item>
+    </style>
+
+    <!-- Light: the lime mark would vanish on ivory, so it sits on the launcher's dark disc. -->
+    <style name="Theme.FitViet.Starting.Light" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/splash_bg_light</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/splash_bg_dark</item>
+        <item name="postSplashScreenTheme">@style/Theme.FitViet</item>
+    </style>
+
+    <!-- "Theo hệ thống": follows night mode through values-night (light here, dark there). -->
+    <style name="Theme.FitViet.Starting.System" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/splash_bg_system</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/splash_bg_dark</item>
+        <item name="postSplashScreenTheme">@style/Theme.FitViet</item>
+    </style>
+
+    <!-- P1-15 ACRA crash dialog (org.acra.dialog.CrashReportDialog, runs in the :acra process,
+         outside Compose). The activity itself is an invisible translucent window; only the
+         AlertDialog it opens is seen, styled from the HrColors palettes. CrashReporting picks the
+         variant from the saved theme choice. -->
+    <style name="Theme.FitViet.CrashDialog.Base" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
+    <style name="Theme.FitViet.CrashDialog.Dark" parent="Theme.FitViet.CrashDialog.Base">
+        <item name="android:alertDialogTheme">@style/FitVietCrashAlert.Dark</item>
+    </style>
+
+    <style name="Theme.FitViet.CrashDialog.Light" parent="Theme.FitViet.CrashDialog.Base">
+        <item name="android:alertDialogTheme">@style/FitVietCrashAlert.Light</item>
+    </style>
+
+    <style name="Theme.FitViet.CrashDialog.System" parent="Theme.FitViet.CrashDialog.Base">
+        <item name="android:alertDialogTheme">@style/FitVietCrashAlert.System</item>
+    </style>
+
+    <style name="FitVietCrashAlert.Dark" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorBackground">@color/crash_surface_dark</item>
+        <item name="android:colorAccent">@color/crash_accent_dark</item>
+        <item name="android:textColorPrimary">@color/crash_text_hi_dark</item>
+        <item name="android:textColorSecondary">@color/crash_text_mid_dark</item>
+        <item name="android:fontFamily">@font/archivo_variable</item>
+    </style>
+
+    <style name="FitVietCrashAlert.Light" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorBackground">@color/crash_surface_light</item>
+        <item name="android:colorAccent">@color/crash_accent_light</item>
+        <item name="android:textColorPrimary">@color/crash_text_hi_light</item>
+        <item name="android:textColorSecondary">@color/crash_text_mid_light</item>
+        <item name="android:fontFamily">@font/archivo_variable</item>
+    </style>
+</resources>

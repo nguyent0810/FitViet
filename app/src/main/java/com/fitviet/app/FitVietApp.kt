@@ -1,6 +1,9 @@
 package com.fitviet.app
 
 import android.app.Application
+import android.content.Context
+import com.fitviet.app.crash.CrashReportPreferences
+import com.fitviet.app.crash.CrashReporting
 import com.fitviet.app.data.AppContainer
 import com.fitviet.app.data.local.DatabaseCompatibility
 import com.fitviet.app.data.local.FitVietDatabase
@@ -23,8 +26,21 @@ class FitVietApp : Application() {
      * app" screen is themed too. One instance, shared with [AppContainer]. */
     val themePreferences: ThemePreferences by lazy { ThemePreferences(this) }
 
+    /** P1-15 crash report switch; ACRA reads the same SharedPreferences file. */
+    val crashReportPreferences: CrashReportPreferences by lazy { CrashReportPreferences(this) }
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        // As early as possible so a crash anywhere in start-up is caught. Runs in every process,
+        // including ACRA's own `:acra` process (crash dialog + email hand-off).
+        CrashReporting.init(this, ThemePreferences.readStoredMode(base))
+    }
+
     override fun onCreate() {
         super.onCreate()
+        // ACRA's `:acra` process only shows the crash dialog and hands the report to the email app:
+        // it must not open the database, re-arm reminders or touch anything else of the app.
+        if (CrashReporting.isCrashReporterProcess()) return
         // Registered up front (it's idempotent) so "Workout reminders" is already listed in the
         // system's notification settings for this app before the first reminder ever fires.
         ReminderNotifier.ensureChannel(this)
@@ -34,6 +50,6 @@ class FitVietApp : Application() {
         databaseCompatibility = DatabaseCompatibility.check(getDatabasePath(FitVietDatabase.DATABASE_NAME))
         if (!isDatabaseUsable) return
         // Also re-arms the reminder alarms in the background — see AppContainer's init block.
-        container = AppContainer(this, themePreferences)
+        container = AppContainer(this, themePreferences, crashReportPreferences)
     }
 }

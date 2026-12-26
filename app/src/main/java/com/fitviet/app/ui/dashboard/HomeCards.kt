@@ -69,21 +69,20 @@ import com.fitviet.app.util.formatCompactKg
 import com.fitviet.app.util.longLabelRes
 import com.fitviet.app.util.shortLabelRes
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 /** Home header: date line, a greeting phrased for the time of day, and the profile avatar
  * (initials, or a person glyph while no name is set — never a "?"). */
 @Composable
-internal fun HomeHeader(now: LocalDateTime, displayName: String, avatarId: Int, onAvatarClick: () -> Unit) {
+internal fun HomeHeader(today: LocalDate, period: DayPeriod, displayName: String, avatarId: Int, onAvatarClick: () -> Unit) {
+    // P1-13: takes the date and day period, not a LocalDateTime: `now` differs on every
+    // recomposition of Home, which made this header recompose with every card update.
     val name = displayName.trim()
-    val period = DayPeriod.of(now.toLocalTime())
     val greeting = if (name.isEmpty()) {
         stringResource(period.greetingRes())
     } else {
         stringResource(period.greetingNamedRes(), name)
     }
-    val today = now.toLocalDate()
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
             Text(

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crash_dialog_title">FitViet ran into a problem</string>
+    <string name="crash_dialog_text">The app stopped unexpectedly. Would you like to email a crash report so we can fix it?\n\nThe report holds technical details only: app version, phone model, Android version and where in the code the error happened. No workouts, meals, measurements or photos. You will see the whole report in your email app before you decide to send it.</string>
+    <string name="crash_dialog_comment_prompt">What were you doing when it happened? (optional)</string>
+    <string name="crash_dialog_send">Send by email</string>
+    <string name="crash_dialog_dont_send">Don\'t send</string>
+    <string name="crash_mail_subject">FitViet crash report</string>
+    <string name="crash_mail_body">Thank you for helping improve FitViet. Feel free to delete any line below before sending.\n\n</string>
+
+    <string name="settings_section_privacy">PRIVACY</string>
+    <string name="settings_crash_reports_row">Send crash reports</string>
+    <string name="settings_crash_reports_on">After a crash, ask whether to email a report</string>
+    <string name="settings_crash_reports_off">Off: never ask, no report is kept</string>
+    <string name="settings_crash_reports_hint">A report is only sent if you press send in your email app. FitViet has no internet access.</string>
+
+    <string name="privacy_crash_heading">Crash reports</string>
+    <string name="privacy_crash_body">If FitViet stops unexpectedly, it asks whether you want to send a crash report. If you agree, the report opens in your email app as plain text, so you can read, edit or delete it first; the email only goes out if you press send. If you choose "Don\'t send", the report is deleted.\n\nA report contains: app version, phone brand and model, Android version, memory size, language and screen configuration, when the app was opened and when it crashed, where in the code the error happened, and your note if you write one. It contains no workouts, meals, measurements, photos, settings or device identifiers.\n\nTurn it off in Settings › Privacy › Send crash reports to never be asked.</string>
+</resources>

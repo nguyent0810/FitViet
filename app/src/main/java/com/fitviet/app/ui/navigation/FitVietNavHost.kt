@@ -449,6 +449,8 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     onOpenHealthConnect = { navController.navigate(FitVietDestination.HealthConnect.route) },
                     themeMode = container.themePreferences.mode.collectAsStateWithLifecycle().value,
                     onThemeModeChange = container.themePreferences::setMode,
+                    crashReportsEnabled = container.crashReportPreferences.mode.collectAsStateWithLifecycle().value.catchesCrashes,
+                    onCrashReportsChange = container.crashReportPreferences::setEnabled,
                 )
             }
             composable(FitVietDestination.HealthConnect.route) {

@@ -16,6 +16,7 @@ fun PrivacyPolicyScreen(onBack: () -> Unit) {
         LegalSection(stringResource(R.string.privacy_health_connect_heading), stringResource(R.string.privacy_health_connect_body))
         LegalSection(stringResource(R.string.privacy_backup_heading), stringResource(R.string.privacy_backup_body))
         LegalSection(stringResource(R.string.privacy_delete_heading), stringResource(R.string.privacy_delete_body))
+        LegalSection(stringResource(R.string.privacy_crash_heading), stringResource(R.string.privacy_crash_body))
         LegalSection(stringResource(R.string.privacy_changes_heading), stringResource(R.string.privacy_changes_body))
         LegalSection(stringResource(R.string.privacy_contact_heading), stringResource(R.string.privacy_contact_body))
     }

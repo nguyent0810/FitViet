@@ -16,7 +16,7 @@
     <string name="privacy_title">Quyền riêng tư</string>
     <string name="privacy_effective">Có hiệu lực từ 26/12/2026</string>
     <string name="privacy_summary_heading">Tóm tắt</string>
-    <string name="privacy_summary_body">Mọi dữ liệu của bạn nằm trên điện thoại này. FitViet không có tài khoản, không kết nối Internet (ứng dụng không có quyền truy cập Internet), không có quảng cáo, không phân tích hành vi và không gửi dữ liệu cho bất kỳ ai, kể cả nhà phát triển.</string>
+    <string name="privacy_summary_body">Mọi dữ liệu của bạn nằm trên điện thoại này. FitViet không có tài khoản, không kết nối Internet (ứng dụng không có quyền truy cập Internet), không có quảng cáo, không phân tích hành vi và không tự gửi dữ liệu cho bất kỳ ai, kể cả nhà phát triển. Báo cáo lỗi chỉ được gửi nếu bạn tự chọn gửi qua email.</string>
     <string name="privacy_data_heading">Dữ liệu được lưu</string>
     <string name="privacy_data_body">• Hồ sơ: tên (không bắt buộc), mục tiêu, số buổi tập mỗi tuần, dụng cụ, ngôn ngữ và đơn vị.\n• Tập luyện: kế hoạch, buổi tập, từng set (mức tạ, số lần), kỷ lục cá nhân.\n• Dinh dưỡng: thực đơn, nhật ký ăn uống, món yêu thích.\n• Cơ thể: cân nặng, số đo, % mỡ và ảnh tiến độ (nếu bạn chụp). Đây là dữ liệu sức khỏe.\n• Lịch nhắc tập.\n\nDữ liệu nằm trong bộ nhớ riêng của ứng dụng, các ứng dụng khác không đọc được. Ảnh tiến độ được lưu trong bộ nhớ riêng này, không vào thư viện ảnh của máy, và được ghi lại không kèm thông tin vị trí của ảnh gốc. Dữ liệu chưa được mã hóa riêng, nên hãy dùng khóa màn hình cho điện thoại.</string>
     <string name="privacy_permissions_heading">Quyền ứng dụng dùng</string>
@@ -26,7 +26,7 @@
     <string name="privacy_delete_heading">Xóa dữ liệu</string>
     <string name="privacy_delete_body">• Cài đặt › Đặt lại ứng dụng xóa vĩnh viễn buổi tập, kế hoạch, thực đơn, nhật ký ăn uống, số đo, ảnh tiến độ, lời nhắc và cài đặt cá nhân, và tắt kết nối Health Connect. Nội dung mẫu (bài tập, giáo án, món ăn) được giữ lại.\n• Gỡ cài đặt FitViet, hoặc vào Cài đặt Android › Ứng dụng › FitViet › Bộ nhớ › Xóa dữ liệu, sẽ xóa toàn bộ dữ liệu của ứng dụng trên máy.\n• Tệp sao lưu bạn đã tạo nằm ngoài ứng dụng: hãy tự xóa tệp đó.\n• Dữ liệu FitViet đã ghi vào Health Connect nằm trong Health Connect: xóa trong Health Connect › Dữ liệu và quyền truy cập.</string>
     <string name="privacy_changes_heading">Thay đổi chính sách</string>
-    <string name="privacy_changes_body">Nếu sau này FitViet có tính năng gửi dữ liệu ra khỏi máy (ví dụ báo lỗi hay đồng bộ), chính sách này sẽ được cập nhật trước, và tính năng đó sẽ hỏi ý bạn trước khi bật.</string>
+    <string name="privacy_changes_body">Nếu sau này FitViet có thêm tính năng gửi dữ liệu ra khỏi máy (ví dụ đồng bộ), chính sách này sẽ được cập nhật trước, và tính năng đó sẽ hỏi ý bạn trước khi bật.</string>
     <string name="privacy_contact_heading">Liên hệ</string>
     <string name="privacy_contact_body">Câu hỏi về quyền riêng tư: mở một issue tại github.com/nguyent0810/FitViet.</string>
     <string name="about_title">Giới thiệu</string>

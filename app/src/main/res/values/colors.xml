@@ -8,4 +8,20 @@
     <color name="app_nav_bar">#0A0C06</color>
     <color name="accent">#52E077</color>
     <color name="on_accent">#06170B</color>
+
+    <!-- P1-13 splash (themes_crash_splash.xml): HrPalettes.Dark.bg / HrPalettes.Light.bg.
+         splash_bg_system is overridden in values-night. -->
+    <color name="splash_bg_dark">#0C0E08</color>
+    <color name="splash_bg_light">#F6F7F0</color>
+    <color name="splash_bg_system">#F6F7F0</color>
+
+    <!-- P1-15 crash dialog, from HrPalettes: surface, accent, textHi, textMid. -->
+    <color name="crash_surface_dark">#12150C</color>
+    <color name="crash_accent_dark">#B7F542</color>
+    <color name="crash_text_hi_dark">#F1F4E8</color>
+    <color name="crash_text_mid_dark">#C6CCB8</color>
+    <color name="crash_surface_light">#FFFFFF</color>
+    <color name="crash_accent_light">#4A6A00</color>
+    <color name="crash_text_hi_light">#151A0C</color>
+    <color name="crash_text_mid_light">#394130</color>
 </resources>

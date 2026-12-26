@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Workout reminders (com.fitviet.app.reminders). POST_NOTIFICATIONS is a runtime permission
          on Android 13+ (requested from the Reminders screen) and is ignored on older versions.
@@ -36,10 +37,12 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.FitViet">
 
+        <!-- Theme.FitViet.Starting.Dark: P1-13 splash screen; MainActivity installs it and then
+             switches to Theme.FitViet (postSplashScreenTheme). -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:theme="@style/Theme.FitViet"
+            android:theme="@style/Theme.FitViet.Starting.Dark"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -69,6 +72,15 @@
                 <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
             </intent-filter>
         </activity-alias>
+
+        <!-- P1-15 ACRA crash dialog (from acra-dialog, runs in the :acra process). Only the theme is
+             replaced: an invisible translucent window instead of the library's legacy Theme.Dialog
+             frame, so just the styled AlertDialog shows. No internet permission anywhere: the report
+             leaves the phone only as an email the user sends. -->
+        <activity
+            android:name="org.acra.dialog.CrashReportDialog"
+            android:theme="@style/Theme.FitViet.CrashDialog.Dark"
+            tools:replace="android:theme" />
 
         <!-- Target of the per-reminder AlarmManager PendingIntent. Not exported and no
              intent-filter: only this app's own explicit PendingIntent can reach it. -->

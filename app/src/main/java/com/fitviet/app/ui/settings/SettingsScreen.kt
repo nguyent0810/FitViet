@@ -6,6 +6,10 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,10 +19,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -31,7 +39,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -78,6 +88,8 @@ fun SettingsScreen(
     onThemeModeChange: (ThemeMode) -> Unit = {},
     healthConnectEnabled: Boolean = false,
     onOpenHealthConnect: () -> Unit = {},
+    crashReportsEnabled: Boolean = true,
+    onCrashReportsChange: (Boolean) -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isBackupBusy by viewModel.isBackupBusy.collectAsStateWithLifecycle()
@@ -211,6 +223,9 @@ fun SettingsScreen(
         )
 
         ResetAppRow(onClick = viewModel::requestReset)
+
+        SectionLabel(text = stringResource(R.string.settings_section_privacy))
+        PrivacySection(crashReportsEnabled = crashReportsEnabled, onCrashReportsChange = onCrashReportsChange)
 
         SectionLabel(text = stringResource(R.string.legal_section))
         LegalSection(onOpenLegalPage = onOpenLegalPage)
@@ -435,6 +450,64 @@ private fun DisplaySection(
         // The kg/cm ⇄ lb/in row is hidden: units are only applied on the Profile screen, so
         // switching would show mixed units across the app. Profile shows metric until units are
         // applied everywhere (see ProfileScreen's IMPERIAL_UNITS_ENABLED).
+    }
+}
+
+/** P1-15 — crash reports. On (default) = ask after each crash whether to email the report; off =
+ * never ask. The app has no internet permission, so the hint says how a report can leave. */
+@Composable
+private fun PrivacySection(crashReportsEnabled: Boolean, onCrashReportsChange: (Boolean) -> Unit) {
+    val haptics = LocalHapticFeedback.current
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SettingsCard {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = Dimens.MinTouchTarget)
+                    .toggleable(
+                        value = crashReportsEnabled,
+                        role = Role.Switch,
+                        onValueChange = { enabled ->
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onCrashReportsChange(enabled)
+                        },
+                    )
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(text = stringResource(R.string.settings_crash_reports_row), style = HrType.labelL, color = HrColors.TextHi)
+                    AnimatedContent(
+                        targetState = crashReportsEnabled,
+                        transitionSpec = { fadeIn() togetherWith fadeOut() },
+                        label = "crashReportsSubtitle",
+                    ) { enabled ->
+                        Text(
+                            text = stringResource(if (enabled) R.string.settings_crash_reports_on else R.string.settings_crash_reports_off),
+                            style = HrType.bodyXS,
+                            color = if (enabled) HrColors.Accent else HrColors.TextLow,
+                        )
+                    }
+                }
+                Switch(
+                    checked = crashReportsEnabled,
+                    onCheckedChange = null,
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = HrColors.OnAccent,
+                        checkedTrackColor = HrColors.AccentFill,
+                        uncheckedThumbColor = HrColors.TextLow,
+                        uncheckedTrackColor = HrColors.SurfaceInput,
+                        uncheckedBorderColor = HrColors.Border,
+                    ),
+                )
+            }
+        }
+        Text(
+            text = stringResource(R.string.settings_crash_reports_hint),
+            style = HrType.bodyXS,
+            color = HrColors.TextLow,
+            modifier = Modifier.padding(horizontal = 4.dp),
+        )
     }
 }
 

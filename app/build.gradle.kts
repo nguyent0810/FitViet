@@ -3,6 +3,8 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+    // P1-13: consumes the baseline profile produced by :baselineprofile (see baselineprofile/).
+    alias(libs.plugins.baselineprofile)
 }
 
 // Release signing and version code come from outside the repo, so no secret is ever committed.
@@ -67,6 +69,16 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
+        // P1-13: what :macrobenchmark measures. Same code and R8 setup as release, but signed with
+        // the debug key so it installs anywhere, and under its own package so a benchmark run never
+        // replaces (or wipes) a development or personal install.
+        create("benchmark") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            applicationIdSuffix = ".benchmark"
+            matchingFallbacks += listOf("release")
+            isDebuggable = false
+        }
     }
 
     compileOptions {
@@ -95,6 +107,21 @@ android {
     }
 }
 
+// P1-13: java.time value types are immutable; tell the Compose compiler so composables taking them
+// can skip recomposition (see compose_stability.conf).
+composeCompiler {
+    stabilityConfigurationFiles.add(rootProject.layout.projectDirectory.file("compose_stability.conf"))
+}
+
+// P1-13: the baselineprofile plugin adds a `nonMinifiedRelease` build type that the generator in
+// :baselineprofile installs and drives. Give it its own package too, so generating a profile on a
+// shared device never replaces a development or personal install of com.fitviet.app.
+androidComponents {
+    onVariants(selector().withBuildType("nonMinifiedRelease")) { variant ->
+        variant.applicationId.set("com.fitviet.app.baselineprofile")
+    }
+}
+
 // Room writes the schema of every database version to app/schemas/ (checked in). From schema v23
 // on, each version bump ships a real Migration (see FitVietDatabase) and these JSON files are the
 // reference a migration is written and reviewed against.
@@ -116,6 +143,16 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     // P1-10 Health Connect (optional sync of workouts and weight; see health/).
     implementation(libs.androidx.health.connect)
+    // P1-15 crash reports: ACRA dialog + email hand-off only (no acra-http, no INTERNET permission).
+    // ACRA publishes the AutoService *annotation processor* (and Guava through it) as a runtime
+    // dependency. Its service files are generated when ACRA itself is built, so the processor is
+    // dead weight in the APK and breaks R8 (missing javax.annotation.processing classes).
+    implementation(libs.acra.mail) { exclude(group = "com.google.auto.service", module = "auto-service") }
+    implementation(libs.acra.dialog) { exclude(group = "com.google.auto.service", module = "auto-service") }
+    // P1-13 splash screen + installs the bundled baseline profile on devices without Play.
+    implementation(libs.androidx.core.splashscreen)
+    implementation(libs.androidx.profileinstaller)
+    baselineProfile(project(":baselineprofile"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.ui)
