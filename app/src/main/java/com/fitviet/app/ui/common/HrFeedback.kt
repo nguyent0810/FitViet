@@ -36,7 +36,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.fitviet.app.ui.icons.FitVietIcons
-import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrPalettes
 import com.fitviet.app.ui.theme.HrShapes
@@ -184,7 +183,7 @@ private fun HrSnackbar(data: SnackbarData) {
         visuals.actionLabel?.let { label ->
             Box(
                 modifier = Modifier
-                    .heightIn(min = Dimens.MinTouchTarget)
+                    .hrMinTouchTarget()
                     .clip(HrShapes.CardSmall)
                     .clickable(role = Role.Button, onClick = data::performAction)
                     .padding(horizontal = 12.dp),

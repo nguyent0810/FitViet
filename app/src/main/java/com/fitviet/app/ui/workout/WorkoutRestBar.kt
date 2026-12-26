@@ -19,9 +19,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,9 +42,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fitviet.app.R
+import com.fitviet.app.ui.common.hrMinTouchTarget
 import com.fitviet.app.ui.common.rememberReducedMotion
 import com.fitviet.app.ui.icons.FitVietIcons
-import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.HrType
@@ -68,7 +68,9 @@ internal fun RestBar(
     val animated by animateFloatAsState(fraction, if (reducedMotion) tween(0) else tween(900), label = "restRing")
     val timeText = formatMinutesSeconds(secondsRemaining)
     val restA11y = stringResource(R.string.wp_rest_a11y, timeText)
-    val ringTrack = HrColors.BarDim
+    // W1-E: BarDim almost vanished on the light SurfaceAccent (1.1:1), so the ring read as a bare
+    // arc. BorderSoft keeps the empty track visible in both themes; the arc itself stays ≥3:1.
+    val ringTrack = HrColors.BorderSoft
     val ringColor = HrColors.Accent
     Column(
         modifier = Modifier
@@ -109,7 +111,7 @@ internal fun RestBar(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .heightIn(min = Dimens.MinTouchTarget)
+                    .hrMinTouchTarget()
                     .clip(HrShapes.ButtonSmall)
                     .background(HrColors.AccentFill)
                     .clickable(role = Role.Button, onClick = onSkip)
@@ -124,11 +126,16 @@ internal fun RestBar(
 
 @Composable
 private fun RestRoundButton(text: String, description: String, onClick: () -> Unit) {
+    // W1-E: on light, BtnCircle on SurfaceAccent was ~1:1, so the −15/+15 buttons had no visible
+    // edge. A white face plus an accent-dim outline gives them a shape in both themes.
+    val face = if (HrColors.isLight) HrColors.Surface else HrColors.BtnCircle
     Box(
         modifier = Modifier
-            .size(width = 76.dp, height = Dimens.MinTouchTarget)
+            .widthIn(min = 76.dp)
+            .hrMinTouchTarget()
             .clip(HrShapes.ButtonSmall)
-            .background(HrColors.BtnCircle)
+            .background(face)
+            .border(1.dp, HrColors.BorderAccentDim, HrShapes.ButtonSmall)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,

@@ -3036,3 +3036,105 @@ Screenshots (MuMu, light/dark): `docs/ui/w3-progress-health/`.
   Uses `connect-client 1.1.0-beta01`: 1.1.0 stable needs compileSdk 36 / AGP 8.9.1.
 - **Known limits**: a soft-deleted session is not removed from Health Connect (measurement deletes are); no photo
   pose picker yet; Health Connect permission/write flows are unit-tested only (no HC on the emulator).
+
+## W1-E: Accessibility and type foundation (2026-12-27)
+
+Screenshots (MuMu, dark/light, font scale 1.0/1.3/2.0): `docs/ui/r2-w1e/`.
+
+- **Contrast, full matrix** (`HrPaletteContrastTest`): every text token (textHi, textMid, textLow, textFaint,
+  accent, accentHover, danger) on every text surface (bg, bgDeep, surface, surfaceInput, surfaceAccent, both
+  hero-gradient stops, btnCircle) must reach 4.5:1; accent, danger and the macro bars must reach 3:1 against
+  the surfaces and tracks they are drawn on. The test lists every failing pair at once. Decorative tokens are
+  exempt on purpose and named in the test (glyphFaint, border*, dangerBorder, the barDim track).
+- **Tokens changed to pass:** dark `textFaint` #7A8268 → #848C72 (was 4.0:1 on gradientCardStart), dark
+  `danger` #E5484D → #EC5A5E (was 4.1:1 on gradientCardStart, 4.2:1 on btnCircle), light `macroCarb`
+  #7FA82A → #5F8C10 and `macroFat` #B4CF6A → #8A7420 (were 2.2:1 and 1.4:1 against the bar track). Light
+  fat is now a warm olive rather than a pale lime tint: on white a pale tint cannot reach 3:1.
+- **Type floor 12sp:** `HrType.MinTextSize` 11 → 12sp; `caption` and `overline` 11/14 → 12/16sp;
+  `FitVietTypography.labelSmall` (Material fallback) 9 → 12sp. `HrTypeTest` checks every HrType tier and every
+  Material typography role against the floor.
+- **No new tiny text:** `FontSizeDebtTest` scans `app/src/main/java` (except `ui/theme/`) for a literal
+  `fontSize = N.sp` with N < 12. The 38 existing lines in 19 files are listed per file in
+  `docs/qa/font-debt.txt`; a file may not exceed its count, an unlisted file may have none, and entries for
+  deleted files fail the build. W3-A/B/C pay the list down to zero (replace with an HrType tier, lower the
+  count). A size routed through a variable (`val s = 10.sp`) is not caught; review for it.
+- **`Modifier.hrMinTouchTarget()`** (`ui/common/HrTouchTarget.kt`): a 48dp floor (not a fixed size) for
+  anything tappable; used by `HrSelectableChip`, the snackbar action and the rest bar buttons.
+- **Rest bar** (`ui/workout/WorkoutRestBar.kt`): the dark-surface/dark-text bar in
+  `docs/ui/w3-workout-player/32-rest-bar-light.png` came from the old `SurfaceRaised` background, which
+  69f1caa had already replaced with `SurfaceAccent`; it does not reproduce on master. What remained on light:
+  the −15/+15 buttons had no visible edge (BtnCircle on SurfaceAccent ≈1:1) and the ring track was barely
+  there. Buttons now have a white face (light) or BtnCircle (dark) with a BorderAccentDim outline; the ring
+  track uses BorderSoft.
+- **PR banner** (`WorkoutScreen.LivePrBanner`): moved from 64dp down (it covered the exercise name for 2.6 s)
+  to 4dp, over the session header; the body is one line (TalkBack still reads it whole).
+- **Type test room** (debug builds only, `app/src/debug/.../TypeTestRoomActivity`): every HrType tier with
+  stacked diacritics, text colours on surfaces, and the rest bar in both states. Launch with
+  `adb shell am start -n com.fitviet.app/com.fitviet.app.debug.TypeTestRoomActivity --es theme light --ei part 0`
+  (`part` 0 = large tiers, 1 = small tiers + colours, 2 = rest bar).
+
+### W1-E contrast table
+
+Ratios are WCAG 2.x; computed from `HrPalettes` as of this change.
+
+**Dark — text (min 4.5:1)**
+
+| text \ surface | bg | bgDeep | surface | surfaceInput | surfaceAccent | gradientCardStart | gradientCardEnd | btnCircle |
+|---|---|---|---|---|---|---|---|---|
+| textHi | 17.42 | 17.64 | 16.56 | 16.96 | 15.78 | 14.47 | 16.73 | 14.82 |
+| textMid | 11.77 | 11.92 | 11.18 | 11.46 | 10.66 | 9.77 | 11.30 | 10.01 |
+| textLow | 6.38 | 6.46 | 6.06 | 6.21 | 5.78 | 5.30 | 6.13 | 5.43 |
+| textFaint | 5.52 | 5.59 | 5.25 | 5.38 | 5.00 | 4.59 | 5.30 | 4.70 |
+| accent | 14.93 | 15.12 | 14.19 | 14.54 | 13.52 | 12.40 | 14.34 | 12.70 |
+| accentHover | 16.74 | 16.96 | 15.91 | 16.30 | 15.16 | 13.91 | 16.08 | 14.24 |
+| danger | 5.72 | 5.80 | 5.44 | 5.57 | 5.18 | 4.75 | 5.50 | 4.87 |
+
+| other text pair | ratio |
+|---|---|
+| onAccent on accentFill | 13.69 |
+| danger on dangerSurface | 5.36 |
+| textHi on dangerSurface | 16.31 |
+| snackbar text (Dark.textHi) on surfaceRaised | 13.79 |
+| snackbar action (Dark.accent) on surfaceRaised | 11.82 |
+
+**Dark — graphics / UI components (min 3:1)**
+
+| mark \ surface | bg | surface | surfaceInput | surfaceAccent | btnCircle | barDim | border |
+|---|---|---|---|---|---|---|---|
+| accent | 14.93 | 14.19 | 14.54 | 13.52 | 12.70 | 11.18 | 11.96 |
+| macroCarb | 15.92 | 15.13 | 15.50 | 14.42 | 13.54 | 11.91 | 12.75 |
+| macroFat | 17.84 | 16.96 | 17.37 | 16.16 | 15.18 | 13.35 | 14.29 |
+| danger | 5.72 | 5.44 | 5.57 | 5.18 | 4.87 | 4.28 | 4.58 |
+
+onAccent icon vs accentFill: 13.69
+
+**Light — text (min 4.5:1)**
+
+| text \ surface | bg | bgDeep | surface | surfaceInput | surfaceAccent | gradientCardStart | gradientCardEnd | btnCircle |
+|---|---|---|---|---|---|---|---|---|
+| textHi | 16.44 | 15.26 | 17.72 | 15.67 | 15.78 | 14.95 | 16.74 | 15.07 |
+| textMid | 9.88 | 9.16 | 10.64 | 9.41 | 9.48 | 8.98 | 10.06 | 9.05 |
+| textLow | 6.50 | 6.03 | 7.01 | 6.20 | 6.24 | 5.91 | 6.62 | 5.96 |
+| textFaint | 5.10 | 4.74 | 5.50 | 4.86 | 4.90 | 4.64 | 5.20 | 4.68 |
+| accent | 5.81 | 5.39 | 6.26 | 5.54 | 5.58 | 5.28 | 5.92 | 5.33 |
+| accentHover | 7.84 | 7.27 | 8.45 | 7.47 | 7.52 | 7.13 | 7.98 | 7.19 |
+| danger | 5.22 | 4.84 | 5.62 | 4.97 | 5.01 | 4.74 | 5.31 | 4.78 |
+
+| other text pair | ratio |
+|---|---|
+| onAccent on accentFill | 13.69 |
+| danger on dangerSurface | 4.95 |
+| textHi on dangerSurface | 15.61 |
+| snackbar text (Dark.textHi) on surfaceRaised | 14.29 |
+| snackbar action (Dark.accent) on surfaceRaised | 12.25 |
+
+**Light — graphics / UI components (min 3:1)**
+
+| mark \ surface | bg | surface | surfaceInput | surfaceAccent | btnCircle | barDim | border |
+|---|---|---|---|---|---|---|---|
+| accent | 5.81 | 6.26 | 5.54 | 5.58 | 5.33 | 4.91 | 4.84 |
+| macroCarb | 3.71 | 4.00 | 3.54 | 3.56 | 3.41 | 3.14 | 3.09 |
+| macroFat | 4.24 | 4.57 | 4.04 | 4.07 | 3.88 | 3.58 | 3.53 |
+| danger | 5.22 | 5.62 | 4.97 | 5.01 | 4.78 | 4.41 | 4.34 |
+
+onAccent icon vs accentFill: 13.69
