@@ -85,7 +85,7 @@
     <string name="monthly_plan_day_locked_banner">Ngày này đã có lịch sử tập — không thể thay đổi</string>
     <string name="monthly_plan_exercise_swap">Đổi bài</string>
     <string name="monthly_plan_exercise_swap_equipment">Không có dụng cụ này</string>
-    <string name="monthly_plan_exercise_meta">%1$d hiệp × %2$d–%3$d reps</string>
+    <string name="monthly_plan_exercise_meta">%1$d hiệp × %2$d–%3$d rep</string>
     <string name="monthly_plan_empty">Chưa có kế hoạch nào</string>
 
     <!-- "Hit & Run" (Gate 63+) — adaptive scheduling prompt -->

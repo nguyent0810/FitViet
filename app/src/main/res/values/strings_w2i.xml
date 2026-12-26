@@ -149,6 +149,6 @@
     <string name="w2i_plan_regen_week_body">Các ngày chưa tập trong tuần này sẽ được chọn bài mới.</string>
     <string name="w2i_plan_regen_confirm">Tạo lại</string>
     <string name="w2i_plan_empty_body">Chọn một giáo án mẫu hoặc tạo lịch tháng tự động ở tab Giáo án.</string>
-    <string name="w2i_sets_reps_fixed">%1$d hiệp × %2$d reps</string>
+    <string name="w2i_sets_reps_fixed">%1$d hiệp × %2$d rep</string>
     <string name="w2i_day_meta">%1$d bài · %2$d hiệp</string>
 </resources>

@@ -136,7 +136,7 @@ fun programEquipmentLabel(equipment: String): String = when (equipment) {
 fun programSessionMinutes(program: ProgramEntity): Int =
     ProgramPresets.keyOf(program)?.let { ProgramPresets.forKey(it)?.sessionMinutes } ?: ProgramPresets.DEFAULT_SESSION_MINUTES
 
-/** "3 hiệp × 8–12 reps", or "3 hiệp × 5 reps" when the range is a single number. */
+/** "3 hiệp × 8–12 rep", or "3 hiệp × 5 rep" when the range is a single number. */
 @Composable
 @ReadOnlyComposable
 fun setsRepsText(sets: Int, repsMin: Int, repsMax: Int): String =
