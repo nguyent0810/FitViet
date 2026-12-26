@@ -250,11 +250,20 @@ fun RecipeDetailScreen(
 
 @Composable
 private fun StatGrid(totals: NutritionTotals) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-        StatTile(value = formatVi(totals.kcal), label = stringResource(R.string.nutrition_recipe_stat_kcal), accent = true, modifier = Modifier.weight(1f))
-        StatTile(value = stringResource(R.string.nutrition_recipe_grams, totals.proteinG), label = stringResource(R.string.nutrition_macro_protein), modifier = Modifier.weight(1f))
-        StatTile(value = stringResource(R.string.nutrition_recipe_grams, totals.carbG), label = stringResource(R.string.nutrition_macro_carb), modifier = Modifier.weight(1f))
-        StatTile(value = stringResource(R.string.nutrition_recipe_grams, totals.fatG), label = stringResource(R.string.nutrition_recipe_stat_fat), modifier = Modifier.weight(1f))
+    val kcal: @Composable (Modifier) -> Unit = { StatTile(value = formatVi(totals.kcal), label = stringResource(R.string.nutrition_recipe_stat_kcal), accent = true, modifier = it) }
+    val protein: @Composable (Modifier) -> Unit = { StatTile(value = stringResource(R.string.nutrition_recipe_grams, totals.proteinG), label = stringResource(R.string.nutrition_macro_protein), modifier = it) }
+    val carb: @Composable (Modifier) -> Unit = { StatTile(value = stringResource(R.string.nutrition_recipe_grams, totals.carbG), label = stringResource(R.string.nutrition_macro_carb), modifier = it) }
+    val fat: @Composable (Modifier) -> Unit = { StatTile(value = stringResource(R.string.nutrition_recipe_grams, totals.fatG), label = stringResource(R.string.nutrition_recipe_stat_fat), modifier = it) }
+    // Four across fit up to ~1.3x font; beyond that "Tinh bột" needs a 2 × 2 grid.
+    if (LocalDensity.current.fontScale > 1.3f) {
+        Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) { kcal(Modifier.weight(1f)); protein(Modifier.weight(1f)) }
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) { carb(Modifier.weight(1f)); fat(Modifier.weight(1f)) }
+        }
+    } else {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            kcal(Modifier.weight(1f)); protein(Modifier.weight(1f)); carb(Modifier.weight(1f)); fat(Modifier.weight(1f))
+        }
     }
 }
 

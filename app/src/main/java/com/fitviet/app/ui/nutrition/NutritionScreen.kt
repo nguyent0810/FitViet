@@ -759,7 +759,7 @@ internal fun QuickAddButton(onClick: () -> Unit) {
                 text = stringResource(R.string.food_log_quick_add_sub),
                 style = HrType.bodyXS,
                 color = HrColors.OnAccent.copy(alpha = 0.75f),
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }

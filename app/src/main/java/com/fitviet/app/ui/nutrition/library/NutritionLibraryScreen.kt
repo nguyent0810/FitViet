@@ -7,6 +7,8 @@ import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -362,14 +364,12 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TabRow(selected: LibraryTab, onSelect: (LibraryTab) -> Unit) {
-    // FlowRow: at large font scales the third pill wraps instead of running off screen.
-    FlowRow(
-        modifier = Modifier.fillMaxWidth().selectableGroup(),
+    // Scrolls sideways when the three pills don't fit (large font scales) instead of wrapping.
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(7.dp),
-        verticalArrangement = Arrangement.spacedBy(7.dp),
     ) {
         TabPill(label = stringResource(R.string.nutrition_library_tab_recipes), selected = selected == LibraryTab.RECIPES, onClick = { onSelect(LibraryTab.RECIPES) })
         TabPill(label = stringResource(R.string.nutrition_quick_templates), selected = selected == LibraryTab.TEMPLATES, onClick = { onSelect(LibraryTab.TEMPLATES) })
@@ -386,7 +386,7 @@ private fun TabPill(label: String, selected: Boolean, onClick: () -> Unit) {
             .background(if (selected) HrColors.AccentFill else Color.Transparent)
             .border(1.dp, if (selected) HrColors.AccentFill else HrColors.Border, PillShape)
             .selectable(selected = selected, role = Role.Tab, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 7.dp),
+            .padding(horizontal = 14.dp, vertical = 7.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(text = label, style = if (selected) HrType.labelS else HrType.bodyS, color = if (selected) HrColors.OnAccent else HrColors.TextMid, maxLines = 1)
