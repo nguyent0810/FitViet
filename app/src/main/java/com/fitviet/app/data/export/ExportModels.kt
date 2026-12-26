@@ -1,6 +1,7 @@
 package com.fitviet.app.data.export
 
 import com.fitviet.app.domain.MealSlot
+import com.fitviet.app.domain.SetType
 
 /** One completed set of a finished workout, flattened with its session and exercise (one CSV row). */
 data class ExportSetRow(
@@ -17,7 +18,13 @@ data class ExportSetRow(
     val weightKg: Double,
     val reps: Int,
     val isWarmup: Boolean,
-)
+    /** W2-G: the stored set type; a warm-up row is WARMUP whatever this says. */
+    val setType: SetType = SetType.NORMAL,
+    val rpe: Double? = null,
+    val setNote: String? = null,
+) {
+    val type: SetType get() = if (isWarmup) SetType.WARMUP else setType.takeUnless { it == SetType.WARMUP } ?: SetType.NORMAL
+}
 
 data class ExportMeasurementRow(
     val epochDay: Long,
@@ -68,6 +75,8 @@ data class ExportLabels(
     val no: String,
     val decimalSeparator: Char,
     val mealSlotLabels: Map<MealSlot, String> = emptyMap(),
+    /** W2-G: "Thường" / "Khởi động" / "Drop set" / "Tới ngưỡng"; the enum name when missing. */
+    val setTypeLabels: Map<SetType, String> = emptyMap(),
 ) {
     init {
         require(workoutHeaders.size == CsvExporter.WORKOUT_COLUMNS) { "workoutHeaders" }

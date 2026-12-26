@@ -23,6 +23,7 @@ class LiveNotificationMapperTest {
         emptySession = "Thêm bài để bắt đầu",
         chipSet = "Set %1\$d/%2\$d",
         chipRound = "Vòng %1\$d/%2\$d",
+        dropLine = "Drop set sau set %1\$d · %3\$s",
     )
     private val en = vi.copy(
         locale = Locale.ENGLISH,
@@ -113,6 +114,13 @@ class LiveNotificationMapperTest {
         val round = bench.copy(isSupersetRound = true, setNumber = 2, setCount = 3)
         assertEquals("Vòng 2/3 · 60 kg × 8", map(working(round)).text)
         assertEquals("Vòng 2/3", map(working(round)).shortCriticalText)
+    }
+
+    @Test
+    fun `a drop set names its top set and shows no status chip`() {
+        val drop = bench.copy(isDrop = true, setNumber = 3, setCount = 4, weightKg = 47.5)
+        assertEquals("Drop set sau set 3 · 47,5 kg × 8", map(working(drop)).text)
+        assertNull(map(working(drop)).shortCriticalText)
     }
 
     @Test

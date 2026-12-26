@@ -16,7 +16,8 @@ import java.util.zip.ZipOutputStream
  *
  * Columns, in order:
  * - workouts (one row per completed set): date, start time, session, duration (min), exercise
- *   order, exercise (Vietnamese), exercise (English), set, kg, reps, warm-up, session notes.
+ *   order, exercise (Vietnamese), exercise (English), set, kg, reps, warm-up, session notes, and
+ *   (W2-G, appended so older sheets keep their columns) set type, RPE, set note.
  * - measurements: date, weight kg, body fat %, chest, waist, hips, thigh, arm (cm).
  * - nutrition: date, meal, food, kcal, protein g, carbs g, fat g, grams, servings.
  *
@@ -73,6 +74,9 @@ class CsvExporter(
                     numbers.format(row.reps),
                     if (row.isWarmup) labels.yes else labels.no,
                     CsvFormat.text(row.sessionNotes),
+                    CsvFormat.text(labels.setTypeLabels[row.type] ?: row.type.name),
+                    numbers.format(row.rpe, maxDecimals = 1),
+                    CsvFormat.text(row.setNote),
                 ),
             )
         }
@@ -120,7 +124,7 @@ class CsvExporter(
     private fun day(epochDay: Long): String = LocalDate.ofEpochDay(epochDay).format(DateTimeFormatter.ISO_LOCAL_DATE)
 
     companion object {
-        const val WORKOUT_COLUMNS = 12
+        const val WORKOUT_COLUMNS = 15
         const val MEASUREMENT_COLUMNS = 8
         const val NUTRITION_COLUMNS = 9
 

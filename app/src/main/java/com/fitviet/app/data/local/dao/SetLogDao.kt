@@ -38,13 +38,17 @@ object SetLogSql {
      * `set_logs` alias `s`. */
     const val COUNTED_SET = "s.isWarmup = 0 AND s.deletedAt IS NULL"
 
+    /** W2-G — a set that can be a personal record or an e1RM base: a [COUNTED_SET] that is not a
+     * drop set (a drop continues its top set, which is the one that counts). Expects alias `s`. */
+    const val RECORD_SET = "$COUNTED_SET AND s.setType != 'DROP'"
+
     /** [SetLogDao.observePersonalBests]' query, also run by the JVM test. */
     const val PERSONAL_BESTS = """
         SELECT e.id AS exerciseId, e.nameVi AS nameVi, MAX(s.weightKg) AS maxWeightKg
         FROM set_logs s
         INNER JOIN exercises e ON e.id = s.exerciseId
         INNER JOIN workout_sessions w ON w.id = s.sessionId
-        WHERE s.isDone = 1 AND w.completedAt IS NOT NULL AND $COUNTED_SET AND w.deletedAt IS NULL
+        WHERE s.isDone = 1 AND w.completedAt IS NOT NULL AND $RECORD_SET AND w.deletedAt IS NULL
         GROUP BY s.exerciseId
         ORDER BY maxWeightKg DESC
         LIMIT :limit
@@ -66,7 +70,7 @@ object SetLogSql {
         SELECT s.weightKg AS weightKg, s.reps AS reps FROM set_logs s
         INNER JOIN workout_sessions w ON w.id = s.sessionId
         WHERE s.exerciseId = :exerciseId AND s.isDone = 1 AND s.reps > 0 AND w.completedAt IS NOT NULL
-            AND $COUNTED_SET AND w.deletedAt IS NULL
+            AND $RECORD_SET AND w.deletedAt IS NULL
         ORDER BY s.weightKg * (1 + MIN(s.reps, ${LoadCalculator.MAX_ESTIMATE_REPS}) / ${LoadCalculator.EPLEY_DIVISOR}) DESC, s.reps DESC
         LIMIT 1
         """
@@ -91,16 +95,16 @@ interface SetLogDao {
         SELECT s.* FROM set_logs s
         INNER JOIN workout_sessions w ON w.id = s.sessionId
         WHERE s.exerciseId = :exerciseId AND s.isDone = 1 AND w.completedAt IS NOT NULL AND s.sessionId != :excludeSessionId
-            AND ${SetLogSql.COUNTED_SET} AND w.deletedAt IS NULL
+            AND ${SetLogSql.RECORD_SET} AND w.deletedAt IS NULL
         ORDER BY s.weightKg DESC LIMIT 1
         """,
     )
     suspend fun getPersonalBestExcludingSession(exerciseId: Long, excludeSessionId: Long): SetLogEntity?
 
     /** Redesign Gate 6d — one-shot equivalent of [observeForSession] for `WorkoutRepository`'s
-     * post-completion PR check, which reads once rather than observing. Warm-up sets are left out:
-     * they never count as a PR. */
-    @Query("SELECT * FROM set_logs WHERE sessionId = :sessionId AND isDone = 1 AND isWarmup = 0 AND deletedAt IS NULL")
+     * post-completion PR check, which reads once rather than observing. Warm-up and drop sets are
+     * left out: they never count as a PR. */
+    @Query("SELECT * FROM set_logs WHERE sessionId = :sessionId AND isDone = 1 AND isWarmup = 0 AND setType != 'DROP' AND deletedAt IS NULL")
     suspend fun getSetsForSessionOnce(sessionId: Long): List<SetLogEntity>
 
     /** P0-1 — every set of one session in logging order, for rebuilding a resumed session. */
@@ -138,7 +142,7 @@ interface SetLogDao {
         FROM set_logs s
         INNER JOIN workout_sessions w ON w.id = s.sessionId
         WHERE s.exerciseId = :exerciseId AND s.isDone = 1 AND w.completedAt IS NOT NULL
-            AND ${SetLogSql.COUNTED_SET} AND w.deletedAt IS NULL
+            AND ${SetLogSql.RECORD_SET} AND w.deletedAt IS NULL
         ORDER BY w.completedAt DESC
         """,
     )

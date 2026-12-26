@@ -19,6 +19,8 @@ import com.fitviet.app.domain.MonthlyPlanProgressSummary
 import com.fitviet.app.domain.PersonalRecordCalculator
 import com.fitviet.app.domain.PlateCalculator
 import com.fitviet.app.domain.SessionPersonalRecord
+import com.fitviet.app.domain.SetRows
+import com.fitviet.app.domain.SetType
 import com.fitviet.app.domain.TodayMonthlyPlanCard
 import com.fitviet.app.domain.WarmupCalculator
 import com.fitviet.app.domain.WorkoutSessionSource
@@ -31,6 +33,7 @@ import com.fitviet.app.workoutlive.WorkoutLiveSink
 import com.fitviet.app.workoutlive.WorkoutLiveStateMapper
 import com.fitviet.app.workoutlive.WorkoutRestControls
 import java.time.LocalDate
+import kotlin.math.floor
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
@@ -140,8 +143,8 @@ data class WorkoutUiState(
     val supersetRound: Int = 1,
     val supersetSub: Int = 0,
     val supersetRestSecondsRemaining: Int = 0,
-    val selectedTechnique: SetTechnique = SetTechnique.SUPERSET,
-    val isTechniquePickerOpen: Boolean = false,
+    /** W2-G — the RPE picked for the set about to be logged (null: none). Cleared after each set. */
+    val editableRpe: Double? = null,
     // Session-level
     val sessionSource: WorkoutSessionSource = WorkoutSessionSource.PLAN,
     /** Wall-clock start of a backdated session (P1-3), null otherwise. */
@@ -547,7 +550,7 @@ class WorkoutViewModel(
             blocks = blocks,
             loggedSetsByOrder = byOrder,
             sessionTotalVolumeKg = sets.sumOf { it.volumeKg },
-            sessionTotalSets = sets.count { !it.isWarmup },
+            sessionTotalSets = sets.count { it.type.countsTowardVolume },
         )
     }
 
@@ -558,9 +561,22 @@ class WorkoutViewModel(
         if (doneWarmups > 0 && !plan.hasWarmups) {
             rows = done.filter { it.isWarmup }.map { PlannedSet(it.weightKg, it.reps, true) } + rows
         }
-        if (done.size > rows.size) {
-            rows = rows + done.drop(rows.size).map { PlannedSet(it.weightKg, it.reps, it.isWarmup) }
+        // W2-G — a drop set is inserted mid-table while training; plans never have one, so put each
+        // logged drop back where it was logged instead of letting it shift the planned rows.
+        if (done.any { it.type == SetType.DROP }) {
+            val withDrops = rows.toMutableList()
+            done.forEachIndexed { index, set ->
+                if (set.type == SetType.DROP && withDrops.getOrNull(index)?.type != SetType.DROP) {
+                    withDrops.add(index.coerceAtMost(withDrops.size), set.asPlanned())
+                }
+            }
+            rows = withDrops
         }
+        if (done.size > rows.size) {
+            rows = rows + done.drop(rows.size).map { it.asPlanned() }
+        }
+        // What was logged decides each done row's kind (a set marked "tới ngưỡng" stays so).
+        rows = rows.mapIndexed { index, row -> done.getOrNull(index)?.let { row.copy(type = it.type) } ?: row }
         return plan.copy(plannedSets = rows)
     }
 
@@ -582,7 +598,7 @@ class WorkoutViewModel(
             WorkoutBlockPlan.Straight(
                 StraightBlockPlan(
                     exercise = exercise,
-                    plannedSets = logged.map { PlannedSet(it.weightKg, it.reps, it.isWarmup) },
+                    plannedSets = logged.map { it.asPlanned() },
                     exerciseOrder = order,
                 ),
             )
@@ -638,7 +654,7 @@ class WorkoutViewModel(
         var reps = block.plannedSets.firstOrNull()?.reps ?: 1
         done.forEachIndexed { setIndex, set ->
             if (setIndex > plan.plannedSets.lastIndex) return@forEachIndexed
-            val plannedSets = plannedSetsAfter(plan, setIndex, PlannedSet(set.weightKg, set.reps, set.isWarmup))
+            val plannedSets = plannedSetsAfter(plan, setIndex, set.asPlanned())
             plan = plan.copy(plannedSets = plannedSets)
             val next = plannedSets.getOrNull(setIndex + 1)
             if (next == null) {
@@ -740,10 +756,12 @@ class WorkoutViewModel(
             setIndex = state.currentSetIndex,
             weightKg = state.editableWeightKg,
             reps = state.editableReps,
-            isWarmup = planned.isWarmup,
+            type = planned.type,
+            rpe = state.editableRpe,
         )
         persistSet(logged)
-        if (!logged.isWarmup) checkLivePr(block.exercise, logged.weightKg)
+        _uiState.update { it.copy(editableRpe = null) }
+        if (logged.type.countsTowardRecords) checkLivePr(block.exercise, logged.weightKg)
 
         if (state.currentSetIndex >= block.plannedSets.lastIndex) {
             val after = _uiState.value
@@ -767,16 +785,20 @@ class WorkoutViewModel(
             }
         } else {
             val nextIndex = state.currentSetIndex + 1
-            val plannedSets = plannedSetsAfter(block, state.currentSetIndex, PlannedSet(logged.weightKg, logged.reps, logged.isWarmup))
+            val plannedSets = plannedSetsAfter(block, state.currentSetIndex, logged.asPlanned())
             val nextPlanned = plannedSets[nextIndex]
             // The weight actually lifted carries over, so someone training heavier (or lighter) than
             // the plan sets it once per exercise, not once per set. A plan that itself changes the
-            // weight between these two sets (ascending, warm-up ramp) still wins.
+            // weight between these two sets (ascending, warm-up ramp) still wins, and a drop set
+            // (lighter on purpose) neither carries its weight nor receives one.
             val plannedWeight = plannedSets[state.currentSetIndex].weightKg
-            val planKeepsWeight = nextPlanned.weightKg == plannedWeight
+            val planKeepsWeight = nextPlanned.weightKg == plannedWeight &&
+                logged.type != SetType.DROP && nextPlanned.type != SetType.DROP
             // Show the carried weight on the rows still to do, not the plan's old number.
-            val shownSets = if (planKeepsWeight && !logged.isWarmup && logged.weightKg != plannedWeight) {
-                plannedSets.mapIndexed { i, set -> if (i > state.currentSetIndex && !set.isWarmup && set.weightKg == plannedWeight) set.copy(weightKg = logged.weightKg) else set }
+            val shownSets = if (planKeepsWeight && logged.type.countsTowardRecords && logged.weightKg != plannedWeight) {
+                plannedSets.mapIndexed { i, set ->
+                    if (i > state.currentSetIndex && set.type.countsTowardRecords && set.weightKg == plannedWeight) set.copy(weightKg = logged.weightKg) else set
+                }
             } else {
                 plannedSets
             }
@@ -790,8 +812,9 @@ class WorkoutViewModel(
                     editableReps = nextPlanned.reps,
                 )
             }
-            // A warm-up flows straight into the next one; resting there only slows people down.
-            if (!state.isBackdated && !logged.isWarmup) startRest(pendingNextBlockIndex = null)
+            // A warm-up flows straight into the next one, and a drop set is done with no rest at all
+            // (that is the point of it); resting there only slows people down.
+            if (!state.isBackdated && !logged.isWarmup && nextPlanned.type != SetType.DROP) startRest(pendingNextBlockIndex = null)
         }
     }
 
@@ -883,7 +906,7 @@ class WorkoutViewModel(
                 sessionTotalVolumeKg = it.sessionTotalVolumeKg - existing.volumeKg + updated.volumeKg,
             )
         }
-        if (!updated.isWarmup) checkLivePr(block.exercise, updated.weightKg)
+        if (updated.type.countsTowardRecords) checkLivePr(block.exercise, updated.weightKg)
         afterPendingWrites { sessionId -> workoutRepository.updateLoggedSet(sessionId, updated) }
     }
 
@@ -900,7 +923,7 @@ class WorkoutViewModel(
             it.copy(
                 loggedSetsByOrder = it.loggedSetsByOrder + (block.exerciseOrder to logged.dropLast(1)),
                 sessionTotalVolumeKg = it.sessionTotalVolumeKg - last.volumeKg,
-                sessionTotalSets = it.sessionTotalSets - if (last.isWarmup) 0 else 1,
+                sessionTotalSets = it.sessionTotalSets - if (last.type.countsTowardVolume) 1 else 0,
                 currentSetIndex = last.setIndex,
                 editableWeightKg = last.weightKg,
                 editableReps = last.reps,
@@ -918,11 +941,11 @@ class WorkoutViewModel(
         if (finishInFlight || !state.phase.isInSession) return
         val block = state.currentStraight ?: return
         if (block.plannedSets.size >= MAX_SETS_PER_EXERCISE) return
-        val lastLogged = state.loggedFor(block.exerciseOrder).lastOrNull { !it.isWarmup }
-        val template = block.plannedSets.lastOrNull { !it.isWarmup }
+        val lastLogged = state.loggedFor(block.exerciseOrder).lastOrNull { it.type.countsTowardRecords }
+        val template = block.plannedSets.lastOrNull { it.type.countsTowardRecords }
         val newSet = when {
             lastLogged != null && state.currentSetIndex >= block.plannedSets.size -> PlannedSet(lastLogged.weightKg, lastLogged.reps)
-            template != null -> template.copy(isWarmup = false)
+            template != null -> template.copy(type = SetType.NORMAL)
             else -> PlannedSet(ProgramDayWorkoutPlanner.defaultWeightKg(block.exercise), block.exercise.suggestedRepsMin.coerceAtLeast(1))
         }
         val wasComplete = state.currentSetIndex >= block.plannedSets.size
@@ -948,7 +971,9 @@ class WorkoutViewModel(
         // Keep at least one row on an exercise nothing was logged for: removing the exercise is
         // its own action.
         if (doneCount == 0 && block.plannedSets.size == 1) return
-        val rows = block.plannedSets.filterIndexed { i, _ -> i != setIndex }
+        val remaining = block.plannedSets.filterIndexed { i, _ -> i != setIndex }
+        // A drop set whose top set was just removed becomes an ordinary set.
+        val rows = remaining.zip(SetRows.normalized(remaining.map { it.type })) { row, type -> row.copy(type = type) }
         val replanned = block.copy(plannedSets = rows)
         var next = state.copy(blocks = state.blocks.replaceAt(state.currentBlockIndex, WorkoutBlockPlan.Straight(replanned)))
         if (setIndex == state.currentSetIndex) {
@@ -991,6 +1016,131 @@ class WorkoutViewModel(
                 editableReps = rows.first().reps,
             )
         }
+    }
+
+    // ---- W2-G: set types, RPE, per-set notes, drop sets, progression ----
+
+    /**
+     * Changes row [index] of the current straight block to [type] — done or still to do. A drop
+     * needs a working set before it; a change that leaves a drop without one turns that drop back
+     * into an ordinary set. Logged rows are rewritten in Room and the session totals follow (a set
+     * turned into a warm-up leaves the volume, a warm-up turned into a set joins it).
+     */
+    fun setRowType(index: Int, type: SetType) {
+        val state = _uiState.value
+        if (finishInFlight || !state.phase.isInSession) return
+        val block = state.currentStraight ?: return
+        if (index !in block.plannedSets.indices) return
+        val logged = state.loggedFor(block.exerciseOrder)
+        val currentTypes = block.plannedSets.mapIndexed { i, row -> logged.getOrNull(i)?.type ?: row.type }
+        if (currentTypes[index] == type) return
+        if (type == SetType.DROP && !SetRows.canBeDrop(currentTypes, index)) return
+        val types = SetRows.normalized(currentTypes.mapIndexed { i, t -> if (i == index) type else t })
+        val rows = block.plannedSets.mapIndexed { i, row -> row.copy(type = types[i]) }
+        val changedLogged = logged.mapIndexedNotNull { i, set -> if (set.type != types[i]) set.copy(type = types[i]) else null }
+        val newLogged = logged.mapIndexed { i, set -> if (set.type != types[i]) set.copy(type = types[i]) else set }
+        _uiState.update {
+            it.copy(
+                blocks = it.blocks.replaceAt(it.currentBlockIndex, WorkoutBlockPlan.Straight(block.copy(plannedSets = rows))),
+                loggedSetsByOrder = it.loggedSetsByOrder + (block.exerciseOrder to newLogged),
+            ).withTotalsFromLogged()
+        }
+        changedLogged.forEach { set ->
+            if (set.type.countsTowardRecords) checkLivePr(block.exercise, set.weightKg)
+            afterPendingWrites { sessionId -> workoutRepository.updateLoggedSet(sessionId, set) }
+        }
+    }
+
+    /** RPE and note of a set already logged on the current straight block. */
+    fun updateLoggedSetDetails(index: Int, rpe: Double?, note: String?) {
+        val state = _uiState.value
+        if (finishInFlight || !state.phase.isInSession) return
+        val block = state.currentStraight ?: return
+        val logged = state.loggedFor(block.exerciseOrder)
+        val existing = logged.getOrNull(index) ?: return
+        val updated = existing.copy(
+            rpe = rpe?.takeIf { it in RPE_VALUES },
+            note = note?.trim()?.take(MAX_SET_NOTE_LENGTH)?.takeIf { it.isNotEmpty() },
+        )
+        if (updated == existing) return
+        _uiState.update { it.copy(loggedSetsByOrder = it.loggedSetsByOrder + (block.exerciseOrder to logged.replaceAt(index, updated))) }
+        afterPendingWrites { sessionId -> workoutRepository.updateLoggedSet(sessionId, updated) }
+    }
+
+    /** The RPE to log with the next set; null clears it. Only the 6–10 half steps are accepted. */
+    fun setEditableRpe(rpe: Double?) {
+        if (rpe != null && rpe !in RPE_VALUES) return
+        _uiState.update { it.copy(editableRpe = rpe) }
+    }
+
+    /**
+     * "+ Drop set" — right after a working (or drop) set of the current straight block: a new drop
+     * row goes in next, 20 % lighter (rounded down to 2.5 kg) with the same reps, and becomes the set
+     * to do now. Ends a running rest on this exercise — a drop set is done without rest — and, if
+     * that rest was handing off to the next exercise, stays on this one.
+     */
+    fun addDropSet() {
+        val state = _uiState.value
+        if (finishInFlight || !state.phase.isInSession) return
+        val onThisBlock = state.phase == WorkoutPhase.StraightLog ||
+            (state.phase == WorkoutPhase.StraightRest && state.currentStraight != null)
+        if (!onThisBlock) return
+        val block = state.currentStraight ?: return
+        if (block.plannedSets.size >= MAX_SETS_PER_EXERCISE) return
+        val logged = state.loggedFor(block.exerciseOrder)
+        val last = logged.lastOrNull() ?: return
+        if (last.isWarmup) return
+        val drop = PlannedSet(dropWeight(last.weightKg), last.reps, SetType.DROP)
+        val at = logged.size
+        val rows = block.plannedSets.toMutableList().apply { add(at.coerceAtMost(size), drop) }
+        cancelRest()
+        _uiState.update {
+            it.copy(
+                blocks = it.blocks.replaceAt(it.currentBlockIndex, WorkoutBlockPlan.Straight(block.copy(plannedSets = rows))),
+                phase = WorkoutPhase.StraightLog,
+                currentSetIndex = at,
+                editableWeightKg = drop.weightKg,
+                editableReps = drop.reps,
+                editableRpe = null,
+                pendingNextBlockIndex = null,
+                restSecondsRemaining = 0,
+            )
+        }
+    }
+
+    /** 80 % of [kg], rounded down to the 2.5 kg step (never below 0). */
+    private fun dropWeight(kg: Double): Double = (floor(kg * DROP_FRACTION / DROP_STEP_KG) * DROP_STEP_KG).coerceAtLeast(0.0)
+
+    /**
+     * Applies the "tăng tiến kép" hint: every working row of the current straight block still to do
+     * that carries the planned working weight moves to [weightKg] (the active row's dialled-in value
+     * too, when it had that weight).
+     */
+    fun applyProgression(weightKg: Double) {
+        val state = _uiState.value
+        if (finishInFlight || !state.phase.isInSession) return
+        val block = state.currentStraight ?: return
+        val target = snapWeight(weightKg)
+        val doneCount = state.loggedFor(block.exerciseOrder).size
+        val base = block.plannedSets.drop(doneCount).firstOrNull { it.type.countsTowardRecords }?.weightKg ?: return
+        if (target <= base) return
+        val rows = block.plannedSets.mapIndexed { i, row ->
+            if (i >= doneCount && row.type.countsTowardRecords && row.weightKg == base) row.copy(weightKg = target) else row
+        }
+        val current = block.plannedSets.getOrNull(state.currentSetIndex)
+        val movesEditable = current != null && state.currentSetIndex >= doneCount && current.type.countsTowardRecords &&
+            state.editableWeightKg == base
+        _uiState.update {
+            it.copy(
+                blocks = it.blocks.replaceAt(it.currentBlockIndex, WorkoutBlockPlan.Straight(block.copy(plannedSets = rows))),
+                editableWeightKg = if (movesEditable) target else it.editableWeightKg,
+            )
+        }
+    }
+
+    private fun WorkoutUiState.withTotalsFromLogged(): WorkoutUiState {
+        val all = loggedSetsByOrder.values.flatten()
+        return copy(sessionTotalVolumeKg = all.sumOf { it.volumeKg }, sessionTotalSets = all.count { it.type.countsTowardVolume })
     }
 
     // ---- P1-1: exercise list (jump, skip, reorder, add, swap, remove, superset) ----
@@ -1098,9 +1248,9 @@ class WorkoutViewModel(
     }
 
     private suspend fun buildAddedBlock(exercise: ExerciseEntity, order: Int, preferredSetCount: Int? = null): StraightBlockPlan {
-        val previous = runCatching { workoutRepository.getPreviousSets(exercise.id, knownSessionId) }.getOrDefault(emptyList())
-            .filter { !it.isWarmup }
-        rememberExerciseContext(exercise.id, previous)
+        val history = runCatching { workoutRepository.getPreviousSets(exercise.id, knownSessionId) }.getOrDefault(emptyList())
+        rememberExerciseContext(exercise.id, history)
+        val previous = history.filter { it.type.countsTowardRecords }
         val sets = if (previous.isNotEmpty() && preferredSetCount == null) {
             previous.map { PlannedSet(it.weightKg, it.reps) }
         } else {
@@ -1111,7 +1261,12 @@ class WorkoutViewModel(
             val count = (preferredSetCount ?: ADDED_EXERCISE_DEFAULT_SETS).coerceIn(1, MAX_SETS_PER_EXERCISE)
             List(count) { PlannedSet(weight, reps) }
         }
-        return StraightBlockPlan(exercise = exercise, plannedSets = sets, exerciseOrder = order)
+        return StraightBlockPlan(
+            exercise = exercise,
+            plannedSets = sets,
+            exerciseOrder = order,
+            repsMax = exercise.suggestedRepsMax.takeIf { it > 0 },
+        )
     }
 
     /** P1-4 — links block [index] with the one after it into a superset (both untouched straight
@@ -1122,14 +1277,14 @@ class WorkoutViewModel(
         val a = (state.blocks.getOrNull(index) as? WorkoutBlockPlan.Straight)?.plan ?: return
         val b = (state.blocks.getOrNull(index + 1) as? WorkoutBlockPlan.Straight)?.plan ?: return
         if (state.hasLoggedSets(WorkoutBlockPlan.Straight(a)) || state.hasLoggedSets(WorkoutBlockPlan.Straight(b))) return
-        val firstA = a.plannedSets.firstOrNull { !it.isWarmup } ?: return
-        val firstB = b.plannedSets.firstOrNull { !it.isWarmup } ?: return
+        val firstA = a.plannedSets.firstOrNull { it.type.countsTowardRecords } ?: return
+        val firstB = b.plannedSets.firstOrNull { it.type.countsTowardRecords } ?: return
         val superset = WorkoutBlockPlan.Superset(
             SupersetBlockPlan(
                 exerciseA = a.exercise,
-                plannedA = firstA.copy(isWarmup = false),
+                plannedA = firstA.copy(type = SetType.NORMAL),
                 exerciseB = b.exercise,
-                plannedB = firstB.copy(isWarmup = false),
+                plannedB = firstB.copy(type = SetType.NORMAL),
                 totalRounds = minOf(a.workingSetCount, b.workingSetCount).coerceAtLeast(1),
                 orderA = a.exerciseOrder,
                 orderB = b.exerciseOrder,
@@ -1340,13 +1495,6 @@ class WorkoutViewModel(
         }
     }
 
-    // ---- Technique picker (2c) ----
-
-    fun openTechniquePicker() = _uiState.update { it.copy(isTechniquePickerOpen = true) }
-    fun closeTechniquePicker() = _uiState.update { it.copy(isTechniquePickerOpen = false) }
-    fun selectTechnique(technique: SetTechnique) =
-        _uiState.update { it.copy(selectedTechnique = technique, isTechniquePickerOpen = false) }
-
     // ---- Block/session transitions ----
 
     /** The superset done screen's CTA: the next unfinished block, or finish. */
@@ -1492,7 +1640,8 @@ class WorkoutViewModel(
         return state.blocks.flatMap { block ->
             when (block) {
                 is WorkoutBlockPlan.Straight -> {
-                    val working = state.loggedFor(block.plan.exerciseOrder).filter { !it.isWarmup }
+                    // Drop sets belong to their top set: a template keeps the sets to plan, not the drops.
+                    val working = state.loggedFor(block.plan.exerciseOrder).filter { it.type.countsTowardRecords }
                     if (working.isEmpty()) emptyList() else listOf(draftItem(block.plan.exercise.id, working, null))
                 }
                 is WorkoutBlockPlan.Superset -> {
@@ -1567,7 +1716,7 @@ class WorkoutViewModel(
         _uiState.update {
             it.copy(
                 sessionTotalVolumeKg = it.sessionTotalVolumeKg + set.volumeKg,
-                sessionTotalSets = it.sessionTotalSets + if (set.isWarmup) 0 else 1,
+                sessionTotalSets = it.sessionTotalSets + if (set.type.countsTowardVolume) 1 else 0,
                 loggedSetsByOrder = it.loggedSetsByOrder + (set.exerciseOrder to (it.loggedFor(set.exerciseOrder) + set)),
             )
         }
@@ -1687,6 +1836,8 @@ class WorkoutViewModel(
 
     private companion object {
         const val MAX_NOTES_LENGTH = 1_000
+        const val DROP_FRACTION = 0.8
+        const val DROP_STEP_KG = 2.5
     }
 }
 

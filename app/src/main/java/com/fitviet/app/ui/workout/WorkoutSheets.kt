@@ -5,6 +5,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -52,6 +57,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -62,6 +68,8 @@ import com.fitviet.app.domain.MuscleGroup
 import com.fitviet.app.domain.PlateCalculator
 import com.fitviet.app.ui.common.HrEmptyState
 import com.fitviet.app.ui.common.HrSelectableChip
+import com.fitviet.app.ui.common.LocalHrMessenger
+import com.fitviet.app.util.parseDecimalInput
 import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
@@ -307,7 +315,7 @@ private fun PickerRow(exercise: ExerciseEntity, onClick: () -> Unit) {
 
 // ---- Plate calculator ----
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun PlateCalculatorSheet(
     initialWeightKg: Double,
@@ -315,13 +323,22 @@ internal fun PlateCalculatorSheet(
     onBarChange: (Double) -> Unit,
     onUseWeight: (Double) -> Unit,
     onDismiss: () -> Unit,
+    customBars: List<Double> = emptyList(),
+    plates: List<Double> = PlateCalculator.STANDARD_PLATES_KG,
+    onCustomBarsChange: (List<Double>) -> Unit = {},
+    onPlatesChange: (List<Double>) -> Unit = {},
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var target by remember { mutableDoubleStateOf(initialWeightKg.coerceAtLeast(barKg)) }
-    val load = PlateCalculator.load(target, barKg)
+    var addingBar by remember { mutableStateOf(false) }
+    val messenger = LocalHrMessenger.current
+    val load = PlateCalculator.load(target, barKg, plates)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = HrColors.Surface) {
         Column(
-            modifier = Modifier.padding(horizontal = HrDimens.ScreenPaddingHorizontal).navigationBarsPadding(),
+            modifier = Modifier
+                .padding(horizontal = HrDimens.ScreenPaddingHorizontal)
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(stringResource(R.string.wp_plates_title), style = HrType.titleM, color = HrColors.TextHi, modifier = Modifier.fillMaxWidth())
@@ -358,19 +375,64 @@ internal fun PlateCalculatorSheet(
                     modifier = Modifier.padding(top = 4.dp),
                 )
             }
-            Row(
+            // W2-G — any bar: the three common ones, the user's own (Smith, hex…) and "Đòn khác".
+            Text(
+                stringResource(R.string.wp_plates_bar),
+                style = HrType.overline,
+                color = HrColors.TextLow,
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(stringResource(R.string.wp_plates_bar), style = HrType.labelM, color = HrColors.TextMid, modifier = Modifier.weight(1f))
-                PlateCalculator.BAR_OPTIONS_KG.forEach { option ->
+            )
+            FlowRow(modifier = Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                (PlateCalculator.BAR_OPTIONS_KG + customBars.filter { it !in PlateCalculator.BAR_OPTIONS_KG }).forEach { option ->
                     HrSelectableChip(
-                        label = stringResource(R.string.workout_weight_kg, formatSetWeight(option)),
+                        label = stringResource(R.string.workout_weight_kg, formatPlate(option)),
                         selected = option == barKg,
                         onClick = {
                             onBarChange(option)
                             target = target.coerceAtLeast(option)
+                        },
+                    )
+                }
+                HrSelectableChip(
+                    label = stringResource(R.string.w2g_bar_other),
+                    selected = false,
+                    role = Role.Button,
+                    onClick = { addingBar = true },
+                )
+            }
+            if (barKg in customBars && barKg !in PlateCalculator.BAR_OPTIONS_KG) {
+                val removeLabel = stringResource(R.string.w2g_bar_remove_a11y, formatPlate(barKg))
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(removeLabel, style = HrType.bodyS, color = HrColors.TextLow, modifier = Modifier.weight(1f))
+                    IconTapTarget(
+                        icon = FitVietIcons.Trash,
+                        description = removeLabel,
+                        tint = HrColors.TextLow,
+                        onClick = {
+                            onCustomBarsChange(customBars - barKg)
+                            onBarChange(PlateCalculator.DEFAULT_BAR_KG)
+                            target = target.coerceAtLeast(PlateCalculator.DEFAULT_BAR_KG)
+                        },
+                    )
+                }
+            }
+            // W2-G — the plates this gym actually has; the loader only uses these.
+            Text(
+                stringResource(R.string.w2g_plates_available),
+                style = HrType.overline,
+                color = HrColors.TextLow,
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+            )
+            FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                PlateCalculator.SELECTABLE_PLATES_KG.forEach { plate ->
+                    val on = plate in plates
+                    HrSelectableChip(
+                        label = stringResource(R.string.workout_weight_kg, formatPlate(plate)),
+                        selected = on,
+                        role = Role.Checkbox,
+                        onClick = {
+                            val next = if (on) plates - plate else plates + plate
+                            if (next.isEmpty()) messenger.showError(R.string.w2g_plates_need_one) else onPlatesChange(next.sortedDescending())
                         },
                     )
                 }
@@ -383,6 +445,63 @@ internal fun PlateCalculatorSheet(
             Spacer(modifier = Modifier.height(16.dp))
         }
     }
+    if (addingBar) {
+        AddBarDialog(
+            onAdd = { kg ->
+                onCustomBarsChange((customBars + kg).distinct().sorted())
+                onBarChange(kg)
+                target = target.coerceAtLeast(kg)
+                addingBar = false
+            },
+            onDismiss = { addingBar = false },
+        )
+    }
+}
+
+/** "Thêm đòn tạ": the weight of the user's own bar, 0–50 kg in 0.5 kg steps. */
+@Composable
+private fun AddBarDialog(onAdd: (Double) -> Unit, onDismiss: () -> Unit) {
+    var text by remember { mutableStateOf("") }
+    val parsed = parseDecimalInput(text)?.let { Math.round(it * 2.0) / 2.0 }
+    val valid = parsed != null && parsed in PlateCalculator.MIN_BAR_KG..PlateCalculator.MAX_BAR_KG
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(120)
+        runCatching { focusRequester.requestFocus() }
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = HrColors.Surface,
+        title = { Text(stringResource(R.string.w2g_bar_add_title), style = HrType.titleM, color = HrColors.TextHi) },
+        text = {
+            Column {
+                Text(stringResource(R.string.w2g_bar_add_body), style = HrType.bodyS, color = HrColors.TextLow)
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it.take(5) },
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp).focusRequester(focusRequester),
+                    singleLine = true,
+                    label = { Text(stringResource(R.string.w2g_bar_add_label)) },
+                    isError = text.isNotEmpty() && !valid,
+                    supportingText = if (text.isNotEmpty() && !valid) {
+                        { Text(stringResource(R.string.w2g_bar_add_invalid)) }
+                    } else {
+                        null
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
+                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = HrColors.Accent, cursorColor = HrColors.Accent, focusedLabelColor = HrColors.Accent),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = valid, onClick = { parsed?.let(onAdd) }) {
+                Text(stringResource(R.string.wp_save), color = if (valid) HrColors.Accent else HrColors.TextFaint)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.workout_entry_cancel), color = HrColors.TextMid) }
+        },
+    )
 }
 
 /** The bar seen side-on: sleeve, collar and one side's plates (taller = heavier), mirrored. */

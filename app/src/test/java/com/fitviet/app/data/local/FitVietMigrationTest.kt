@@ -256,6 +256,88 @@ class FitVietMigrationTest {
         assertEquals(listOf(4L), longs("SELECT COUNT(*) FROM set_logs WHERE deletedAt IS NOT NULL OR isWarmup = 1"))
     }
 
+    // ---- W2-G: v28 -> v29 (set types, RPE, per-set notes) ----
+
+    @Test
+    fun `migration 28 to 29 produces the v29 schema`() {
+        createFromSchema(connection, 28)
+        FitVietDatabase.MIGRATION_28_29.migrate(connection.asSupportDatabase())
+
+        DriverManager.getConnection("jdbc:sqlite::memory:").use { fresh ->
+            createFromSchema(fresh, 29)
+            assertSameColumns(expected = fresh, actual = connection)
+        }
+    }
+
+    @Test
+    fun `migration 28 to 29 backfills set types from isWarmup and keeps every row and its updatedAt`() {
+        createFromSchema(connection, 28)
+        // A v28 install has run at least once, so its updatedAt triggers exist.
+        SyncSchema.createTriggers(connection.asSupportDatabase())
+        insertRow("exercises", mapOf("id" to 1, "nameVi" to "Squat", "uuid" to "e1"))
+        insertRow("workout_sessions", mapOf("id" to 1, "dayLabel" to "Legs", "startedAt" to 1_000, "completedAt" to 2_000, "uuid" to "s1", "updatedAt" to 2_000))
+        insertRow("set_logs", mapOf("id" to 1, "sessionId" to 1, "exerciseId" to 1, "weightKg" to 20.0, "reps" to 10, "isDone" to 1, "isWarmup" to 1, "uuid" to "w", "updatedAt" to 2_000))
+        insertRow("set_logs", mapOf("id" to 2, "sessionId" to 1, "exerciseId" to 1, "weightKg" to 100.0, "reps" to 5, "isDone" to 1, "uuid" to "k", "updatedAt" to 2_000))
+        insertRow("set_logs", mapOf("id" to 3, "sessionId" to 1, "exerciseId" to 1, "weightKg" to 90.0, "reps" to 5, "isDone" to 1, "deletedAt" to 1_900, "uuid" to "d", "updatedAt" to 1_900))
+
+        FitVietDatabase.MIGRATION_28_29.migrate(connection.asSupportDatabase())
+        SyncSchema.createTriggers(connection.asSupportDatabase()) // what the next open does
+
+        assertEquals(listOf("WARMUP", "NORMAL", "NORMAL"), strings("SELECT setType FROM set_logs ORDER BY id"))
+        assertEquals(listOf(2_000L, 2_000L, 1_900L), longs("SELECT updatedAt FROM set_logs ORDER BY id")) // not an edit
+        assertEquals(listOf(3L), longs("SELECT COUNT(*) FROM set_logs WHERE rpe IS NULL AND note IS NULL"))
+        assertEquals(listOf(1L, 0L, 0L), longs("SELECT isWarmup FROM set_logs ORDER BY id"))
+        assertEquals(listOf(1L), longs("SELECT COUNT(*) FROM sqlite_master WHERE type = 'trigger' AND name = '${SyncSchema.triggerName("set_logs")}'"))
+        // A later real edit is stamped again.
+        execute("UPDATE set_logs SET rpe = 8.5 WHERE id = 2")
+        assertTrue(longs("SELECT updatedAt FROM set_logs WHERE id = 2").single() > 1_600_000_000_000L)
+    }
+
+    @Test
+    fun `a v26 backup migrates through 27 and 28 to 29 with its sets intact`() {
+        createFromSchema(connection, 26)
+        seedV27Data()
+
+        FitVietDatabase.MIGRATION_26_27.migrate(connection.asSupportDatabase())
+        FitVietDatabase.MIGRATION_27_28.migrate(connection.asSupportDatabase())
+        FitVietDatabase.MIGRATION_28_29.migrate(connection.asSupportDatabase())
+
+        assertV27DataMigrated()
+        assertEquals(listOf(3L), longs("SELECT COUNT(*) FROM set_logs WHERE setType = 'NORMAL'"))
+        DriverManager.getConnection("jdbc:sqlite::memory:").use { fresh ->
+            createFromSchema(fresh, 29)
+            assertSameColumns(expected = fresh, actual = connection)
+        }
+    }
+
+    @Test
+    fun `drop sets count toward volume but never toward personal records or strength estimates`() {
+        createFromSchema(connection, FitVietDatabase.SCHEMA_VERSION)
+        insertRow("exercises", mapOf("id" to 1, "nameVi" to "Bench", "muscleGroupCode" to "CHEST", "uuid" to "e1"))
+        insertRow("workout_sessions", mapOf("id" to 1, "dayLabel" to "Push", "startedAt" to 1_000, "completedAt" to 2_000, "uuid" to "s1"))
+        insertRow("workout_sessions", mapOf("id" to 2, "dayLabel" to "Push", "startedAt" to 3_000, "uuid" to "s2")) // open, stale
+        // Top set 100 x 3 (to failure), then a long drop 90 x 10: by Epley the drop "looks" stronger.
+        insertRow("set_logs", mapOf("sessionId" to 1, "exerciseId" to 1, "setIndex" to 0, "weightKg" to 100.0, "reps" to 3, "isDone" to 1, "setType" to "FAILURE", "uuid" to "t"))
+        insertRow("set_logs", mapOf("sessionId" to 1, "exerciseId" to 1, "setIndex" to 1, "weightKg" to 90.0, "reps" to 10, "isDone" to 1, "setType" to "DROP", "uuid" to "d"))
+        // Session 2: a drop heavier than anything before (a data-entry slip) must not become the record.
+        insertRow("set_logs", mapOf("sessionId" to 2, "exerciseId" to 1, "setIndex" to 0, "weightKg" to 60.0, "reps" to 8, "isDone" to 1, "setType" to "NORMAL", "uuid" to "n2"))
+        insertRow("set_logs", mapOf("sessionId" to 2, "exerciseId" to 1, "setIndex" to 1, "weightKg" to 120.0, "reps" to 2, "isDone" to 1, "setType" to "DROP", "uuid" to "d2"))
+
+        assertEquals(listOf(100L), longs(SetLogSql.PERSONAL_BESTS.replace(":limit", "5"), column = 3))
+        assertEquals(listOf(100L), longs(SetLogSql.STRONGEST_SET.replace(":exerciseId", "1")))
+        // The set breakdown (muscle volume, weekly charts) keeps drops: they are real work.
+        assertEquals(listOf(100L, 90L), longs(SetLogSql.COMPLETED_SET_BREAKDOWN.replace(":sinceMillis", "0") + " ORDER BY s.setIndex", column = 4))
+
+        execute(WorkoutSessionSql.CLOSE_STALE_SESSIONS.replace(":cutoffMillis", "10000"))
+        connection.createStatement().use { statement ->
+            statement.executeQuery("SELECT totalVolumeKg FROM workout_sessions WHERE id = 2").use { row ->
+                assertTrue(row.next())
+                assertEquals(60.0 * 8 + 120.0 * 2, row.getDouble(1), 1e-9) // drop volume counts
+            }
+        }
+        assertEquals(listOf(100L), longs(SetLogSql.PERSONAL_BESTS.replace(":limit", "5"), column = 3))
+    }
+
     // ---- v27 -> v28 fixtures ----
 
     private fun seedV27Data() {
@@ -369,6 +451,12 @@ class FitVietMigrationTest {
         connection.prepareStatement(sql).use { statement ->
             columns.forEachIndexed { index, (_, value) -> statement.setObject(index + 1, value) }
             statement.executeUpdate()
+        }
+    }
+
+    private fun strings(sql: String): List<String> = connection.createStatement().use { statement ->
+        statement.executeQuery(sql).use { rows ->
+            buildList { while (rows.next()) add(rows.getString(1)) }
         }
     }
 

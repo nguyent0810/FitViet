@@ -3390,3 +3390,53 @@ Versions checked against Google Maven / Maven Central metadata and the AGP 9.5 r
   (with the "Buổi tập dang dở" card on top, one tap to resume), not straight on the workout screen. The
   navigation back stack is not restored after process death today; fixing that belongs to the navigation
   owner. With the process alive the tap returns to the workout screen.
+
+## W2-G: chiều sâu ghi set (`r2-set-depth`, schema v29)
+
+- **Schema v29** (`MIGRATION_28_29`, the only bump of round 2): `set_logs.setType TEXT NOT NULL DEFAULT 'NORMAL'`
+  (backfilled `WARMUP` from `isWarmup`), `set_logs.rpe REAL`, `set_logs.note TEXT`. `isWarmup` stays and is
+  written in step on every insert/update, so every pre-v29 SQL filter is unchanged. The backfill drops the
+  `set_logs` updatedAt trigger first (re-created on open), so migrating is not an "edit". Read rows through
+  `SetType.fromStored(setType, isWarmup)` (isWarmup wins). Exported `app/schemas/.../29.json`; JVM tests in
+  `FitVietMigrationTest` (28→29 shape, backfill + updatedAt untouched, 26→27→28→29 data, drop-set SQL rules).
+  A v28 backup restores through the same migration (BackupManager accepts any version ≥ 23).
+- **`domain/SetType`**: WARMUP / NORMAL / DROP / FAILURE. Volume: all but warm-ups. Records and e1RM: NORMAL
+  and FAILURE only (`SetLogSql.RECORD_SET` = `COUNTED_SET AND setType != 'DROP'`, used by personal bests,
+  strongest set, PR-excluding-session, the post-session PR check and the exercise "Tiến bộ" history). The
+  set breakdown (muscle volume, weekly charts) keeps drops. A drop's parent is positional (the closest
+  working row before it, `SetRows.parentIndex`), never a stored id; a drop with no working set before it is
+  impossible (`SetRows.canBeDrop`, `normalized`), so "drops never count toward PRs, their top set does".
+  `SetRows.labels` numbers warm-ups (K1…) and working sets (1…, FAILURE shares the numbering) apart and names
+  drops after their top set; `matchPrevious` matches the "Lần trước" column by label, not by position.
+- **Player** (`ui/workout`): tap a set's badge → `SetDetailsSheet` (kind as four radio cards — drop disabled
+  with the reason when nothing comes before it; for a logged set RPE and a note; the "Ghi RPE" switch lives
+  here, off by default, `WorkoutPreferences.rpeEnabled`). "+ Drop set" under the table (after a working or
+  drop set): inserts a row 20 % lighter (down to 2.5 kg), same reps, ends the rest, becomes the current set.
+  No rest before a drop; the rest starts after the last drop. With RPE on, the active row shows an RPE 6–10
+  strip (half steps), logged with the set; done rows show "@8" and a note marker. Failure sets keep their
+  number with a red ring + dot; drops show "D" with a hook to their top set. Live PR skips drops/warm-ups.
+- **Removed fake feature**: `SetTechnique` and `TechniquePickerSheet` (drop set / pyramid / rest-pause that did
+  nothing) and the superset screen's "Kỹ thuật set" button. The old strings `technique_*`, `superset_technique_*`
+  are now unused (left in `strings.xml`, not this item's file).
+- **Superset rest** uses the sticky `RestBar` (−15 / +15 / Bỏ qua) under the pair instead of the full-screen
+  countdown; `RestContent.kt` was deleted (no other caller).
+- **Double progression** (`domain/DoubleProgression`): every NORMAL/FAILURE set of last session at the top of
+  the range (`StraightBlockPlan.repsMax`, from the plan/template rep range or the exercise's suggested max) →
+  a hint on the exercise card "Lần trước đủ 10 rep mọi set. Lên 62,5 kg?" with "Lên tạ"
+  (`WorkoutViewModel.applyProgression`). Only before the first working set; bodyweight work gets none.
+- **Plates**: `PlateCalculator.load` is now an exact search (fewest plates for the heaviest load ≤ target,
+  heaviest-first on ties), so odd plate sets work; bars 20/15/10 kg + user bars ("Đòn khác", 0–50 kg, e.g.
+  Smith 7 kg) and the gym's plate set (incl. 0.5 kg) in `WorkoutPreferences` (`custom_bars_kg`,
+  `available_plates_kg`).
+- **Templates** saved from a session keep working sets only (drops left out). Resume after process death puts
+  logged drops back at their positions (`reconcileRows`).
+- **Live notification**: a drop reads "Drop set sau set 2 · 47,5 kg × 8", no status chip; `LiveSetInfo.isDrop`
+  (stored in `WorkoutLiveStore`).
+- **CSV**: three columns appended to `buoi_tap.csv`: Loại set, RPE, Ghi chú set (`ExportLabels.setTypeLabels`,
+  passed from `DataSection`). Older sheets keep their columns.
+- **Hot/shared files touched**: `ui/common/TestTags.kt` (+8 tags), `ui/settings/DataSection.kt` (+3 lines for the
+  CSV labels), `data/export/*` and `res/values*/strings_w1d.xml` (3 header items), `data/importer/ImportPlanner.kt`
+  (writes setType for imported warm-ups), `data/repository/WorkoutRepository.kt` (maps the new columns).
+- **Not done**: opening the workout screen straight from the live notification after process death (needs a
+  navigation/back-stack restore in MainActivity/NavHost, outside this item); splitting `WorkoutViewModel.kt`
+  (the new rules live in `domain/SetType` and `DoubleProgression` instead of growing the VM further).

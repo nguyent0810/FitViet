@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W2-G: set types, RPE, per-set notes, drop sets, progression hint, bars and plates. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="w2g_type_normal">Normal set</string>
+    <string name="w2g_type_warmup">Warm-up</string>
+    <string name="w2g_type_drop">Drop set</string>
+    <string name="w2g_type_failure">To failure</string>
+    <string name="w2g_type_normal_desc">Counts toward volume and records.</string>
+    <string name="w2g_type_warmup_desc">Gets you ready. Doesn\'t count toward volume or records.</string>
+    <string name="w2g_type_drop_desc">Lighter, straight after the set before, no rest. Counts toward volume, not records.</string>
+    <string name="w2g_type_failure_desc">Taken until no more reps were possible. Counts like a normal set.</string>
+    <string name="w2g_type_drop_unavailable">Needs a set before it to drop from.</string>
+    <string name="w2g_badge_drop">D</string>
+
+    <string name="w2g_sheet_title_working">Set %1$d</string>
+    <string name="w2g_sheet_title_warmup">Warm-up %1$d</string>
+    <string name="w2g_sheet_title_drop">Drop set after set %1$d</string>
+    <string name="w2g_edit_drop_title">Edit drop set after set %1$d</string>
+    <string name="w2g_sheet_type_section">SET TYPE</string>
+    <string name="w2g_sheet_done">Done</string>
+    <string name="w2g_change_type_a11y">Change set type</string>
+
+    <string name="w2g_spoken_warmup">warm-up %1$d</string>
+    <string name="w2g_spoken_working">%1$d</string>
+    <string name="w2g_spoken_failure">%1$d, to failure</string>
+    <string name="w2g_spoken_drop">drop set after set %1$d</string>
+    <string name="w2g_has_note_a11y">has a note</string>
+
+    <string name="w2g_rpe_section">RPE · EFFORT</string>
+    <string name="w2g_rpe_short">RPE</string>
+    <string name="w2g_rpe_value">@%1$s</string>
+    <string name="w2g_rpe_rir">RPE %1$s · about %2$s reps left</string>
+    <string name="w2g_rpe_rir_max">RPE 10 · all out, no reps left</string>
+    <string name="w2g_rpe_none">Not rated. Tap a level to log it.</string>
+    <string name="w2g_rpe_chip_a11y">RPE %1$s</string>
+    <string name="w2g_rpe_toggle">Log RPE for each set</string>
+    <string name="w2g_rpe_toggle_desc">Rate effort 6–10 as you train. Off keeps the set table cleaner.</string>
+
+    <string name="w2g_note_label">Note for this set</string>
+    <string name="w2g_note_placeholder">e.g. changed grip, shoulder felt tired</string>
+
+    <string name="w2g_add_drop">Drop set</string>
+    <string name="w2g_complete_drop">Done: drop set</string>
+
+    <plurals name="w2g_progression_line">
+        <item quantity="one">You hit %1$d rep on every set last time. Go up to %2$s kg?</item>
+        <item quantity="other">You hit %1$d reps on every set last time. Go up to %2$s kg?</item>
+    </plurals>
+    <string name="w2g_progression_apply">Go up</string>
+    <string name="w2g_progression_applied">Set %1$s kg for the remaining sets</string>
+
+    <string name="w2g_bar_other">Other bar</string>
+    <string name="w2g_bar_add_title">Add a bar</string>
+    <string name="w2g_bar_add_body">Enter the bar\'s weight, e.g. a Smith machine 7 kg, a hex bar 25 kg.</string>
+    <string name="w2g_bar_add_label">Bar weight (kg)</string>
+    <string name="w2g_bar_add_invalid">Between 0 and 50 kg</string>
+    <string name="w2g_bar_remove_a11y">Remove the %1$s kg bar</string>
+    <string name="w2g_plates_available">PLATES AT YOUR GYM</string>
+    <string name="w2g_plates_need_one">Keep at least one plate size.</string>
+
+    <string name="w2g_superset_rest_heading">Resting before round %1$s</string>
+
+    <string name="w2g_live_drop_line" tools:ignore="StringFormatCount">Drop set after set\u00A0%1$d · %3$s</string>
+</resources>

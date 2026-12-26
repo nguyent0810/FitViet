@@ -3,6 +3,7 @@ package com.fitviet.app.data.export
 import android.database.Cursor
 import com.fitviet.app.data.local.FitVietDatabase
 import com.fitviet.app.domain.MealSlot
+import com.fitviet.app.domain.SetType
 
 /**
  * Reads everything [CsvExporter] needs straight from the database with three read-only queries
@@ -40,6 +41,9 @@ class ExportDataSource(private val database: FitVietDatabase) {
                     weightKg = c.getDouble(9),
                     reps = c.getInt(10),
                     isWarmup = c.getInt(11) != 0,
+                    setType = SetType.fromStored(c.stringOrNull(12), c.getInt(11) != 0),
+                    rpe = c.doubleOrNull(13),
+                    setNote = c.stringOrNull(14),
                 )
             }
         }
@@ -92,7 +96,8 @@ class ExportDataSource(private val database: FitVietDatabase) {
     private companion object {
         const val SETS_SQL = """
             SELECT s.id, s.startedAt, s.dayLabel, s.durationSeconds, s.notes,
-                   e.nameVi, e.nameEn, l.exerciseOrder, l.exerciseId, l.weightKg, l.reps, l.isWarmup
+                   e.nameVi, e.nameEn, l.exerciseOrder, l.exerciseId, l.weightKg, l.reps, l.isWarmup,
+                   l.setType, l.rpe, l.note
             FROM set_logs l
             JOIN workout_sessions s ON s.id = l.sessionId
             JOIN exercises e ON e.id = l.exerciseId
