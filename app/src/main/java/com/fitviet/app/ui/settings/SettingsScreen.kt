@@ -171,7 +171,7 @@ fun SettingsScreen(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             HrBackChip(onClick = onBack)
-            Text(text = stringResource(R.string.settings_title), style = HrType.headlineM, color = HrColors.TextHi)
+            Text(text = stringResource(R.string.settings_title), style = HrType.headlineM, color = HrColors.TextHi, modifier = Modifier.semantics { heading() })
         }
 
         SectionLabel(text = stringResource(R.string.settings_section_account))

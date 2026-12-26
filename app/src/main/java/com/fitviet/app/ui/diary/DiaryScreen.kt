@@ -289,7 +289,8 @@ private fun ProgressHeader(onOpenCalendar: () -> Unit) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.progress_title),
-                style = HrType.headlineM,
+                // Same size as the Programs and Nutrition tab titles (r2-craft-rest consistency pass).
+                style = HrType.displayS,
                 color = HrColors.TextHi,
                 modifier = Modifier.semantics { heading() },
             )

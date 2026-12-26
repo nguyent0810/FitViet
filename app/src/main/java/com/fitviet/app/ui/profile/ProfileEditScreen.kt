@@ -20,6 +20,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
@@ -61,7 +63,7 @@ fun ProfileEditScreen(viewModel: ProfileEditViewModel, onBack: () -> Unit) {
             Text(text = stringResource(R.string.profile_back), style = HrType.bodyS, color = HrColors.TextLow)
         }
 
-        Text(text = stringResource(R.string.profile_edit_title), style = HrType.headlineL, color = HrColors.TextHi)
+        Text(text = stringResource(R.string.profile_edit_title), style = HrType.headlineM, color = HrColors.TextHi, modifier = Modifier.semantics { heading() })
 
         if (uiState.isLoaded) {
             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {

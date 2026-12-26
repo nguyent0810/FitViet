@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -170,11 +171,16 @@ private fun RowScope.DayCell(cell: CalendarDayCell, onSelect: (LocalDate) -> Uni
     // Not `remember`ed — see DiaryScreen's DayStrip for why "today" must be recomputed each
     // recomposition rather than frozen at whatever date the screen first opened on.
     val isToday = cell.date == LocalDate.now()
+    val trained = stringResource(R.string.r2cr_calendar_day_trained)
     Column(
         modifier = Modifier
             .weight(1f)
             .heightIn(min = Dimens.MinTouchTarget)
-            .clickable(enabled = cell.isCurrentMonth) { onSelect(cell.date) },
+            .clickable(enabled = cell.isCurrentMonth, role = Role.Button) { onSelect(cell.date) }
+            // r2-craft-rest: TalkBack hears "26, có buổi tập, nút" instead of a bare "26".
+            .semantics(mergeDescendants = true) {
+                if (cell.hasCompletedSession) stateDescription = trained
+            },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
