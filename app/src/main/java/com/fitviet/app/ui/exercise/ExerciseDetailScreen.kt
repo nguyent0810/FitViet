@@ -38,8 +38,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.ExerciseEntity
 import com.fitviet.app.domain.ExerciseHistoryEntry
+import com.fitviet.app.domain.ExerciseInstructions
 import com.fitviet.app.ui.common.HrBackChip
 import com.fitviet.app.ui.common.LoadingSkeleton
+import com.fitviet.app.ui.theme.Danger
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
@@ -305,6 +307,8 @@ private fun ExerciseDetailTabRow(selected: ExerciseDetailTab, onSelect: (Exercis
 
 @Composable
 private fun HowToTabContent(exercise: ExerciseEntity) {
+    // P1-7: entries marked as "common mistakes" get their own card below the steps.
+    val instructions = ExerciseInstructions.split(exercise.instructions)
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         MuscleChip(text = exercise.equipment, highlighted = false)
 
@@ -318,7 +322,7 @@ private fun HowToTabContent(exercise: ExerciseEntity) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(text = stringResource(R.string.exercise_instructions_title), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = HrColors.TextHi)
-            exercise.instructions.forEachIndexed { index, step ->
+            instructions.steps.forEachIndexed { index, step ->
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
                         text = (index + 1).toString(),
@@ -341,6 +345,10 @@ private fun HowToTabContent(exercise: ExerciseEntity) {
                     )
                 }
             }
+        }
+
+        if (instructions.mistakes.isNotEmpty()) {
+            MistakesCard(mistakes = instructions.mistakes)
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -558,5 +566,34 @@ private fun SuggestedTile(value: String, label: String, modifier: Modifier = Mod
     ) {
         Text(text = value, fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = HrColors.TextHi)
         Text(text = label, fontFamily = HrBody, fontSize = 12.sp, color = HrColors.TextLow, modifier = Modifier.padding(top = 2.dp))
+    }
+}
+
+/** P1-7 — "Lỗi thường gặp" card: the instruction entries marked with [ExerciseInstructions.MISTAKE_PREFIX]. */
+@Composable
+private fun MistakesCard(mistakes: List<String>) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(HrShapes.CardRegular)
+            .background(HrColors.Surface)
+            .border(1.dp, HrColors.Border, HrShapes.CardRegular)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(text = stringResource(R.string.exercise_mistakes_title), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = HrColors.TextHi)
+        mistakes.forEach { mistake ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(text = "✕", fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Danger)
+                Text(
+                    text = mistake,
+                    fontFamily = HrBody,
+                    fontSize = 13.sp,
+                    lineHeight = 20.sp,
+                    color = HrColors.TextLow,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
     }
 }

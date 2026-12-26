@@ -360,7 +360,7 @@ fun ProgramsListScreen(
         AlertDialog(
             onDismissRequest = { pendingReplaceConfirm = null },
             title = { Text(text = stringResource(R.string.programs_replace_plan_title)) },
-            text = { Text(text = stringResource(R.string.programs_replace_plan_body, program.titleVi)) },
+            text = { Text(text = stringResource(R.string.programs_replace_plan_body, programTitle(program))) },
             confirmButton = {
                 TextButton(onClick = {
                     pendingReplaceConfirm = null
@@ -947,14 +947,25 @@ private fun ProgramCard(
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             ProgramTitleRow(program = program)
+            programDescription(program)?.let { description ->
+                Text(
+                    text = description,
+                    fontFamily = HrBody,
+                    fontSize = 13.sp,
+                    lineHeight = 19.sp,
+                    color = HrColors.TextLow,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             DifficultyBadge(level = program.level)
             Text(
                 text = stringResource(
                     R.string.programs_card_meta,
                     program.durationWeeks,
                     program.sessionsPerWeek,
-                    program.level,
-                    program.equipment,
+                    programLevelLabel(program.level),
+                    programEquipmentLabel(program.equipment),
                 ),
                 fontFamily = HrBody,
                 fontSize = 12.sp,
@@ -1025,12 +1036,12 @@ private fun ProgramTitleRow(program: ProgramEntity) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = program.titleVi,
+            text = programTitle(program),
             fontFamily = HrBody,
             fontWeight = FontWeight.Bold,
             fontSize = 15.sp,
             color = HrColors.TextHi,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).padding(end = 8.dp),
         )
