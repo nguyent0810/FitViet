@@ -87,6 +87,7 @@ import com.fitviet.app.util.shortLabelRes
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
+import com.fitviet.app.domain.DayPeriod
 import com.fitviet.app.domain.KcalSummary
 import com.fitviet.app.domain.WeeklyRing
 import java.time.ZoneId
@@ -178,7 +179,13 @@ fun DashboardScreen(
             .padding(start = HrDimens.ScreenPaddingHorizontal, end = HrDimens.ScreenPaddingHorizontal, top = 16.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(HrDimens.CardGapVertical),
     ) {
-        HomeHeader(now = now, displayName = uiState.displayName, avatarId = uiState.avatarId, onAvatarClick = onOpenProfile)
+        HomeHeader(
+            today = now.toLocalDate(),
+            period = DayPeriod.of(now.toLocalTime()),
+            displayName = uiState.displayName,
+            avatarId = uiState.avatarId,
+            onAvatarClick = onOpenProfile,
+        )
 
         val monthlyPlanCard = uiState.todayMonthlyPlanCard
         val resumable = uiState.resumableWorkout

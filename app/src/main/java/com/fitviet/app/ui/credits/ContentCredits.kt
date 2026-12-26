@@ -98,8 +98,6 @@ const val OFL_URL = "https://openfontlicense.org/"
 
 /** Mirrors licenses/fonts/OFL-*.txt (the full licence texts ship in the repo). */
 val BUNDLED_FONTS: List<FontCredit> = listOf(
-    FontCredit("Anton", "Copyright 2020 The Anton Project Authors", "https://github.com/googlefonts/AntonFont"),
     FontCredit("Archivo", "Copyright 2020 The Archivo Project Authors", "https://github.com/Omnibus-Type/Archivo"),
-    FontCredit("Be Vietnam Pro", "Copyright 2021 The Be Vietnam Pro Project Authors", "https://github.com/bettergui/BeVietnamPro"),
     FontCredit("Bricolage Grotesque", "Copyright 2022 The Bricolage Grotesque Project Authors", "https://github.com/ateliertriay/bricolage"),
 )
