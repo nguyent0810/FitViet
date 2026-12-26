@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backup rules for Android 12+ (android:dataExtractionRules). Android 11 and older read
+     backup_rules.xml instead.
+
+     Decision (2026-12): the database (workouts, body measurements, meals, reminders) is health data
+     and is stored unencrypted. Until it can be encrypted on the device, it does NOT go to Google's
+     cloud backup. It DOES move with a direct device-to-device transfer (cable or Wi-Fi setup of a
+     new phone), so changing phones keeps the training history. Users who want an off-device copy use
+     Settings > Data > Back up, which writes a file they choose where to keep.
+     The privacy policy (docs/privacy-policy.md and the in-app Privacy screen) says the same; change
+     both if this changes. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <!-- fitviet.db and its -wal/-shm sidecars, plus any staged restore file. -->
+        <exclude domain="database" path="." />
+        <!-- Mirrors alarm ids that only mean something on this device (see ReminderScheduler). -->
+        <exclude domain="sharedpref" path="reminder_alarms.xml" />
+    </cloud-backup>
+    <!-- No <device-transfer> section: a device-to-device transfer copies everything. -->
+</data-extraction-rules>

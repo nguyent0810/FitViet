@@ -95,7 +95,8 @@ import com.fitviet.app.data.local.entity.WorkoutSessionEntity
     // updates. The exported schema JSON (`app/schemas/`, see `room.schemaLocation` in
     // app/build.gradle.kts) is checked in so each migration can be diffed/tested against the exact
     // previous shape. Only databases older than v23 (pre-release builds, never shipped with data
-    // worth keeping) and downgrades still fall back to a destructive rebuild.
+    // worth keeping) still fall back to a destructive rebuild. A downgrade (a database written by a
+    // newer app) is never wiped: see DatabaseCompatibility and MainActivity's update screen.
     //
     // History of the pre-v24, destructive-only era (kept for context):
     // Bump this on every schema change, pre-release — see fallbackToDestructiveMigration() below.
@@ -301,7 +302,9 @@ abstract class FitVietDatabase : RoomDatabase() {
                 .addMigrations(MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26)
                 // Pre-v23 databases only ever existed on pre-release builds: rebuild + reseed.
                 .fallbackToDestructiveMigrationFrom(*(1 until OLDEST_MIGRATABLE_VERSION).toList().toIntArray())
-                .fallbackToDestructiveMigrationOnDowngrade()
+                // No downgrade fallback: a database from a newer app version is never wiped. The app
+                // checks the version before opening (DatabaseCompatibility) and asks the user to
+                // update instead; if Room is reached anyway it throws rather than deleting data.
                 .build()
     }
 }

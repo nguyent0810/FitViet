@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Legal & About strings (privacy policy, health notice, about, credits stub, database-too-new
+     screen). Kept in their own file so other features appending to strings.xml do not conflict. -->
+<resources>
+    <string name="legal_section">LEGAL &amp; ABOUT</string>
+    <string name="legal_disclaimer_row">Health notice</string>
+    <string name="legal_privacy_row">Privacy policy</string>
+    <string name="legal_credits_row">Content credits</string>
+    <string name="legal_about_row">About FitViet</string>
+    <string name="legal_row_open">View ›</string>
+    <string name="disclaimer_title">Health notice</string>
+    <string name="disclaimer_body">FitViet gives general workout plans and nutrition suggestions for information only. They are not medical advice and do not replace a doctor, dietitian or coach.\n\nTalk to a doctor before you start training or change your diet, especially if you are pregnant or have heart disease, high blood pressure, diabetes, an injury or another health condition.\n\nStop right away if you feel chest pain, dizziness, shortness of breath or unusual pain. You decide how hard to train based on your own body.</string>
+    <string name="disclaimer_acknowledge">I understand</string>
+    <string name="disclaimer_back">Go back</string>
+    <string name="disclaimer_acknowledged_on">You have acknowledged this notice.</string>
+    <string name="privacy_title">Privacy</string>
+    <string name="privacy_effective">Effective 26 December 2026</string>
+    <string name="privacy_summary_heading">In short</string>
+    <string name="privacy_summary_body">All your data stays on this phone. FitViet has no accounts, does not connect to the internet (the app does not have internet permission), shows no ads, runs no analytics and sends your data to no one, including its developer.</string>
+    <string name="privacy_data_heading">What is stored</string>
+    <string name="privacy_data_body">• Profile: name (optional), goal, training days per week, equipment, language and units.\n• Training: plans, workouts, every set (weight, reps), personal records.\n• Nutrition: meal plans, food diary, favourite recipes.\n• Body: weight and measurements. This is health data.\n• Workout reminders.\n\nThe data lives in the app\'s private storage, which other apps cannot read. It is not separately encrypted, so keep a screen lock on your phone.</string>
+    <string name="privacy_permissions_heading">Permissions</string>
+    <string name="privacy_permissions_body">• Notifications: to show workout reminders.\n• Run at startup: to set reminders again after the phone restarts.\n• Exact alarms (optional): so reminders arrive on time.\n\nFitViet does not ask for internet, location, contacts, camera or microphone access.</string>
+    <string name="privacy_backup_heading">Backup and sharing</string>
+    <string name="privacy_backup_body">• Manual backup: Settings › Data › Back up data writes all your data to a file in a place you choose (for example Google Drive). The file is not encrypted and anyone who has it can read it, so keep it somewhere safe.\n• Android automatic backup: your workout, food and body data is NOT uploaded to Google\'s cloud backup. Only a few small settings (such as having read the health notice) may be backed up.\n• Moving to a new phone: when you transfer data directly from your old phone to a new one (by cable or Wi-Fi during setup), FitViet data comes along on Android 9 and later. On Android 8, use a manual backup file.\n• Sharing: when you choose to share a weekly recap image or a program file, only that content goes to the app you pick.</string>
+    <string name="privacy_delete_heading">Deleting your data</string>
+    <string name="privacy_delete_body">• Settings › Reset app permanently deletes your workouts, plans, meal plans, food diary, measurements, reminders and personal settings. Sample content (exercises, programs, recipes) is kept.\n• Uninstalling FitViet, or Android Settings › Apps › FitViet › Storage › Clear data, deletes all of the app\'s data on the phone.\n• Backup files you created live outside the app: delete them yourself.</string>
+    <string name="privacy_changes_heading">Changes to this policy</string>
+    <string name="privacy_changes_body">If FitViet ever adds a feature that sends data off the phone (such as crash reports or sync), this policy will be updated first, and the feature will ask for your consent before it turns on.</string>
+    <string name="privacy_contact_heading">Contact</string>
+    <string name="privacy_contact_body">Privacy questions: open an issue at github.com/nguyent0810/FitViet.</string>
+    <string name="about_title">About</string>
+    <string name="about_tagline">Gym training and Vietnamese-style eating, right on your phone.</string>
+    <string name="about_version">Version %1$s (build %2$d)</string>
+    <string name="about_body">FitViet builds monthly training plans, logs every set, suggests weights and plans Vietnamese meals. It is free for the community, has no ads, needs no account and works fully offline.</string>
+    <string name="about_offline_note">Your data stays on this phone.</string>
+    <string name="credits_title">Content credits</string>
+    <string name="credits_fonts_heading">Fonts</string>
+    <string name="credits_fonts_intro">The following fonts are used under the SIL Open Font License 1.1.</string>
+    <string name="credits_license_show">Show the full OFL 1.1 license</string>
+    <string name="credits_license_hide">Hide license</string>
+    <string name="db_newer_title">Please update FitViet</string>
+    <string name="db_newer_body">The data on this phone was created by a newer version of FitViet than the one installed (data version %1$d, this version supports up to %2$d). To keep your data safe, the app will not open it.\n\nPlease install the latest version. No data has been deleted.</string>
+    <string name="db_newer_open_store">Open the app store</string>
+    <string name="db_newer_store_unavailable">No app store found on this phone.</string>
+</resources>

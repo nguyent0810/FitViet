@@ -27,6 +27,8 @@ class ReminderReceiver : BroadcastReceiver() {
         val reminderId = intent.getLongExtra(EXTRA_REMINDER_ID, NO_ID)
         if (reminderId == NO_ID) return
         val app = context.applicationContext as? FitVietApp ?: return
+        // A database from a newer app version is not opened (see FitVietApp): nothing to do.
+        if (!app.isDatabaseUsable) return
 
         // Room access must not run on the main thread a receiver is called on; goAsync() keeps the
         // broadcast (and the alarm's wake lock) alive until the work below has finished.
