@@ -45,12 +45,14 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fitviet.app.R
 import com.fitviet.app.domain.BodyMetric
 import com.fitviet.app.domain.BodyMetricUnit
 import com.fitviet.app.domain.MetricPoint
 import com.fitviet.app.domain.MetricReading
+import com.fitviet.app.ui.common.HrAutoShrinkText
 import com.fitviet.app.ui.common.rememberReducedMotion
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
@@ -79,6 +81,7 @@ fun BodyMetric.labelRes(): Int = when (this) {
 @StringRes
 fun BodyMetric.shortLabelRes(): Int = when (this) {
     BodyMetric.BODY_FAT -> R.string.body_metric_body_fat_short
+    BodyMetric.WEIGHT -> R.string.body_metric_weight_short
     else -> labelRes()
 }
 
@@ -142,8 +145,23 @@ fun MetricReadingTile(reading: MetricReading, modifier: Modifier = Modifier) {
             .padding(vertical = 11.dp, horizontal = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(text = formatMetric(reading.metric, reading.value), style = HrType.titleS, color = HrColors.TextHi, maxLines = 1)
-        Text(text = stringResource(reading.metric.labelRes()), style = HrType.caption, color = HrColors.TextLow, maxLines = 1, modifier = Modifier.padding(top = 2.dp))
+        // Shrinks instead of clipping: "74,5 kg" must fit a quarter of a 360dp screen at 1.3x font.
+        HrAutoShrinkText(
+            text = formatMetric(reading.metric, reading.value),
+            maxFontSize = HrType.titleS.fontSize,
+            minFontSize = HrType.MinTextSize,
+            color = HrColors.TextHi,
+            fontFamily = HrType.titleS.fontFamily,
+            fontWeight = HrType.titleS.fontWeight,
+        )
+        Text(
+            text = stringResource(reading.metric.shortLabelRes()),
+            style = HrType.caption,
+            color = HrColors.TextLow,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 2.dp),
+        )
         val change = reading.change
         if (change != null && abs(change) >= 0.05) {
             Text(

@@ -2,6 +2,7 @@ package com.fitviet.app.health
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import androidx.health.connect.client.HealthConnectClient
@@ -63,7 +64,10 @@ class AndroidHealthConnectGateway(context: Context) : HealthConnectGateway {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return HealthConnectAvailability.NOT_SUPPORTED
         return when (HealthConnectClient.getSdkStatus(appContext, PROVIDER_PACKAGE)) {
             HealthConnectClient.SDK_AVAILABLE -> HealthConnectAvailability.AVAILABLE
-            HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED -> HealthConnectAvailability.UPDATE_REQUIRED
+            // On Android 9-13 the library reports a missing app as "update required" too: tell the
+            // two apart, so the screen can say "install" rather than "update".
+            HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED ->
+                if (isProviderInstalled()) HealthConnectAvailability.UPDATE_REQUIRED else HealthConnectAvailability.NOT_INSTALLED
             else -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 // Android 14+ has Health Connect built in; "unavailable" there means it is disabled
                 // or restricted (e.g. a work profile), not something the Play Store can fix.
@@ -72,6 +76,13 @@ class AndroidHealthConnectGateway(context: Context) : HealthConnectGateway {
                 HealthConnectAvailability.NOT_INSTALLED
             }
         }
+    }
+
+    private fun isProviderInstalled(): Boolean = try {
+        appContext.packageManager.getPackageInfo(PROVIDER_PACKAGE, 0)
+        true
+    } catch (e: PackageManager.NameNotFoundException) {
+        false
     }
 
     private fun client(): HealthConnectClient = HealthConnectClient.getOrCreate(appContext, PROVIDER_PACKAGE)

@@ -74,7 +74,9 @@ class ProgressPhotosViewModel(
         busy.value = true
         viewModelScope.launch {
             try {
-                val saved = repository.add(System.currentTimeMillis()) { id -> store.import(uri, id) }
+                // A gallery photo keeps the date it was taken (EXIF); a fresh camera shot is "now".
+                val takenAt = store.readTakenAt(uri) ?: System.currentTimeMillis()
+                val saved = repository.add(takenAt) { id -> store.import(uri, id) }
                 _event.value = if (saved != null) PhotoEvent.Saved else PhotoEvent.ImportFailed
             } catch (e: CancellationException) {
                 throw e

@@ -39,7 +39,7 @@
     <!-- %1$s total kg, %2$s average kg -->
     <string name="progress_volume_footer">Tổng %1$s kg · trung bình %2$s kg (đường nét đứt)</string>
     <string name="progress_pr_hint">Mức tạ nặng nhất mọi thời điểm. Dòng dưới: 1RM ước tính tốt nhất trong khoảng đã chọn.</string>
-    <string name="progress_pr_e1rm">1RM ước tính %1$s kg</string>
+    <string name="progress_pr_e1rm">1RM ≈ %1$s kg</string>
     <string name="progress_pr_change_up">▲ %1$s kg</string>
     <string name="progress_pr_change_down">▼ %1$s kg</string>
     <string name="progress_pr_change_flat">giữ nguyên</string>
@@ -59,7 +59,8 @@
     <!-- Body metrics -->
     <string name="body_metric_weight">Cân nặng</string>
     <string name="body_metric_body_fat">% mỡ cơ thể</string>
-    <string name="body_metric_body_fat_short">Mỡ</string>
+    <string name="body_metric_body_fat_short">% mỡ</string>
+    <string name="body_metric_weight_short">Cân nặng</string>
     <string name="body_metric_chest">Ngực</string>
     <string name="body_metric_waist">Eo</string>
     <string name="body_metric_hips">Mông</string>

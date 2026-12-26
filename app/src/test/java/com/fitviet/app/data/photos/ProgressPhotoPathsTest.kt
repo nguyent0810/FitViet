@@ -57,4 +57,15 @@ class ProgressPhotoPathsTest {
         assertEquals(b to a, ProgressPhotoPaths.defaultComparePair(listOf(a, b, c)))
         assertNull(ProgressPhotoPaths.defaultComparePair(listOf(a)))
     }
+
+    @Test
+    fun `exif date time parses in the given zone and rejects garbage`() {
+        val zone = java.time.ZoneId.of("Asia/Ho_Chi_Minh")
+        assertEquals(
+            java.time.LocalDateTime.of(2026, 10, 1, 7, 30, 5).atZone(zone).toInstant().toEpochMilli(),
+            ProgressPhotoPaths.parseExifDateTime("2026:10:01 07:30:05", zone),
+        )
+        assertNull(ProgressPhotoPaths.parseExifDateTime("0000:00:00 00:00:00", zone))
+        assertNull(ProgressPhotoPaths.parseExifDateTime("yesterday", zone))
+    }
 }

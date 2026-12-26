@@ -212,7 +212,8 @@ private fun CardColumn(modifier: Modifier = Modifier, content: @Composable () ->
             .clip(HrShapes.CardRegular)
             .background(HrColors.Surface)
             .border(1.dp, HrColors.Border, HrShapes.CardRegular)
-            .padding(Dimens.CardPaddingLarge)
+            // Less on top: the title row is already 48dp tall for its link's touch target.
+            .padding(start = Dimens.CardPaddingLarge, end = Dimens.CardPaddingLarge, top = 8.dp, bottom = Dimens.CardPaddingLarge)
             .animateContentSize(),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) { content() }
@@ -493,34 +494,49 @@ private fun PersonalRecordRow(record: PersonalRecordTrend, onClick: () -> Unit) 
         change > 0 -> stringResource(R.string.progress_pr_change_up, formatOneDecimal(change))
         else -> stringResource(R.string.progress_pr_change_down, formatOneDecimal(-change))
     }
+    val rising = change != null && change > 0.05
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
+            .heightIn(min = 64.dp)
             .clip(HrShapes.ButtonSmall)
             .clickable(role = Role.Button, onClickLabel = stringResource(R.string.progress_pr_open), onClick = onClick)
             .semantics(mergeDescendants = true) {}
-            .padding(horizontal = 4.dp, vertical = 6.dp),
+            .padding(horizontal = 4.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(text = record.name, style = HrType.labelM, color = HrColors.TextHi, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val e1rm = record.bestE1rmKg
-            Text(
-                text = if (e1rm != null) {
-                    stringResource(R.string.progress_pr_e1rm, formatOneDecimal(e1rm)) + (changeText?.let { " · $it" } ?: "")
-                } else {
-                    stringResource(R.string.progress_pr_not_in_range)
-                },
-                style = HrType.caption,
-                color = if (change != null && change > 0.05) HrColors.Accent else HrColors.TextLow,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = if (e1rm != null) stringResource(R.string.progress_pr_e1rm, formatOneDecimal(e1rm)) else stringResource(R.string.progress_pr_not_in_range),
+                    style = HrType.caption,
+                    color = HrColors.TextLow,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (changeText != null) {
+                    Text(
+                        text = changeText,
+                        style = HrType.caption,
+                        fontWeight = FontWeight.Bold,
+                        color = if (rising) HrColors.Accent else HrColors.TextLow,
+                        maxLines = 1,
+                        modifier = Modifier
+                            .clip(HrShapes.ButtonSmall)
+                            .background(if (rising) HrColors.SurfaceAccent else HrColors.SurfaceInput)
+                            .padding(horizontal = 6.dp, vertical = 1.dp),
+                    )
+                }
+            }
         }
-        Sparkline(values = record.points.map { it.e1rmKg }, modifier = Modifier.width(64.dp).height(28.dp))
-        Text(text = stringResource(R.string.progress_kg, formatOneDecimal(record.maxWeightKg)), style = HrType.titleS, color = HrColors.Accent, maxLines = 1)
+        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(text = stringResource(R.string.progress_kg, formatOneDecimal(record.maxWeightKg)), style = HrType.titleS, color = HrColors.Accent, maxLines = 1)
+            Sparkline(values = record.points.map { it.e1rmKg }, modifier = Modifier.width(56.dp).height(18.dp))
+        }
     }
 }
 

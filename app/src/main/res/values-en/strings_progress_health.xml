@@ -37,7 +37,7 @@
     <string name="progress_volume_cd_empty">Volume chart, no data in this range.</string>
     <string name="progress_volume_footer">Total %1$s kg · average %2$s kg (dashed line)</string>
     <string name="progress_pr_hint">Heaviest weight ever. Second line: best estimated 1RM in the selected range.</string>
-    <string name="progress_pr_e1rm">Est. 1RM %1$s kg</string>
+    <string name="progress_pr_e1rm">1RM ≈ %1$s kg</string>
     <string name="progress_pr_change_up">▲ %1$s kg</string>
     <string name="progress_pr_change_down">▼ %1$s kg</string>
     <string name="progress_pr_change_flat">unchanged</string>
@@ -58,7 +58,8 @@
     <!-- Body metrics -->
     <string name="body_metric_weight">Weight</string>
     <string name="body_metric_body_fat">Body fat %</string>
-    <string name="body_metric_body_fat_short">Fat</string>
+    <string name="body_metric_body_fat_short">Fat %</string>
+    <string name="body_metric_weight_short">Weight</string>
     <string name="body_metric_chest">Chest</string>
     <string name="body_metric_waist">Waist</string>
     <string name="body_metric_hips">Hips</string>

@@ -65,6 +65,15 @@ object ProgressPhotoPaths {
         return sample
     }
 
+    private val EXIF_FORMAT: java.time.format.DateTimeFormatter = java.time.format.DateTimeFormatter.ofPattern("yyyy:MM:dd HH:mm:ss")
+
+    /** EXIF "yyyy:MM:dd HH:mm:ss" (camera local time) -> epoch millis in [zone]; null if malformed. */
+    fun parseExifDateTime(raw: String, zone: java.time.ZoneId): Long? = try {
+        java.time.LocalDateTime.parse(raw.trim(), EXIF_FORMAT).atZone(zone).toInstant().toEpochMilli()
+    } catch (e: java.time.format.DateTimeParseException) {
+        null
+    }
+
     /** Default pair for the before/after compare: oldest and newest photo, or null with fewer than 2.
      * [photos] in any order. */
     fun defaultComparePair(photos: List<ProgressPhotoEntity>): Pair<ProgressPhotoEntity, ProgressPhotoEntity>? {

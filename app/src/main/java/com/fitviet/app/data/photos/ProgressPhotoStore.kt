@@ -45,7 +45,8 @@ class ProgressPhotoStore(context: Context) : PhotoFileStore {
         val thumb = File(filesDir, ProgressPhotoPaths.thumbPath(relative))
         try {
             dir.mkdirs()
-            val full = decodeOriented(source, ProgressPhotoPaths.FULL_MAX_EDGE_PX) ?: return@withContext null
+            val full = decodeOriented(source, ProgressPhotoPaths.FULL_MAX_EDGE_PX)
+                ?: return@withContext null.also { Log.w(TAG, "Picked file is not a decodable image") }
             writeJpeg(full, target, FULL_QUALITY)
             val small = scaleToEdge(full, ProgressPhotoPaths.THUMB_MAX_EDGE_PX)
             writeJpeg(small, thumb, THUMB_QUALITY)
@@ -59,6 +60,24 @@ class ProgressPhotoStore(context: Context) : PhotoFileStore {
             null
         } catch (e: SecurityException) {
             Log.w(TAG, "No access to the picked photo", e)
+            null
+        }
+    }
+
+    /**
+     * When the picked image was taken, from its EXIF DateTimeOriginal (local time), so a photo chosen
+     * from the gallery lands on its real date rather than today. Null when absent, unreadable or in
+     * the future.
+     */
+    suspend fun readTakenAt(source: Uri, nowMillis: Long = System.currentTimeMillis()): Long? = withContext(Dispatchers.IO) {
+        try {
+            val raw = appContext.contentResolver.openInputStream(source)?.use { stream ->
+                ExifInterface(stream).let { it.getAttribute(ExifInterface.TAG_DATETIME_ORIGINAL) ?: it.getAttribute(ExifInterface.TAG_DATETIME) }
+            } ?: return@withContext null
+            ProgressPhotoPaths.parseExifDateTime(raw, java.time.ZoneId.systemDefault())?.takeIf { it <= nowMillis }
+        } catch (e: IOException) {
+            null
+        } catch (e: SecurityException) {
             null
         }
     }
@@ -114,7 +133,9 @@ class ProgressPhotoStore(context: Context) : PhotoFileStore {
     private fun decodeOriented(source: Uri, maxEdge: Int): Bitmap? {
         val resolver = appContext.contentResolver
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        resolver.openInputStream(source)?.use { BitmapFactory.decodeStream(it, null, bounds) } ?: return null
+        // Bounds-only decoding returns null by design: check the stream opened, not the result.
+        val opened = resolver.openInputStream(source)?.use { BitmapFactory.decodeStream(it, null, bounds); true } ?: false
+        if (!opened) return null
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
         val options = BitmapFactory.Options().apply {
             inSampleSize = ProgressPhotoPaths.sampleSize(bounds.outWidth, bounds.outHeight, maxEdge)
