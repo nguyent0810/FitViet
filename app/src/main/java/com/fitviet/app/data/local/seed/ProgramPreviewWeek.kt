@@ -4,6 +4,7 @@ import com.fitviet.app.data.local.entity.ExerciseEntity
 import com.fitviet.app.domain.MonthlyPlanGenerator
 import com.fitviet.app.domain.ProgramPreset
 import com.fitviet.app.domain.ProgramPresets
+import com.fitviet.app.domain.TrainingGoal
 import java.time.LocalDate
 
 /**
@@ -17,8 +18,12 @@ internal object ProgramPreviewWeek {
     private const val REST_TITLE = "Nghỉ"
 
     fun build(preset: ProgramPreset, catalog: List<ExerciseEntity>): List<SeedData.ProgramDaySeed> {
-        val draft = MonthlyPlanGenerator.generate(ProgramPresets.generationInput(preset, catalog, ANCHOR_MONDAY))
-        val nameById = catalog.associate { it.id to it.nameVi }
+        val input = ProgramPresets.generationInput(preset, catalog, ANCHOR_MONDAY)
+        val draft = MonthlyPlanGenerator.generate(input)
+        val byId = catalog.associateBy { it.id }
+        // Week 1 pins reps to the bottom of each range ("8–8"); a preview reads better with the
+        // range the plan will climb through. Strength plans hold their reps, so they stay pinned.
+        val showRange = input.goal != TrainingGoal.STRENGTH
         return draft.weeks.first().days.map { day ->
             if (day.isRestDay) {
                 SeedData.ProgramDaySeed(dayOfWeek = day.dayOfWeek.value, titleVi = REST_TITLE, isRestDay = true)
@@ -27,8 +32,9 @@ internal object ProgramPreviewWeek {
                     dayOfWeek = day.dayOfWeek.value,
                     titleVi = day.sessionType ?: "",
                     exercises = day.exercises.sortedBy { it.orderIndex }.mapNotNull { exercise ->
-                        val name = nameById[exercise.exerciseId] ?: return@mapNotNull null
-                        SeedData.ProgramExerciseSeed(name, exercise.targetSets, exercise.targetRepsMin, exercise.targetRepsMax)
+                        val entity = byId[exercise.exerciseId] ?: return@mapNotNull null
+                        val repsMax = if (showRange) maxOf(exercise.targetRepsMax, entity.suggestedRepsMax) else exercise.targetRepsMax
+                        SeedData.ProgramExerciseSeed(entity.nameVi, exercise.targetSets, exercise.targetRepsMin, repsMax)
                     },
                 )
             }

@@ -20,8 +20,17 @@ class ProgramPreviewWeekTest {
             training.forEach { day ->
                 assertTrue("${preset.key} ${day.titleVi}", day.exercises.isNotEmpty() && day.titleVi.isNotBlank())
                 assertTrue(day.exercises.all { it.exerciseName in names })
+                assertTrue(day.exercises.all { it.targetRepsMax >= it.targetRepsMin && it.targetSets >= 1 })
             }
         }
+    }
+
+    @Test
+    fun `hypertrophy previews show a rep range, strength previews keep fixed reps`() {
+        val upperLower = ProgramPresets.all.single { it.key == "upper_lower_4" }
+        assertTrue(ProgramPreviewWeek.build(upperLower, catalog).flatMap { it.exercises }.any { it.targetRepsMax > it.targetRepsMin })
+        val strength = ProgramPresets.all.single { it.key == "strength_upper_lower_4" }
+        assertTrue(ProgramPreviewWeek.build(strength, catalog).flatMap { it.exercises }.all { it.targetRepsMax == it.targetRepsMin })
     }
 
     @Test

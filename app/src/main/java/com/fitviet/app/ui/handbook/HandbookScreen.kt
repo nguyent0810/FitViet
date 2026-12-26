@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -63,6 +64,8 @@ fun HandbookScreen(
     onMuscleGroupClick: (MuscleGroup) -> Unit,
     // Gate E7 — same drill-down shape as onMuscleGroupClick, for the Foods tab's categories.
     onFoodCategoryClick: (String) -> Unit,
+    // P1-7 — opens the "Tạo bài tập riêng" form.
+    onCreateCustomExercise: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -84,6 +87,7 @@ fun HandbookScreen(
         ) {
             when (uiState.selectedTab) {
                 HandbookTab.EXERCISES -> {
+                    item(key = "create-custom-exercise") { CreateCustomExerciseCard(onClick = onCreateCustomExercise) }
                     if (uiState.exercisesByMuscleGroup.isEmpty()) {
                         item { EmptyText(text = stringResource(R.string.handbook_exercises_empty)) }
                     } else {
@@ -196,5 +200,27 @@ private fun FoodCategoryCard(category: String, foodCount: Int, onClick: () -> Un
             )
         }
         Text(text = "›", fontFamily = HrBody, fontSize = 16.sp, color = HrColors.TextFaint)
+    }
+}
+
+/** P1-7 — entry to the custom exercise form, first on the Exercises tab. */
+@Composable
+private fun CreateCustomExerciseCard(onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(HrShapes.CardRegular)
+            .background(HrColors.Surface)
+            .border(1.dp, HrColors.BorderAccentDim, HrShapes.CardRegular)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text = "+", fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, color = HrColors.Accent)
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(text = stringResource(R.string.custom_exercise_title), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = HrColors.Accent)
+            Text(text = stringResource(R.string.custom_exercise_entry_subtitle), fontFamily = HrBody, fontSize = 12.sp, color = HrColors.TextLow)
+        }
     }
 }

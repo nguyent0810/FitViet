@@ -2921,3 +2921,32 @@ One migration (`MIGRATION_27_28`) so the Phase-1 feature work needs no further s
   window each screen shows (Dashboard this week / 7 days, Diary 4 weeks, plan generation 7 days).
 - **Tests:** the JVM migration test now also compares indexes and foreign keys, and covers 27->28 and
   26->27->28 data, the triggers, and warm-up/soft-delete exclusion in the shared SQL.
+
+## Exercise library and programs (P1-7, P1-8, 2026-12-26)
+
+No schema change.
+
+- **Library: 272 exercises** (155 + 117 in `data/local/seed/SeedExercisesExpansion*.kt`): Smith and
+  selectorized machines, cable and dumbbell variations, glute/leg accessories, bodyweight home work, core,
+  cardio and mobility. Names, steps and common mistakes are written in Vietnamese for the app (exercise choice
+  cross-checked against free-exercise-db text and the Everkinetic list; no third-party text copied). Common
+  mistakes are `instructions` entries prefixed `"Lỗi thường gặp: "` (`domain/ExerciseInstructions`); the detail
+  screen shows them in their own card. Seed exercises stay in Kotlin (not a JSON asset): the seeder, generator
+  and program seeds reference them through `SeedExerciseNames` constants checked at compile time, and the
+  seeder still matches by `nameVi`, so names are stable keys (append, never rename).
+  Note: duplicate-name checks are accent-sensitive on purpose ("tạ đơn" dumbbell vs "tạ đòn" barbell).
+- **Images: 141 exercises** have Everkinetic drawings (55 new, CC BY-SA 4.0), via
+  `tools/exercise-media/add_everkinetic.py`; credits and the mapping report are updated.
+- **Custom exercises:** `CustomExerciseRepository` (implemented by `RoomExerciseRepository`): create, edit, soft
+  delete with validation (`domain/CustomExerciseRules`). A minimal "Tạo bài tập riêng" form
+  (`ui/exercise/CustomExerciseScreen`, route `handbook/custom-exercise/new`) is the first card on the
+  Handbook's Exercises tab. No edit/delete UI yet.
+- **Programs: 15** (`domain/ProgramPresets`), each a parameter set for `MonthlyPlanGenerator`: split (incl. CUSTOM
+  day definitions for glute-focused and fat-loss circuits), days/week, goal, level, equipment profile, session
+  length and exclusions (joint-friendly drops ADVANCED and high-impact/heavy spinal lifts). The seeder inserts
+  programs missing by title and seeds each new program's preview week from its own generated plan. Tapping a
+  card generates from the preset (matched by title, so older rows of the first three programs use the new
+  parameters too) with the stricter of the program's and the user's equipment profile. Imported programs keep
+  using their stored values; an imported CUSTOM split falls back to the default split. Program titles,
+  descriptions, level and equipment labels are localized (`ui/programs/ProgramCopy.kt`); new "Người mới" filter;
+  program and exercise search is accent-insensitive.
