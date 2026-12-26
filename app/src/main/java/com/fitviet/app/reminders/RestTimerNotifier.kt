@@ -14,6 +14,7 @@ import androidx.core.app.NotificationManagerCompat
 import com.fitviet.app.FitVietApp
 import com.fitviet.app.MainActivity
 import com.fitviet.app.R
+import com.fitviet.app.workoutlive.WorkoutLiveNotifier
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -106,12 +107,17 @@ object RestTimerNotifier {
 class RestTimerReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != ACTION_REST_OVER) return
-        if (RestTimerNotifier.isAppInForeground()) return
+        val inForeground = RestTimerNotifier.isAppInForeground()
         val nextLabel = intent.getStringExtra(EXTRA_NEXT_LABEL)
         val app = context.applicationContext as? FitVietApp
         val pendingResult = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
+                // W1-B: with no workout screen left to do it (process killed mid-rest), move the
+                // live notification from the countdown to the next set.
+                runCatching { WorkoutLiveNotifier.get(context).onRestAlarm() }
+                    .onFailure { Log.w("RestTimerReceiver", "Could not refresh the live notification", it) }
+                if (inForeground) return@launch
                 val languageIsEnglish = if (app != null && app.isDatabaseUsable) {
                     runCatching { app.container.languageIsEnglish.first() }.getOrDefault(false)
                 } else {
