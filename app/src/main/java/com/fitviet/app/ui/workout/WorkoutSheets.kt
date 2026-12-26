@@ -296,7 +296,9 @@ private fun PickerRow(exercise: ExerciseEntity, onClick: () -> Unit) {
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(exercise.nameVi, style = HrType.labelL, color = HrColors.TextHi, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text("${exercise.primaryMuscle} · ${exercise.equipment}", style = HrType.bodyXS, color = HrColors.TextLow, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val group = MuscleGroup.entries.firstOrNull { it.name == exercise.muscleGroupCode }
+            val groupLabel = group?.let { stringResource(it.labelRes()) } ?: exercise.primaryMuscle
+            Text("$groupLabel · ${exercise.equipment}", style = HrType.bodyXS, color = HrColors.TextLow, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Icon(WorkoutIcons.Plus, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(20.dp))
     }
@@ -341,7 +343,7 @@ internal fun PlateCalculatorSheet(
                 stringResource(R.string.wp_plates_empty_bar)
             } else {
                 load.perSide.groupBy { it }.entries.joinToString("  +  ") { (plate, list) ->
-                    if (list.size > 1) "${list.size}×${formatSetWeight(plate)}" else formatSetWeight(plate)
+                    if (list.size > 1) "${list.size}×${formatPlate(plate)}" else formatPlate(plate)
                 }
             }
             Text(stringResource(R.string.wp_plates_per_side), style = HrType.overline, color = HrColors.TextLow)
@@ -412,6 +414,10 @@ private fun PlateBarDrawing(perSide: List<Double>, modifier: Modifier = Modifier
         }
     }
 }
+
+/** Plate sizes keep their real precision ("1,25"), unlike set weights' one decimal. */
+private fun formatPlate(kg: Double): String =
+    java.math.BigDecimal.valueOf(kg).stripTrailingZeros().toPlainString().replace('.', ',')
 
 // ---- Dialogs ----
 

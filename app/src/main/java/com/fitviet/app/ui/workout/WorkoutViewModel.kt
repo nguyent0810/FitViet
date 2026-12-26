@@ -721,12 +721,19 @@ class WorkoutViewModel(
             // The weight actually lifted carries over, so someone training heavier (or lighter) than
             // the plan sets it once per exercise, not once per set. A plan that itself changes the
             // weight between these two sets (ascending, warm-up ramp) still wins.
-            val planKeepsWeight = nextPlanned.weightKg == plannedSets[state.currentSetIndex].weightKg
+            val plannedWeight = plannedSets[state.currentSetIndex].weightKg
+            val planKeepsWeight = nextPlanned.weightKg == plannedWeight
+            // Show the carried weight on the rows still to do, not the plan's old number.
+            val shownSets = if (planKeepsWeight && !logged.isWarmup && logged.weightKg != plannedWeight) {
+                plannedSets.mapIndexed { i, set -> if (i > state.currentSetIndex && !set.isWarmup && set.weightKg == plannedWeight) set.copy(weightKg = logged.weightKg) else set }
+            } else {
+                plannedSets
+            }
             _uiState.update {
                 it.copy(
                     currentSetIndex = nextIndex,
                     blocks = it.blocks.mapIndexed { index, existing ->
-                        if (index == state.currentBlockIndex) WorkoutBlockPlan.Straight(block.copy(plannedSets = plannedSets)) else existing
+                        if (index == state.currentBlockIndex) WorkoutBlockPlan.Straight(block.copy(plannedSets = shownSets)) else existing
                     },
                     editableWeightKg = if (planKeepsWeight) state.editableWeightKg else nextPlanned.weightKg.coerceAtMost(MAX_EDITABLE_WEIGHT_KG),
                     editableReps = nextPlanned.reps,
@@ -915,8 +922,14 @@ class WorkoutViewModel(
         val workingKg = if (state.currentSetIndex == 0) state.editableWeightKg else firstWorking.weightKg
         val ramp = WarmupCalculator.ramp(workingKg, barKg)
         if (ramp.isEmpty()) return
+        // The dialled-in weight replaces the planned one on every working row that shared it, the
+        // same carry-over completing set 1 would have given the following sets.
         val working = block.plannedSets.mapIndexed { i, set ->
-            if (i == 0) set.copy(weightKg = workingKg, reps = if (state.currentSetIndex == 0) state.editableReps else set.reps) else set
+            when {
+                i == 0 -> set.copy(weightKg = workingKg, reps = if (state.currentSetIndex == 0) state.editableReps else set.reps)
+                set.weightKg == firstWorking.weightKg -> set.copy(weightKg = workingKg)
+                else -> set
+            }
         }
         val rows = ramp.map { PlannedSet(it.weightKg, it.reps, isWarmup = true) } + working
         _uiState.update {

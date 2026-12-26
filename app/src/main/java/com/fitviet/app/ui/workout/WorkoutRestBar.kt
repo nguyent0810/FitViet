@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -70,46 +69,54 @@ internal fun RestBar(
     val restA11y = stringResource(R.string.wp_rest_a11y, timeText)
     val ringTrack = HrColors.BarDim
     val ringColor = HrColors.Accent
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(HrShapes.CardRegular)
-            .background(HrColors.SurfaceRaised)
+            .background(HrColors.SurfaceAccent)
             .border(1.dp, HrColors.BorderAccentDim, HrShapes.CardRegular)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
-        Box(
-            modifier = Modifier
-                .size(62.dp)
-                .semantics { contentDescription = restA11y; liveRegion = LiveRegionMode.Polite },
-            contentAlignment = Alignment.Center,
-        ) {
-            Canvas(modifier = Modifier.fillMaxSize().padding(3.dp)) {
-                val stroke = 5.dp.toPx()
-                val arcSize = Size(size.width - stroke, size.height - stroke)
-                val topLeft = Offset(stroke / 2f, stroke / 2f)
-                drawArc(ringTrack, 0f, 360f, false, topLeft, arcSize, style = Stroke(stroke))
-                drawArc(ringColor, -90f, 360f * animated, false, topLeft, arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(58.dp)
+                    .semantics { contentDescription = restA11y; liveRegion = LiveRegionMode.Polite },
+                contentAlignment = Alignment.Center,
+            ) {
+                Canvas(modifier = Modifier.fillMaxSize().padding(3.dp)) {
+                    val stroke = 5.dp.toPx()
+                    val arcSize = Size(size.width - stroke, size.height - stroke)
+                    val topLeft = Offset(stroke / 2f, stroke / 2f)
+                    drawArc(ringTrack, 0f, 360f, false, topLeft, arcSize, style = Stroke(stroke))
+                    drawArc(ringColor, -90f, 360f * animated, false, topLeft, arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
+                }
+                Text(text = timeText, style = HrType.labelL.copy(fontFeatureSettings = "tnum"), color = HrColors.TextHi)
             }
-            Text(text = timeText, style = HrType.labelL.copy(fontFeatureSettings = "tnum"), color = HrColors.TextHi)
+            Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
+                Text(text = stringResource(R.string.workout_rest_title).uppercase(), style = HrType.overline, color = HrColors.Accent)
+                Text(text = nextLabel, style = HrType.bodyS, color = HrColors.TextMid, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
         }
-        Column(modifier = Modifier.weight(1f).padding(horizontal = 10.dp)) {
-            Text(text = stringResource(R.string.workout_rest_title).uppercase(), style = HrType.overline, color = HrColors.Accent)
-            Text(text = nextLabel, style = HrType.bodyXS, color = HrColors.TextMid, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        }
-        RestRoundButton(text = stringResource(R.string.wp_rest_minus), description = stringResource(R.string.wp_rest_minus_a11y), onClick = onSubtract)
-        RestRoundButton(text = stringResource(R.string.wp_rest_plus), description = stringResource(R.string.wp_rest_plus_a11y), onClick = onAdd)
-        Box(
-            modifier = Modifier
-                .heightIn(min = Dimens.MinTouchTarget)
-                .clip(HrShapes.ButtonSmall)
-                .background(HrColors.AccentFill)
-                .clickable(role = Role.Button, onClick = onSkip)
-                .padding(horizontal = 12.dp),
-            contentAlignment = Alignment.Center,
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(text = stringResource(R.string.wp_rest_skip), style = HrType.labelM, color = HrColors.OnAccent)
+            RestRoundButton(text = stringResource(R.string.wp_rest_minus), description = stringResource(R.string.wp_rest_minus_a11y), onClick = onSubtract)
+            RestRoundButton(text = stringResource(R.string.wp_rest_plus), description = stringResource(R.string.wp_rest_plus_a11y), onClick = onAdd)
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = Dimens.MinTouchTarget)
+                    .clip(HrShapes.ButtonSmall)
+                    .background(HrColors.AccentFill)
+                    .clickable(role = Role.Button, onClick = onSkip)
+                    .padding(horizontal = 12.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(text = stringResource(R.string.wp_rest_skip), style = HrType.labelL, color = HrColors.OnAccent)
+            }
         }
     }
 }
@@ -118,15 +125,14 @@ internal fun RestBar(
 private fun RestRoundButton(text: String, description: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .padding(end = 4.dp)
-            .size(Dimens.MinTouchTarget)
-            .clip(CircleShape)
+            .size(width = 76.dp, height = Dimens.MinTouchTarget)
+            .clip(HrShapes.ButtonSmall)
             .background(HrColors.BtnCircle)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
-        Text(text = text, style = HrType.labelXS, color = HrColors.Accent)
+        Text(text = text, style = HrType.labelL, color = HrColors.Accent)
     }
 }
 

@@ -203,7 +203,7 @@ private fun TemplateRow(template: WorkoutTemplateSummary, onStart: () -> Unit, o
     }
 }
 
-private val BACKDATED_DURATIONS = listOf(30, 45, 60, 90, 120)
+private val BACKDATED_DURATIONS = listOf(30, 45, 60, 90)
 
 /** "Thêm buổi đã qua": pick the day, the start time and how long it took. */
 @OptIn(ExperimentalMaterial3Api::class)

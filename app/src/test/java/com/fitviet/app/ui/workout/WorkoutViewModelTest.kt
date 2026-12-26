@@ -1902,6 +1902,7 @@ class WorkoutViewModelTest {
             rows.take(4),
         )
         assertEquals(7, rows.size)
+        assertEquals(listOf(100.0, 100.0, 100.0), rows.drop(4).map { it.weightKg }) // the dialled-in weight carries over
         assertEquals(40.0, state.editableWeightKg, 0.0)
 
         h.complete()
@@ -1914,6 +1915,7 @@ class WorkoutViewModelTest {
         h.complete() // first working set, 100 x 8
 
         state = h.viewModel.uiState.value
+        assertEquals(100.0, state.editableWeightKg, 0.0)
         assertEquals(800.0, state.sessionTotalVolumeKg, 0.001)
         assertEquals(1, state.sessionTotalSets)
         assertEquals(listOf(true, true, true, false), h.workoutRepository.loggedSets.map { it.isWarmup })
