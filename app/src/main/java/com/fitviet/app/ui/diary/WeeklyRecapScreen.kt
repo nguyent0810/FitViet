@@ -142,9 +142,11 @@ fun WeeklyRecapScreen(viewModel: WeeklyRecapViewModel, onBack: () -> Unit) {
                     .fillMaxWidth()
                     .entranceFade()
                     .drawWithContent {
-                        graphicsLayer.record(this, layoutDirection, IntSize(size.width.toInt(), size.height.toInt())) {
-                            this@drawWithContent.drawContent()
-                        }
+                        // DrawScope's own GraphicsLayer.record(size) points drawContent() at the layer;
+                        // the 3-argument overload handed the block a fresh scope, so drawContent()
+                        // painted the window and the shared PNG came out blank.
+                        val cardSize = IntSize(size.width.toInt(), size.height.toInt())
+                        graphicsLayer.record(size = cardSize) { this@drawWithContent.drawContent() }
                         drawLayer(graphicsLayer)
                     },
             ) {
