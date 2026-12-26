@@ -3295,8 +3295,8 @@ Versions checked against Google Maven / Maven Central metadata and the AGP 9.5 r
   only by fling distance, the workout shots by the running stepper animation). New shots:
   `docs/ui/r2-w10/`.
 - **Deprecations left for the owning areas** (warnings, not errors): `rememberModalBottomSheetState`
-  (16 sheets; replacement `rememberBottomSheetState(Hidden, setOf(Hidden, Expanded))`), value-based
-  `BasicTextField` (8 fields; state-based migration changes input behaviour, needs its own pass),
+  (17 call sites; replacement `rememberBottomSheetState(Hidden, setOf(Hidden, Expanded))`), value-based
+  `BasicTextField` (14 files; state-based migration changes input behaviour, needs its own pass),
   `rememberSwipeToDismissBoxState(confirmValueChange)` in NutritionScreen, `launch(NonCancellable)` in
   WorkoutViewModel, `fallbackToDestructiveMigrationFrom(vararg)` in FitVietDatabase, `Locale(String)` in the
   debug TypeTestRoomActivity.
