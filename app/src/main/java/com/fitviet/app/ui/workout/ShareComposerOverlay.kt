@@ -46,6 +46,7 @@ import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.PillShape
 import com.fitviet.app.util.formatMinutesSeconds
 import com.fitviet.app.util.formatVi
+import com.fitviet.app.util.sessionLabelText
 import java.time.LocalDate
 
 // Unreachable for now: nothing opens this composer since the Community feed was hidden (it was a
@@ -170,7 +171,7 @@ private fun ResultCard(uiState: WorkoutUiState) {
             color = HrColors.Accent,
         )
         Text(
-            text = stringResource(R.string.share_composer_workout_done, uiState.dayLabel),
+            text = stringResource(R.string.share_composer_workout_done, sessionLabelText(uiState.dayLabel)),
             fontFamily = HrDisplay,
             fontWeight = FontWeight.ExtraBold,
             fontSize = 26.sp,

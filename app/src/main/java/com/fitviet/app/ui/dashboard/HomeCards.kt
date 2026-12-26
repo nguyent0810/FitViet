@@ -68,6 +68,7 @@ import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.util.formatCompactKg
 import com.fitviet.app.util.longLabelRes
+import com.fitviet.app.util.sessionLabelText
 import com.fitviet.app.util.shortLabelRes
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -293,7 +294,7 @@ private fun WeekDaysRow(cells: List<WeekDayCell>, todayCard: TodayMonthlyPlanCar
                     is TodayMonthlyPlanCard.Unavailable -> todayCard.sessionType
                     else -> null
                 }
-                if (sessionType != null) stringResource(R.string.dashboard_week_detail_pending, sessionType) else stringResource(R.string.dashboard_week_detail_no_session)
+                if (sessionType != null) stringResource(R.string.dashboard_week_detail_pending, sessionLabelText(sessionType)) else stringResource(R.string.dashboard_week_detail_no_session)
             }
             else -> null
         }

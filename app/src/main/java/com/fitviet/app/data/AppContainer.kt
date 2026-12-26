@@ -117,10 +117,13 @@ class AppContainer(
         workoutSessionDao = database.workoutSessionDao(),
         measurementDao = database.measurementDao(),
     )
+    /** W1-F — the "Tăng cân" flag (a larger surplus on top of the stored BULK goal). */
+    val goalPreferences = com.fitviet.app.data.preferences.GoalPreferences(context)
     val profileRepository = ProfileRepository(
         settingsDao = database.settingsDao(),
         measurementDao = database.measurementDao(),
         healthSync = healthSync,
+        weightGainStore = goalPreferences,
     )
     /** P1-9 progress photos: files in filesDir/progress_photos/, rows in `progress_photos`. */
     val progressPhotoStore = ProgressPhotoStore(context)

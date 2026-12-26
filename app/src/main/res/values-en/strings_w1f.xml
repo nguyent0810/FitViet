@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="w1f_goal_gain_weight_title">Gain weight</string>
+    <string name="w1f_goal_gain_weight_body">A controlled surplus, mostly muscle</string>
+    <string name="w1f_equipment_bar_park_title">Bars &amp; park</string>
+    <string name="w1f_equipment_bar_park_body">Pull-up bar, dip bars, a bench and your bodyweight</string>
+    <string name="w1f_why_title">WHY THIS PLAN FITS YOU</string>
+    <string name="w1f_why_frequency">Every muscle group is trained %1$s times a week: enough to grow, with time to recover.</string>
+    <string name="w1f_why_range">%1$d–%2$d</string>
+    <string name="w1f_why_goal_build">Each week adds a little weight or a rep or two.</string>
+    <string name="w1f_why_goal_gain">Plus eating about %1$d%% above maintenance, so the weight you gain is mostly muscle.</string>
+    <string name="w1f_why_goal_lose">Heavy enough to keep your muscle while you eat about %1$d%% below maintenance.</string>
+    <string name="w1f_why_goal_healthy">Balanced, manageable sessions you can keep up for years.</string>
+    <string name="w1f_why_equipment_gym">Uses the gym\'s full range of machines and weights.</string>
+    <string name="w1f_why_equipment_home">Only needs dumbbells, a band or nothing at all.</string>
+    <string name="w1f_why_equipment_bar_park">Only needs a pull-up bar, dip bars and a bench: no machines, no barbells.</string>
+
+    <string name="w1f_session_variant">%1$s %2$s</string>
+    <string name="w1f_session_push">Push</string>
+    <string name="w1f_session_pull">Pull</string>
+    <string name="w1f_session_legs">Legs</string>
+    <string name="w1f_session_upper">Upper</string>
+    <string name="w1f_session_lower">Lower</string>
+    <string name="w1f_session_full_body">Full Body</string>
+    <string name="w1f_session_upper_body">Upper Body</string>
+    <string name="w1f_session_chest">Chest</string>
+    <string name="w1f_session_back">Back</string>
+    <string name="w1f_session_shoulders">Shoulders</string>
+    <string name="w1f_session_arms">Arms</string>
+    <string name="w1f_session_power_upper">Power Upper</string>
+    <string name="w1f_session_power_lower">Power Lower</string>
+    <string name="w1f_session_hypertrophy_upper">Hypertrophy Upper</string>
+    <string name="w1f_session_hypertrophy_lower">Hypertrophy Lower</string>
+    <string name="w1f_session_glutes_hamstrings">Glutes &amp; Hamstrings</string>
+    <string name="w1f_session_glutes_quads">Glutes &amp; Quads</string>
+    <string name="w1f_session_glutes_core">Glutes &amp; Core</string>
+    <string name="w1f_session_circuit">Circuit</string>
+</resources>

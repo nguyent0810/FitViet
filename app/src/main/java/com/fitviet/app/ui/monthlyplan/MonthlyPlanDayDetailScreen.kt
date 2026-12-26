@@ -32,6 +32,7 @@ import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
 import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
+import com.fitviet.app.util.sessionLabelText
 import com.fitviet.app.util.shortLabelRes
 
 @Composable
@@ -52,7 +53,7 @@ fun MonthlyPlanDayDetailScreen(
             HrBackChip(onClick = onBack)
             Column {
                 Text(
-                    text = uiState.sessionType ?: stringResource(R.string.monthly_plan_rest_day),
+                    text = uiState.sessionType?.let { sessionLabelText(it) } ?: stringResource(R.string.monthly_plan_rest_day),
                     fontFamily = HrDisplay,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 24.sp,
