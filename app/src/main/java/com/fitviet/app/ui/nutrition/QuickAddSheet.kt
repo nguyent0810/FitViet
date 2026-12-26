@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
@@ -475,8 +476,11 @@ private fun PortionContent(
     val valid = FoodPortions.grams(food, portion) > 0.0
     val isUserFood = food.source == FoodSource.USER.name
 
+    // W2-J — the add button is pinned under the scrolling content: with the size picker the
+    // portion editor no longer fits one screen, and the primary action must never scroll away.
+    Column(modifier = Modifier.fillMaxSize()) {
     Column(
-        modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+        modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -507,18 +511,20 @@ private fun PortionContent(
         }
         Text(text = stringResource(R.string.food_log_sheet_add_to), style = HrType.labelXS, color = HrColors.TextLow)
         SlotChips(selected = slot, onSelect = onSlot)
-        FoodLogPrimaryButton(
-            text = stringResource(R.string.food_log_add_button, stringResource(slot.labelRes()).lowercase(), formatVi(totals.kcal)),
-            enabled = valid,
-            onClick = { onAdd(portion) },
-        )
         if (isUserFood) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FoodLogOutlineAction(FitVietIcons.Pencil, stringResource(R.string.food_log_edit_food), onEdit, Modifier.weight(1f))
                 FoodLogOutlineAction(FitVietIcons.Trash, stringResource(R.string.food_log_delete_food), { confirmDelete = true }, Modifier.weight(1f), tint = HrColors.Danger)
             }
         }
-        Spacer(Modifier.size(16.dp))
+        Spacer(Modifier.size(4.dp))
+    }
+    FoodLogPrimaryButton(
+        text = stringResource(R.string.food_log_add_button, stringResource(slot.labelRes()).lowercase(), formatVi(totals.kcal)),
+        enabled = valid,
+        onClick = { onAdd(portion) },
+        modifier = Modifier.padding(top = 10.dp, bottom = 16.dp),
+    )
     }
 
     if (confirmDelete) {

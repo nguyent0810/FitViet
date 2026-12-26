@@ -3,7 +3,7 @@
 <resources>
     <!-- Inline prompt card (replaces the sheet that opened by itself) -->
     <string name="w2j_prompt_title">Cá nhân hoá mục tiêu calo</string>
-    <string name="w2j_prompt_body">Đang dùng mức mặc định %1$s kcal. Nhập chiều cao, cân nặng và mức vận động để có con số hợp với bạn, mất chừng 30 giây.</string>
+    <string name="w2j_prompt_body">Đang dùng mức mặc định %1$s kcal. Thêm chiều cao, cân nặng để có con số hợp với bạn, chừng 30 giây.</string>
     <string name="w2j_prompt_start">Bắt đầu</string>
     <string name="w2j_prompt_later">Để sau</string>
 

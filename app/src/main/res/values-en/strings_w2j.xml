@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="w2j_prompt_title">Personalise your calorie target</string>
-    <string name="w2j_prompt_body">You are on the default %1$s kcal. Add your height, weight and activity level for a number that fits you. It takes about 30 seconds.</string>
+    <string name="w2j_prompt_body">You are on the default %1$s kcal. Add your height and weight for a number that fits you, in about 30 seconds.</string>
     <string name="w2j_prompt_start">Start</string>
     <string name="w2j_prompt_later">Later</string>
 

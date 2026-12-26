@@ -2,6 +2,7 @@ package com.fitviet.app.ui.nutrition
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -18,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -66,14 +68,24 @@ fun EntryEditSheet(
                 .padding(horizontal = Dimens.ScreenPaddingHorizontal),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text(
-                text = meal.nameVi,
-                style = HrType.titleL,
-                color = HrColors.TextHi,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.semantics { heading() },
-            )
+            // W2-J — delete sits in the header so it stays reachable now that the portion editor
+            // (with the bowl-size picker) runs past one screen.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = meal.nameVi,
+                    style = HrType.titleL,
+                    color = HrColors.TextHi,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f).semantics { heading() },
+                )
+                FoodLogIconButton(
+                    icon = FitVietIcons.Trash,
+                    contentDescription = stringResource(R.string.food_log_delete_entry),
+                    onClick = { onDelete(meal) },
+                    tint = HrColors.Danger,
+                )
+            }
             Text(text = stringResource(R.string.food_log_edit_move), style = HrType.labelXS, color = HrColors.TextLow)
             SlotChips(selected = slot, onSelect = { slot = it })
 
@@ -140,13 +152,6 @@ fun EntryEditSheet(
                     )
                 }
             }
-            FoodLogOutlineAction(
-                icon = FitVietIcons.Trash,
-                text = stringResource(R.string.food_log_delete_entry),
-                onClick = { onDelete(meal) },
-                modifier = Modifier.fillMaxWidth(),
-                tint = HrColors.Danger,
-            )
             Spacer(Modifier.size(20.dp))
         }
     }

@@ -218,6 +218,11 @@ fun NutritionScreen(
             !uiState.isLoaded -> item(key = "loading") { HrLoading(modifier = Modifier.fillMaxWidth().height(220.dp)) }
             else -> {
                 item(key = "summary") { SummaryCard(totals = uiState.totals, targets = uiState.targets, mode = uiState.ringMode) }
+                if (!uiState.showProfilePrompt) {
+                    item(key = "targets") { TargetsSourceRow(hasBodyProfile = uiState.hasBodyProfile, onClick = viewModel::openBodyProfileSheet) }
+                }
+                item(key = "quickadd") { QuickAddButton(onClick = { openQuickAdd(viewModel.defaultSlot()) }) }
+                // Under "Thêm nhanh", never above it: the prompt must not push logging off screen.
                 if (uiState.showProfilePrompt) {
                     item(key = "prompt") {
                         ProfilePromptCard(
@@ -227,10 +232,7 @@ fun NutritionScreen(
                             modifier = Modifier.animateItem(),
                         )
                     }
-                } else {
-                    item(key = "targets") { TargetsSourceRow(hasBodyProfile = uiState.hasBodyProfile, onClick = viewModel::openBodyProfileSheet) }
                 }
-                item(key = "quickadd") { QuickAddButton(onClick = { openQuickAdd(viewModel.defaultSlot()) }) }
                 if (uiState.isEmpty) {
                     item(key = "empty") {
                         HrEmptyState(
