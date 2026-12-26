@@ -164,6 +164,10 @@ class AppContainer(
         progressPhotoDao = database.progressPhotoDao(),
         photoFiles = progressPhotoStore,
         healthSyncState = healthConnectPreferences,
+        preferenceResets = listOf(
+            { streakPreferences.reset() },
+            { goalPreferences.weightGain = false },
+        ),
     )
     /** Health-notice acknowledgement (SharedPreferences, not Room; survives "Reset app"). */
     val legalPreferences = LegalPreferences(context)

@@ -54,6 +54,9 @@ class StreakPreferences(private val store: StreakStore) {
         it.copy(hiddenInsightsDay = today, hiddenInsightKeys = keys)
     }
 
+    /** "Đặt lại ứng dụng": forget goal history, pauses, milestones and hidden hints. */
+    fun reset() = save { StreakSettings() }
+
     private fun save(change: (StreakSettings) -> StreakSettings) {
         _settings.update { current ->
             val next = change(current)

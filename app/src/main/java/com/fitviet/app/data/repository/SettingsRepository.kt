@@ -30,6 +30,9 @@ class SettingsRepository(
     private val photoFiles: PhotoFileStore? = null,
     /** P1-10 — the device's Health Connect link; a reset turns it off. */
     private val healthSyncState: HealthSyncState? = null,
+    /** State kept in SharedPreferences rather than Room (week streak, weight-gain goal); run after
+     * the database reset commits. */
+    private val preferenceResets: List<() -> Unit> = emptyList(),
 ) {
     /**
      * The destructive "Đặt lại ứng dụng" (reset app) action.
@@ -83,5 +86,6 @@ class SettingsRepository(
         // Health Connect: switch off and forget the sync position. Records already written stay in
         // Health Connect, which is where the user manages (or deletes) them.
         healthSyncState?.clear()
+        preferenceResets.forEach { it() }
     }
 }
