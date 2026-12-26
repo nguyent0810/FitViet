@@ -2,67 +2,62 @@ package com.fitviet.app.domain
 
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * Covers [WeekDayCellCalculator.compute] — the "Tuần này" 7-circle card's trailing-7-day window
- * and its 3-real-state mapping (confirmed against the mock's own JS at the Gate 2c review: a
- * future day and a rest day render identically, since the mock's `weekDays` mapping never actually
- * branches on any `rest` flag).
- */
+/** Covers [WeekDayCellCalculator.compute]: the "Tuần này" circles for the calendar week (W1-C). */
 class WeekDayCellCalculatorTest {
 
     private val today = LocalDate.of(2024, 1, 10) // a Wednesday
+    private val monday = LocalDate.of(2024, 1, 8)
+
+    private fun cellOn(cells: List<WeekDayCell>, date: LocalDate) = cells.first { it.date == date }
 
     @Test
-    fun `always returns exactly 7 cells ending on today`() {
+    fun `always returns Monday to Sunday of today's week`() {
         val cells = WeekDayCellCalculator.compute(today, trainedDates = emptySet())
 
         assertEquals(7, cells.size)
-        assertEquals(today.minusDays(6), cells.first().date)
-        assertEquals(today, cells.last().date)
+        assertEquals(monday, cells.first().date)
+        assertEquals(monday.plusDays(6), cells.last().date)
     }
 
     @Test
-    fun `today with a trained session is TODAY_DONE`() {
-        val cells = WeekDayCellCalculator.compute(today, trainedDates = setOf(today))
-
-        assertEquals(WeekDayCellState.TODAY_DONE, cells.last().state)
+    fun `today with a session is TODAY_DONE, without one TODAY_PENDING`() {
+        assertEquals(WeekDayCellState.TODAY_DONE, cellOn(WeekDayCellCalculator.compute(today, setOf(today)), today).state)
+        assertEquals(WeekDayCellState.TODAY_PENDING, cellOn(WeekDayCellCalculator.compute(today, emptySet()), today).state)
     }
 
     @Test
-    fun `today with no trained session is TODAY_PENDING`() {
+    fun `a past trained day is DONE and a past untrained day is EMPTY`() {
+        val cells = WeekDayCellCalculator.compute(today, trainedDates = setOf(monday))
+
+        assertEquals(WeekDayCellState.DONE, cellOn(cells, monday).state)
+        assertEquals(WeekDayCellState.EMPTY, cellOn(cells, monday.plusDays(1)).state)
+    }
+
+    @Test
+    fun `days after today are UPCOMING`() {
         val cells = WeekDayCellCalculator.compute(today, trainedDates = emptySet())
 
-        assertEquals(WeekDayCellState.TODAY_PENDING, cells.last().state)
+        assertTrue(cells.filter { it.date.isAfter(today) }.all { it.state == WeekDayCellState.UPCOMING })
     }
 
     @Test
-    fun `a past trained day is DONE`() {
-        val trainedYesterday = today.minusDays(1)
-        val cells = WeekDayCellCalculator.compute(today, trainedDates = setOf(trainedYesterday))
+    fun `paused days without a session are PAUSED, trained paused days stay DONE`() {
+        val pause = StreakPause(monday, today, PauseReason.SICK)
+        val cells = WeekDayCellCalculator.compute(today, trainedDates = setOf(monday), pauses = listOf(pause))
 
-        val cell = cells.first { it.date == trainedYesterday }
-        assertEquals(WeekDayCellState.DONE, cell.state)
+        assertEquals(WeekDayCellState.DONE, cellOn(cells, monday).state)
+        assertEquals(WeekDayCellState.PAUSED, cellOn(cells, monday.plusDays(1)).state)
+        assertEquals(WeekDayCellState.PAUSED, cellOn(cells, today).state)
+        assertEquals(WeekDayCellState.UPCOMING, cellOn(cells, today.plusDays(1)).state)
     }
 
     @Test
-    fun `a past untrained day is EMPTY, same as this app's rest-day representation`() {
-        // The calculator itself has no concept of a "rest day" — WeekDayCell only knows a date was
-        // trained or wasn't. A rest day and a day the user simply skipped are indistinguishable
-        // here by design (matches the mock's own live prototype, not its static comparison block).
-        val untrainedPast = today.minusDays(2)
-        val cells = WeekDayCellCalculator.compute(today, trainedDates = emptySet())
+    fun `trained dates outside the week do not affect any cell`() {
+        val cells = WeekDayCellCalculator.compute(today, trainedDates = setOf(monday.minusDays(1)))
 
-        val cell = cells.first { it.date == untrainedPast }
-        assertEquals(WeekDayCellState.EMPTY, cell.state)
-    }
-
-    @Test
-    fun `trained dates outside the trailing 7-day window do not affect any cell`() {
-        val cells = WeekDayCellCalculator.compute(today, trainedDates = setOf(today.minusDays(30)))
-
-        assertEquals(WeekDayCellState.TODAY_PENDING, cells.last().state)
-        assertEquals(true, cells.all { it.state != WeekDayCellState.DONE })
+        assertTrue(cells.none { it.state == WeekDayCellState.DONE })
     }
 }

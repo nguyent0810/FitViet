@@ -108,7 +108,7 @@
     <string name="wp_exit_leave">Tạm rời, tập tiếp sau</string>
     <string name="wp_exit_discard">Huỷ buổi tập</string>
     <string name="wp_discard_confirm_title">Xoá buổi tập này?</string>
-    <string name="wp_discard_confirm_body">Mọi set đã ghi của buổi này sẽ bị xoá và không tính vào lịch sử, chuỗi ngày hay PR.</string>
+    <string name="wp_discard_confirm_body">Mọi set đã ghi của buổi này sẽ bị xoá và không tính vào lịch sử, chuỗi tuần hay PR.</string>
     <string name="wp_discard_confirm_yes">Xoá buổi tập</string>
 
     <!-- Live PR -->

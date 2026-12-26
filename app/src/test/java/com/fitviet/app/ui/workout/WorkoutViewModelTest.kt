@@ -180,7 +180,7 @@ class WorkoutViewModelTest {
         // No test asserts on a specific streak number today — a fixed 0 keeps every
         // finishSession()-reaching test deterministic without needing real completed-session dates.
         var streakDaysToReturn = 0
-        override suspend fun getCurrentStreakDays(today: LocalDate): Int = streakDaysToReturn
+        override suspend fun getCurrentWeekStreak(today: LocalDate): Int = streakDaysToReturn
 
         // Nothing in this test file exercises Exercise Detail's "Tiến bộ" tab — a fixed empty flow
         // keeps this fake minimal rather than tracking per-exercise history nobody here reads.

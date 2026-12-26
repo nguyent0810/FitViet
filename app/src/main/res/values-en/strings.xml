@@ -142,10 +142,8 @@
     <string name="dashboard_already_completed_title">Already completed today</string>
     <string name="dashboard_already_completed_meta">See you at the next session</string>
     <string name="dashboard_workout_in_progress">Training · %1$s — tap to finish</string>
-    <string name="dashboard_stat_streak">Day streak</string>
+    <string name="dashboard_stat_streak">Week streak</string>
     <string name="dashboard_stat_sessions_this_week">Sessions</string>
-    <string name="dashboard_stat_volume_this_week">Kg/week</string>
-    <string name="dashboard_stat_pr">PR</string>
     <string name="dashboard_weekly_volume_title">Volume</string>
     <string name="dashboard_bar_rest">Rest</string>
     <!-- Redesign Gate 2c — "This week" 7-circle card. -->
@@ -162,25 +160,7 @@
     <string name="dashboard_nutrition_title">Nutrition today</string>
     <string name="dashboard_nutrition_progress">%1$s / %2$s kcal</string>
 
-    <!-- Dashboard recommendation card (feature 6) -->
-    <string name="recommendation_title">Today\'s tip</string>
-    <string name="recommendation_come_back">It\'s been over a week since your last workout — let\'s get back to it!</string>
-    <string name="recommendation_streak_praise">%1$d-day streak — keep up the great work!</string>
-    <string name="recommendation_measurement_reminder">It\'s been a while since you updated your measurements — check them in Profile!</string>
-    <string name="recommendation_tip_1">Warm up properly before training to reduce injury risk.</string>
-    <string name="recommendation_tip_2">Good sleep helps your muscles recover better.</string>
-    <string name="recommendation_tip_3">Stay hydrated during and after your workout.</string>
-    <string name="recommendation_tip_4">Increase weight gradually so your body can adapt.</string>
-    <string name="recommendation_tip_5">Eat enough protein to support muscle recovery.</string>
-    <string name="recommendation_tip_6">Rest between sessions that train the same muscle group.</string>
-    <string name="recommendation_tip_7">Logging your sessions makes progress easier to see.</string>
 
-    <!-- Streak Milestone overlay (Gate D4) -->
-    <string name="streak_milestone_badge">%1$d-day milestone</string>
-    <string name="streak_milestone_headline">%1$d days in a row!</string>
-    <string name="streak_milestone_subtitle">You\'ve trained consistently for %1$d days straight. Keep up the momentum!</string>
-    <string name="streak_milestone_cta">Awesome!</string>
-    <string name="recommendation_tip_8">Good form matters more than heavy weight.</string>
 
     <!-- 1c Programs list -->
     <string name="programs_title">Training programs</string>
@@ -307,8 +287,8 @@
     <string name="workout_preview_superset_hint_body">A superset pair means you do these 2 exercises back-to-back with no rest in between — you only rest after finishing both.</string>
     <string name="workout_preview_superset_hint_dismiss">Got it</string>
     <string name="workout_session_finished_title">DONE!</string>
-    <string name="workout_session_finished_subtitle_with_plan">Session %1$d/%2$d · %3$d-day streak</string>
-    <string name="workout_session_finished_subtitle_streak_only">%1$d-day streak</string>
+    <string name="workout_session_finished_subtitle_with_plan">Session %1$d/%2$d · %3$d-week streak</string>
+    <string name="workout_session_finished_subtitle_streak_only">%1$d-week streak</string>
     <string name="workout_back_to_home">Back to Today</string>
     <string name="workout_share_button">Share workout</string>
     <string name="workout_share_chooser_title">Share workout</string>
