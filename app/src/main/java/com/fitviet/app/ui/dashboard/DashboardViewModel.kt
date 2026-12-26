@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.fitviet.app.data.local.entity.MonthlyPlanDayEntity
 import com.fitviet.app.data.repository.DashboardRepository
 import com.fitviet.app.data.repository.MonthlyPlanRepository
+import com.fitviet.app.data.repository.RemindersRepository
 import com.fitviet.app.data.repository.ResumableWorkout
 import com.fitviet.app.domain.DashboardStats
 import com.fitviet.app.domain.DashboardStatsCalculator
@@ -16,8 +17,15 @@ import com.fitviet.app.domain.Recommendation
 import com.fitviet.app.domain.StatsRange
 import com.fitviet.app.domain.StreakMilestones
 import com.fitviet.app.domain.TodayMonthlyPlanCard
+import com.fitviet.app.domain.UpcomingReminder
+import com.fitviet.app.domain.nextUpcomingReminder
 import com.fitviet.app.domain.WeekDayCell
 import java.time.LocalDate
+import java.time.ZonedDateTime
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -72,11 +80,14 @@ data class DashboardUiState(
      * `lastCelebratedStreakDays` via [DashboardRepository.celebrateStreakMilestone], which is what
      * actually makes this go back to null (see [dismissStreakMilestone]), not any local UI state. */
     val streakMilestone: Int? = null,
+    /** W3 — the soonest armed workout reminder, re-evaluated every minute while Home is shown. */
+    val upcomingReminder: UpcomingReminder? = null,
 )
 
 class DashboardViewModel(
     private val repository: DashboardRepository,
     private val monthlyPlanRepository: MonthlyPlanRepository,
+    remindersRepository: RemindersRepository,
 ) : ViewModel() {
     private val selectedRange = MutableStateFlow(StatsRange.WEEK)
 
@@ -99,12 +110,29 @@ class DashboardViewModel(
         }
     }
 
+    /** W3 — next reminder: the reminder rows combined with a once-a-minute clock, so "Hôm nay
+     * 18:00" rolls over to the following occurrence without reopening Home. */
+    private val upcomingReminder: Flow<UpcomingReminder?> = combine(
+        remindersRepository.observeAll(),
+        flow {
+            while (true) {
+                emit(ZonedDateTime.now())
+                delay(60_000)
+            }
+        },
+    ) { reminders, now -> nextUpcomingReminder(reminders, now) }
+        .catch { emit(null) }
+
+    private data class Selection(val range: StatsRange, val explicitIndex: Int?)
+
     val uiState: StateFlow<DashboardUiState> = combine(
         repository.observe(),
-        selectedRange,
-        explicitDayIndex,
+        combine(selectedRange, explicitDayIndex) { range, index -> Selection(range, index) },
         missedDay,
-    ) { data, range, explicitIndex, missed ->
+        upcomingReminder,
+    ) { data, selection, missed, reminder ->
+        val range = selection.range
+        val explicitIndex = selection.explicitIndex
         val series = DashboardStatsCalculator.rangeSeries(data.completedSessions, data.today, range)
         DashboardUiState(
             stats = data.stats,
@@ -131,6 +159,7 @@ class DashboardViewModel(
             volumeRolling7DayKg = data.volumeRolling7DayKg,
             missedDay = missed,
             streakMilestone = StreakMilestones.crossedMilestone(data.stats.streakDays, data.lastCelebratedStreakDays),
+            upcomingReminder = reminder,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardUiState())
 
@@ -190,8 +219,10 @@ class DashboardViewModel(
     class Factory(
         private val repository: DashboardRepository,
         private val monthlyPlanRepository: MonthlyPlanRepository,
+        private val remindersRepository: RemindersRepository,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
-        override fun <T : ViewModel> create(modelClass: Class<T>): T = DashboardViewModel(repository, monthlyPlanRepository) as T
+        override fun <T : ViewModel> create(modelClass: Class<T>): T =
+            DashboardViewModel(repository, monthlyPlanRepository, remindersRepository) as T
     }
 }

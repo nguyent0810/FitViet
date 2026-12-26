@@ -400,39 +400,25 @@ private fun rememberExercisePhotoFrames(photos: List<Int>, target: IntSize, leni
  *    the user has turned animations off — then the start-position frame is simply shown still.
  */
 @Composable
-fun ExerciseMediaBox(exercise: ExerciseEntity, modifier: Modifier = Modifier, height: Dp = 200.dp) {
+fun ExerciseMediaBox(
+    exercise: ExerciseEntity,
+    modifier: Modifier = Modifier,
+    height: Dp = 200.dp,
+    /** W3 — when set, shows that frame (0 = start, 1 = end) still instead of looping. */
+    pinnedFrame: Int? = null,
+) {
     val photos = exercisePhotosFor(exercise.nameVi)
     if (photos.isEmpty()) {
-        Box(
-            modifier = modifier
-                .fillMaxWidth()
-                .height(height)
-                .clip(HrShapes.CardRegular)
-                .background(HrColors.SurfaceAccent)
-                .border(1.dp, HrColors.Border, HrShapes.CardRegular),
-            contentAlignment = Alignment.Center,
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    text = exercise.nameVi.trim().take(1).uppercase(),
-                    fontFamily = HrDisplay,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 40.sp,
-                    color = HrColors.TextFaint,
-                )
-                Text(
-                    text = stringResource(R.string.exercise_media_no_illustration),
-                    fontFamily = HrBody,
-                    fontSize = 13.sp,
-                    color = HrColors.TextFaint,
-                )
-            }
-        }
+        ExercisePlaceholder(
+            exercise = exercise,
+            large = true,
+            modifier = modifier.fillMaxWidth().height(height).clip(HrShapes.CardRegular).border(1.dp, HrColors.Border, HrShapes.CardRegular),
+        )
     } else {
         var boxSize by remember { mutableStateOf(IntSize.Zero) }
         val frames = rememberExercisePhotoFrames(photos = photos, target = boxSize, lenient = false)
         val reducedMotion = rememberReducedMotion()
-        val animate = !reducedMotion && frames.size >= 2 && frames.all { it != null }
+        val animate = pinnedFrame == null && !reducedMotion && frames.size >= 2 && frames.all { it != null }
 
         var frameIndex by remember(exercise.nameVi) { mutableIntStateOf(0) }
         val lifecycleOwner = LocalLifecycleOwner.current
@@ -464,7 +450,7 @@ fun ExerciseMediaBox(exercise: ExerciseEntity, modifier: Modifier = Modifier, he
             // start, and only a fresh decode (null -> frame) gets the fade-in. After that, frame ->
             // frame is the technique loop.
             if (boxSize != IntSize.Zero) {
-                val shownFrame = frames.getOrNull(frameIndex) ?: frames.firstOrNull()
+                val shownFrame = frames.getOrNull(pinnedFrame ?: frameIndex) ?: frames.firstOrNull()
                 Crossfade(targetState = shownFrame, animationSpec = tween(EXERCISE_MEDIA_TRANSITION_MILLIS), label = "exerciseMediaFrame") { frame ->
                     if (frame != null) {
                         Image(
@@ -503,13 +489,7 @@ fun ExerciseThumbnail(exercise: ExerciseEntity, modifier: Modifier = Modifier, s
         contentAlignment = Alignment.Center,
     ) {
         if (photos.isEmpty()) {
-            Text(
-                text = exercise.nameVi.trim().take(1).uppercase(),
-                fontFamily = HrDisplay,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 18.sp,
-                color = HrColors.TextFaint,
-            )
+            ExercisePlaceholder(exercise = exercise, large = false, modifier = Modifier.fillMaxSize())
         } else {
             val sizePx = with(LocalDensity.current) { size.roundToPx() }
             val frame = rememberExercisePhotoFrames(photos = photos, target = IntSize(sizePx, sizePx), lenient = true).firstOrNull()

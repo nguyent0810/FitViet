@@ -6,10 +6,12 @@ import androidx.lifecycle.viewModelScope
 import com.fitviet.app.data.local.entity.FoodEntity
 import com.fitviet.app.data.repository.HandbookRepository
 import com.fitviet.app.domain.MuscleGroup
+import com.fitviet.app.ui.exercise.ExerciseLibraryStateHolder
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 enum class HandbookTab { EXERCISES, FOODS }
@@ -37,6 +39,9 @@ private val FOOD_CATEGORY_ORDER = listOf(
 
 class HandbookViewModel(private val repository: HandbookRepository) : ViewModel() {
     private val selectedTab = MutableStateFlow(HandbookTab.EXERCISES)
+
+    /** W3 — the Exercises tab is now the searchable, filterable library itself. */
+    val library = ExerciseLibraryStateHolder(repository.observe().map { it.exercises }, viewModelScope)
 
     val uiState: StateFlow<HandbookUiState> = combine(repository.observe(), selectedTab) { data, tab ->
         HandbookUiState(
