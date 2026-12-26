@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W2-E motion/navigation, W2-F haptics and sounds (Settings › Phản hồi), W3-I large screens. -->
+<resources>
+    <string name="settings_section_feedback">PHẢN HỒI</string>
+    <string name="settings_haptics_row">Rung khi thao tác</string>
+    <string name="settings_haptics_on">Xong set, lỗi, kỷ lục rung khác nhau</string>
+    <string name="settings_haptics_off">Tắt. Rung báo hết giờ nghỉ vẫn giữ</string>
+    <string name="settings_sounds_row">Âm thanh ăn mừng</string>
+    <string name="settings_sounds_on">Bật. Không kêu khi máy để im lặng hoặc rung</string>
+    <string name="settings_sounds_off">Tắt</string>
+    <string name="settings_feedback_hint">Rung theo cả cài đặt \"Phản hồi xúc giác\" của máy. Âm thanh phát khi bạn chạm cột mốc chuỗi tuần.</string>
+    <string name="nav_rail_cd">Điều hướng chính</string>
+    <string name="two_pane_pick_exercise">Chọn một bài tập để xem chi tiết</string>
+</resources>

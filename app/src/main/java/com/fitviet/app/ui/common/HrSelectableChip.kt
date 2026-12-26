@@ -1,5 +1,7 @@
 package com.fitviet.app.ui.common
 
+import com.fitviet.app.feedback.HapticEvent
+
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -50,6 +52,7 @@ fun HrSelectableChip(
     idleTextColor: Color = HrColors.TextMid,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
+    val haptics = rememberHrHaptics()
     Box(
         modifier = modifier
             .hrMinTouchTarget()
@@ -58,7 +61,11 @@ fun HrSelectableChip(
                 interactionSource = interactionSource,
                 indication = null,
                 role = role,
-                onClick = onClick,
+                onClick = {
+                    // W2-F — a light detent when the selection actually changes.
+                    if (!selected) haptics.perform(HapticEvent.Tick)
+                    onClick()
+                },
             ),
         contentAlignment = Alignment.Center,
     ) {

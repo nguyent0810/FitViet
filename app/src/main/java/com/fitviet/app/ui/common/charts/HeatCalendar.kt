@@ -1,5 +1,7 @@
 package com.fitviet.app.ui.common.charts
 
+import com.fitviet.app.feedback.HapticEvent
+import com.fitviet.app.ui.common.rememberHrHaptics
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -32,9 +34,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -68,7 +68,7 @@ fun HeatCalendar(
     description: String,
     modifier: Modifier = Modifier,
 ) {
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHrHaptics()
     val scroll = rememberScrollState()
     LaunchedEffect(scroll.maxValue) { scroll.scrollTo(scroll.maxValue) }
     val months = stringArrayResource(R.array.w2h_month_short)
@@ -126,7 +126,7 @@ fun HeatCalendar(
                                 val row = ((offset.y - MonthRow.toPx()) / pitch).toInt()
                                 val day = heatmap.weeks.getOrNull(col)?.getOrNull(row) ?: return@detectTapGestures
                                 if (day.isFuture) return@detectTapGestures
-                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                haptics.perform(HapticEvent.Segment)
                                 onSelectDay(day.date)
                             }
                         },

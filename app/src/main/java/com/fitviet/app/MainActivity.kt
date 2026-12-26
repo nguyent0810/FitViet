@@ -5,6 +5,9 @@ import android.os.Bundle
 import android.os.SystemClock
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -13,6 +16,8 @@ import com.fitviet.app.data.local.DatabaseCompatibility
 import com.fitviet.app.data.preferences.ThemeMode
 import com.fitviet.app.ui.common.HrFeedbackProvider
 import com.fitviet.app.ui.navigation.FitVietNavHost
+import com.fitviet.app.ui.navigation.LocalWindowLayout
+import com.fitviet.app.ui.navigation.WindowLayout
 import com.fitviet.app.ui.startup.DatabaseNewerScreen
 import com.fitviet.app.ui.theme.FitVietTheme
 import com.fitviet.app.ui.theme.ThemeController
@@ -59,7 +64,15 @@ class MainActivity : AppCompatActivity() {
         setContent {
             FitVietTheme {
                 HrFeedbackProvider {
-                    FitVietNavHost(container = container)
+                    // W3-I — window size class decisions (bottom bar vs rail, content width, two panes),
+                    // recomputed whenever the window is resized, rotated or unfolded.
+                    val configuration = LocalConfiguration.current
+                    val windowLayout = remember(configuration.screenWidthDp, configuration.screenHeightDp) {
+                        WindowLayout.from(configuration.screenWidthDp, configuration.screenHeightDp)
+                    }
+                    CompositionLocalProvider(LocalWindowLayout provides windowLayout) {
+                        FitVietNavHost(container = container)
+                    }
                 }
             }
         }

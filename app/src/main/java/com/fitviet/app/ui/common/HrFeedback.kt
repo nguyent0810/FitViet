@@ -22,6 +22,7 @@ import androidx.compose.material3.SnackbarVisuals
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -35,6 +36,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.fitviet.app.feedback.HapticEvent
 import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrPalettes
@@ -156,6 +158,10 @@ private fun HrSnackbar(data: SnackbarData) {
     val container = if (isError) HrColors.SurfaceRaised else HrColors.AccentFill
     val content = if (isError) HrPalettes.Dark.textHi else HrColors.OnAccent
     val actionColor = if (isError) HrPalettes.Dark.accent else HrColors.OnAccent
+    // W2-F — an error is felt as well as seen. Success/info stay silent here: the action that
+    // produced them usually already confirmed with its own haptic.
+    val haptics = rememberHrHaptics()
+    LaunchedEffect(data) { if (isError) haptics.perform(HapticEvent.Reject) }
     Row(
         modifier = Modifier
             .padding(horizontal = 16.dp, vertical = 8.dp)

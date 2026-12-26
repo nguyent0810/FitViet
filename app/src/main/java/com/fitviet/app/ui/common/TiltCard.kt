@@ -1,5 +1,6 @@
 package com.fitviet.app.ui.common
 
+import com.fitviet.app.feedback.HapticEvent
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.animation.core.Animatable
 import androidx.compose.runtime.Composable
@@ -10,9 +11,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.draw.drawWithContent
 import com.fitviet.app.ui.theme.Motion
 import kotlinx.coroutines.launch
@@ -37,13 +36,13 @@ fun Modifier.tiltOnDrag(maxDegrees: Float = 8f): Modifier {
     val rx = remember { Animatable(0f) }
     val ry = remember { Animatable(0f) }
     val sheenAlpha = remember { Animatable(0f) }
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHrHaptics()
 
     return this
         .pointerInput(Unit) {
             detectHorizontalDragGestures(
                 onDragStart = {
-                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    haptics.perform(HapticEvent.Segment)
                     scope.launch { sheenAlpha.animateTo(0.9f, Motion.SpringGentle) }
                 },
                 onDragEnd = {

@@ -7,6 +7,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,6 +47,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fitviet.app.R
+import com.fitviet.app.feedback.HapticEvent
+import com.fitviet.app.ui.common.rememberHrHaptics
 import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrBody
@@ -100,6 +109,7 @@ fun BottomNavBar(
     onNavigate: (FitVietDestination) -> Unit,
     onFabClick: () -> Unit,
 ) {
+    val (onSelectTab, onFab) = rememberNavActions(currentRoute, onNavigate, onFabClick)
     Column(modifier = Modifier.fillMaxWidth().background(HrColors.BgDeep)) {
         // Prototype shows a 1px top divider only, not a full border.
         Box(
@@ -129,13 +139,13 @@ fun BottomNavBar(
         ) {
             Row(modifier = Modifier.weight(NAV_ITEMS_LEFT.size.toFloat())) {
                 NAV_ITEMS_LEFT.forEach { item ->
-                    NavItemView(item = item, selected = item.destination.route == currentRoute, onClick = { onNavigate(item.destination) })
+                    NavItemView(item = item, selected = item.destination.route == currentRoute, onClick = { onSelectTab(item) })
                 }
             }
-            WorkoutFab(onClick = onFabClick)
+            WorkoutFab(onClick = onFab)
             Row(modifier = Modifier.weight(NAV_ITEMS_RIGHT.size.toFloat())) {
                 NAV_ITEMS_RIGHT.forEach { item ->
-                    NavItemView(item = item, selected = item.destination.route == currentRoute, onClick = { onNavigate(item.destination) })
+                    NavItemView(item = item, selected = item.destination.route == currentRoute, onClick = { onSelectTab(item) })
                 }
             }
         }
@@ -230,3 +240,69 @@ private fun WorkoutFab(onClick: () -> Unit) {
 }
 
 private const val NAV_LABEL_MAX_FONT_SCALE = 1.15f
+
+/** W2-F — tab selection ticks once (only when the tab actually changes); starting a workout from
+ * the FAB confirms. Shared by the bottom bar and the rail. */
+@Composable
+private fun rememberNavActions(
+    currentRoute: String?,
+    onNavigate: (FitVietDestination) -> Unit,
+    onFabClick: () -> Unit,
+): Pair<(NavItem) -> Unit, () -> Unit> {
+    val haptics = rememberHrHaptics()
+    val onSelectTab: (NavItem) -> Unit = { item ->
+        if (item.destination.route != currentRoute) haptics.perform(HapticEvent.Tick)
+        onNavigate(item.destination)
+    }
+    val onFab: () -> Unit = {
+        haptics.perform(HapticEvent.Confirm)
+        onFabClick()
+    }
+    return onSelectTab to onFab
+}
+
+private val RailWidth = 88.dp
+
+/**
+ * W3-I — the same destinations as [BottomNavBar] as a side rail, for windows 600 dp and wider
+ * (tablets, open foldables, phones in landscape). The "TẬP" action leads at the top, the four tabs
+ * follow, centred in the remaining height. Same test tags and semantics as the bottom bar, so
+ * automation and TalkBack behave the same in both layouts.
+ */
+@Composable
+fun NavRail(
+    currentRoute: String?,
+    onNavigate: (FitVietDestination) -> Unit,
+    onFabClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val (onSelectTab, onFab) = rememberNavActions(currentRoute, onNavigate, onFabClick)
+    val railDescription = stringResource(R.string.nav_rail_cd)
+    Row(modifier = modifier.fillMaxHeight().background(HrColors.BgDeep)) {
+        Column(
+            modifier = Modifier
+                .fillMaxHeight()
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.Start))
+                .width(RailWidth)
+                .padding(vertical = 16.dp)
+                .semantics { contentDescription = railDescription },
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(modifier = Modifier.offset(y = FabLift)) { WorkoutFab(onClick = onFab) }
+            Spacer(modifier = Modifier.height(32.dp))
+            Column(
+                modifier = Modifier.weight(1f).selectableGroup(),
+                verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                (NAV_ITEMS_LEFT + NAV_ITEMS_RIGHT).forEach { item ->
+                    Row(modifier = Modifier.width(RailWidth)) {
+                        NavItemView(item = item, selected = item.destination.route == currentRoute, onClick = { onSelectTab(item) })
+                    }
+                }
+            }
+        }
+        // Hairline divider, the rail's equivalent of the bottom bar's top border.
+        Box(modifier = Modifier.fillMaxHeight().width(1.dp).background(HrColors.Border))
+    }
+}

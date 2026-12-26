@@ -1,5 +1,7 @@
 package com.fitviet.app.ui.diary
 
+import com.fitviet.app.feedback.HapticEvent
+import com.fitviet.app.ui.common.rememberHrHaptics
 import android.content.ActivityNotFoundException
 import android.graphics.Bitmap
 import android.net.Uri
@@ -55,12 +57,10 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -105,7 +105,7 @@ fun ProgressPhotosScreen(viewModel: ProgressPhotosViewModel, onBack: () -> Unit)
     val event by viewModel.event.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val messenger = LocalHrMessenger.current
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHrHaptics()
     var pendingCameraPath by rememberSaveable { mutableStateOf<String?>(null) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
 
@@ -126,7 +126,7 @@ fun ProgressPhotosScreen(viewModel: ProgressPhotosViewModel, onBack: () -> Unit)
     LaunchedEffect(event) {
         when (event ?: return@LaunchedEffect) {
             PhotoEvent.Saved -> {
-                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                haptics.perform(HapticEvent.Confirm)
                 messenger.show(R.string.photos_saved, kind = HrMessageKind.Success)
             }
             PhotoEvent.ImportFailed -> messenger.showError(R.string.photos_import_failed)
@@ -214,7 +214,7 @@ fun ProgressPhotosScreen(viewModel: ProgressPhotosViewModel, onBack: () -> Unit)
                     loadThumbnail = viewModel::loadThumbnail,
                     selected = selected,
                     onClick = {
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        haptics.perform(HapticEvent.Tick)
                         viewModel.toggleSelection(photo)
                     },
                     modifier = Modifier.fillMaxWidth().aspectRatio(3f / 4f).semantics { stateDescription = if (selected) "✓" else "" },

@@ -1,5 +1,6 @@
 package com.fitviet.app.ui.common
 
+import com.fitviet.app.ui.theme.Motion
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -38,7 +39,7 @@ fun Modifier.shimmer(): Modifier {
     val translateFraction by transition.animateFloat(
         initialValue = -1f,
         targetValue = 2f,
-        animationSpec = infiniteRepeatable(animation = tween(durationMillis = 1200, easing = LinearEasing), repeatMode = RepeatMode.Restart),
+        animationSpec = infiniteRepeatable(animation = tween(durationMillis = Motion.Duration.ShimmerLoop, easing = LinearEasing), repeatMode = RepeatMode.Restart),
         label = "shimmerTranslate",
     )
     return this.drawWithCache {

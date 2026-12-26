@@ -1,5 +1,6 @@
 package com.fitviet.app.ui.common.charts
 
+import com.fitviet.app.ui.theme.Motion
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -56,7 +57,7 @@ fun HrLineChart(
     LaunchedEffect(Unit) { started = true }
     val reveal by animateFloatAsState(
         targetValue = if (started) 1f else 0f,
-        animationSpec = tween(if (reducedMotion) 0 else 700),
+        animationSpec = Motion.tweenOrSnap(Motion.Duration.ExtraLong1, Motion.Easing.EmphasizedDecelerate, reduced = reducedMotion),
         label = "lineReveal",
     )
     val measurer = rememberTextMeasurer()

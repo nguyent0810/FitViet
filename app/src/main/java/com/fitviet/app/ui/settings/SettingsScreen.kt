@@ -37,9 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -56,7 +54,9 @@ import com.fitviet.app.data.export.CsvExportResult
 import com.fitviet.app.data.export.CsvExporter
 import com.fitviet.app.data.local.entity.SettingsEntity
 import com.fitviet.app.data.preferences.ThemeMode
+import com.fitviet.app.feedback.HapticEvent
 import com.fitviet.app.ui.common.HrBackChip
+import com.fitviet.app.ui.common.rememberHrHaptics
 import com.fitviet.app.ui.common.HrMessageKind
 import com.fitviet.app.ui.common.HrMessenger
 import com.fitviet.app.ui.common.LocalHrMessenger
@@ -97,7 +97,7 @@ fun SettingsScreen(
     val lastBackupAt by viewModel.lastBackupAt.collectAsStateWithLifecycle()
     val exportLabels = rememberExportLabels()
     val csvFilePrefix = stringResource(R.string.data_export_file_prefix)
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHrHaptics()
     val backupEvent by viewModel.backupEvent.collectAsStateWithLifecycle()
     val bodyProfileForm by viewModel.bodyProfileForm.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -137,7 +137,8 @@ fun SettingsScreen(
             is BackupEvent.RestoreFinished -> event.result == BackupResult.Success
             is BackupEvent.CsvExportFinished -> event.result is CsvExportResult.Success
         }
-        if (succeeded) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        // Failures are felt through the error message's own Reject haptic (HrSnackbar).
+        if (succeeded) haptics.perform(HapticEvent.Confirm)
         val csvSummary = ((event as? BackupEvent.CsvExportFinished)?.result as? CsvExportResult.Success)?.summary
         when {
             csvSummary != null && csvSummary.sessions + csvSummary.measurements + csvSummary.meals == 0 ->
@@ -222,6 +223,10 @@ fun SettingsScreen(
             themeMode = themeMode,
             onOpenThemePicker = { showThemePicker = true },
         )
+
+        // W2-F — haptics and sounds.
+        SectionLabel(text = stringResource(R.string.settings_section_feedback))
+        FeedbackSection()
 
         SectionLabel(text = stringResource(R.string.settings_section_connections))
         SettingsCard {
@@ -464,7 +469,7 @@ private fun DisplaySection(
  * never ask. The app has no internet permission, so the hint says how a report can leave. */
 @Composable
 private fun PrivacySection(crashReportsEnabled: Boolean, onCrashReportsChange: (Boolean) -> Unit) {
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHrHaptics()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SettingsCard {
             Row(
@@ -475,7 +480,7 @@ private fun PrivacySection(crashReportsEnabled: Boolean, onCrashReportsChange: (
                         value = crashReportsEnabled,
                         role = Role.Switch,
                         onValueChange = { enabled ->
-                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            haptics.perform(if (enabled) HapticEvent.ToggleOn else HapticEvent.ToggleOff)
                             onCrashReportsChange(enabled)
                         },
                     )

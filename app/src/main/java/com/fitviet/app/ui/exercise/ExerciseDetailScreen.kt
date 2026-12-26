@@ -1,5 +1,7 @@
 package com.fitviet.app.ui.exercise
 
+import com.fitviet.app.ui.common.SharedKeys
+import com.fitviet.app.ui.common.hrSharedElement
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -161,7 +163,13 @@ private fun ExerciseDetailContent(
                 modifier = Modifier.padding(horizontal = HrDimens.ScreenPaddingHorizontal),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                ExerciseMediaBox(exercise = exercise, height = 220.dp, pinnedFrame = pinnedFrame)
+                ExerciseMediaBox(
+                    exercise = exercise,
+                    height = 220.dp,
+                    pinnedFrame = pinnedFrame,
+                    // W2-E — continues the library thumbnail's shared-element transition.
+                    modifier = Modifier.hrSharedElement(SharedKeys.exerciseMedia(exercise.id)),
+                )
                 if (photoCount >= 2) FrameSelector(pinnedFrame = pinnedFrame, onSelect = { pinnedFrame = it })
             }
 
@@ -696,7 +704,11 @@ private fun AlternativesSection(alternatives: List<ExerciseEntity>, onOpenExerci
                         .padding(8.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    ExerciseThumbnail(exercise = alternative, size = 134.dp, modifier = Modifier.height(90.dp))
+                    ExerciseThumbnail(
+                        exercise = alternative,
+                        size = 134.dp,
+                        modifier = Modifier.hrSharedElement(SharedKeys.exerciseMedia(alternative.id)).height(90.dp),
+                    )
                     Text(text = alternative.nameVi, style = HrType.labelM, color = HrColors.TextHi, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 2.dp))
                     Text(text = alternative.equipment, style = HrType.caption, color = HrColors.TextLow, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 2.dp))
                 }
