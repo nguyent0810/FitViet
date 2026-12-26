@@ -2897,3 +2897,27 @@ screen; release builds still have no signing config in the repo.
 
 **Known limits**: no plan generator sets `supersetGroup`, so the live superset screens are currently
 unreachable from a monthly plan; program names and tags stay Vietnamese in the English UI.
+
+## Schema v28 (2026-12-26): data layer for Phase 1
+
+One migration (`MIGRATION_27_28`) so the Phase-1 feature work needs no further schema change.
+
+- **Sync readiness (P1-12):** 22 user-data tables (`SyncSchema.SYNCED_TABLES`: sessions, set logs, meals,
+  measurements, monthly plans/weeks/days/exercises, favourites, programs and their days/exercises, custom
+  splits, meal plans, reminders, exercises, foods and the three new tables) have `uuid` (random v4,
+  unique index, backfilled), `updatedAt` (backfilled from the best existing timestamp) and `deletedAt`.
+  An AFTER UPDATE trigger per table, created on every open, stamps `updatedAt` on any write that leaves it
+  unchanged. User-facing deletes are soft deletes and every read query filters `deletedAt IS NULL`.
+  Only "reset app data" and the empty-open-session cleanup still delete rows.
+- **Workouts:** `set_logs.isWarmup` (warm-ups never count in volume, PRs or stats);
+  `workout_sessions.source` (PLAN / FREE / BACKDATED, plan-less sessions migrate as FREE) and `notes`;
+  `workout_templates` + `workout_template_exercises` for "save as template"; `exercises.isCustom`.
+- **Nutrition:** a `meals` row is a FOOD (foodId + grams/servings), RECIPE (recipeId + servings) or MANUAL
+  entry (`entryType`), always storing the kcal/macro snapshot; `foods.isFavorite/lastUsedAt/barcode`.
+  `VietnameseText.normalize()` is the accent-insensitive search key ("Phở bò" -> "pho bo").
+- **Body:** `measurements.hipsCm/thighCm/bodyFatPercent` and `progress_photos` (path relative to `filesDir`).
+- **Performance:** indexes on `workout_sessions.startedAt/completedAt`, `meals.epochDay`,
+  `measurements.epochDay`, `foods.lastUsedAt`; `observeCompletedSetBreakdown(sinceMillis)` only loads the
+  window each screen shows (Dashboard this week / 7 days, Diary 4 weeks, plan generation 7 days).
+- **Tests:** the JVM migration test now also compares indexes and foreign keys, and covers 27->28 and
+  26->27->28 data, the triggers, and warm-up/soft-delete exclusion in the shared SQL.
