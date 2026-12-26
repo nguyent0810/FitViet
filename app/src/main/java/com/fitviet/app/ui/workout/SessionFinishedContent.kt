@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fitviet.app.FitVietApp
 import com.fitviet.app.R
+import com.fitviet.app.ui.achievements.FinishNewBadges
 import com.fitviet.app.ui.common.HrAutoShrinkText
 import com.fitviet.app.ui.common.prBadgeLabel
 import com.fitviet.app.ui.share.ShareCardModel
@@ -60,6 +61,7 @@ fun SessionFinishedContent(uiState: WorkoutUiState, onBackToHome: () -> Unit, on
     val extras by finishViewModel?.extras?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(FinishExtras(loaded = true)) }
     var showSaveTemplate by remember { mutableStateOf(false) }
     var showShare by rememberSaveable { mutableStateOf(false) }
+    val highlights = (LocalContext.current.applicationContext as? FitVietApp)?.takeIf { it.isDatabaseUsable }?.container?.highlightsRepository
 
     SessionFinishedScreen(
         summary = summary,
@@ -69,6 +71,7 @@ fun SessionFinishedContent(uiState: WorkoutUiState, onBackToHome: () -> Unit, on
         onBackToHome = onBackToHome,
         onFeelChange = { finishViewModel?.setFeel(it) },
         onNotesChange = { finishViewModel?.updateNotes(it) },
+        newBadges = { highlights?.let { FinishNewBadges(it) } },
     )
 
     if (showShare) {

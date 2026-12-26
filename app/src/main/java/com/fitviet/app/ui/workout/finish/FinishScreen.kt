@@ -121,6 +121,8 @@ fun SessionFinishedScreen(
     onFeelChange: (SessionFeel?) -> Unit,
     onNotesChange: (String) -> Unit,
     modifier: Modifier = Modifier,
+    /** W2-B — newly unlocked badges, shown after the week card; renders nothing when there are none. */
+    newBadges: @Composable () -> Unit = {},
 ) {
     val reducedMotion = rememberReducedMotion()
     val haptics = LocalHapticFeedback.current
@@ -163,6 +165,7 @@ fun SessionFinishedScreen(
                 if (week != null) {
                     Reveal(step = 4, reducedMotion = reducedMotion) { WeekCard(week = week, reducedMotion = reducedMotion) }
                 }
+                newBadges()
                 if (summary.muscles.isNotEmpty()) {
                     Reveal(step = 5, reducedMotion = reducedMotion) {
                         FinishCard(title = stringResource(R.string.finish_muscles_title)) {

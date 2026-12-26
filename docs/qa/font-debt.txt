@@ -14,7 +14,6 @@
 com/fitviet/app/ui/calendar/WorkoutCalendarScreen.kt 1
 com/fitviet/app/ui/community/CommunityScreen.kt 3
 com/fitviet/app/ui/credits/CreditsScreen.kt 1
-com/fitviet/app/ui/diary/WeeklyRecapScreen.kt 2
 com/fitviet/app/ui/handbook/HandbookFoodCategoryScreen.kt 1
 com/fitviet/app/ui/monthlyplan/MonthlyPlanDetailScreen.kt 1
 com/fitviet/app/ui/nutrition/calendar/CalendarScreen.kt 1

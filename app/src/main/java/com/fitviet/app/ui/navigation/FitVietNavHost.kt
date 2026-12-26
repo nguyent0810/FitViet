@@ -53,8 +53,6 @@ import com.fitviet.app.ui.diary.ProgressPhotosScreen
 import com.fitviet.app.ui.diary.ProgressPhotosViewModel
 import com.fitviet.app.ui.health.HealthConnectScreen
 import com.fitviet.app.ui.health.HealthConnectViewModel
-import com.fitviet.app.ui.diary.WeeklyRecapScreen
-import com.fitviet.app.ui.diary.WeeklyRecapViewModel
 import com.fitviet.app.ui.exercise.ExerciseDetailScreen
 import com.fitviet.app.ui.exercise.ExerciseDetailViewModel
 import com.fitviet.app.ui.exercise.CustomExerciseScreen
@@ -95,6 +93,7 @@ import com.fitviet.app.ui.quickgenerate.QuickGenerateViewModel
 import com.fitviet.app.ui.recap.HighlightsRoutes
 import com.fitviet.app.ui.recap.HomeHighlightCard
 import com.fitviet.app.ui.recap.ProgressHighlightsRow
+import com.fitviet.app.ui.recap.WeeklyRecapStory
 import com.fitviet.app.ui.recap.highlightsGraph
 import com.fitviet.app.ui.reminders.RemindersScreen
 import com.fitviet.app.ui.reminders.RemindersViewModel
@@ -413,8 +412,8 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                 WorkoutCalendarScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
             }
             composable(FitVietDestination.DiaryWeeklyRecap.route) {
-                val viewModel: WeeklyRecapViewModel = viewModel(factory = WeeklyRecapViewModel.Factory(container.diaryRepository))
-                WeeklyRecapScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+                // W2-C — the weekly recap is the same story as the monthly/yearly ones, for this week.
+                WeeklyRecapStory(repository = container.highlightsRepository, onClose = { navController.popBackStack() })
             }
             composable(FitVietDestination.Profile.route) {
                 val viewModel: ProfileViewModel = viewModel(factory = ProfileViewModel.Factory(container.profileRepository))
