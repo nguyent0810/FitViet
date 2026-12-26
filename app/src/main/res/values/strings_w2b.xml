@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W2-B Thành tựu (badges). -->
+<resources>
+    <string name="w2b_title">Thành tựu</string>
+    <string name="w2b_hero_body">Mỗi huy hiệu đến từ buổi tập và nhật ký thật của bạn. Không điểm, không cấp, không bảng xếp hạng.</string>
+    <string name="w2b_hero_empty_title">Huy hiệu đầu tiên đang chờ</string>
+    <string name="w2b_hero_empty_body">Hoàn thành một buổi tập để mở huy hiệu đầu tiên.</string>
+    <string name="w2b_next_up">Gần đạt nhất</string>
+    <string name="w2b_new">Mới</string>
+    <string name="w2b_unlocked_on">Đạt ngày %s</string>
+    <string name="w2b_locked">Chưa đạt</string>
+    <string name="w2b_share">Chia sẻ huy hiệu</string>
+    <string name="w2b_share_chooser">Chia sẻ huy hiệu</string>
+    <string name="w2b_share_failed">Chưa tạo được ảnh huy hiệu. Thử lại nhé.</string>
+    <string name="w2b_share_headline">Huy hiệu mới</string>
+    <string name="w2b_close">Đóng</string>
+    <string name="w2b_group_progress">%1$d/%2$d</string>
+    <string name="w2b_badge_a11y_unlocked">%1$s, đã đạt ngày %2$s</string>
+    <string name="w2b_badge_a11y_locked">%1$s, chưa đạt, %2$s</string>
+    <string name="w2b_badge_a11y_new">mới</string>
+    <string name="w2b_open_detail">Xem chi tiết</string>
+
+    <!-- Groups -->
+    <string name="w2b_group_consistency">Bền bỉ</string>
+    <string name="w2b_group_volume">Khối lượng</string>
+    <string name="w2b_group_records">Kỷ lục</string>
+    <string name="w2b_group_habits">Thói quen</string>
+    <string name="w2b_group_milestones">Dấu mốc</string>
+
+    <!-- Progress, by metric: %1$s current, %2$s target -->
+    <string name="w2b_progress_weeks">%1$s/%2$s tuần</string>
+    <string name="w2b_progress_kg">%1$s/%2$s kg</string>
+    <string name="w2b_progress_records">%1$s/%2$s kỷ lục</string>
+    <string name="w2b_progress_ratio">%1$s×/%2$s× cân nặng</string>
+    <string name="w2b_progress_sessions">%1$s/%2$s buổi</string>
+    <string name="w2b_progress_days_in_row">%1$s/%2$s ngày liền</string>
+    <string name="w2b_progress_days">%1$s/%2$s ngày</string>
+    <string name="w2b_progress_areas">%1$s/%2$s vùng cơ</string>
+    <string name="w2b_needs_body_weight">Cần ghi cân nặng để đo</string>
+
+    <!-- Entry points -->
+    <string name="w2b_entry_title">Thành tựu</string>
+    <string name="w2b_home_new_title">Huy hiệu mới</string>
+    <string name="w2b_home_new_action">Xem huy hiệu</string>
+
+    <!-- Badges: name + how to earn -->
+    <string name="w2b_badge_streak_2_name">Vào nhịp</string>
+    <string name="w2b_badge_streak_2_desc">2 tuần liền đạt số buổi tập đã đặt.</string>
+    <string name="w2b_badge_streak_4_name">Một tháng bền bỉ</string>
+    <string name="w2b_badge_streak_4_desc">4 tuần liền đạt số buổi tập đã đặt.</string>
+    <string name="w2b_badge_streak_8_name">Hai tháng không lùi</string>
+    <string name="w2b_badge_streak_8_desc">8 tuần liền đạt số buổi tập đã đặt.</string>
+    <string name="w2b_badge_streak_12_name">Một quý kỷ luật</string>
+    <string name="w2b_badge_streak_12_desc">12 tuần liền đạt số buổi tập đã đặt.</string>
+    <string name="w2b_badge_streak_26_name">Nửa năm thép</string>
+    <string name="w2b_badge_streak_26_desc">26 tuần liền đạt số buổi tập đã đặt.</string>
+    <string name="w2b_badge_streak_52_name">Bốn mùa không nghỉ</string>
+    <string name="w2b_badge_streak_52_desc">52 tuần liền đạt số buổi tập đã đặt.</string>
+
+    <string name="w2b_badge_volume_1t_name">Tấn đầu tiên</string>
+    <string name="w2b_badge_volume_1t_desc">Nâng tổng cộng 1 tấn, cỡ 10 chiếc xe máy.</string>
+    <string name="w2b_badge_volume_4t_name">Nâng cả chú voi</string>
+    <string name="w2b_badge_volume_4t_desc">Nâng tổng cộng 4 tấn, nặng cỡ một con voi.</string>
+    <string name="w2b_badge_volume_12t_name">Chuyến xe buýt</string>
+    <string name="w2b_badge_volume_12t_desc">Nâng tổng cộng 12 tấn, cỡ một chiếc xe buýt.</string>
+    <string name="w2b_badge_volume_40t_name">Toa tàu Thống Nhất</string>
+    <string name="w2b_badge_volume_40t_desc">Nâng tổng cộng 40 tấn, cỡ một toa tàu khách.</string>
+    <string name="w2b_badge_volume_150t_name">Cá voi xanh</string>
+    <string name="w2b_badge_volume_150t_desc">Nâng tổng cộng 150 tấn, cỡ một con cá voi xanh.</string>
+    <string name="w2b_badge_volume_400t_name">Cất cánh</string>
+    <string name="w2b_badge_volume_400t_desc">Nâng tổng cộng 400 tấn, cỡ một chiếc Boeing 747 lúc cất cánh.</string>
+    <string name="w2b_badge_session_5t_name">Buổi tập 5 tấn</string>
+    <string name="w2b_badge_session_5t_desc">Nâng 5 tấn trong một buổi tập.</string>
+
+    <string name="w2b_badge_pr_first_name">Kỷ lục đầu tiên</string>
+    <string name="w2b_badge_pr_first_desc">Lần đầu vượt mức nặng nhất của chính mình ở một bài.</string>
+    <string name="w2b_badge_pr_10_name">Mười lần vượt mình</string>
+    <string name="w2b_badge_pr_10_desc">Lập 10 kỷ lục cá nhân.</string>
+    <string name="w2b_badge_pr_50_name">Thợ săn kỷ lục</string>
+    <string name="w2b_badge_pr_50_desc">Lập 50 kỷ lục cá nhân.</string>
+    <string name="w2b_badge_bench_bw_name">Đẩy bằng cân nặng</string>
+    <string name="w2b_badge_bench_bw_desc">Đẩy ngực tạ đòn nặng bằng cân nặng cơ thể (theo lần cân gần nhất).</string>
+    <string name="w2b_badge_squat_1_5bw_name">Squat gấp rưỡi</string>
+    <string name="w2b_badge_squat_1_5bw_desc">Squat tạ đòn nặng gấp 1,5 lần cân nặng cơ thể.</string>
+    <string name="w2b_badge_deadlift_2bw_name">Deadlift gấp đôi</string>
+    <string name="w2b_badge_deadlift_2bw_desc">Deadlift nặng gấp 2 lần cân nặng cơ thể.</string>
+
+    <string name="w2b_badge_early_5_name">Người của bình minh</string>
+    <string name="w2b_badge_early_5_desc">5 buổi tập bắt đầu trước 7 giờ sáng.</string>
+    <string name="w2b_badge_late_5_name">Cú đêm</string>
+    <string name="w2b_badge_late_5_desc">5 buổi tập bắt đầu từ 21 giờ.</string>
+    <string name="w2b_badge_meals_7_name">Một tuần ăn có sổ</string>
+    <string name="w2b_badge_meals_7_desc">Ghi bữa ăn 7 ngày liền.</string>
+    <string name="w2b_badge_meals_30_name">Ba mươi ngày ghi ăn</string>
+    <string name="w2b_badge_meals_30_desc">Ghi bữa ăn trong 30 ngày.</string>
+    <string name="w2b_badge_weigh_10_name">Bước lên bàn cân</string>
+    <string name="w2b_badge_weigh_10_desc">Ghi cân nặng trong 10 ngày.</string>
+    <string name="w2b_badge_full_week_name">Toàn diện</string>
+    <string name="w2b_badge_full_week_desc">Trong một tuần tập đủ 6 vùng cơ chính: ngực, lưng, chân, vai, tay, bụng.</string>
+
+    <string name="w2b_badge_sessions_1_name">Buổi đầu tiên</string>
+    <string name="w2b_badge_sessions_1_desc">Hoàn thành buổi tập đầu tiên.</string>
+    <string name="w2b_badge_sessions_10_name">10 buổi</string>
+    <string name="w2b_badge_sessions_10_desc">Hoàn thành 10 buổi tập.</string>
+    <string name="w2b_badge_sessions_25_name">25 buổi</string>
+    <string name="w2b_badge_sessions_25_desc">Hoàn thành 25 buổi tập.</string>
+    <string name="w2b_badge_sessions_50_name">50 buổi</string>
+    <string name="w2b_badge_sessions_50_desc">Hoàn thành 50 buổi tập.</string>
+    <string name="w2b_badge_sessions_100_name">100 buổi</string>
+    <string name="w2b_badge_sessions_100_desc">Hoàn thành 100 buổi tập.</string>
+    <string name="w2b_badge_sessions_250_name">250 buổi</string>
+    <string name="w2b_badge_sessions_250_desc">Hoàn thành 250 buổi tập.</string>
+    <string name="w2b_badge_tet_name">Tết vẫn tập</string>
+    <string name="w2b_badge_tet_desc">Tập một buổi trong ba ngày đầu Tết Nguyên đán.</string>
+    <string name="w2b_badge_one_year_name">Tròn một năm</string>
+    <string name="w2b_badge_one_year_desc">Vẫn tập sau một năm kể từ buổi đầu tiên.</string>
+    <plurals name="w2b_subtitle">
+        <item quantity="other">%1$d/%2$d huy hiệu</item>
+    </plurals>
+    <plurals name="w2b_hero_title">
+        <item quantity="other">Đã mở %1$d trên %2$d huy hiệu</item>
+    </plurals>
+    <plurals name="w2b_entry_value">
+        <item quantity="other">%1$d/%2$d huy hiệu</item>
+    </plurals>
+    <plurals name="w2b_home_new_more">
+        <item quantity="other">%1$s và %2$d huy hiệu khác</item>
+    </plurals>
+</resources>
