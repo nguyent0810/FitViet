@@ -175,12 +175,12 @@ internal fun FoodLogOutlineAction(icon: ImageVector, text: String, onClick: () -
             .clip(HrShapes.ButtonSmall)
             .border(1.dp, HrColors.Border, HrShapes.ButtonSmall)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 12.dp),
+            .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
         Icon(imageVector = icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
-        Text(text = text, style = HrType.labelS, color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text = text, style = HrType.labelS, color = tint, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
     }
 }
 

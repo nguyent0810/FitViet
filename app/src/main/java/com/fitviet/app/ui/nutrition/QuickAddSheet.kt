@@ -53,6 +53,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fitviet.app.R
@@ -392,7 +393,7 @@ private fun TabsRow(selected: QuickAddTab, onSelect: (QuickAddTab) -> Unit) {
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .heightIn(min = 42.dp)
+                    .heightIn(min = Dimens.MinTouchTarget)
                     .clip(HrShapes.ButtonSmall)
                     .background(if (isSelected) HrColors.Surface else HrColors.SurfaceInput)
                     .then(if (isSelected) Modifier.border(1.dp, HrColors.Border, HrShapes.ButtonSmall) else Modifier)
@@ -406,8 +407,10 @@ private fun TabsRow(selected: QuickAddTab, onSelect: (QuickAddTab) -> Unit) {
                     text = stringResource(label),
                     style = HrType.labelS,
                     color = if (isSelected) HrColors.TextHi else HrColors.TextLow,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
                 )
             }
         }
