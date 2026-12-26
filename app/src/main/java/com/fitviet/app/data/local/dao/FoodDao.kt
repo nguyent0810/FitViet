@@ -77,6 +77,10 @@ interface FoodDao {
     @Update
     suspend fun update(food: FoodEntity)
 
+    /** P1-6 — refreshes seed rows from the bundled food dataset in one statement batch. */
+    @Update
+    suspend fun updateAll(foods: List<FoodEntity>)
+
     /** Only user-added foods can be deleted (soft); seed rows stay. */
     @Query("UPDATE foods SET deletedAt = :nowMillis, updatedAt = :nowMillis WHERE id = :id AND source != 'SEED' AND deletedAt IS NULL")
     suspend fun softDeleteUserFood(id: Long, nowMillis: Long)

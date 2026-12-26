@@ -50,6 +50,7 @@ object EquipmentProfiles {
         "Bánh xe tập bụng",
         "Dây kháng lực",
         "Dây nhảy",
+        "Dây thừng tập",
         "Dây/khăn hỗ trợ",
         "Gậy hoặc khăn dài",
         "Máy chạy bộ",
