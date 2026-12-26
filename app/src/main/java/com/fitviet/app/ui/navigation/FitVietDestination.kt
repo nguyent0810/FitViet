@@ -33,6 +33,10 @@ sealed class FitVietDestination(val route: String) {
         }
     }
 
+    /** P1-3 — Home quick actions: an empty free session / the "log a past workout" picker. */
+    data object WorkoutEmpty : FitVietDestination("workout/empty")
+    data object WorkoutBackdated : FitVietDestination("workout/backdated")
+
     /** The "Xem trước" (preview) screen for a sample program (Gate 24; redesign Gate 2b demoted
      * it to this one optional, read-only link — the Weekly Schedule screen it used to also be
      * reachable from, with a per-day tap, is retired). Always resolves the program's own nearest
