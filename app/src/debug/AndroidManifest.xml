@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug-only tools; never merged into release builds. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- W1-E "type test room" (see TypeTestRoomActivity for the adb command). -->
+        <activity
+            android:name="com.fitviet.app.debug.TypeTestRoomActivity"
+            android:exported="true"
+            android:theme="@style/Theme.FitViet" />
+    </application>
+</manifest>

@@ -44,6 +44,7 @@ import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.util.formatVi
 import com.fitviet.app.util.labelRes
+import com.fitviet.app.util.sessionLabelText
 import com.fitviet.app.util.shortLabelRes
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -236,7 +237,7 @@ private fun DaySessionsSheet(date: LocalDate, sessions: List<WorkoutSessionEntit
                                 .padding(horizontal = 12.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
-                            Text(text = session.dayLabel, fontFamily = HrBody, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = HrColors.TextHi)
+                            Text(text = sessionLabelText(session.dayLabel), fontFamily = HrBody, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = HrColors.TextHi)
                             Text(
                                 text = stringResource(
                                     R.string.diary_recent_meta,

@@ -133,14 +133,16 @@ object HrPalettes {
         textHi = Color(0xFFF1F4E8),
         textMid = Color(0xFFC6CCB8),
         textLow = Color(0xFF8F977F),
-        // Raised from the mock's #5F6650 (≈3.2:1 on bg) to ≈4.8:1; still one step below textLow.
-        textFaint = Color(0xFF7A8268),
+        // Raised from the mock's #5F6650 (≈3.2:1 on bg); W1-E raised it again from #7A8268 so it
+        // also clears 4.5:1 on the lightest text surface (gradientCardStart, now ≈4.6:1).
+        textFaint = Color(0xFF848C72),
         // The pre-contrast-fix textFaint value, for decorative NON-text marks only.
         glyphFaint = Color(0xFF5F6650),
         // Nutrition macro bars: progressively lighter tints of the lime (protein uses accent).
         macroCarb = Color(0xFFD3F58E),
         macroFat = Color(0xFFEDFBCF),
-        danger = Color(0xFFE5484D),
+        // W1-E: brightened from #E5484D (4.1:1 on gradientCardStart) to clear 4.5:1 on every surface.
+        danger = Color(0xFFEC5A5E),
         // Darkened from the mock's #2A1613, where danger text measured 4.39:1 (below WCAG AA).
         dangerSurface = Color(0xFF221110),
         dangerBorder = Color(0xFF4A2A2C),
@@ -179,10 +181,11 @@ object HrPalettes {
         textLow = Color(0xFF545C46),
         textFaint = Color(0xFF646C55),
         glyphFaint = Color(0xFFA3AA94),
-        // On white the lime tints would vanish, so the light macro bars step *down* in lightness
-        // from the olive protein bar instead.
-        macroCarb = Color(0xFF7FA82A),
-        macroFat = Color(0xFFB4CF6A),
+        // On white the lime tints would vanish. W1-E: the earlier light tints (#7FA82A, #B4CF6A) were
+        // 2.2:1 and 1.4:1 against the bar track, so carb is now a mid green and fat a warm olive,
+        // both ≥3:1 against the track and the card (WCAG 1.4.11 for meaningful graphics).
+        macroCarb = Color(0xFF5F8C10),
+        macroFat = Color(0xFF8A7420),
         danger = Color(0xFFC62828),
         dangerSurface = Color(0xFFFDEDEC),
         dangerBorder = Color(0xFFF0B9B7),

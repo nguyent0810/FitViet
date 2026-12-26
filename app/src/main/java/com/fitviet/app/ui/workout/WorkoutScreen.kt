@@ -72,6 +72,7 @@ import com.fitviet.app.ui.theme.HrDimens
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.util.formatMinutesSeconds
+import com.fitviet.app.util.sessionLabelText
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -243,10 +244,13 @@ fun WorkoutScreen(
             }
         }
 
+        // W1-E: the banner sits over the session header (title, timer, Thoát) instead of 64dp down,
+        // where it covered the exercise name for its whole 2.6 s. The header is status, so hiding
+        // it briefly costs nothing; taps still pass through (the banner is not clickable).
         LivePrBanner(
             pr = uiState.livePr,
             onShown = viewModel::consumeLivePr,
-            modifier = Modifier.align(Alignment.TopCenter).padding(top = 64.dp, start = 16.dp, end = 16.dp),
+            modifier = Modifier.align(Alignment.TopCenter).padding(top = 4.dp, start = 16.dp, end = 16.dp),
         )
     }
 
@@ -374,7 +378,7 @@ private fun WorkoutHeader(uiState: WorkoutUiState, onOpenList: () -> Unit, onExi
                     .padding(vertical = 2.dp),
             ) {
                 Text(
-                    text = stringResource(R.string.wp_header_title, uiState.dayLabel, timeText),
+                    text = stringResource(R.string.wp_header_title, sessionLabelText(uiState.dayLabel), timeText),
                     style = HrType.labelL,
                     color = HrColors.TextHi,
                     maxLines = 1,
@@ -460,7 +464,8 @@ private fun LivePrBanner(pr: LivePr?, onShown: (Int) -> Unit, modifier: Modifier
                     stringResource(R.string.wp_live_pr_body, current.exerciseName, formatSetWeight(current.weightKg)),
                     style = HrType.titleS,
                     color = HrColors.OnAccent,
-                    maxLines = 2,
+                    // One line keeps the banner inside the header's height; TalkBack still reads it whole.
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

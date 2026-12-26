@@ -17,7 +17,7 @@ Change all three together.
 ### Tóm tắt
 Mọi dữ liệu của bạn nằm trên điện thoại. FitViet không có tài khoản, không kết nối Internet
 (ứng dụng không có quyền truy cập Internet), không có quảng cáo, không phân tích hành vi và không
-gửi dữ liệu cho bất kỳ ai, kể cả nhà phát triển.
+tự gửi dữ liệu cho bất kỳ ai, kể cả nhà phát triển. Báo cáo lỗi chỉ được gửi nếu bạn tự chọn gửi qua email.
 
 ### Dữ liệu được lưu
 - Hồ sơ: tên (không bắt buộc), mục tiêu, số buổi tập mỗi tuần, dụng cụ, ngôn ngữ và đơn vị.
@@ -72,13 +72,24 @@ hoặc xóa dữ liệu bất cứ lúc nào trong Health Connect; tắt kết n
 - Dữ liệu FitViet đã ghi vào Health Connect nằm trong Health Connect: xóa trong Health Connect ›
   Dữ liệu và quyền truy cập.
 
+### Báo cáo lỗi
+Khi FitViet bị dừng đột ngột, ứng dụng hỏi bạn có muốn gửi báo cáo lỗi không. Nếu bạn đồng ý, báo cáo
+được mở trong ứng dụng email của bạn dưới dạng văn bản để bạn đọc, sửa hoặc xóa trước khi gửi; chỉ khi
+bạn bấm gửi thì email mới đi. Nếu bạn chọn "Không gửi", báo cáo bị xóa.
+
+Báo cáo gồm: phiên bản ứng dụng, hãng và mẫu máy, phiên bản Android, dung lượng bộ nhớ, ngôn ngữ và cấu
+hình màn hình, thời điểm mở ứng dụng và lúc lỗi, vị trí lỗi trong mã, và ghi chú nếu bạn viết. Báo cáo
+không chứa dữ liệu tập luyện, ăn uống, số đo, ảnh, cài đặt hay mã định danh thiết bị.
+
+Tắt trong Cài đặt › Quyền riêng tư › Gửi báo cáo lỗi để không bao giờ được hỏi.
+
 ### Lưu ý sức khỏe
 FitViet đưa ra kế hoạch tập luyện và gợi ý dinh dưỡng mang tính tham khảo chung, không phải lời
 khuyên y khoa và không thay thế bác sĩ, chuyên gia dinh dưỡng hay huấn luyện viên.
 
 ### Thay đổi chính sách
-Nếu sau này FitViet có tính năng gửi dữ liệu ra khỏi máy (ví dụ báo lỗi hay đồng bộ), chính sách
-này sẽ được cập nhật trước, và tính năng đó sẽ hỏi ý bạn trước khi bật.
+Nếu sau này FitViet có thêm tính năng gửi dữ liệu ra khỏi máy (ví dụ đồng bộ), chính sách này sẽ
+được cập nhật trước, và tính năng đó sẽ hỏi ý bạn trước khi bật.
 
 ### Liên hệ
 Câu hỏi về quyền riêng tư: mở một issue tại https://github.com/nguyent0810/FitViet/issues.
@@ -89,8 +100,8 @@ Câu hỏi về quyền riêng tư: mở một issue tại https://github.com/ng
 
 ### In short
 All your data stays on your phone. FitViet has no accounts, does not connect to the internet (the
-app does not have internet permission), shows no ads, runs no analytics and sends your data to no
-one, including its developer.
+app does not have internet permission), shows no ads, runs no analytics and never sends your data to
+anyone on its own, including its developer. A crash report is only sent if you choose to email it.
 
 ### What is stored
 - Profile: name (optional), goal, training days per week, equipment, language and units.
@@ -145,13 +156,25 @@ delete the data at any time in Health Connect; turning it off does not delete wh
 - Backup files you created live outside the app: delete them yourself.
 - Data FitViet wrote to Health Connect lives in Health Connect: delete it there under Data and access.
 
+### Crash reports
+If FitViet stops unexpectedly, it asks whether you want to send a crash report. If you agree, the
+report opens in your email app as plain text, so you can read, edit or delete it first; the email
+only goes out if you press send. If you choose "Don't send", the report is deleted.
+
+A report contains: app version, phone brand and model, Android version, memory size, language and
+screen configuration, when the app was opened and when it crashed, where in the code the error
+happened, and your note if you write one. It contains no workouts, meals, measurements, photos,
+settings or device identifiers.
+
+Turn it off in Settings › Privacy › Send crash reports to never be asked.
+
 ### Health notice
 FitViet gives general workout plans and nutrition suggestions for information only. They are not
 medical advice and do not replace a doctor, dietitian or coach.
 
 ### Changes to this policy
-If FitViet ever adds a feature that sends data off the phone (such as crash reports or sync), this
-policy will be updated first, and the feature will ask for your consent before it turns on.
+If FitViet ever adds another feature that sends data off the phone (such as sync), this policy will
+be updated first, and the feature will ask for your consent before it turns on.
 
 ### Contact
 Privacy questions: open an issue at https://github.com/nguyent0810/FitViet/issues.

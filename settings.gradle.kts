@@ -15,3 +15,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "FitViet"
 include(":app")
+// P1-13 performance: baseline profile generator and macrobenchmarks (run on a device, not in CI).
+include(":baselineprofile")
+include(":macrobenchmark")

@@ -1,12 +1,20 @@
 package com.fitviet.app.data
 
 import android.content.Context
+import android.os.SystemClock
 import android.util.Log
+import com.fitviet.app.crash.CrashReportPreferences
 import com.fitviet.app.data.backup.BackupManager
+import com.fitviet.app.data.export.DataExportManager
+import com.fitviet.app.data.export.DataPreferences
+import com.fitviet.app.data.importer.WorkoutImporter
 import com.fitviet.app.data.legal.LegalPreferences
 import com.fitviet.app.data.local.FitVietDatabase
 import com.fitviet.app.data.local.seed.BundledFood
 import com.fitviet.app.data.local.seed.DatabaseSeeder
+import com.fitviet.app.data.local.seed.SeedGate
+import com.fitviet.app.data.local.seed.SeedGateInput
+import com.fitviet.app.data.local.seed.SharedPreferencesSeedStampStore
 import com.fitviet.app.data.photos.ProgressPhotoStore
 import com.fitviet.app.data.preferences.ThemePreferences
 import com.fitviet.app.data.repository.CommunityRepository
@@ -48,6 +56,8 @@ class AppContainer(
     /** Settings › Display › Theme (SharedPreferences, not Room). Owned by FitVietApp so MainActivity can
      * read it even when the database cannot be opened. */
     val themePreferences: ThemePreferences = ThemePreferences(context),
+    /** P1-15 Settings › Quyền riêng tư › Gửi báo cáo lỗi (SharedPreferences, read by ACRA too). */
+    val crashReportPreferences: CrashReportPreferences = CrashReportPreferences(context),
 ) {
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -123,10 +133,13 @@ class AppContainer(
         workoutSessionDao = database.workoutSessionDao(),
         measurementDao = database.measurementDao(),
     )
+    /** W1-F — the "Tăng cân" flag (a larger surplus on top of the stored BULK goal). */
+    val goalPreferences = com.fitviet.app.data.preferences.GoalPreferences(context)
     val profileRepository = ProfileRepository(
         settingsDao = database.settingsDao(),
         measurementDao = database.measurementDao(),
         healthSync = healthSync,
+        weightGainStore = goalPreferences,
     )
     /** P1-9 progress photos: files in filesDir/progress_photos/, rows in `progress_photos`. */
     val progressPhotoStore = ProgressPhotoStore(context)
@@ -156,6 +169,12 @@ class AppContainer(
     val legalPreferences = LegalPreferences(context)
     /** Whole-database backup/restore to a user-picked file (Settings › Dữ liệu). */
     val backupManager = BackupManager(context.applicationContext, database)
+
+    /** W1-D — CSV export and the backup reminder (Settings › Dữ liệu). */
+    val dataExportManager = DataExportManager(context.applicationContext, database, DataPreferences.create(context))
+
+    /** W3-G — import workout history from Hevy / Strong CSV (Settings › Dữ liệu). */
+    val workoutImporter = WorkoutImporter(context.applicationContext, database)
     /** Arms/cancels the real `AlarmManager` alarms behind workout reminders. Exposed only for
      * wiring — go through [remindersRepository], which serialises scheduling with its own writes. */
     val reminderScheduler: ReminderScheduler = AlarmReminderScheduler(context, database.reminderDao())
@@ -190,9 +209,24 @@ class AppContainer(
      * P0-2 — also closes workout sessions abandoned for more than 12 hours (as ended early) and
      * deletes empty open sessions, before any screen can start or resume one. */
     val databaseReady: Deferred<Unit> = applicationScope.async {
-        DatabaseSeeder(database) {
-            context.applicationContext.assets.open(BundledFood.ASSET_PATH).bufferedReader().use { it.readText() }
-        }.seedIfEmpty()
+        val assets = context.applicationContext.assets
+        val seedStart = SystemClock.elapsedRealtime()
+        val outcome = DatabaseSeeder(
+            database = database,
+            bundledFoodsJson = { assets.open(BundledFood.ASSET_PATH).bufferedReader().use { it.readText() } },
+            // P1-13: skip the whole catalog diff (and the 277 KB JSON parse) while nothing changed.
+            gate = SeedGateInput(
+                store = SharedPreferencesSeedStampStore(context),
+                datasetHeader = {
+                    assets.open(BundledFood.ASSET_PATH).bufferedReader().use { reader ->
+                        val buffer = CharArray(SeedGate.DATASET_HEADER_CHARS)
+                        String(buffer, 0, reader.read(buffer).coerceAtLeast(0))
+                    }
+                },
+                appUpdateTime = appUpdateTime(context),
+            ),
+        ).seedIfNeeded()
+        Log.i("AppContainer", "Catalog seed ${outcome.name.lowercase()} in ${SystemClock.elapsedRealtime() - seedStart} ms")
         // Housekeeping only: a failure here must not block every screen that awaits this.
         runCatching { workoutRepository.closeStaleSessions(System.currentTimeMillis()) }
             .onFailure { Log.w("AppContainer", "Closing stale workout sessions failed", it) }
@@ -214,3 +248,7 @@ class AppContainer(
         }
     }
 }
+
+/** When this package was last installed or updated; part of the seed stamp (see SeedGate). */
+private fun appUpdateTime(context: Context): Long =
+    runCatching { context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime }.getOrDefault(0L)

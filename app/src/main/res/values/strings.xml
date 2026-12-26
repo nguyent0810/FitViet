@@ -42,40 +42,40 @@
     <string name="onboarding_equipment_label">BẠN TẬP Ở ĐÂU</string>
     <string name="onboarding_days_label">SỐ BUỔI / TUẦN</string>
     <string name="onboarding_note">Trình độ, kiểu chia buổi, cân nặng… app tự ước lượng và học dần từ các buổi tập — chỉnh sau trong Hồ sơ nếu muốn.</string>
-    <string name="onboarding_submit">Tạo plan &amp; vào tập →</string>
+    <string name="onboarding_submit">Tạo lịch &amp; vào tập →</string>
     <string name="onboarding_footer">Không cần tài khoản · dữ liệu lưu trên máy</string>
     <string name="level_beginner">Mới bắt đầu</string>
     <string name="level_intermediate">Trung cấp</string>
     <string name="level_advanced">Nâng cao</string>
 
     <!-- Split templates — QuickGenerateScreen's own picker (onboarding no longer asks about split) -->
-    <string name="split_ppl_title">Push – Pull – Legs</string>
-    <string name="split_ppl_sub">Đẩy · Kéo · Chân — cân bằng, hợp 3 hoặc 6 buổi/tuần</string>
-    <string name="split_upper_lower_title">Upper – Lower</string>
-    <string name="split_upper_lower_sub">Thân trên · thân dưới — mỗi nhóm cơ 2 lần/tuần với 4 buổi</string>
-    <string name="split_bro_title">Bro split</string>
-    <string name="split_bro_sub">Mỗi ngày 1–2 nhóm cơ — tập sâu, pump tốt</string>
-    <string name="split_phul_title">PHUL</string>
-    <string name="split_phul_sub">Sức mạnh &amp; Phì đại xen kẽ — hợp 4 buổi/tuần</string>
-    <string name="split_fullbody_title">Full body</string>
-    <string name="split_fullbody_sub">Toàn thân mỗi buổi — hợp người mới, 2–3 buổi/tuần</string>
+    <string name="split_ppl_title">Đẩy · Kéo · Chân</string>
+    <string name="split_ppl_sub">Push – Pull – Legs: cân bằng, hợp 3 hoặc 6 buổi/tuần</string>
+    <string name="split_upper_lower_title">Thân trên · Thân dưới</string>
+    <string name="split_upper_lower_sub">Upper – Lower: mỗi nhóm cơ 2 lần/tuần với 4 buổi</string>
+    <string name="split_bro_title">Chia nhóm cơ</string>
+    <string name="split_bro_sub">Bro split: mỗi ngày 1–2 nhóm cơ, tập sâu, pump tốt</string>
+    <string name="split_phul_title">Sức mạnh · Tăng cơ</string>
+    <string name="split_phul_sub">PHUL: buổi sức mạnh và buổi tăng cơ xen kẽ, hợp 4 buổi/tuần</string>
+    <string name="split_fullbody_title">Toàn thân</string>
+    <string name="split_fullbody_sub">Full body: tập toàn thân mỗi buổi, hợp người mới, 2–3 buổi/tuần</string>
 
     <!-- "Hit &amp; Run" (Gate 63+) — Generate sheet (redesign Gate 3c: was a full-screen "Quick
          Generate" destination, now a bottom sheet — see GenerateSheet.kt's own doc). -->
-    <string name="quick_generate_title">Plan tháng mới</string>
+    <string name="quick_generate_title">Kế hoạch tháng mới</string>
     <string name="quick_generate_subtitle">Điền sẵn từ hồ sơ — sửa nếu muốn, hoặc tạo luôn</string>
     <string name="quick_generate_goal_label">MỤC TIÊU</string>
     <string name="quick_generate_split_label">KIỂU CHIA BUỔI</string>
     <string name="quick_generate_days_label">SỐ BUỔI / TUẦN</string>
     <string name="quick_generate_split_readonly">Kiểu chia buổi: %1$s — app chọn theo số buổi</string>
     <string name="quick_generate_change_split">Đổi kiểu chia</string>
-    <string name="quick_generate_cta_with_month">Tạo plan tháng %1$d →</string>
+    <string name="quick_generate_cta_with_month">Tạo kế hoạch tháng %1$d →</string>
     <string name="quick_generate_generating">Đang tạo lịch…</string>
     <string name="quick_generate_error">Chưa tạo được lịch tập. Thử lại sau giây lát nhé.</string>
     <!-- Redesign Gate 2c — Dashboard's empty-state card (mock's exact copy). -->
     <string name="dashboard_generate_cta_title">Chưa có kế hoạch</string>
     <string name="dashboard_generate_cta_body">Trả lời sẵn từ hồ sơ của bạn — chỉ cần xác nhận</string>
-    <string name="dashboard_generate_cta_button">Tạo plan tháng · 30 giây</string>
+    <string name="dashboard_generate_cta_button">Tạo kế hoạch tháng · 30 giây</string>
     <string name="programs_generate_cta_title">Tạo lịch tháng tự động</string>
     <string name="programs_generate_cta_body">Không cần tự chọn bài tập — Hit &amp; Run lên lịch cả tháng cho bạn</string>
     <string name="programs_generate_cta_button">Tạo ngay</string>
@@ -229,13 +229,13 @@
     <string name="programs_export_button">Chia sẻ</string>
     <string name="programs_export_chooser_title">Chia sẻ giáo án</string>
     <string name="programs_export_failed">Không tạo được tệp giáo án, vui lòng thử lại.</string>
-    <string name="programs_replace_plan_title">Thay thế plan hiện tại?</string>
-    <string name="programs_replace_plan_body">Tạo plan từ \"%1$s\" sẽ thay thế lịch tháng đang hoạt động của bạn.</string>
-    <string name="programs_replace_plan_confirm">Tạo plan mới</string>
+    <string name="programs_replace_plan_title">Thay kế hoạch hiện tại?</string>
+    <string name="programs_replace_plan_body">Tạo kế hoạch từ \"%1$s\" sẽ thay lịch tập tháng bạn đang dùng.</string>
+    <string name="programs_replace_plan_confirm">Tạo kế hoạch mới</string>
     <string name="programs_regenerate_body">Tạo lại sẽ thay thế lịch tháng đang hoạt động của bạn.</string>
 
     <!-- Redesign Phase 3a — Kế hoạch tab's plan progress/today/upcoming cluster. -->
-    <string name="programs_plan_label">PLAN THÁNG %1$d · %2$s · TUẦN %3$d/%4$d</string>
+    <string name="programs_plan_label">KẾ HOẠCH THÁNG %1$d · %2$s · TUẦN %3$d/%4$d</string>
     <string name="programs_plan_regenerate_link">Tạo lại ⟳</string>
     <string name="programs_plan_sessions_completed">%1$d/%2$d buổi hoàn thành</string>
     <string name="programs_today_label_with_day">HÔM NAY · NGÀY %1$d</string>

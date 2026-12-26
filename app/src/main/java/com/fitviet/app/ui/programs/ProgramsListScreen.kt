@@ -82,6 +82,7 @@ import com.fitviet.app.ui.theme.PillShape
 import com.fitviet.app.util.MAX_PROGRAM_FILE_BYTES
 import com.fitviet.app.util.readTextUpTo
 import com.fitviet.app.util.saveProgramForSharing
+import com.fitviet.app.util.sessionLabelText
 import com.fitviet.app.util.shareProgramIntent
 import com.fitviet.app.util.shortLabelRes
 import kotlinx.coroutines.Dispatchers
@@ -609,7 +610,7 @@ private fun PlanTodayCard(card: TodayMonthlyPlanCard, dayOfPlan: Int?, onStart: 
                 color = HrColors.Accent,
             )
             val titleText = when (card) {
-                is TodayMonthlyPlanCard.Training -> card.sessionType
+                is TodayMonthlyPlanCard.Training -> sessionLabelText(card.sessionType)
                 TodayMonthlyPlanCard.RestDay -> stringResource(R.string.dashboard_rest_day_title)
                 is TodayMonthlyPlanCard.Unavailable -> stringResource(R.string.dashboard_unavailable_title)
                 is TodayMonthlyPlanCard.Completed -> stringResource(R.string.dashboard_already_completed_title)
@@ -682,7 +683,7 @@ private fun UpcomingDayRow(day: UpcomingDayUi, onClick: () -> Unit) {
                 // nghỉ" ("Today is a rest day"), which this row used to borrow and which is plainly
                 // wrong for tomorrow or the day after. Checked on isRestDay first (not just a null
                 // sessionType) so a rest row can never show a stale session name either.
-                text = day.sessionType?.takeUnless { day.isRestDay } ?: stringResource(R.string.programs_upcoming_rest_day),
+                text = day.sessionType?.takeUnless { day.isRestDay }?.let { sessionLabelText(it) } ?: stringResource(R.string.programs_upcoming_rest_day),
                 fontFamily = HrBody,
                 fontWeight = if (day.isRestDay) FontWeight.SemiBold else FontWeight.Bold,
                 fontSize = 15.sp,

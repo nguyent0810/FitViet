@@ -4,6 +4,7 @@ import com.fitviet.app.data.local.dao.MeasurementDao
 import com.fitviet.app.data.local.dao.SettingsDao
 import com.fitviet.app.data.local.entity.MeasurementEntity
 import com.fitviet.app.data.local.entity.SettingsEntity
+import com.fitviet.app.data.preferences.WeightGainStore
 import com.fitviet.app.domain.ActivityLevel
 import com.fitviet.app.health.HealthSync
 import com.fitviet.app.domain.BiologicalSex
@@ -34,7 +35,18 @@ class ProfileRepository(
     private val measurementDao: MeasurementDao,
     /** P1-10 — told about deleted check-ins; writes are mirrored by HealthConnectManager. */
     private val healthSync: HealthSync = HealthSync.Disabled,
+    /** W1-F — "Tăng cân" chooses a larger surplus on top of the stored BULK goal. */
+    private val weightGainStore: WeightGainStore = WeightGainStore.InMemory(),
 ) {
+    /** W1-F — true when the user's goal is "Tăng cân": BULK with the larger surplus. */
+    suspend fun isWeightGainGoal(): Boolean =
+        weightGainStore.weightGain && NutritionGoal.fromStored(getSettings().selectedGoal) == NutritionGoal.BULK
+
+    /** W1-F — onboarding's goal card: "Tăng cân" on, every other goal off. */
+    fun setWeightGain(enabled: Boolean) {
+        weightGainStore.weightGain = enabled
+    }
+
     fun observe(): Flow<ProfileData> = combine(
         settingsDao.observe(),
         measurementDao.observeAll(),
@@ -95,7 +107,9 @@ class ProfileRepository(
                 measurementDao.insert(MeasurementEntity(epochDay = today, weightKg = weightKg))
             }
         }
-        val targets = NutritionTargetsCalculator.targetsFor(profile, LocalDate.now().year)
+        // Picking another goal in the body-profile sheet ends "Tăng cân"; keeping BULK keeps it.
+        if (profile.goal != NutritionGoal.BULK) weightGainStore.weightGain = false
+        val targets = NutritionTargetsCalculator.targetsFor(profile, LocalDate.now().year, weightGainStore.weightGain)
         updateSettings {
             it.copy(
                 bodySex = profile.sex.name,
@@ -135,7 +149,7 @@ class ProfileRepository(
         val settings = settingsDao.get() ?: return
         val weightKg = measurementDao.getLatestTwo().firstOrNull { it.weightKg != null }?.weightKg ?: return
         val profile = settings.bodyProfile(weightKg) ?: return
-        val targets = NutritionTargetsCalculator.targetsFor(profile, LocalDate.now().year)
+        val targets = NutritionTargetsCalculator.targetsFor(profile, LocalDate.now().year, weightGainStore.weightGain)
         settingsDao.upsert(
             settings.copy(
                 targetKcal = targets.kcal,

@@ -41,6 +41,7 @@ import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.PillShape
 import com.fitviet.app.util.formatWeight
+import com.fitviet.app.util.sessionLabelText
 
 /** The "Xem trước" (preview) screen for a sample program (Gate 24; redesign Gate 2b made it purely
  * read-only — see [WorkoutPreviewViewModel]'s own doc for why generation, not a direct session
@@ -79,7 +80,7 @@ fun WorkoutPreviewScreen(
             item(key = "title", contentType = "title") {
                 Column(modifier = Modifier.padding(bottom = PreviewHeaderExtraSpacing), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        text = uiState.dayTitleVi.ifBlank { stringResource(R.string.workout_preview_title) },
+                        text = sessionLabelText(uiState.dayTitleVi).ifBlank { stringResource(R.string.workout_preview_title) },
                         fontFamily = HrDisplay,
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 28.sp,

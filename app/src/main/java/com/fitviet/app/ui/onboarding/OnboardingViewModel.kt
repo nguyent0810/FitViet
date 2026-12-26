@@ -8,9 +8,8 @@ import com.fitviet.app.data.repository.OnboardingRepository
 import com.fitviet.app.data.repository.ProfileRepository
 import com.fitviet.app.domain.BodyProfile
 import com.fitviet.app.domain.ExerciseDifficulty
-import com.fitviet.app.domain.NutritionGoal
+import com.fitviet.app.domain.OnboardingGoal
 import com.fitviet.app.domain.defaultSplitTemplateFor
-import com.fitviet.app.domain.toInitialTrainingGoal
 import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,10 +17,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 data class OnboardingUiState(
-    val goal: NutritionGoal = NutritionGoal.BULK,
-    /** Redesign Gate 2a — null = "Phòng gym" (unconstrained), [com.fitviet.app.domain
-     * .EquipmentProfiles.HOME_DUMBBELLS] = "Tại nhà". Same semantics as [com.fitviet.app.data
-     * .local.entity.SettingsEntity.equipmentProfile]. */
+    /** W1-F — one of four cards; maps down to the stored NutritionGoal, the first plan's
+     * TrainingGoal and the calorie surplus (see [OnboardingGoal]). */
+    val goal: OnboardingGoal = OnboardingGoal.BUILD_MUSCLE,
+    /** Null = "Phòng gym" (unconstrained), [com.fitviet.app.domain.EquipmentProfiles.HOME_DUMBBELLS]
+     * = "Tại nhà", [com.fitviet.app.domain.EquipmentProfiles.BAR_PARK] = "Xà, công viên" (W1-F).
+     * Same semantics as [com.fitviet.app.data.local.entity.SettingsEntity.equipmentProfile]. */
     val equipmentProfile: String? = null,
     // Mock pre-selects "4" on the SỐ BUỔI/TUẦN row (see the onboarding mock section).
     val daysPerWeek: Int = 4,
@@ -59,12 +60,17 @@ class OnboardingViewModel(
     private val _uiState = MutableStateFlow(OnboardingUiState())
     val uiState: StateFlow<OnboardingUiState> = _uiState.asStateFlow()
 
-    fun selectGoal(goal: NutritionGoal) = _uiState.update { it.copy(goal = goal, bodyProfile = it.bodyProfile?.copy(goal = goal)) }
+    fun selectGoal(goal: OnboardingGoal) =
+        _uiState.update { it.copy(goal = goal, bodyProfile = it.bodyProfile?.copy(goal = goal.nutritionGoal)) }
     fun selectLevel(level: ExerciseDifficulty) = _uiState.update { it.copy(level = level) }
 
     /** The sheet has its own goal chips; whichever goal it saves becomes the onboarding goal too, so
      * the plan and the nutrition targets never disagree. */
-    fun setBodyProfile(profile: BodyProfile) = _uiState.update { it.copy(bodyProfile = profile, goal = profile.goal) }
+    fun setBodyProfile(profile: BodyProfile) = _uiState.update {
+        // The sheet only knows three goals: keep "Tăng cân" when it saved BULK.
+        val goal = if (it.goal.nutritionGoal == profile.goal) it.goal else OnboardingGoal.from(profile.goal, weightGain = false)
+        it.copy(bodyProfile = profile, goal = goal)
+    }
     fun clearBodyProfile() = _uiState.update { it.copy(bodyProfile = null) }
 
     fun nextStep() = _uiState.update { it.copy(step = (it.step + 1).coerceAtMost(LAST_STEP)) }
@@ -87,7 +93,7 @@ class OnboardingViewModel(
     }
 
     /**
-     * "Tạo plan & vào tập →" — writes the 3 answers, then generates the first monthly plan
+     * "Tạo lịch & vào tập →" — writes the 3 answers, then generates the first monthly plan
      * directly (the mock's single-tap CTA; the caller navigates straight into the live workout
      * session on success — the exact same no-arg entry point Gate 1c's [com.fitviet.app.ui
      * .workout.WorkoutViewModel] already resolves "today" through, guaranteed trainable by
@@ -102,17 +108,19 @@ class OnboardingViewModel(
         _uiState.update { it.copy(isSubmitting = true) }
         return try {
             onboardingRepository.completeOnboarding(
-                goal = state.goal,
+                goal = state.goal.nutritionGoal,
                 equipmentProfile = state.equipmentProfile,
                 daysPerWeek = state.daysPerWeek,
                 displayName = state.displayName.trim(),
             )
             onboardingRepository.updateSelectedLevel(state.level)
+            // Before saveBodyProfile, which sizes the surplus from this flag.
+            profileRepository.setWeightGain(state.goal.weightGain)
             // After completeOnboarding: saveBodyProfile also writes selectedGoal (same value).
-            state.bodyProfile?.let { profileRepository.saveBodyProfile(it.copy(goal = state.goal)) }
+            state.bodyProfile?.let { profileRepository.saveBodyProfile(it.copy(goal = state.goal.nutritionGoal)) }
             monthlyPlanRepository.generate(
                 MonthlyPlanUserChoices(
-                    goal = state.goal.toInitialTrainingGoal(),
+                    goal = state.goal.trainingGoal,
                     level = state.level,
                     splitTemplate = defaultSplitTemplateFor(state.daysPerWeek),
                     daysPerWeek = state.daysPerWeek,
