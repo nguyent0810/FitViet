@@ -7,9 +7,15 @@ import java.time.LocalDate
 
 /**
  * P1-8 — a built-in program is a named parameter set for [MonthlyPlanGenerator], not a fixed list
- * of workouts. [titleVi] is the stable key: it is what [com.fitviet.app.data.local.seed.DatabaseSeeder]
- * matches existing `programs` rows by, so it must never change once shipped. [key] names the
- * program's string resources (title/description in vi + en, see `ui/programs/ProgramCopy.kt`).
+ * of workouts.
+ *
+ * W2-I — identity: [key] is the stable id of a built-in program. Everything the user sees (title,
+ * description, "hợp với ai", "vì sao") comes from string resources named after [key] (see
+ * `ui/programs/ProgramCopy.kt`), so display titles can change freely ("Push Pull Legs 6 buổi" is
+ * shown as "Đẩy · Kéo · Chân 6 buổi"). [titleVi] is only the *storage* title: what existing
+ * `programs` rows carry and what [com.fitviet.app.data.local.seed.DatabaseSeeder] matches them by.
+ * It is frozen once shipped; [ProgramPresets.forTitle] maps it (and any [legacyTitles]) back to the
+ * preset. Never show [titleVi] for a built-in program.
  *
  * [level], [equipmentLabel] and [tags] are the Vietnamese values stored on [ProgramEntity] (the
  * card's level bars, meta line and filter chips read them).
@@ -34,6 +40,9 @@ data class ProgramPreset(
     val excludeAdvanced: Boolean = false,
     val excludedExerciseNames: Set<String> = emptySet(),
     val imageAsset: String = "$key.jpg",
+    /** Storage titles older builds wrote for this preset, if [titleVi] ever has to change. Rows
+     * stored under one of these still resolve to this preset. */
+    val legacyTitles: Set<String> = emptySet(),
 ) {
     fun toEntity(): ProgramEntity = ProgramEntity(
         titleVi = titleVi,
@@ -193,9 +202,18 @@ object ProgramPresets {
         ),
     )
 
-    private val byTitle: Map<String, ProgramPreset> = all.associateBy { it.titleVi }
+    private val byKey: Map<String, ProgramPreset> = all.associateBy { it.key }
 
-    fun forTitle(titleVi: String): ProgramPreset? = byTitle[titleVi]
+    private val byStoredTitle: Map<String, ProgramPreset> =
+        all.flatMap { preset -> (preset.legacyTitles + preset.titleVi).map { it to preset } }.toMap()
+
+    /** The built-in program stored under [titleVi] (its current or a legacy storage title). */
+    fun forTitle(titleVi: String): ProgramPreset? = byStoredTitle[titleVi.trim()]
+
+    fun forKey(key: String?): ProgramPreset? = key?.let(byKey::get)
+
+    /** W2-I — the stable key of a stored program row, or null for an imported program. */
+    fun keyOf(program: ProgramEntity): String? = forTitle(program.titleVi)?.key
 
     /** Maps a program's stored equipment text to an [EquipmentProfiles] key, for programs
      * without a preset (imported files). Anything else counts as a full gym (null). */
@@ -263,5 +281,5 @@ object ProgramPresets {
 
     const val MIN_DAYS = 2
     const val MAX_DAYS = 6
-    private const val DEFAULT_SESSION_MINUTES = 60
+    const val DEFAULT_SESSION_MINUTES = 60
 }
