@@ -3,82 +3,130 @@ package com.fitviet.app.ui.diary
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.fitviet.app.data.local.dao.PersonalBestRow
+import com.fitviet.app.data.local.entity.ProgressPhotoEntity
 import com.fitviet.app.data.local.entity.WorkoutSessionEntity
-import com.fitviet.app.data.repository.DiaryRepository
-import com.fitviet.app.domain.DayVolume
-import com.fitviet.app.domain.MovementTypeDistribution
+import com.fitviet.app.data.repository.ProfileRepository
+import com.fitviet.app.data.repository.ProgressRepository
+import com.fitviet.app.domain.BodyMetric
+import com.fitviet.app.domain.BodyMetricCalculator
+import com.fitviet.app.domain.MeasurementValues
+import com.fitviet.app.domain.MetricPoint
+import com.fitviet.app.domain.MetricReading
+import com.fitviet.app.domain.MuscleGroup
 import com.fitviet.app.domain.MuscleGroupWorkload
-import com.fitviet.app.domain.WeekVolume
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
+import com.fitviet.app.domain.PersonalRecordTrend
+import com.fitviet.app.domain.ProgressRange
+import com.fitviet.app.domain.ProgressStatsCalculator
+import com.fitviet.app.domain.TrendBucket
+import com.fitviet.app.domain.WeekSummary
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 private const val RECENT_SESSIONS_DISPLAY_LIMIT = 3
+private const val PHOTO_STRIP_LIMIT = 8
 
-data class DiaryUiState(
-    val last7Days: List<DayVolume> = emptyList(),
-    val last4Weeks: List<WeekVolume> = emptyList(),
-    val personalBests: List<PersonalBestRow> = emptyList(),
-    /** All completed sessions — used to look up a specific day-strip date's real duration/volume. */
-    val allCompletedSessions: List<WorkoutSessionEntity> = emptyList(),
-    /** The capped slice actually shown in the "Buổi gần đây" list. */
-    val recentSessions: List<WorkoutSessionEntity> = emptyList(),
-    val selectedDayIndex: Int = 6,
-    val selectedWeekIndex: Int = 3,
-    val muscleGroupWorkload: List<MuscleGroupWorkload> = emptyList(),
-    val movementTypeDistribution: MovementTypeDistribution = MovementTypeDistribution(0, 0),
-    /** Every calendar date with at least one completed session. The day strip marks a day "done"
-     * from THIS, not from `volumeKg > 0`: a bodyweight-only session legitimately totals 0 kg, and
-     * volume alone would show that day as a rest day right above a hint card saying it was trained. */
-    val trainedDates: Set<LocalDate> = emptySet(),
-    /** False only for the placeholder state before the first real read — the screen holds its
-     * data cards back until then, so a user WITH history never sees the empty states flash. */
+/** The Progress tab ("Tiến độ"): training stats, records, muscle balance and body, for one range. */
+data class ProgressUiState(
+    /** False until the first real read, so a user with history never sees empty states flash. */
     val isLoaded: Boolean = false,
+    val range: ProgressRange = ProgressRange.FOUR_WEEKS,
+    val hasAnySession: Boolean = false,
+    val weekSummary: WeekSummary = WeekSummary(0, 3, 0.0, 0, 0),
+    val volumeTrend: List<TrendBucket> = emptyList(),
+    /** Bar picked in the volume chart; null = the latest bucket. */
+    val selectedBucketIndex: Int? = null,
+    val personalRecords: List<PersonalRecordTrend> = emptyList(),
+    val muscleWorkload: List<MuscleGroupWorkload> = emptyList(),
+    val muscleHeat: Map<MuscleGroup, Float> = emptyMap(),
+    val leastTrained: MuscleGroup? = null,
+    val latestReadings: List<MetricReading> = emptyList(),
+    val availableMetrics: List<BodyMetric> = emptyList(),
+    val bodyMetric: BodyMetric = BodyMetric.WEIGHT,
+    val bodyPoints: List<MetricPoint> = emptyList(),
+    val bodyMetricDayCount: Int = 0,
+    val photos: List<ProgressPhotoEntity> = emptyList(),
+    val photoCount: Int = 0,
+    val recentSessions: List<WorkoutSessionEntity> = emptyList(),
+    val showMeasurementSheet: Boolean = false,
+) {
+    val hasBodyData: Boolean get() = latestReadings.isNotEmpty() || photoCount > 0
+    val selectedBucket: TrendBucket? get() = volumeTrend.getOrNull(selectedBucketIndex ?: volumeTrend.lastIndex)
+}
+
+private data class UiChoices(
+    val selectedBucketIndex: Int? = null,
+    val preferredMetric: BodyMetric? = null,
+    val showMeasurementSheet: Boolean = false,
 )
 
-class DiaryViewModel(repository: DiaryRepository) : ViewModel() {
-    private val selectedDayIndex = MutableStateFlow(6)
-    private val selectedWeekIndex = MutableStateFlow(3)
-    private val zone = ZoneId.systemDefault()
+class DiaryViewModel(
+    repository: ProgressRepository,
+    private val profileRepository: ProfileRepository,
+) : ViewModel() {
+    private val range = MutableStateFlow(ProgressRange.FOUR_WEEKS)
+    private val choices = MutableStateFlow(UiChoices())
 
-    val uiState: StateFlow<DiaryUiState> = combine(
-        repository.observe(),
-        selectedDayIndex,
-        selectedWeekIndex,
-    ) { data, dayIndex, weekIndex ->
-        DiaryUiState(
-            last7Days = data.last7Days,
-            last4Weeks = data.last4Weeks,
-            personalBests = data.personalBests,
-            allCompletedSessions = data.completedSessions,
-            recentSessions = data.completedSessions.take(RECENT_SESSIONS_DISPLAY_LIMIT),
-            selectedDayIndex = dayIndex.coerceIn(0, (data.last7Days.size - 1).coerceAtLeast(0)),
-            selectedWeekIndex = weekIndex.coerceIn(0, (data.last4Weeks.size - 1).coerceAtLeast(0)),
-            muscleGroupWorkload = data.muscleGroupWorkload,
-            movementTypeDistribution = data.movementTypeDistribution,
-            trainedDates = data.completedSessions
-                .mapNotNull { session -> session.completedAt?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() } }
-                .toSet(),
+    val uiState: StateFlow<ProgressUiState> = combine(repository.observe(range), choices) { data, ui ->
+        val metric = BodyMetricCalculator.selectMetric(data.measurements, ui.preferredMetric)
+        ProgressUiState(
             isLoaded = true,
+            range = data.range,
+            hasAnySession = data.completedSessions.isNotEmpty(),
+            weekSummary = data.weekSummary,
+            volumeTrend = data.volumeTrend,
+            selectedBucketIndex = ui.selectedBucketIndex?.takeIf { it in data.volumeTrend.indices },
+            personalRecords = data.personalRecords,
+            muscleWorkload = ProgressStatsCalculator.visibleGroups(data.muscleWorkload),
+            muscleHeat = ProgressStatsCalculator.muscleHeat(data.muscleWorkload),
+            leastTrained = ProgressStatsCalculator.leastTrained(data.muscleWorkload),
+            latestReadings = BodyMetricCalculator.latestReadings(data.measurements),
+            availableMetrics = BodyMetricCalculator.availableMetrics(data.measurements),
+            bodyMetric = metric,
+            bodyPoints = BodyMetricCalculator.points(data.measurements, metric, data.range.startDate(data.today)),
+            bodyMetricDayCount = BodyMetricCalculator.points(data.measurements, metric, null).size,
+            photos = data.photos.take(PHOTO_STRIP_LIMIT),
+            photoCount = data.photos.size,
+            recentSessions = data.completedSessions.take(RECENT_SESSIONS_DISPLAY_LIMIT),
+            showMeasurementSheet = ui.showMeasurementSheet,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DiaryUiState())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProgressUiState())
 
-    fun selectDay(index: Int) {
-        selectedDayIndex.value = index
+    fun selectRange(value: ProgressRange) {
+        range.value = value
+        choices.value = choices.value.copy(selectedBucketIndex = null)
     }
 
-    fun selectWeek(index: Int) {
-        selectedWeekIndex.value = index
+    fun selectBucket(index: Int) {
+        choices.value = choices.value.copy(selectedBucketIndex = index)
     }
 
-    class Factory(private val repository: DiaryRepository) : ViewModelProvider.Factory {
+    fun selectMetric(metric: BodyMetric) {
+        choices.value = choices.value.copy(preferredMetric = metric)
+    }
+
+    fun openMeasurementSheet() {
+        choices.value = choices.value.copy(showMeasurementSheet = true)
+    }
+
+    fun dismissMeasurementSheet() {
+        choices.value = choices.value.copy(showMeasurementSheet = false)
+    }
+
+    fun saveMeasurement(values: MeasurementValues) {
+        dismissMeasurementSheet()
+        if (values.isEmpty) return
+        viewModelScope.launch { profileRepository.addMeasurement(values) }
+    }
+
+    class Factory(
+        private val repository: ProgressRepository,
+        private val profileRepository: ProfileRepository,
+    ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
-        override fun <T : ViewModel> create(modelClass: Class<T>): T = DiaryViewModel(repository) as T
+        override fun <T : ViewModel> create(modelClass: Class<T>): T = DiaryViewModel(repository, profileRepository) as T
     }
 }

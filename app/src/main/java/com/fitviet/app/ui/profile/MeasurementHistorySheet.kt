@@ -35,13 +35,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.MeasurementEntity
+import com.fitviet.app.domain.BodyMetric
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
-import com.fitviet.app.util.formatLengthUnit
-import com.fitviet.app.util.formatWeightUnit
 import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -111,12 +110,10 @@ private fun MeasurementHistoryRow(
     onDeleteRequest: () -> Unit,
 ) {
     val date = LocalDate.ofEpochDay(measurement.epochDay)
-    val summary = listOfNotNull(
-        measurement.weightKg?.let { formatWeightUnit(it, useImperial) },
-        measurement.chestCm?.let { formatLengthUnit(it, useImperial) },
-        measurement.waistCm?.let { formatLengthUnit(it, useImperial) },
-        measurement.armCm?.let { formatLengthUnit(it, useImperial) },
-    ).joinToString(" · ")
+    // P1-9: every metric this check-in has, "Cân nặng 72 kg · Mỡ 18 % · Eo 81 cm …".
+    val summary = BodyMetric.entries.mapNotNull { metric ->
+        metric.valueOf(measurement)?.let { "${stringResource(metric.shortLabelRes())} ${formatMetric(metric, it)}" }
+    }.joinToString(" · ")
 
     Row(
         modifier = Modifier
@@ -142,7 +139,7 @@ private fun MeasurementHistoryRow(
                 fontFamily = HrBody,
                 fontSize = 11.sp,
                 color = HrColors.TextLow,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }

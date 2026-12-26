@@ -11,6 +11,19 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
+    <!-- Health Connect (P1-10, optional, off by default; see health/). Write finished workouts and
+         weights; read weights only for the user-started import. Nothing is requested until the user
+         turns the switch on in Settings › Kết nối Health Connect. -->
+    <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
+    <uses-permission android:name="android.permission.health.WRITE_WEIGHT" />
+    <uses-permission android:name="android.permission.health.READ_WEIGHT" />
+
+    <!-- Package visibility for the Health Connect app on Android 9-13 (Android 11+ hides other
+         packages by default). -->
+    <queries>
+        <package android:name="com.google.android.apps.healthdata" />
+    </queries>
+
     <application
         android:name=".FitVietApp"
         android:allowBackup="true"
@@ -33,6 +46,29 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Health Connect permission rationale (privacy policy), Android 13 and lower. -->
+        <activity
+            android:name=".health.HealthPermissionsRationaleActivity"
+            android:exported="true"
+            android:theme="@style/Theme.FitViet">
+            <intent-filter>
+                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+            </intent-filter>
+        </activity>
+
+        <!-- Same screen for Android 14+, where Health Connect is part of the system and asks through
+             VIEW_PERMISSION_USAGE; only the system (holder of START_VIEW_PERMISSION_USAGE) may start it. -->
+        <activity-alias
+            android:name=".health.ViewPermissionUsageActivity"
+            android:exported="true"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE"
+            android:targetActivity=".health.HealthPermissionsRationaleActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
 
         <!-- Target of the per-reminder AlarmManager PendingIntent. Not exported and no
              intent-filter: only this app's own explicit PendingIntent can reach it. -->

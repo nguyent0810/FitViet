@@ -1,562 +1,804 @@
 package com.fitviet.app.ui.diary
 
-import androidx.annotation.StringRes
+import android.graphics.Bitmap
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
-import com.fitviet.app.ui.common.HrEmptyState
-import com.fitviet.app.data.local.dao.PersonalBestRow
+import com.fitviet.app.data.local.entity.ProgressPhotoEntity
 import com.fitviet.app.data.local.entity.WorkoutSessionEntity
-import com.fitviet.app.domain.DayVolume
-import com.fitviet.app.domain.MovementTypeDistribution
+import com.fitviet.app.domain.MuscleGroup
 import com.fitviet.app.domain.MuscleGroupWorkload
-import com.fitviet.app.domain.WeekVolume
+import com.fitviet.app.domain.PersonalRecordTrend
+import com.fitviet.app.domain.ProgressRange
+import com.fitviet.app.domain.TrendBucket
+import com.fitviet.app.domain.TrendBucketSize
+import com.fitviet.app.domain.WeekSummary
+import com.fitviet.app.ui.common.HrEmptyState
+import com.fitviet.app.ui.common.RangePills
+import com.fitviet.app.ui.common.entranceFade
+import com.fitviet.app.ui.common.pressScale
+import com.fitviet.app.ui.common.rememberReducedMotion
+import com.fitviet.app.ui.profile.MetricChips
+import com.fitviet.app.ui.profile.MetricLineChart
+import com.fitviet.app.ui.profile.MetricReadingGrid
+import com.fitviet.app.ui.profile.UpdateMeasurementSheet
 import com.fitviet.app.ui.theme.Dimens
-import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
-import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
+import com.fitviet.app.ui.theme.HrType
+import com.fitviet.app.util.formatCompactKg
+import com.fitviet.app.util.formatOneDecimal
 import com.fitviet.app.util.formatVi
 import com.fitviet.app.util.isoWeekNumber
 import com.fitviet.app.util.labelRes
 import com.fitviet.app.util.shortLabelRes
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
+import kotlin.math.abs
+
+private val RANGE_OPTIONS = listOf(
+    ProgressRange.FOUR_WEEKS to R.string.progress_range_4w,
+    ProgressRange.TWELVE_WEEKS to R.string.progress_range_12w,
+    ProgressRange.ALL to R.string.progress_range_all,
+)
 
 /**
- * Redesign Gate 7c — token re-skin against the mock's `FULL DIARY` section (~L623-660). The mock's
- * own section is a month calendar grid; this screen is a 7-day strip + weekly/muscle-group summary
- * cards instead — a real, pre-existing app extension, not a mock deviation to fix: the month-grid
- * view the mock actually shows already exists as its own separate screen
- * (`ui/calendar/WorkoutCalendarScreen.kt`), reachable from here via [onOpenCalendar] (the mock's
- * own header note: "sau avatar / link cuối màn Hôm nay" — reached via a link, not this screen
- * itself). Kept as-is, token-only re-skin.
+ * The "Tiến độ" (Progress) tab, redesigned as a hub (plan §4, W3): this week at a glance, volume trend,
+ * personal records with estimated-1RM trends, muscle balance, body (measurements, chart, photos) and
+ * history. One range selector (4 / 12 weeks / all) drives every windowed section; the queries behind
+ * it are bounded to that window (see ProgressRepository).
  *
- * Empty states (a fresh install has no history at all — nothing is seeded):
- *  - nothing is drawn below the header until the first real read ([DiaryUiState.isLoaded]), so a
- *    user with history never sees empty states flash;
- *  - with ZERO completed sessions ever, the five stat cards (weekly volume, muscle groups, movement
- *    type, PRs, recent sessions) collapse into one [DiaryEmptyCard] instead of five separate
- *    "nothing yet" boxes — the day strip and its hint stay, since "today — not trained yet" is
- *    real information;
- *  - with sessions but no set-level data in the 4-week window, the two composition cards say "no
- *    sets logged" rather than "no sessions", which would contradict the recent-sessions list
- *    right below them.
+ * Empty states: nothing renders below the header until the first read ([ProgressUiState.isLoaded]).
+ * A user with no sessions and no body data gets one [HrEmptyState] with "Bắt đầu buổi tập"; with body
+ * data but no sessions, the training sections collapse into one compact empty card and the body
+ * section still shows.
  */
 @Composable
 fun DiaryScreen(
     viewModel: DiaryViewModel,
     onOpenCalendar: () -> Unit,
     onOpenWeeklyRecap: () -> Unit,
-    onOpenMeasurements: () -> Unit,
+    onOpenExercise: (Long) -> Unit,
+    onOpenPhotos: () -> Unit,
+    loadThumbnail: suspend (String) -> Bitmap?,
     onStartWorkout: () -> Unit = {},
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(HrColors.Bg)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = Dimens.ScreenPaddingHorizontal, vertical = 16.dp),
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().background(HrColors.Bg),
+        contentPadding = PaddingValues(horizontal = Dimens.ScreenPaddingHorizontal, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(Dimens.SectionGapLarge),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            // A bottom-nav tab ("Tiến độ") since the Community tab was hidden, so no back chip.
-            Text(
-                text = stringResource(R.string.progress_title),
-                fontFamily = HrDisplay,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 22.sp,
-                color = HrColors.TextHi,
-                modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp),
-            )
-            Box(
-                modifier = Modifier
-                    .heightIn(min = Dimens.MinTouchTarget)
-                    .clip(HrShapes.ButtonSmall)
-                    .background(HrColors.Surface)
-                    .border(1.dp, HrColors.Border, HrShapes.ButtonSmall)
-                    .clickable(onClick = onOpenCalendar)
-                    .padding(horizontal = 12.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(text = stringResource(R.string.calendar_open_button), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = HrColors.TextMid)
+        item(key = "header") { ProgressHeader(onOpenCalendar = onOpenCalendar) }
+        if (!state.isLoaded) return@LazyColumn
+        if (!state.hasAnySession && !state.hasBodyData) {
+            item(key = "empty") {
+                HrEmptyState(
+                    title = stringResource(R.string.diary_empty_title),
+                    body = stringResource(R.string.progress_empty_body),
+                    actionLabel = stringResource(R.string.diary_empty_action),
+                    onAction = onStartWorkout,
+                    modifier = Modifier.card(),
+                )
             }
-        }
-        if (uiState.isLoaded) {
-            val hasAnySession = uiState.allCompletedSessions.isNotEmpty()
-            DayStrip(
-                last7Days = uiState.last7Days,
-                trainedDates = uiState.trainedDates,
-                selectedIndex = uiState.selectedDayIndex,
-                onSelect = viewModel::selectDay,
-            )
-            DayHintCard(
-                day = uiState.last7Days.getOrNull(uiState.selectedDayIndex),
-                sessions = uiState.allCompletedSessions,
-                hasAnySession = hasAnySession,
-            )
-            ProgressLinkRow(label = stringResource(R.string.progress_open_measurements), onClick = onOpenMeasurements)
-            if (!hasAnySession) {
-                DiaryEmptyCard(onStartWorkout = onStartWorkout)
-            } else {
-                WeeklyVolumeCard(last4Weeks = uiState.last4Weeks, selectedIndex = uiState.selectedWeekIndex, onSelect = viewModel::selectWeek)
-                Box(
-                    modifier = Modifier
-                        .heightIn(min = Dimens.MinTouchTarget)
-                        .clickable(onClick = onOpenWeeklyRecap),
-                    contentAlignment = Alignment.CenterStart,
-                ) {
-                    Text(
-                        text = stringResource(R.string.diary_open_weekly_recap),
-                        fontFamily = HrBody,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
-                        color = HrColors.Accent,
+            item(key = "empty_body") {
+                SecondaryAction(label = stringResource(R.string.progress_add_measurement), onClick = viewModel::openMeasurementSheet)
+            }
+        } else {
+            item(key = "range") {
+                RangePills(options = RANGE_OPTIONS, selected = state.range, onSelect = viewModel::selectRange)
+            }
+            if (state.hasAnySession) {
+                item(key = "week") { ThisWeekCard(summary = state.weekSummary, onOpenWeeklyRecap = onOpenWeeklyRecap) }
+                item(key = "volume") {
+                    VolumeTrendCard(
+                        buckets = state.volumeTrend,
+                        selectedIndex = state.selectedBucketIndex ?: state.volumeTrend.lastIndex,
+                        onSelect = viewModel::selectBucket,
                     )
                 }
-                MuscleGroupWorkloadCard(workload = uiState.muscleGroupWorkload)
-                MovementTypeCard(distribution = uiState.movementTypeDistribution)
-                PersonalBestsCard(personalBests = uiState.personalBests)
-                RecentSessionsCard(sessions = uiState.recentSessions, onOpenCalendar = onOpenCalendar)
+                item(key = "records") { PersonalRecordsCard(records = state.personalRecords, onOpenExercise = onOpenExercise) }
+                item(key = "muscles") { MuscleBalanceCard(workload = state.muscleWorkload, heat = state.muscleHeat, leastTrained = state.leastTrained) }
+            } else {
+                item(key = "training_empty") {
+                    HrEmptyState(
+                        title = stringResource(R.string.progress_training_empty_title),
+                        body = stringResource(R.string.progress_training_empty_body),
+                        actionLabel = stringResource(R.string.diary_empty_action),
+                        onAction = onStartWorkout,
+                        compact = true,
+                        modifier = Modifier.card(),
+                    )
+                }
+            }
+            item(key = "body") {
+                BodyCard(
+                    state = state,
+                    onUpdate = viewModel::openMeasurementSheet,
+                    onSelectMetric = viewModel::selectMetric,
+                    onOpenPhotos = onOpenPhotos,
+                    loadThumbnail = loadThumbnail,
+                )
+            }
+            if (state.hasAnySession) {
+                item(key = "history") { HistoryCard(sessions = state.recentSessions, onOpenCalendar = onOpenCalendar, onOpenWeeklyRecap = onOpenWeeklyRecap) }
             }
         }
     }
+
+    if (state.showMeasurementSheet) {
+        UpdateMeasurementSheet(
+            prefill = null,
+            isEditing = false,
+            onSave = viewModel::saveMeasurement,
+            onDismiss = viewModel::dismissMeasurementSheet,
+        )
+    }
 }
 
-/** The whole Diary's empty state for a user who has never completed a session — one card that says
- * what will appear here and offers the one action that fills it (plan §4.6). */
 @Composable
-private fun DiaryEmptyCard(onStartWorkout: () -> Unit) {
-    HrEmptyState(
-        title = stringResource(R.string.diary_empty_title),
-        body = stringResource(R.string.diary_empty_body),
-        actionLabel = stringResource(R.string.diary_empty_action),
-        onAction = onStartWorkout,
-        modifier = Modifier
+private fun Modifier.card(): Modifier = this
+    .fillMaxWidth()
+    .clip(HrShapes.CardRegular)
+    .background(HrColors.Surface)
+    .border(1.dp, HrColors.Border, HrShapes.CardRegular)
+
+@Composable
+private fun CardColumn(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .entranceFade()
             .clip(HrShapes.CardRegular)
             .background(HrColors.Surface)
-            .border(1.dp, HrColors.Border, HrShapes.CardRegular),
-    )
+            .border(1.dp, HrColors.Border, HrShapes.CardRegular)
+            // Less on top: the title row is already 48dp tall for its link's touch target.
+            .padding(start = Dimens.CardPaddingLarge, end = Dimens.CardPaddingLarge, top = 8.dp, bottom = Dimens.CardPaddingLarge)
+            .animateContentSize(),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) { content() }
 }
 
 @Composable
-private fun DayStrip(last7Days: List<DayVolume>, trainedDates: Set<LocalDate>, selectedIndex: Int, onSelect: (Int) -> Unit) {
-    // Not `remember`ed: recomputed each recomposition (including the ones the repository's
-    // midnight tick triggers) so this doesn't freeze at whatever date the screen first opened on.
-    val today = LocalDate.now()
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        last7Days.forEachIndexed { index, day ->
-            val selected = index == selectedIndex
-            // "Done" = a completed session exists on that date (see DiaryUiState.trainedDates) —
-            // not "volume > 0", which misses bodyweight-only sessions.
-            val done = day.date in trainedDates || day.volumeKg > 0.0
-            val isRest = !done && day.date.isBefore(today)
-            val bg = when {
-                selected -> HrColors.AccentFill
-                done -> HrColors.SurfaceAccent
-                else -> HrColors.Surface
-            }
-            val border = when {
-                selected -> HrColors.AccentFill
-                done -> HrColors.BorderAccentDim
-                else -> HrColors.Border
-            }
-            val markColor = when {
-                selected -> HrColors.OnAccent
-                done -> HrColors.Accent
-                isRest -> HrColors.TextFaint
-                else -> HrColors.TextLow
-            }
-            val labelColor = if (selected) HrColors.Accent else HrColors.TextFaint
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .clickable { onSelect(index) },
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Text(
-                    text = stringResource(day.date.dayOfWeek.shortLabelRes()),
-                    fontFamily = HrBody,
-                    fontSize = 10.sp,
-                    color = labelColor,
-                )
-                Box(
-                    modifier = Modifier
-                        .size(34.dp)
-                        .clip(CircleShape)
-                        .background(bg)
-                        .border(Dimens.SelectedBorderWidth, border, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = if (done) "✓" else if (isRest) "·" else "",
-                        fontFamily = HrBody,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
-                        color = markColor,
-                    )
-                }
-            }
-        }
+private fun CardTitle(text: String, modifier: Modifier = Modifier, trailing: @Composable (() -> Unit)? = null) {
+    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = text,
+            style = HrType.labelL,
+            fontWeight = FontWeight.Bold,
+            color = HrColors.TextHi,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        trailing?.invoke()
     }
 }
 
 @Composable
-private fun DayHintCard(day: DayVolume?, sessions: List<WorkoutSessionEntity>, hasAnySession: Boolean) {
-    if (day == null) return
-    val zone = remember { ZoneId.systemDefault() }
-    val today = LocalDate.now() // see DayStrip — deliberately not remember'ed
-    val dayLabel = stringResource(day.date.dayOfWeek.shortLabelRes())
-    // A day can have more than one completed session — aggregate all of them rather than
-    // picking just the first, so the hint's totals match the day-strip's summed volume.
-    val matchingSessions = sessions.filter { session ->
-        val completedAt = session.completedAt ?: return@filter false
-        Instant.ofEpochMilli(completedAt).atZone(zone).toLocalDate() == day.date
+private fun TextLink(text: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .heightIn(min = Dimens.MinTouchTarget)
+            .clip(HrShapes.ButtonSmall)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text = text, style = HrType.labelS, color = HrColors.Accent, maxLines = 1)
     }
-    val text = when {
-        matchingSessions.isNotEmpty() -> stringResource(
-            R.string.diary_hint_trained,
-            dayLabel,
-            matchingSessions.joinToString(" + ") { it.dayLabel },
-            stringResource(R.string.diary_minutes, matchingSessions.sumOf { it.durationSeconds } / 60),
-            formatVi(matchingSessions.sumOf { it.totalVolumeKg }),
-        )
-        day.date == today -> stringResource(R.string.diary_hint_today_pending, dayLabel)
-        // A past day is only a "rest day" for someone who has a training history; for a user
-        // with no sessions at all it is simply a day with nothing logged (they may not even have
-        // had the app yet).
-        day.date.isBefore(today) -> stringResource(
-            if (hasAnySession) R.string.diary_hint_rest else R.string.diary_hint_no_session,
-            dayLabel,
-        )
-        else -> stringResource(R.string.diary_hint_future, dayLabel)
-    }
+}
+
+@Composable
+private fun SecondaryAction(label: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(HrShapes.CardSmall)
-            .background(HrColors.SurfaceAccent)
-            .border(1.5.dp, HrColors.Accent, HrShapes.CardSmall)
-            .padding(horizontal = 15.dp, vertical = 13.dp),
+            .heightIn(min = Dimens.MinTouchTarget)
+            .clip(HrShapes.ButtonCta)
+            .border(Dimens.SelectedBorderWidth, HrColors.BorderAccentDim, HrShapes.ButtonCta)
+            .pressScale(onClick = onClick)
+            .padding(vertical = 13.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        Text(text = text, fontFamily = HrBody, fontSize = 13.sp, color = HrColors.TextMid)
+        Text(text = label, style = HrType.labelM, color = HrColors.Accent)
     }
 }
 
 @Composable
-private fun WeeklyVolumeCard(last4Weeks: List<WeekVolume>, selectedIndex: Int, onSelect: (Int) -> Unit) {
-    val selected = last4Weeks.getOrNull(selectedIndex)
-    val maxVolume = last4Weeks.maxOfOrNull { it.volumeKg }?.takeIf { it > 0 } ?: 1.0
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(HrShapes.CardRegular)
-            .background(HrColors.Surface)
-            .border(1.dp, HrColors.Border, HrShapes.CardRegular)
-            .padding(Dimens.CardPaddingSmall),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+private fun ProgressHeader(onOpenCalendar: () -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = stringResource(R.string.diary_weekly_volume_title),
-                fontFamily = HrBody,
-                fontWeight = FontWeight.Bold,
-                fontSize = 13.sp,
+                text = stringResource(R.string.progress_title),
+                style = HrType.headlineM,
                 color = HrColors.TextHi,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp),
+                modifier = Modifier.semantics { heading() },
             )
-            if (selected != null) {
-                Text(
-                    text = "${formatVi(selected.volumeKg)} kg",
-                    fontFamily = HrBody,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 13.sp,
-                    color = HrColors.Accent,
-                    maxLines = 1,
-                    softWrap = false,
-                )
-            }
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth().height(90.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            verticalAlignment = Alignment.Bottom,
-        ) {
-            last4Weeks.forEachIndexed { index, week ->
-                val fraction = if (week.volumeKg <= 0.0) 0.04f else (week.volumeKg / maxVolume).toFloat().coerceIn(0.1f, 1f)
-                Column(
-                    modifier = Modifier.weight(1f).fillMaxSize(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Bottom,
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f)
-                            .clickable { onSelect(index) },
-                        contentAlignment = Alignment.BottomCenter,
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .fillMaxHeight(fraction)
-                                .clip(HrShapes.ButtonSmall)
-                                .background(if (index == selectedIndex) HrColors.Accent else HrColors.BarDim),
-                        )
-                    }
-                    Text(
-                        text = stringResource(R.string.diary_week_label, week.weekStart.isoWeekNumber()),
-                        fontFamily = HrBody,
-                        fontWeight = if (index == selectedIndex) FontWeight.Bold else FontWeight.Normal,
-                        fontSize = 10.sp,
-                        color = if (index == selectedIndex) HrColors.Accent else HrColors.TextFaint,
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Visible,
-                        modifier = Modifier.padding(top = 6.dp),
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun MuscleGroupWorkloadCard(workload: List<MuscleGroupWorkload>) {
-    val maxVolume = workload.maxOfOrNull { it.volumeKg }?.takeIf { it > 0 } ?: 0.0
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(HrShapes.CardRegular)
-            .background(HrColors.Surface)
-            .border(1.dp, HrColors.Border, HrShapes.CardRegular)
-            .padding(Dimens.CardPaddingSmall),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(text = stringResource(R.string.diary_muscle_workload_title), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = HrColors.TextHi)
-        if (maxVolume <= 0.0) {
-            Text(text = stringResource(R.string.diary_composition_empty), fontFamily = HrBody, fontSize = 13.sp, lineHeight = 19.sp, color = HrColors.TextLow)
-        } else {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                workload.forEach { entry ->
-                    val fraction = (entry.volumeKg / maxVolume).toFloat().coerceIn(0f, 1f)
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(text = stringResource(entry.muscleGroup.labelRes()), fontFamily = HrBody, fontSize = 12.sp, color = HrColors.TextMid)
-                            Text(
-                                text = stringResource(R.string.diary_muscle_workload_kg, formatVi(entry.volumeKg)),
-                                fontFamily = HrBody,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 12.sp,
-                                color = HrColors.TextHi,
-                            )
-                        }
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(5.dp)
-                                .clip(HrShapes.ButtonCta)
-                                .background(HrColors.Border),
-                        ) {
-                            Box(modifier = Modifier.fillMaxHeight().fillMaxWidth(fraction).background(HrColors.Accent))
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun MovementTypeCard(distribution: MovementTypeDistribution) {
-    val hasSets = distribution.compoundSets + distribution.isolationSets > 0
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(HrShapes.CardRegular)
-            .background(HrColors.Surface)
-            .border(1.dp, HrColors.Border, HrShapes.CardRegular)
-            .padding(Dimens.CardPaddingSmall),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(text = stringResource(R.string.diary_movement_type_title), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = HrColors.TextHi)
-        if (!hasSets) {
-            Text(text = stringResource(R.string.diary_composition_empty), fontFamily = HrBody, fontSize = 13.sp, lineHeight = 19.sp, color = HrColors.TextLow)
-        } else {
-            MovementTypeRow(
-                labelRes = R.string.diary_movement_type_compound,
-                sets = distribution.compoundSets,
-                fraction = distribution.compoundFraction,
-            )
-            MovementTypeRow(
-                labelRes = R.string.diary_movement_type_isolation,
-                sets = distribution.isolationSets,
-                fraction = distribution.isolationFraction,
-            )
-        }
-    }
-}
-
-@Composable
-private fun MovementTypeRow(@StringRes labelRes: Int, sets: Int, fraction: Float) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(text = stringResource(labelRes), fontFamily = HrBody, fontSize = 12.sp, color = HrColors.TextMid)
-            Text(text = stringResource(R.string.diary_movement_type_sets, sets), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = HrColors.TextLow)
+            Text(text = stringResource(R.string.progress_subtitle), style = HrType.bodyXS, color = HrColors.TextLow)
         }
         Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(5.dp)
-                .clip(HrShapes.ButtonCta)
-                .background(HrColors.Border),
+                .heightIn(min = Dimens.MinTouchTarget)
+                .clip(HrShapes.ButtonSmall)
+                .background(HrColors.Surface)
+                .border(1.dp, HrColors.Border, HrShapes.ButtonSmall)
+                .clickable(role = Role.Button, onClick = onOpenCalendar)
+                .padding(horizontal = 14.dp),
+            contentAlignment = Alignment.Center,
         ) {
-            Box(modifier = Modifier.fillMaxHeight().fillMaxWidth(fraction.coerceIn(0f, 1f)).background(HrColors.Accent))
+            Text(text = stringResource(R.string.calendar_open_button), style = HrType.labelS, color = HrColors.TextMid)
+        }
+    }
+}
+
+// ---------------------------------------------------------------- This week
+
+@Composable
+private fun ThisWeekCard(summary: WeekSummary, onOpenWeeklyRecap: () -> Unit) {
+    val reducedMotion = rememberReducedMotion()
+    val sweep by animateFloatAsState(
+        targetValue = summary.goalFraction,
+        animationSpec = if (reducedMotion) tween(0) else tween(900),
+        label = "weekGoal",
+    )
+    val goalText = stringResource(R.string.progress_week_sessions, summary.sessions, summary.goal)
+    CardColumn {
+        CardTitle(text = stringResource(R.string.progress_week_title)) {
+            TextLink(text = stringResource(R.string.diary_open_weekly_recap), onClick = onOpenWeeklyRecap)
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+            val ringDescription = stringResource(R.string.progress_week_ring_cd, summary.sessions, summary.goal)
+            Box(
+                modifier = Modifier.size(96.dp).clearAndSetSemantics { contentDescription = ringDescription },
+                contentAlignment = Alignment.Center,
+            ) {
+                val track = HrColors.BarDim
+                val accent = HrColors.Accent
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val stroke = 9.dp.toPx()
+                    val inset = stroke / 2
+                    val arcSize = Size(size.width - stroke, size.height - stroke)
+                    drawArc(track, -90f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
+                    if (sweep > 0f) {
+                        drawArc(accent, -90f, 360f * sweep, false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
+                    }
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(text = goalText, style = HrType.numericS, color = HrColors.TextHi)
+                    Text(text = stringResource(R.string.progress_week_sessions_label), style = HrType.caption, color = HrColors.TextLow)
+                }
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                WeekStat(label = stringResource(R.string.progress_week_volume), value = stringResource(R.string.progress_kg, formatCompactKg(summary.volumeKg)))
+                WeekStat(label = stringResource(R.string.progress_week_time), value = stringResource(R.string.diary_minutes, summary.minutes))
+                WeekStat(
+                    label = stringResource(R.string.progress_week_streak),
+                    value = pluralStringResource(R.plurals.progress_week_streak_value, summary.weekStreak, summary.weekStreak),
+                    highlight = summary.weekStreak >= 2,
+                )
+            }
+        }
+        val message = when {
+            summary.sessions >= summary.goal -> stringResource(R.string.progress_week_goal_met)
+            summary.sessions == 0 -> stringResource(R.string.progress_week_goal_none)
+            else -> pluralStringResource(R.plurals.progress_week_goal_left, summary.goal - summary.sessions, summary.goal - summary.sessions)
+        }
+        Text(
+            text = message,
+            style = HrType.bodyS,
+            color = if (summary.sessions >= summary.goal) HrColors.Accent else HrColors.TextMid,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(HrShapes.ButtonSmall)
+                .background(HrColors.SurfaceInput)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+        )
+    }
+}
+
+@Composable
+private fun WeekStat(label: String, value: String, highlight: Boolean = false) {
+    Row(
+        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text = label, style = HrType.bodyS, color = HrColors.TextLow, modifier = Modifier.weight(1f), maxLines = 1)
+        Text(text = value, style = HrType.labelM, color = if (highlight) HrColors.Accent else HrColors.TextHi, maxLines = 1)
+    }
+}
+
+// ---------------------------------------------------------------- Volume trend
+
+@Composable
+private fun bucketLabel(bucket: TrendBucket): String = when (bucket.size) {
+    TrendBucketSize.WEEK -> stringResource(R.string.diary_week_label, bucket.start.isoWeekNumber())
+    TrendBucketSize.MONTH -> stringResource(R.string.progress_month_label, bucket.start.monthValue, bucket.start.year % 100)
+}
+
+@Composable
+private fun VolumeTrendCard(buckets: List<TrendBucket>, selectedIndex: Int, onSelect: (Int) -> Unit) {
+    val selected = buckets.getOrNull(selectedIndex)
+    val total = buckets.sumOf { it.volumeKg }
+    val haptics = LocalHapticFeedback.current
+    CardColumn {
+        CardTitle(text = stringResource(R.string.progress_volume_title))
+        if (selected != null) {
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(text = stringResource(R.string.progress_kg, formatVi(selected.volumeKg)), style = HrType.numericM, color = HrColors.TextHi)
+                Text(
+                    text = bucketLabel(selected) + " · " + pluralStringResource(R.plurals.progress_sessions_count, selected.sessions, selected.sessions),
+                    style = HrType.bodyS,
+                    color = HrColors.TextLow,
+                    modifier = Modifier.padding(bottom = 4.dp),
+                )
+            }
+        }
+        val maxVolume = buckets.maxOfOrNull { it.volumeKg }?.takeIf { it > 0 } ?: 1.0
+        val average = if (buckets.isEmpty()) 0.0 else total / buckets.size
+        val best = buckets.maxByOrNull { it.volumeKg }
+        val description = if (best != null && best.volumeKg > 0) {
+            stringResource(R.string.progress_volume_cd, buckets.size, formatVi(total), bucketLabel(best), formatVi(best.volumeKg))
+        } else {
+            stringResource(R.string.progress_volume_cd_empty)
+        }
+        val accent = HrColors.Accent
+        val dim = HrColors.BarDim
+        val guide = HrColors.TextFaint
+        val reducedMotion = rememberReducedMotion()
+        val growth = remember(buckets.size) { Animatable(if (reducedMotion) 1f else 0f) }
+        LaunchedEffect(buckets.size, reducedMotion) {
+            if (reducedMotion) growth.snapTo(1f) else growth.animateTo(1f, tween(700))
+        }
+        val grow = growth.value
+        Canvas(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(132.dp)
+                .semantics { contentDescription = description }
+                .pointerInput(buckets.size) {
+                    detectTapGestures { offset ->
+                        if (buckets.isEmpty()) return@detectTapGestures
+                        val index = (offset.x / (size.width / buckets.size)).toInt().coerceIn(0, buckets.lastIndex)
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onSelect(index)
+                    }
+                },
+        ) {
+            if (buckets.isEmpty()) return@Canvas
+            val slot = size.width / buckets.size
+            val barWidth = (slot * 0.62f).coerceAtMost(28.dp.toPx())
+            val radius = CornerRadius(minOf(barWidth / 2, 6.dp.toPx()))
+            buckets.forEachIndexed { index, bucket ->
+                val fraction = if (bucket.volumeKg <= 0) 0.02f else (bucket.volumeKg / maxVolume).toFloat().coerceIn(0.04f, 1f)
+                val h = size.height * fraction * grow
+                drawRoundRect(
+                    color = if (index == selectedIndex) accent else dim,
+                    topLeft = Offset(index * slot + (slot - barWidth) / 2, size.height - h),
+                    size = Size(barWidth, h),
+                    cornerRadius = radius,
+                )
+            }
+            if (average > 0) {
+                val y = size.height - size.height * (average / maxVolume).toFloat()
+                drawLine(guide, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f)))
+            }
+        }
+        // Axis labels: every bucket when few, otherwise first / middle / last.
+        Row(modifier = Modifier.fillMaxWidth()) {
+            val labelled = if (buckets.size <= 6) buckets.indices.toSet() else setOf(0, buckets.lastIndex / 2, buckets.lastIndex)
+            buckets.forEachIndexed { index, bucket ->
+                Text(
+                    text = if (index in labelled) bucketLabel(bucket) else "",
+                    style = HrType.caption,
+                    color = if (index == selectedIndex) HrColors.Accent else HrColors.TextFaint,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Visible,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+        Text(
+            text = stringResource(R.string.progress_volume_footer, formatVi(total), formatVi(average)),
+            style = HrType.bodyXS,
+            color = HrColors.TextLow,
+        )
+    }
+}
+
+// ---------------------------------------------------------------- Records
+
+@Composable
+private fun PersonalRecordsCard(records: List<PersonalRecordTrend>, onOpenExercise: (Long) -> Unit) {
+    CardColumn {
+        CardTitle(text = stringResource(R.string.diary_pr_title))
+        if (records.isEmpty()) {
+            Text(text = stringResource(R.string.diary_pr_empty), style = HrType.bodyS, color = HrColors.TextLow)
+        } else {
+            Text(text = stringResource(R.string.progress_pr_hint), style = HrType.bodyXS, color = HrColors.TextLow)
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                records.forEach { record -> PersonalRecordRow(record = record, onClick = { onOpenExercise(record.exerciseId) }) }
+            }
         }
     }
 }
 
 @Composable
-private fun PersonalBestsCard(personalBests: List<PersonalBestRow>) {
-    Column(
+private fun PersonalRecordRow(record: PersonalRecordTrend, onClick: () -> Unit) {
+    val change = record.e1rmChangeKg
+    val changeText = when {
+        change == null -> null
+        abs(change) < 0.05 -> stringResource(R.string.progress_pr_change_flat)
+        change > 0 -> stringResource(R.string.progress_pr_change_up, formatOneDecimal(change))
+        else -> stringResource(R.string.progress_pr_change_down, formatOneDecimal(-change))
+    }
+    val rising = change != null && change > 0.05
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(HrShapes.CardRegular)
-            .background(HrColors.Surface)
-            .border(1.dp, HrColors.Border, HrShapes.CardRegular)
-            .padding(Dimens.CardPaddingSmall),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .heightIn(min = 64.dp)
+            .clip(HrShapes.ButtonSmall)
+            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.progress_pr_open), onClick = onClick)
+            .semantics(mergeDescendants = true) {}
+            .padding(horizontal = 4.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(text = stringResource(R.string.diary_pr_title), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = HrColors.TextHi)
-        if (personalBests.isEmpty()) {
-            Text(text = stringResource(R.string.diary_pr_empty), fontFamily = HrBody, fontSize = 13.sp, color = HrColors.TextLow)
-        } else {
-            personalBests.forEach { pr ->
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(text = pr.nameVi, fontFamily = HrBody, fontSize = 15.sp, color = HrColors.TextHi)
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(text = record.name, style = HrType.labelM, color = HrColors.TextHi, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val e1rm = record.bestE1rmKg
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = if (e1rm != null) stringResource(R.string.progress_pr_e1rm, formatOneDecimal(e1rm)) else stringResource(R.string.progress_pr_not_in_range),
+                    style = HrType.caption,
+                    color = HrColors.TextLow,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (changeText != null) {
                     Text(
-                        text = "${formatVi(pr.maxWeightKg)} kg",
-                        fontFamily = HrDisplay,
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 16.sp,
-                        color = HrColors.Accent,
+                        text = changeText,
+                        style = HrType.caption,
+                        fontWeight = FontWeight.Bold,
+                        color = if (rising) HrColors.Accent else HrColors.TextLow,
+                        maxLines = 1,
+                        modifier = Modifier
+                            .clip(HrShapes.ButtonSmall)
+                            .background(if (rising) HrColors.SurfaceAccent else HrColors.SurfaceInput)
+                            .padding(horizontal = 6.dp, vertical = 1.dp),
                     )
                 }
             }
         }
+        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(text = stringResource(R.string.progress_kg, formatOneDecimal(record.maxWeightKg)), style = HrType.titleS, color = HrColors.Accent, maxLines = 1)
+            Sparkline(values = record.points.map { it.e1rmKg }, modifier = Modifier.width(56.dp).height(18.dp))
+        }
     }
 }
 
-/** [sessions] is already truncated to [RECENT_SESSIONS_DISPLAY_LIMIT][com.fitviet.app.ui.diary.DiaryViewModel]
- * by the ViewModel, with no way for this composable to tell "exactly 3 total" from "3 shown, more
- * exist" — [onOpenCalendar] (the same button DiaryScreen's own header already exposes) is offered
- * whenever the list is non-empty rather than threading an extra has-more flag through just for this. */
 @Composable
-private fun RecentSessionsCard(sessions: List<WorkoutSessionEntity>, onOpenCalendar: () -> Unit) {
-    val zone = remember { ZoneId.systemDefault() }
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(HrShapes.CardRegular)
-            .background(HrColors.Surface)
-            .border(1.dp, HrColors.Border, HrShapes.CardRegular)
-            .padding(Dimens.CardPaddingSmall),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(text = stringResource(R.string.diary_recent_title), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = HrColors.TextHi)
-            if (sessions.isNotEmpty()) {
+private fun Sparkline(values: List<Double>, modifier: Modifier = Modifier) {
+    val accent = HrColors.Accent
+    val dim = HrColors.BarDim
+    Canvas(modifier = modifier.clearAndSetSemantics { }) {
+        if (values.size < 2) {
+            drawLine(dim, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
+            return@Canvas
+        }
+        val min = values.min()
+        val max = values.max()
+        val span = (max - min).takeIf { it > 0.01 } ?: 1.0
+        val step = size.width / (values.size - 1)
+        val pad = 3.dp.toPx()
+        val points = values.mapIndexed { i, v ->
+            Offset(i * step, pad + (size.height - 2 * pad) * (1f - ((v - min) / span).toFloat().let { if (max - min <= 0.01) 0.5f else it }))
+        }
+        for (i in 1 until points.size) drawLine(accent, points[i - 1], points[i], strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
+        drawCircle(accent, radius = 3.dp.toPx(), center = points.last())
+    }
+}
+
+// ---------------------------------------------------------------- Muscle balance
+
+@Composable
+private fun MuscleBalanceCard(workload: List<MuscleGroupWorkload>, heat: Map<MuscleGroup, Float>, leastTrained: MuscleGroup?) {
+    CardColumn {
+        CardTitle(text = stringResource(R.string.progress_muscle_title))
+        val trained = workload.any { it.setCount > 0 }
+        if (!trained) {
+            Text(text = stringResource(R.string.progress_muscle_empty), style = HrType.bodyS, color = HrColors.TextLow)
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                workload.chunked(4).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { entry -> MuscleHeatTile(entry, heat[entry.muscleGroup] ?: 0f, Modifier.weight(1f)) }
+                        repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+            }
+            HeatLegend()
+            if (leastTrained != null) {
                 Text(
-                    text = stringResource(R.string.diary_recent_see_all),
-                    fontFamily = HrBody,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp,
-                    color = HrColors.Accent,
-                    modifier = Modifier.clickable(onClick = onOpenCalendar),
+                    text = stringResource(R.string.progress_muscle_least, stringResource(leastTrained.labelRes())),
+                    style = HrType.bodyS,
+                    color = HrColors.TextMid,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(HrShapes.ButtonSmall)
+                        .background(HrColors.SurfaceInput)
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
                 )
             }
         }
-        if (sessions.isEmpty()) {
-            Text(text = stringResource(R.string.diary_recent_empty), fontFamily = HrBody, fontSize = 13.sp, color = HrColors.TextLow)
+    }
+}
+
+@Composable
+private fun MuscleHeatTile(entry: MuscleGroupWorkload, heat: Float, modifier: Modifier = Modifier) {
+    val hot = heat >= 0.6f
+    Column(
+        modifier = modifier
+            .clip(HrShapes.ButtonSmall)
+            .background(HrColors.SurfaceInput)
+            .background(HrColors.AccentFill.copy(alpha = if (entry.setCount == 0) 0f else 0.12f + 0.68f * heat))
+            .border(1.dp, if (entry.setCount == 0) HrColors.Border else HrColors.BorderAccentDim, HrShapes.ButtonSmall)
+            .semantics(mergeDescendants = true) {}
+            .padding(vertical = 10.dp, horizontal = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = stringResource(entry.muscleGroup.labelRes()),
+            style = HrType.labelXS,
+            color = if (hot) HrColors.OnAccent else HrColors.TextHi,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = pluralStringResource(R.plurals.progress_sets_count, entry.setCount, entry.setCount),
+            style = HrType.caption,
+            color = if (hot) HrColors.OnAccent else HrColors.TextLow,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun HeatLegend() {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.clearAndSetSemantics { }) {
+        Text(text = stringResource(R.string.progress_muscle_legend_low), style = HrType.caption, color = HrColors.TextFaint)
+        listOf(0.12f, 0.35f, 0.58f, 0.8f).forEach { alpha ->
+            Box(
+                Modifier
+                    .size(width = 18.dp, height = 8.dp)
+                    .clip(CircleShape)
+                    .background(HrColors.SurfaceInput)
+                    .background(HrColors.AccentFill.copy(alpha = alpha)),
+            )
+        }
+        Text(text = stringResource(R.string.progress_muscle_legend_high), style = HrType.caption, color = HrColors.TextFaint)
+    }
+}
+
+// ---------------------------------------------------------------- Body
+
+@Composable
+private fun BodyCard(
+    state: ProgressUiState,
+    onUpdate: () -> Unit,
+    onSelectMetric: (com.fitviet.app.domain.BodyMetric) -> Unit,
+    onOpenPhotos: () -> Unit,
+    loadThumbnail: suspend (String) -> Bitmap?,
+) {
+    CardColumn {
+        CardTitle(text = stringResource(R.string.progress_body_title)) {
+            TextLink(text = stringResource(R.string.profile_update_cta), onClick = onUpdate)
+        }
+        if (state.latestReadings.isEmpty()) {
+            Text(
+                text = stringResource(R.string.profile_measurements_empty),
+                style = HrType.bodyS,
+                color = HrColors.TextLow,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(HrShapes.ButtonSmall)
+                    .background(HrColors.SurfaceInput)
+                    .clickable(role = Role.Button, onClick = onUpdate)
+                    .padding(14.dp),
+            )
         } else {
-            sessions.forEach { session ->
-                val date = session.completedAt?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(
-                        text = "${date?.let { stringResource(it.dayOfWeek.shortLabelRes()) } ?: ""} · ${session.dayLabel}",
-                        fontFamily = HrBody,
-                        fontSize = 13.sp,
-                        color = HrColors.TextMid,
-                    )
+            MetricReadingGrid(readings = state.latestReadings)
+            if (state.availableMetrics.size > 1) {
+                MetricChips(metrics = state.availableMetrics, selected = state.bodyMetric, onSelect = onSelectMetric)
+            }
+            when {
+                state.bodyPoints.size >= 2 -> MetricLineChart(points = state.bodyPoints, metric = state.bodyMetric)
+                state.bodyMetricDayCount >= 2 -> Text(text = stringResource(R.string.profile_weight_history_empty_range), style = HrType.bodyS, color = HrColors.TextLow)
+                else -> Text(text = stringResource(R.string.profile_weight_history_empty), style = HrType.bodyS, color = HrColors.TextLow)
+            }
+        }
+        PhotoStrip(photos = state.photos, total = state.photoCount, onOpenPhotos = onOpenPhotos, loadThumbnail = loadThumbnail)
+    }
+}
+
+@Composable
+private fun PhotoStrip(photos: List<ProgressPhotoEntity>, total: Int, onOpenPhotos: () -> Unit, loadThumbnail: suspend (String) -> Bitmap?) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(R.string.photos_title),
+                style = HrType.labelM,
+                color = HrColors.TextHi,
+                modifier = Modifier.weight(1f),
+            )
+            TextLink(
+                text = if (total >= 2) stringResource(R.string.photos_compare_link) else stringResource(R.string.photos_open_link),
+                onClick = onOpenPhotos,
+            )
+        }
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            item(key = "add") {
+                val addLabel = stringResource(R.string.photos_add)
+                Box(
+                    modifier = Modifier
+                        .size(width = 72.dp, height = 96.dp)
+                        .clip(HrShapes.ButtonSmall)
+                        .background(HrColors.SurfaceInput)
+                        .border(Dimens.SelectedBorderWidth, HrColors.BorderAccentDim, HrShapes.ButtonSmall)
+                        .clickable(role = Role.Button, onClickLabel = addLabel, onClick = onOpenPhotos)
+                        .semantics { contentDescription = addLabel },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(text = "+", style = HrType.headlineL, color = HrColors.Accent)
+                }
+            }
+            items(photos, key = { it.id }) { photo ->
+                PhotoThumb(photo = photo, loadThumbnail = loadThumbnail, onClick = onOpenPhotos, modifier = Modifier.size(width = 72.dp, height = 96.dp))
+            }
+        }
+        if (total == 0) {
+            Text(text = stringResource(R.string.photos_strip_empty), style = HrType.bodyXS, color = HrColors.TextLow)
+        }
+    }
+}
+
+/** A progress-photo thumbnail, decoded off the main thread (cached by ProgressPhotoStore). A missing
+ * file (e.g. after restoring a backup, which carries rows but not images) shows a neutral tile. */
+@Composable
+fun PhotoThumb(
+    photo: ProgressPhotoEntity,
+    loadThumbnail: suspend (String) -> Bitmap?,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    selected: Boolean = false,
+) {
+    var bitmap by remember(photo.filePath) { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(photo.filePath) { bitmap = loadThumbnail(photo.filePath) }
+    val date = remember(photo.takenAt) { Instant.ofEpochMilli(photo.takenAt).atZone(ZoneId.systemDefault()).toLocalDate() }
+    val description = stringResource(R.string.photos_item_cd, "${date.dayOfMonth}/${date.monthValue}/${date.year}")
+    Box(
+        modifier = modifier
+            .clip(HrShapes.ButtonSmall)
+            .background(HrColors.SurfaceInput)
+            .border(if (selected) 2.5.dp else 1.dp, if (selected) HrColors.Accent else HrColors.Border, HrShapes.ButtonSmall)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.BottomStart,
+    ) {
+        bitmap?.let {
+            Image(bitmap = it.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        }
+        Text(
+            text = "${date.dayOfMonth}/${date.monthValue}",
+            style = HrType.caption,
+            color = HrColors.TextHi,
+            modifier = Modifier
+                .padding(4.dp)
+                .clip(HrShapes.ButtonSmall)
+                .background(HrColors.Bg.copy(alpha = 0.72f))
+                .padding(horizontal = 5.dp, vertical = 1.dp),
+        )
+    }
+}
+
+// ---------------------------------------------------------------- History
+
+@Composable
+private fun HistoryCard(sessions: List<WorkoutSessionEntity>, onOpenCalendar: () -> Unit, onOpenWeeklyRecap: () -> Unit) {
+    val zone = remember { ZoneId.systemDefault() }
+    CardColumn {
+        CardTitle(text = stringResource(R.string.diary_recent_title)) {
+            TextLink(text = stringResource(R.string.diary_recent_see_all), onClick = onOpenCalendar)
+        }
+        sessions.forEach { session ->
+            val date = session.completedAt?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }
+            Row(
+                modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(
+                    modifier = Modifier.size(42.dp).clip(HrShapes.ButtonSmall).background(HrColors.SurfaceAccent),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(text = date?.let { stringResource(it.dayOfWeek.shortLabelRes()) }.orEmpty(), style = HrType.caption, color = HrColors.Accent)
+                        Text(text = date?.dayOfMonth?.toString().orEmpty(), style = HrType.labelM, color = HrColors.TextHi)
+                    }
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(text = session.dayLabel, style = HrType.labelM, color = HrColors.TextHi, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
                         text = stringResource(R.string.diary_recent_meta, (session.durationSeconds / 60).toString(), formatVi(session.totalVolumeKg)),
-                        fontFamily = HrBody,
-                        fontSize = 13.sp,
+                        style = HrType.caption,
                         color = HrColors.TextLow,
                     )
                 }
             }
         }
-    }
-}
-
-/** A full-width "label ›" link card, used for the Progress tab's jump to body measurements (they
- * live on the Profile screen with their own history sheet). */
-@Composable
-private fun ProgressLinkRow(label: String, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = Dimens.MinTouchTarget)
-            .clip(HrShapes.CardSmall)
-            .background(HrColors.Surface)
-            .border(1.dp, HrColors.Border, HrShapes.CardSmall)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 15.dp, vertical = 13.dp),
-        contentAlignment = Alignment.CenterStart,
-    ) {
-        Text(text = label, fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = HrColors.TextHi)
+        SecondaryAction(label = stringResource(R.string.progress_open_recap), onClick = onOpenWeeklyRecap)
     }
 }

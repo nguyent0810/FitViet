@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Progress hub -->
+    <string name="progress_subtitle">Your training, records and body</string>
+    <string name="progress_range_4w">4 weeks</string>
+    <string name="progress_range_12w">12 weeks</string>
+    <string name="progress_range_all">All</string>
+    <string name="progress_empty_body">Finish your first workout to see weekly volume, personal records, muscle balance and your history here. You can also start by logging your body measurements.</string>
+    <string name="progress_add_measurement">Log body measurements</string>
+    <string name="progress_training_empty_title">No workouts yet</string>
+    <string name="progress_training_empty_body">Training stats appear here after your first workout.</string>
+    <string name="progress_kg">%1$s kg</string>
+    <string name="progress_week_title">This week</string>
+    <string name="progress_week_sessions">%1$d/%2$d</string>
+    <string name="progress_week_sessions_label">workouts</string>
+    <string name="progress_week_ring_cd">Workouts this week: %1$d, goal: %2$d</string>
+    <string name="progress_week_volume">Volume</string>
+    <string name="progress_week_time">Time</string>
+    <string name="progress_week_streak">Week streak</string>
+    <plurals name="progress_week_streak_value">
+        <item quantity="one">%1$d week</item>
+        <item quantity="other">%1$d weeks</item>
+    </plurals>
+    <string name="progress_week_goal_met">Weekly goal reached. Great work!</string>
+    <string name="progress_week_goal_none">No workout this week yet — let\'s go.</string>
+    <plurals name="progress_week_goal_left">
+        <item quantity="one">%1$d more workout to reach your weekly goal.</item>
+        <item quantity="other">%1$d more workouts to reach your weekly goal.</item>
+    </plurals>
+    <string name="progress_volume_title">Training volume</string>
+    <string name="progress_month_label">%1$d/%2$02d</string>
+    <plurals name="progress_sessions_count">
+        <item quantity="one">%1$d workout</item>
+        <item quantity="other">%1$d workouts</item>
+    </plurals>
+    <string name="progress_volume_cd">Volume chart (bars: %1$d), %2$s kg in total. Highest: %3$s with %4$s kg. Tap a bar for details.</string>
+    <string name="progress_volume_cd_empty">Volume chart, no data in this range.</string>
+    <string name="progress_volume_footer">Total %1$s kg · average %2$s kg (dashed line)</string>
+    <string name="progress_pr_hint">Heaviest weight ever. Second line: best estimated 1RM in the selected range.</string>
+    <string name="progress_pr_e1rm">1RM ≈ %1$s kg</string>
+    <string name="progress_pr_change_up">▲ %1$s kg</string>
+    <string name="progress_pr_change_down">▼ %1$s kg</string>
+    <string name="progress_pr_change_flat">unchanged</string>
+    <string name="progress_pr_not_in_range">Not trained in this range</string>
+    <string name="progress_pr_open">View exercise progress</string>
+    <string name="progress_muscle_title">Muscle balance</string>
+    <string name="progress_muscle_empty">No sets logged in this range.</string>
+    <plurals name="progress_sets_count">
+        <item quantity="one">%1$d set</item>
+        <item quantity="other">%1$d sets</item>
+    </plurals>
+    <string name="progress_muscle_legend_low">Less</string>
+    <string name="progress_muscle_legend_high">More</string>
+    <string name="progress_muscle_least">%1$s is getting far fewer sets than your other muscle groups. Consider adding a few.</string>
+    <string name="progress_body_title">Body</string>
+    <string name="progress_open_recap">See weekly recap</string>
+
+    <!-- Body metrics -->
+    <string name="body_metric_weight">Weight</string>
+    <string name="body_metric_body_fat">Body fat %</string>
+    <string name="body_metric_body_fat_short">Fat %</string>
+    <string name="body_metric_weight_short">Weight</string>
+    <string name="body_metric_chest">Chest</string>
+    <string name="body_metric_waist">Waist</string>
+    <string name="body_metric_hips">Hips</string>
+    <string name="body_metric_thigh">Thigh</string>
+    <string name="body_metric_arm">Arm</string>
+    <string name="body_unit_kg">%1$s kg</string>
+    <string name="body_unit_cm">%1$s cm</string>
+    <string name="body_unit_percent">%1$s %%</string>
+    <string name="body_change_none">no change</string>
+    <string name="body_chart_cd">%1$s chart (readings: %2$d), from %3$s to %4$s</string>
+    <string name="body_history_title">Measurement history</string>
+    <string name="measure_sheet_subtitle">%1$s · fill in only what you measured</string>
+    <string name="measure_section_body">Body</string>
+    <string name="measure_section_girth">Girths (cm)</string>
+    <string name="measure_sheet_hint">Tip: measure in the morning, before eating, at the same spot each time for a fair comparison.</string>
+    <string name="measure_invalid">Enter %1$s to %2$s</string>
+
+    <!-- Progress photos -->
+    <string name="photos_title">Progress photos</string>
+    <string name="photos_compare_link">Compare ›</string>
+    <string name="photos_open_link">Open ›</string>
+    <string name="photos_add">Add a progress photo</string>
+    <string name="photos_strip_empty">Take a photo every few weeks to see changes the scale doesn\'t show.</string>
+    <string name="photos_item_cd">Progress photo from %1$s</string>
+    <string name="photos_privacy_note">Photos are kept only in FitViet\'s private storage: never in your gallery, never in cloud backup. Uninstalling or resetting the app deletes them.</string>
+    <string name="photos_take">Take photo</string>
+    <string name="photos_pick">Choose from gallery</string>
+    <string name="photos_take_first">Take your first photo</string>
+    <string name="photos_empty_title">No photos yet</string>
+    <string name="photos_empty_body">Use the same pose and light every 2–4 weeks, then compare before/after with the slider.</string>
+    <string name="photos_select_hint">Tap 2 photos to compare them, or press Compare for your first and latest.</string>
+    <plurals name="photos_selected">
+        <item quantity="one">%1$d photo selected</item>
+        <item quantity="other">%1$d photos selected</item>
+    </plurals>
+    <string name="photos_compare">Compare</string>
+    <string name="photos_delete">Delete</string>
+    <plurals name="photos_delete_title">
+        <item quantity="one">Delete %1$d photo?</item>
+        <item quantity="other">Delete %1$d photos?</item>
+    </plurals>
+    <string name="photos_delete_body">The photo is removed from this phone and cannot be recovered.</string>
+    <string name="photos_saved">Progress photo saved</string>
+    <string name="photos_deleted">Photo deleted</string>
+    <string name="photos_import_failed">Couldn\'t read this image. Try another one.</string>
+    <string name="photos_no_camera">No camera app found on this phone</string>
+    <string name="photos_compare_title">Before / after</string>
+    <plurals name="photos_compare_days">
+        <item quantity="one">%1$d day apart</item>
+        <item quantity="other">%1$d days apart</item>
+    </plurals>
+    <string name="photos_before">Before · %1$s</string>
+    <string name="photos_after">After · %1$s</string>
+    <string name="photos_compare_slider_cd">Before and after comparison slider</string>
+    <string name="photos_compare_hint">Drag left or right to compare.</string>
+
+    <!-- Health Connect -->
+    <string name="privacy_health_connect_heading">Health Connect (optional)</string>
+    <string name="privacy_health_connect_body">FitViet connects to Health Connect only if you turn it on in Settings › Connect Health Connect and grant access.\n• Writes: finished workouts (strength training, start and end time, workout name) and the weight you log.\n• Reads: weight from other apps, only when you tap “Import weight”.\n\nHealth Connect stores data on your phone; other apps can read it only if you allow them in Health Connect. FitViet sends this data nowhere else. You can turn the connection off, revoke access or delete the data at any time in Health Connect; turning it off does not delete what was written.</string>
+    <string name="settings_section_connections">CONNECTIONS</string>
+    <string name="settings_health_connect_row">Connect Health Connect</string>
+    <string name="settings_health_connect_on">On</string>
+    <string name="settings_health_connect_off">Off</string>
+    <string name="hc_title">Health Connect</string>
+    <string name="hc_intro">Share your workouts and weight with Health Connect so other health apps (for example Samsung Health or Google Fit) can see them. Entirely optional; turn it off any time.</string>
+    <string name="hc_data_workouts">Write finished workouts (strength training, duration)</string>
+    <string name="hc_data_weight_write">Write the weight you log in FitViet</string>
+    <string name="hc_data_weight_read">Read weight from other apps (only when you tap import)</string>
+    <string name="hc_status_not_supported">Health Connect isn\'t available on this device (it needs Android 9 or later, or it is turned off in system settings).</string>
+    <string name="hc_status_not_installed">Health Connect isn\'t installed. Get it free from Google Play, then come back here.</string>
+    <string name="hc_status_update">Health Connect on this phone is out of date. Update it from Google Play, then come back here.</string>
+    <string name="hc_open_play">Open Google Play</string>
+    <string name="hc_play_unavailable">Google Play can\'t be opened on this phone</string>
+    <string name="hc_toggle">Connect Health Connect</string>
+    <string name="hc_toggle_on">Writing workouts and weight</string>
+    <string name="hc_toggle_off">Off</string>
+    <string name="hc_enabled_body">Finished workouts and new weights (including the last 30 days) are written to Health Connect. Writing again never creates duplicates.</string>
+    <string name="hc_permission_denied">FitViet wasn\'t allowed to write workouts and weight, so it can\'t be turned on. You can grant access at any time.</string>
+    <string name="hc_permissions_revoked">Write access was removed in Health Connect. FitViet won\'t write anything until you grant it again.</string>
+    <string name="hc_grant_again">Grant access</string>
+    <string name="hc_open_settings">Manage access and data in Health Connect</string>
+    <string name="hc_import_weights">Import weight from the last 30 days</string>
+    <string name="hc_importing">Importing…</string>
+    <string name="hc_read_not_granted">Want to import weight from other apps? Allow reading weight in Health Connect.</string>
+    <string name="hc_enabled_message">Health Connect is on</string>
+    <string name="hc_disabled_message">Turned off. Data already written stays in Health Connect.</string>
+    <string name="hc_import_done">Weigh-ins imported: %1$d</string>
+    <string name="hc_import_none">No new weight to import</string>
+    <string name="hc_import_no_permission">No permission to read weight in Health Connect</string>
+    <string name="hc_import_failed">Couldn\'t import from Health Connect</string>
+    <string name="hc_privacy_footer">FitViet sends nothing to the internet. Data written to Health Connect stays on this phone and you manage it in Health Connect. Turning the connection off doesn\'t delete what was written.</string>
+</resources>

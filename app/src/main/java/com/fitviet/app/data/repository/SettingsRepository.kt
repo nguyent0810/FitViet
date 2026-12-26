@@ -5,10 +5,13 @@ import com.fitviet.app.data.local.FitVietDatabase
 import com.fitviet.app.data.local.dao.CommunityPostDao
 import com.fitviet.app.data.local.dao.MealDao
 import com.fitviet.app.data.local.dao.MeasurementDao
+import com.fitviet.app.data.local.dao.ProgressPhotoDao
 import com.fitviet.app.data.local.dao.ResetDao
 import com.fitviet.app.data.local.dao.SettingsDao
 import com.fitviet.app.data.local.dao.WorkoutSessionDao
 import com.fitviet.app.data.local.entity.SettingsEntity
+import com.fitviet.app.data.photos.PhotoFileStore
+import com.fitviet.app.health.HealthSyncState
 
 /** Backs the new `ui/settings/SettingsScreen.kt` (feature #6, Gate 37) — a distinct feature area
  * from [ProfileRepository], which owns profile-identity/measurement concerns. */
@@ -22,6 +25,11 @@ class SettingsRepository(
     // Defaulted so the one construction site (AppContainer) doesn't have to change for what is an
     // implementation detail of resetAppData() — tests can still pass a fake.
     private val resetDao: ResetDao = database.resetDao(),
+    /** P1-9 — progress photos: rows here, image files in [photoFiles]. */
+    private val progressPhotoDao: ProgressPhotoDao = database.progressPhotoDao(),
+    private val photoFiles: PhotoFileStore? = null,
+    /** P1-10 — the device's Health Connect link; a reset turns it off. */
+    private val healthSyncState: HealthSyncState? = null,
 ) {
     /**
      * The destructive "Đặt lại ứng dụng" (reset app) action.
@@ -29,7 +37,7 @@ class SettingsRepository(
      * **Clears** (everything the user created): all workout sessions and their set logs, all logged
      * meals, all body measurements, workout reminders, generated monthly plans (with their
      * weeks/days/exercises) and custom splits, saved meal plans (with their days/meals), favourite
-     * recipes, every setting — including `onboardingCompleted`, so the app returns to onboarding on
+     * recipes, progress photos (rows and image files, P1-9), the Health Connect link (P1-10), every setting — including `onboardingCompleted`, so the app returns to onboarding on
      * next launch, and the display name/avatar/language/unit/rest-time choices all revert to their
      * defaults — and (Gate 6b) `community_posts`: the previous exclusion here said to "revisit once Gate 40/41 add a
      * real user-post-creation flow," which they did, so a reset now also clears the user's own
@@ -66,7 +74,14 @@ class SettingsRepository(
             resetDao.deleteAllCustomExercises()
             resetDao.deleteAllUserFoods()
             resetDao.clearFoodUsage()
+            progressPhotoDao.deleteAll()
             settingsDao.upsert(SettingsEntity())
         }
+        // Files after the transaction committed: a rolled-back reset must not have deleted photos
+        // whose rows survived. A failure here leaves orphan files, removed by the next start's sweep.
+        photoFiles?.deleteAll()
+        // Health Connect: switch off and forget the sync position. Records already written stay in
+        // Health Connect, which is where the user manages (or deletes) them.
+        healthSyncState?.clear()
     }
 }

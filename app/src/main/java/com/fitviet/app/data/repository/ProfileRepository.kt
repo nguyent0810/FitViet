@@ -5,9 +5,11 @@ import com.fitviet.app.data.local.dao.SettingsDao
 import com.fitviet.app.data.local.entity.MeasurementEntity
 import com.fitviet.app.data.local.entity.SettingsEntity
 import com.fitviet.app.domain.ActivityLevel
+import com.fitviet.app.health.HealthSync
 import com.fitviet.app.domain.BiologicalSex
 import com.fitviet.app.domain.BodyProfile
 import com.fitviet.app.domain.BodyProfileForm
+import com.fitviet.app.domain.MeasurementValues
 import com.fitviet.app.domain.NutritionGoal
 import com.fitviet.app.domain.NutritionTargetsCalculator
 import java.time.LocalDate
@@ -30,6 +32,8 @@ data class ProfileData(
 class ProfileRepository(
     private val settingsDao: SettingsDao,
     private val measurementDao: MeasurementDao,
+    /** P1-10 — told about deleted check-ins; writes are mirrored by HealthConnectManager. */
+    private val healthSync: HealthSync = HealthSync.Disabled,
 ) {
     fun observe(): Flow<ProfileData> = combine(
         settingsDao.observe(),
@@ -70,16 +74,9 @@ class ProfileRepository(
     suspend fun updateProfile(displayName: String, avatarId: Int) =
         updateSettings { it.copy(displayName = displayName, avatarId = avatarId) }
 
-    suspend fun addMeasurement(weightKg: Double?, chestCm: Double?, waistCm: Double?, armCm: Double?) {
-        measurementDao.insert(
-            MeasurementEntity(
-                epochDay = LocalDate.now().toEpochDay(),
-                weightKg = weightKg,
-                chestCm = chestCm,
-                waistCm = waistCm,
-                armCm = armCm,
-            ),
-        )
+    /** Saves a new check-in (P1-9: all seven metrics) for [epochDay], today by default. */
+    suspend fun addMeasurement(values: MeasurementValues, epochDay: Long = LocalDate.now().toEpochDay()) {
+        measurementDao.insert(values.applyTo(MeasurementEntity(epochDay = epochDay)))
         recomputeNutritionTargets()
     }
 
@@ -149,27 +146,24 @@ class ProfileRepository(
         )
     }
 
-    /** Corrects an existing check-in's values in place. [epochDay] is kept as-is — editing fixes a
-     * mistaken measurement, not when it was taken; changing the date of a historical entry is a
-     * separate, rarer feature not built here. */
-    suspend fun updateMeasurement(id: Long, epochDay: Long, weightKg: Double?, chestCm: Double?, waistCm: Double?, armCm: Double?) {
-        measurementDao.update(
-            MeasurementEntity(
-                id = id,
-                epochDay = epochDay,
-                weightKg = weightKg,
-                chestCm = chestCm,
-                waistCm = waistCm,
-                armCm = armCm,
-            ),
-        )
+    /** Corrects an existing check-in's values in place. The row is updated from its stored copy, so
+     * its `uuid` (sync and Health Connect identity) and `epochDay` stay as they are — editing fixes a
+     * mistaken measurement, not when it was taken. */
+    suspend fun updateMeasurement(id: Long, values: MeasurementValues) {
+        val existing = measurementDao.getById(id) ?: return
+        measurementDao.update(values.applyTo(existing).copy(updatedAt = System.currentTimeMillis()))
         recomputeNutritionTargets()
     }
 
     suspend fun deleteMeasurement(id: Long) {
+        val existing = measurementDao.getById(id)
         measurementDao.softDeleteById(id, System.currentTimeMillis())
         recomputeNutritionTargets()
+        if (existing != null) healthSync.onMeasurementDeleted(existing.uuid)
     }
+
+    /** After weights were added from outside this repository (Health Connect import). */
+    suspend fun refreshNutritionTargets() = recomputeNutritionTargets()
 
     private suspend fun updateSettings(transform: (SettingsEntity) -> SettingsEntity) {
         val current = settingsDao.get() ?: SettingsEntity()

@@ -7,6 +7,7 @@ import com.fitviet.app.data.legal.LegalPreferences
 import com.fitviet.app.data.local.FitVietDatabase
 import com.fitviet.app.data.local.seed.BundledFood
 import com.fitviet.app.data.local.seed.DatabaseSeeder
+import com.fitviet.app.data.photos.ProgressPhotoStore
 import com.fitviet.app.data.preferences.ThemePreferences
 import com.fitviet.app.data.repository.CommunityRepository
 import com.fitviet.app.data.repository.DashboardRepository
@@ -18,11 +19,18 @@ import com.fitviet.app.data.repository.RoomMonthlyPlanRepository
 import com.fitviet.app.data.repository.RoomRecipeRepository
 import com.fitviet.app.data.repository.OnboardingRepository
 import com.fitviet.app.data.repository.ProfileRepository
+import com.fitviet.app.data.repository.ProgressPhotoRepository
+import com.fitviet.app.data.repository.ProgressRepository
 import com.fitviet.app.data.repository.RemindersRepository
 import com.fitviet.app.data.repository.RoomExerciseRepository
 import com.fitviet.app.data.repository.RoomProgramRepository
 import com.fitviet.app.data.repository.RoomWorkoutRepository
 import com.fitviet.app.data.repository.SettingsRepository
+import com.fitviet.app.health.AndroidHealthConnectGateway
+import com.fitviet.app.health.HealthConnectManager
+import com.fitviet.app.health.HealthConnectPreferences
+import com.fitviet.app.health.HealthConnectSync
+import com.fitviet.app.health.HealthSync
 import com.fitviet.app.reminders.AlarmReminderScheduler
 import com.fitviet.app.reminders.ReminderScheduler
 import kotlinx.coroutines.CoroutineScope
@@ -84,9 +92,32 @@ class AppContainer(
         setLogDao = database.setLogDao(),
     )
     val nutritionRepository = NutritionRepository(database.mealDao(), database.settingsDao(), database.foodDao())
+    /** P1-10 Health Connect: optional, off by default (SharedPreferences `health_connect.xml`). */
+    val healthConnectPreferences = HealthConnectPreferences(context)
+    private val healthConnectGateway = AndroidHealthConnectGateway(context)
+    val healthSync: HealthSync = HealthConnectSync(healthConnectGateway, healthConnectPreferences)
+    val healthConnectManager = HealthConnectManager(
+        gateway = healthConnectGateway,
+        state = healthConnectPreferences,
+        sync = healthSync,
+        workoutSessionDao = database.workoutSessionDao(),
+        measurementDao = database.measurementDao(),
+    )
     val profileRepository = ProfileRepository(
         settingsDao = database.settingsDao(),
         measurementDao = database.measurementDao(),
+        healthSync = healthSync,
+    )
+    /** P1-9 progress photos: files in filesDir/progress_photos/, rows in `progress_photos`. */
+    val progressPhotoStore = ProgressPhotoStore(context)
+    val progressPhotoRepository = ProgressPhotoRepository(database.progressPhotoDao(), progressPhotoStore)
+    /** The "Tiến độ" tab (W3 Progress hub). */
+    val progressRepository = ProgressRepository(
+        workoutSessionDao = database.workoutSessionDao(),
+        setLogDao = database.setLogDao(),
+        measurementDao = database.measurementDao(),
+        progressPhotoDao = database.progressPhotoDao(),
+        settingsDao = database.settingsDao(),
     )
     val communityRepository = CommunityRepository(database.communityPostDao(), database.settingsDao())
     val handbookRepository = HandbookRepository(database.exerciseDao(), database.foodDao())
@@ -97,6 +128,9 @@ class AppContainer(
         measurementDao = database.measurementDao(),
         settingsDao = database.settingsDao(),
         communityPostDao = database.communityPostDao(),
+        progressPhotoDao = database.progressPhotoDao(),
+        photoFiles = progressPhotoStore,
+        healthSyncState = healthConnectPreferences,
     )
     /** Health-notice acknowledgement (SharedPreferences, not Room; survives "Reset app"). */
     val legalPreferences = LegalPreferences(context)
@@ -152,6 +186,11 @@ class AppContainer(
         applicationScope.launch {
             runCatching { databaseReady.await() }
             runCatching { remindersRepository.rescheduleAll() }
+            // P1-9: drop photo files left without a row (crash mid-save, restored backup).
+            runCatching { progressPhotoRepository.sweepOrphans() }
+                .onFailure { Log.w("AppContainer", "Progress photo sweep failed", it) }
+            // P1-10: mirror finished workouts and weights while the Health Connect switch is on.
+            healthConnectManager.start(applicationScope)
         }
     }
 }

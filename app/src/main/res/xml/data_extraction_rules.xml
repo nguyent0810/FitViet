@@ -7,6 +7,9 @@
      cloud backup. It DOES move with a direct device-to-device transfer (cable or Wi-Fi setup of a
      new phone), so changing phones keeps the training history. Users who want an off-device copy use
      Settings > Data > Back up, which writes a file they choose where to keep.
+     Progress photos (filesDir/progress_photos/, P1-9) follow the same rule as the database. The manual
+     backup file contains the database only, not photo files (a restored install shows those photos
+     as missing until re-added).
      The privacy policy (docs/privacy-policy.md and the in-app Privacy screen) says the same; change
      both if this changes. -->
 <data-extraction-rules>
@@ -15,6 +18,13 @@
         <exclude domain="database" path="." />
         <!-- Mirrors alarm ids that only mean something on this device (see ReminderScheduler). -->
         <exclude domain="sharedpref" path="reminder_alarms.xml" />
+        <!-- P1-9 progress photos (filesDir/progress_photos/): body photos are the most sensitive data
+             the app holds, so they never go to the cloud backup either. Like the database, they DO
+             move on a device-to-device transfer. -->
+        <exclude domain="file" path="progress_photos/" />
+        <!-- P1-10: this device's Health Connect link (switch + sync watermarks). Permissions are per
+             device, so a restored copy must not claim to be connected. -->
+        <exclude domain="sharedpref" path="health_connect.xml" />
     </cloud-backup>
     <!-- No <device-transfer> section: a device-to-device transfer copies everything. -->
 </data-extraction-rules>

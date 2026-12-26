@@ -3005,3 +3005,34 @@ Screenshots (dark/light, font scale 1.3) are in `docs/ui/w3-home-onboarding/`.
   reps for bodyweight), and "Bài thay thế" (`ExerciseLibrary.alternatives`). The library keeps the
   "+ Tạo bài tập riêng" entry as its first row (`ExerciseLibraryContent(onCreateCustom)`).
 - New strings live in `res/values*/strings_w3_home.xml`.
+
+## Progress hub, body measurements, progress photos, Health Connect (W3, 2026-12-26)
+
+Screenshots (MuMu, light/dark): `docs/ui/w3-progress-health/`.
+
+- **Tiến độ tab** (`ui/diary/DiaryScreen`, `data/repository/ProgressRepository`, `domain/ProgressStatsCalculator`,
+  `domain/ProgressRange`): one 4 tuần / 12 tuần / Tất cả selector drives this-week ring (sessions vs
+  `selectedDaysPerWeek`, volume, time, week streak), a tappable volume bar chart (monthly buckets past 26 weeks),
+  personal records with estimated-1RM sparkline and change (tap -> exercise detail), a muscle-balance heat grid
+  with a neglected-group hint, the body section and recent history. Set data is loaded only from the range start
+  (`observeCompletedSetBreakdown(sinceMillis)`, 0 for "all"). `DiaryRepository` still backs Weekly recap and Calendar.
+- **P1-9 measurements**: `domain/BodyMetric` (7 metrics, input ranges, per-metric latest/change, chart points).
+  The check-in sheet covers weight, body fat, chest, waist, hips, thigh, arm; Profile and the Progress body
+  section chart any metric. Editing a check-in updates the stored row (keeps `uuid`). Home's "Cập nhật cân nặng"
+  opens `profile/measure` (Profile with the sheet already up).
+- **Progress photos** (`data/photos/`, `ProgressPhotoRepository`, `ui/diary/ProgressPhotosScreen`, route
+  `diary/photos`): camera intent (FileProvider `cache/camera/`) or Photo Picker, no permissions. Images are
+  re-encoded (orientation applied, EXIF incl. GPS dropped; a gallery photo keeps its EXIF date) into
+  `filesDir/progress_photos/<uuid>.jpg` + `_thumb.jpg`. File first, row second; delete soft-deletes the row then
+  removes the file; orphans are swept at start. Cloud backup excludes the folder (Android 12+ keeps it on
+  device-to-device transfer, Android 8–11 excludes it entirely). The manual backup file has rows but no images.
+  "Reset app data" deletes the rows and the folder.
+- **P1-10 Health Connect** (`health/`, `ui/health/`, Settings › Kết nối): optional, off by default
+  (`health_connect.xml`). While on, `HealthConnectManager` mirrors finished sessions (`ExerciseSessionRecord`,
+  strength training) and weights from table observers; `clientRecordId` = row uuid, version = `updatedAt`, plus
+  watermarks, so writes are idempotent; every failure is a logged no-op. Optional 30-day weight import.
+  Handles missing/outdated HC (Play link; Android 9–13 reports "missing" as "update required", so the package is
+  checked), Android 14+, denied and revoked permissions. Rationale activity + Android 14 activity-alias declared.
+  Uses `connect-client 1.1.0-beta01`: 1.1.0 stable needs compileSdk 36 / AGP 8.9.1.
+- **Known limits**: a soft-deleted session is not removed from Health Connect (measurement deletes are); no photo
+  pose picker yet; Health Connect permission/write flows are unit-tested only (no HC on the emulator).

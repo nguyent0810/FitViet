@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Exposes only app/cache/images/ (Gate D3, the Weekly Recap PNG export) and app/cache/programs/
-     (exported program files) via FileProvider, not the whole cache dir, so no other cached file becomes shareable. -->
+     (exported program files) and app/cache/camera/ (progress-photo capture) via FileProvider, not the whole cache dir, so no other cached file becomes shareable. -->
 <paths>
     <cache-path name="images" path="images/" />
     <cache-path name="programs" path="programs/" />
+    <!-- P1-9: scratch file the camera app writes a progress photo into; imported into
+         filesDir/progress_photos/ and deleted right after. -->
+    <cache-path name="camera" path="camera/" />
 </paths>
