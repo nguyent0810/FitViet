@@ -1,12 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- FitViet launcher mark: a forward-leaning "F" with two speed lines, lime (HrColors.Accent) on the
+     near-black background layer. Drawn on the 108dp adaptive-icon canvas and scaled to 82% around
+     the centre so every point stays inside the 66dp safe zone that launchers never mask. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Placeholder mark: weight-plate ring. Replace with final brand icon later. -->
-    <path
-        android:fillColor="#52E077"
-        android:fillType="evenOdd"
-        android:pathData="M54,20 a34,34 0 1,1 -0.01,0 z M54,38 a16,16 0 1,0 0.01,0 z" />
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.82"
+        android:scaleY="0.82">
+        <path
+            android:fillColor="#B7F542"
+            android:pathData="M40.8,30 L78.8,30 L76.6,41 L49.6,41 L48,49 L67,49 L65,59 L46,59 L42.2,78 L31.2,78 Z" />
+        <path
+            android:fillColor="#B7F542"
+            android:fillAlpha="0.55"
+            android:pathData="M23,49 L34,49 L33.2,53 L22.2,53 Z" />
+        <path
+            android:fillColor="#B7F542"
+            android:fillAlpha="0.55"
+            android:pathData="M25.6,56 L32.6,56 L31.8,60 L24.8,60 Z" />
+    </group>
 </vector>
