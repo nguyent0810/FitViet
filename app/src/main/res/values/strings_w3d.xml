@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- W3-D: Giáo án tab, active-plan card overline (the split name is the card title below it). -->
+    <string name="w3d_plan_overline">THÁNG %1$d · TUẦN %2$d/%3$d</string>
+</resources>

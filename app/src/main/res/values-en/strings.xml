@@ -230,7 +230,6 @@
     <string name="programs_regenerate_body">Regenerating will replace your active monthly plan.</string>
 
     <!-- Redesign Phase 3a — Kế hoạch tab's plan progress/today/upcoming cluster. -->
-    <string name="programs_plan_label">MONTH %1$d PLAN · %2$s · WEEK %3$d/%4$d</string>
     <string name="programs_plan_regenerate_link">Regenerate ⟳</string>
     <string name="programs_plan_sessions_completed">%1$d/%2$d sessions done</string>
     <string name="programs_today_label_with_day">TODAY · DAY %1$d</string>
