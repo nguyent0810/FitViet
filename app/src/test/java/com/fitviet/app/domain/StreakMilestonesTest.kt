@@ -1,46 +1,54 @@
 package com.fitviet.app.domain
 
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 class StreakMilestonesTest {
 
+    private val run = LocalDate.of(2026, 1, 5)
+    private val laterRun = LocalDate.of(2026, 6, 1)
+
     @Test
-    fun `no milestone reached yet returns null`() {
-        assertNull(StreakMilestones.crossedMilestone(streakDays = 5, lastCelebrated = 0))
+    fun `milestones are 2, 4, 8, 12, 26 and 52 weeks`() {
+        assertEquals(listOf(2, 4, 8, 12, 26, 52), StreakMilestones.MILESTONES)
     }
 
     @Test
-    fun `exactly hitting a milestone for the first time returns it`() {
-        assertEquals(7, StreakMilestones.crossedMilestone(streakDays = 7, lastCelebrated = 0))
+    fun `nothing below the first milestone`() {
+        assertNull(StreakMilestones.crossedMilestone(1, run, null))
     }
 
     @Test
-    fun `already-celebrated milestone is not reported again`() {
-        assertNull(StreakMilestones.crossedMilestone(streakDays = 7, lastCelebrated = 7))
+    fun `reaching a milestone fires it once`() {
+        assertEquals(2, StreakMilestones.crossedMilestone(2, run, null))
+        assertNull(StreakMilestones.crossedMilestone(2, run, CelebratedMilestone(run, 2)))
+        assertNull(StreakMilestones.crossedMilestone(3, run, CelebratedMilestone(run, 2)))
     }
 
     @Test
-    fun `streak past a milestone without having celebrated it yet still reports it`() {
-        assertEquals(7, StreakMilestones.crossedMilestone(streakDays = 10, lastCelebrated = 0))
+    fun `only the highest newly reached milestone fires`() {
+        assertEquals(12, StreakMilestones.crossedMilestone(13, run, null))
+        assertEquals(8, StreakMilestones.crossedMilestone(9, run, CelebratedMilestone(run, 4)))
     }
 
     @Test
-    fun `skipping past multiple milestones between opens reports only the highest`() {
-        assertEquals(30, StreakMilestones.crossedMilestone(streakDays = 45, lastCelebrated = 0))
+    fun `milestones fire again in a new streak run`() {
+        // A 26-week run was celebrated; the streak broke and a new run reached 2 weeks.
+        assertEquals(2, StreakMilestones.crossedMilestone(2, laterRun, CelebratedMilestone(run, 26)))
     }
 
     @Test
-    fun `a broken and restarted streak does not re-earn a milestone already reached before the break`() {
-        // lastCelebrated tracks the highest streak ever shown, lifetime — it is never rolled back
-        // when a streak breaks. A user who once hit 30 days, broke their streak, and rebuilt to 7
-        // does NOT see the 7-day overlay again; only exceeding their previous best (30) fires again.
-        assertNull(StreakMilestones.crossedMilestone(streakDays = 7, lastCelebrated = 30))
+    fun `no milestone without a running streak`() {
+        assertNull(StreakMilestones.crossedMilestone(0, null, null))
+        assertNull(StreakMilestones.crossedMilestone(4, null, null))
     }
 
     @Test
-    fun `beyond the highest milestone returns null once already celebrated`() {
-        assertNull(StreakMilestones.crossedMilestone(streakDays = 61, lastCelebrated = 61))
+    fun `next milestone above the streak, none past the last`() {
+        assertEquals(2, StreakMilestones.next(0))
+        assertEquals(8, StreakMilestones.next(4))
+        assertNull(StreakMilestones.next(52))
     }
 }

@@ -3224,3 +3224,32 @@ onAccent icon vs accentFill: 13.69
 | danger | 5.22 | 5.62 | 4.97 | 5.01 | 4.78 | 4.41 | 4.34 |
 
 onAccent icon vs accentFill: 13.69
+
+## W1-C: week streak, "Tạm nghỉ" and coach hints on Home (round 2, 2026-12-27)
+
+Screenshots (MuMu, dark/light): `docs/ui/r2-w1c/`.
+
+- **One streak, in weeks** (`domain/WeekStreak`, `data/repository/WeekStreakRepository`): a Monday–Sunday
+  week counts when its sessions reach the weekly goal (active plan's days/week, else the onboarding choice).
+  The running week never breaks a streak. The first, partial week and partly paused weeks ask for
+  ceil(goal × counting days / 7). Every 4 met weeks bank a buffer week (max 2) that covers a missed week
+  automatically. Goal changes are recorded from their week on, so judged weeks keep their old goal.
+  Home, the Progress tab (`ProgressRepository`) and the finish screen (`WorkoutRepository.getCurrentWeekStreak`)
+  all read this one source. "Chuỗi ngày" is gone everywhere.
+- **Tạm nghỉ** (pause): reason (Ốm, Chấn thương, Đi xa, Nghỉ Tết, Lý do khác) and 1/2/4 weeks, from the
+  streak sheet; paused days are frozen (no count, no break). "Tập lại" ends it (a pause started today
+  disappears; an older one ends yesterday). Stored with the goal history, the celebrated milestone and
+  hidden coach hints in SharedPreferences `week_streak.xml` (`data/preferences/StreakPreferences`), no
+  schema change. Not in the manual backup; "Reset app data" does not clear it yet.
+- **Milestones**: 2/4/8/12/26/52 weeks, remembered per streak run (`CelebratedMilestone(runStart, weeks)`),
+  so they fire again after a reset. The old `settings.lastCelebratedStreakDays` column is now unused.
+- **Home** (`WeeklyStreakCard`, `StreakSheet`, `CoachCard`): calendar-week ring and Mon–Sun circles (upcoming
+  and paused days have their own look), streak tile with buffer shields (opens the sheet: best, buffers,
+  last 8 weeks, Tạm nghỉ), PRs and kg this week. Before the first session the three stats become "Buổi đầu
+  tiên sẽ mở các chỉ số này".
+- **Coach hints** (`domain/CoachInsights`, replaces the 8 generic tips): neglected major muscle group (none in
+  14 days, trained before, user active), stalled lift (last 3 training days below the earlier best e1RM),
+  sessions left this week, lifetime-tonnage milestone within one typical session, low protein (logged days
+  only, < 80 % of target), deload week ahead. One hint at a time, each with one action, "hide for today".
+  Hidden entirely when nothing applies. Gated by the existing `showRecommendationCard` setting.
+- New strings: `res/values*/strings_w1c.xml`. New icons in `FitVietIcons`: Shield, Pause, Spark.

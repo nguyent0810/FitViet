@@ -3,7 +3,6 @@ package com.fitviet.app.data.repository
 import com.fitviet.app.data.local.dao.MeasurementDao
 import com.fitviet.app.data.local.dao.ProgressPhotoDao
 import com.fitviet.app.data.local.dao.SetLogDao
-import com.fitviet.app.data.local.dao.SettingsDao
 import com.fitviet.app.data.local.dao.WorkoutSessionDao
 import com.fitviet.app.data.local.entity.MeasurementEntity
 import com.fitviet.app.data.local.entity.ProgressPhotoEntity
@@ -56,22 +55,23 @@ class ProgressRepository(
     private val setLogDao: SetLogDao,
     private val measurementDao: MeasurementDao,
     private val progressPhotoDao: ProgressPhotoDao,
-    private val settingsDao: SettingsDao,
+    /** W1-C — the week streak and weekly goal come from the same source as Home's. */
+    private val weekStreakRepository: WeekStreakRepository,
 ) {
     @OptIn(ExperimentalCoroutinesApi::class)
     fun observe(rangeFlow: Flow<ProgressRange>): Flow<ProgressData> {
         val zone = ZoneId.systemDefault()
         return combine(dayTicker(zone), rangeFlow) { today, range -> today to range }
             .flatMapLatest { (today, range) ->
-                val bodyFlow = combine(measurementDao.observeAll(), progressPhotoDao.observeAll(), settingsDao.observe()) { m, p, s ->
-                    Triple(m, p, s?.selectedDaysPerWeek ?: DEFAULT_GOAL)
+                val bodyFlow = combine(measurementDao.observeAll(), progressPhotoDao.observeAll(), weekStreakRepository.observe(today, zone)) { m, p, s ->
+                    Triple(m, p, s)
                 }
                 combine(
                     workoutSessionDao.observeCompleted(),
                     setLogDao.observePersonalBests(PERSONAL_RECORD_LIMIT),
                     setLogDao.observeCompletedSetBreakdown(range.sinceMillis(today, zone)),
                     bodyFlow,
-                ) { sessions, bests, breakdown, (measurements, photos, goal) ->
+                ) { sessions, bests, breakdown, (measurements, photos, streak) ->
                     val progressSessions = sessions.mapNotNull { session ->
                         val completedAt = session.completedAt ?: return@mapNotNull null
                         ProgressSession(toDate(completedAt, zone), session.totalVolumeKg, session.durationSeconds)
@@ -87,7 +87,8 @@ class ProgressRepository(
                         today = today,
                         range = range,
                         completedSessions = sessions.sortedByDescending { it.completedAt ?: 0L },
-                        weekSummary = ProgressStatsCalculator.weekSummary(progressSessions, today, goal),
+                        weekSummary = ProgressStatsCalculator.weekSummary(progressSessions, today, streak.thisWeek.target)
+                            .copy(weekStreak = streak.weeks),
                         volumeTrend = ProgressStatsCalculator.volumeTrend(progressSessions, today, range),
                         personalRecords = ProgressStatsCalculator.personalRecordTrends(
                             bests.map { PersonalBestInput(it.exerciseId, it.nameVi, it.maxWeightKg) },
@@ -102,8 +103,4 @@ class ProgressRepository(
     }
 
     private fun toDate(epochMillis: Long, zone: ZoneId): LocalDate = Instant.ofEpochMilli(epochMillis).atZone(zone).toLocalDate()
-
-    private companion object {
-        const val DEFAULT_GOAL = 3
-    }
 }

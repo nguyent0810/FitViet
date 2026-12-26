@@ -60,17 +60,6 @@
     <string name="w3_home_greeting_night_named">Khuya rồi, %1$s</string>
     <string name="w3_home_see_progress">Tiến độ</string>
     <string name="w3_home_ring_unit">buổi</string>
-    <!-- %1$d done, %2$d target -->
-    <string name="w3_home_ring_cd">Đã tập %1$d trên %2$d buổi mục tiêu trong 7 ngày qua</string>
-    <plurals name="w3_home_ring_remaining">
-        <item quantity="other">Còn %1$d buổi để đạt mục tiêu tuần</item>
-    </plurals>
-    <string name="w3_home_ring_done">Đạt mục tiêu tuần!</string>
-    <!-- %1$d: sessions beyond the target -->
-    <string name="w3_home_ring_done_extra">Đạt mục tiêu tuần, thêm %1$d buổi!</string>
-    <plurals name="w3_home_ring_no_target">
-        <item quantity="other">%1$d buổi trong 7 ngày qua</item>
-    </plurals>
     <string name="w3_home_quick_empty">Buổi tập trống</string>
     <string name="w3_home_quick_backdated">Thêm buổi đã qua</string>
     <string name="w3_home_quick_meal">Ghi bữa ăn</string>

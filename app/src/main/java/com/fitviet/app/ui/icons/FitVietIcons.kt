@@ -299,6 +299,21 @@ object FitVietIcons {
     val ArrowUp: ImageVector by lazy { fvIcon("FvArrowUp") { stroke("M12 19.5V5M6 11l6-6 6 6") } }
     val ArrowDown: ImageVector by lazy { fvIcon("FvArrowDown") { stroke("M12 4.5V19M6 13l6 6 6-6") } }
 
+    // ── Week streak (W1-C) ────────────────────────────────────────────────────────────────────────
+
+    /** Shield with a tick — a buffer week ("tuần dự phòng"). */
+    val Shield: ImageVector by lazy {
+        fvIcon("FvShield") { stroke("M12 3.5l7 2.5v5.5c0 4.3-3 7.5-7 9-4-1.5-7-4.7-7-9V6zM9 12l2.2 2.2 4-4.2") }
+    }
+
+    /** Two bars — "Tạm nghỉ" (pause). */
+    val Pause: ImageVector by lazy { fvIcon("FvPause") { stroke("M9 6v12M15 6v12") } }
+
+    /** Four-point spark — the coach card. */
+    val Spark: ImageVector by lazy {
+        fvIcon("FvSpark") { stroke("M12 3.5c.6 4.7 3.8 7.9 8.5 8.5-4.7.6-7.9 3.8-8.5 8.5-.6-4.7-3.8-7.9-8.5-8.5 4.7-.6 7.9-3.8 8.5-8.5z") }
+    }
+
     val Search: ImageVector by lazy { fvIcon("FvSearch") { stroke("M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM15.4 15.4L20 20") } }
     val Filter: ImageVector by lazy { fvIcon("FvFilter") { stroke("M4 7h16M7 12h10M10 17h4") } }
     val Sort: ImageVector by lazy { fvIcon("FvSort") { stroke("M8 5v14M5 16l3 3 3-3M16 19V5M13 8l3-3 3 3") } }

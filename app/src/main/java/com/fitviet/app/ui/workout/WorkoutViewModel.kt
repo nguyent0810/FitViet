@@ -1389,7 +1389,7 @@ class WorkoutViewModel(
                 notes = state.notes,
             )
             completedDayId?.let { monthlyPlanRepository.onMonthlyPlanSessionCompleted(it) }
-            val streakDays = workoutRepository.getCurrentStreakDays(LocalDate.now())
+            val streakDays = workoutRepository.getCurrentWeekStreak(LocalDate.now())
             val planProgress = if (state.sessionSource == WorkoutSessionSource.PLAN) readSessionPlanProgress() else null
             val personalRecord = workoutRepository.findSessionPersonalRecord(targetSessionId)
             _uiState.update {

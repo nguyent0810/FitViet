@@ -8,18 +8,21 @@ import com.fitviet.app.data.repository.DashboardRepository
 import com.fitviet.app.data.repository.MonthlyPlanRepository
 import com.fitviet.app.data.repository.RemindersRepository
 import com.fitviet.app.data.repository.ResumableWorkout
+import com.fitviet.app.domain.CoachInsight
+import com.fitviet.app.domain.CoachInsights
 import com.fitviet.app.domain.DashboardStats
 import com.fitviet.app.domain.DashboardStatsCalculator
 import com.fitviet.app.domain.DayVolume
 import com.fitviet.app.domain.MuscleGroupWorkload
 import com.fitviet.app.domain.NutritionTargets
-import com.fitviet.app.domain.Recommendation
+import com.fitviet.app.domain.PauseReason
 import com.fitviet.app.domain.StatsRange
 import com.fitviet.app.domain.StreakMilestones
 import com.fitviet.app.domain.TodayMonthlyPlanCard
 import com.fitviet.app.domain.UpcomingReminder
 import com.fitviet.app.domain.nextUpcomingReminder
 import com.fitviet.app.domain.WeekDayCell
+import com.fitviet.app.domain.WeekStreakState
 import java.time.LocalDate
 import java.time.ZonedDateTime
 import kotlinx.coroutines.delay
@@ -35,13 +38,18 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 data class DashboardUiState(
-    val stats: DashboardStats = DashboardStats(0, 0, 0.0, emptyList()),
+    val stats: DashboardStats = DashboardStats(0, 0.0, emptyList()),
+    /** False until the repository's first emission, so Home doesn't flash the new-user state. */
+    val loaded: Boolean = false,
     val kcalToday: Int = 0,
     /** P0-4 — personalised from the body profile once there is one (see [DashboardData.kcalGoal]). */
     val kcalGoal: Int = NutritionTargets.DEFAULT.kcal,
     /** P0-1 — an interrupted workout to offer resuming in place of the Today card, or null. */
     val resumableWorkout: ResumableWorkout? = null,
-    val recommendation: Recommendation? = null,
+    /** W1-C — the shared week streak (null until loaded). */
+    val weekStreak: WeekStreakState? = null,
+    /** W1-C — the coach hint to show: the most useful one not hidden today, or null. */
+    val coachInsight: CoachInsight? = null,
     /** Feature #7 (Gate 43) — the series [selectedRange] currently produces, and which bar within
      * it is highlighted. Defaults to the series' most recent bar whenever the user hasn't
      * explicitly tapped one for the current range (see [DashboardViewModel]'s `explicitDayIndex`). */
@@ -60,25 +68,19 @@ data class DashboardUiState(
     /** Redesign Gate 2c — the Today card's "NGÀY N/Y" label; both null with no active plan. */
     val dayOfPlan: Int? = null,
     val totalDaysInPlan: Int? = null,
-    /** Redesign Gate 2c — "Tuần này" card's 7 circles, always 7 entries (see
-     * [com.fitviet.app.domain.WeekDayCellCalculator]'s own doc for the window definition). */
+    /** "Tuần này" card's 7 circles, Monday to Sunday (see [com.fitviet.app.domain.WeekDayCellCalculator]). */
     val weekDayCells: List<WeekDayCell> = emptyList(),
     val prCountThisWeek: Int = 0,
-    val sessionsRolling7Day: Int = 0,
-    val weeklySessionTarget: Int? = null,
-    val volumeRolling7DayKg: Double = 0.0,
+    val volumeThisWeekKg: Double = 0.0,
     /** "Hit & Run" (Gate 63+) adaptive scheduling — the oldest still-unresolved missed training
      * day from the active plan, checked once per Dashboard load (not continuously re-scanned; see
      * [DashboardViewModel]'s `init` block), or null if there isn't one / there's no active plan.
      * Only ever one at a time is surfaced. Push/skip resolves it so the next-oldest one (if any)
      * can surface on a later load; viewing the plan leaves it unresolved so it may surface again. */
     val missedDay: MonthlyPlanDayEntity? = null,
-    /** Gate D4 — the milestone (7/14/30/60) [com.fitviet.app.domain.StreakMilestones] says
-     * [stats]'s current streak just crossed and hasn't been celebrated yet, or null. Unlike
-     * [missedDay]'s one-shot-per-load `MutableStateFlow`, this is derived straight from the
-     * repository's own reactive data on every emission — dismissing it persists
-     * `lastCelebratedStreakDays` via [DashboardRepository.celebrateStreakMilestone], which is what
-     * actually makes this go back to null (see [dismissStreakMilestone]), not any local UI state. */
+    /** W1-C — the week milestone (2/4/8/12/26/52) the current streak run just reached and hasn't
+     * celebrated yet, or null. Derived from the repository on every emission; dismissing persists
+     * it via [DashboardRepository.celebrateStreak], which is what turns this back to null. */
     val streakMilestone: Int? = null,
     /** W3 — the soonest armed workout reminder, re-evaluated every minute while Home is shown. */
     val upcomingReminder: UpcomingReminder? = null,
@@ -139,7 +141,9 @@ class DashboardViewModel(
             kcalToday = data.kcalToday,
             kcalGoal = data.kcalGoal,
             resumableWorkout = data.resumableWorkout,
-            recommendation = data.recommendation,
+            loaded = true,
+            weekStreak = data.weekStreak,
+            coachInsight = CoachInsights.pick(data.coachInsights, data.hiddenInsightKeys),
             selectedRange = range,
             rangeSeries = series,
             selectedDayIndex = explicitIndex ?: series.lastIndex.coerceAtLeast(0),
@@ -154,11 +158,9 @@ class DashboardViewModel(
             totalDaysInPlan = data.totalDaysInPlan,
             weekDayCells = data.weekDayCells,
             prCountThisWeek = data.prCountThisWeek,
-            sessionsRolling7Day = data.sessionsRolling7Day,
-            weeklySessionTarget = data.weeklySessionTarget,
-            volumeRolling7DayKg = data.volumeRolling7DayKg,
+            volumeThisWeekKg = data.volumeThisWeekKg,
             missedDay = missed,
-            streakMilestone = StreakMilestones.crossedMilestone(data.stats.streakDays, data.lastCelebratedStreakDays),
+            streakMilestone = StreakMilestones.crossedMilestone(data.weekStreak.weeks, data.weekStreak.runStart, data.celebratedMilestone),
             upcomingReminder = reminder,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardUiState())
@@ -200,21 +202,28 @@ class DashboardViewModel(
         missedDay.value = null
     }
 
-    /** Gate D4 — persists the current streak as the new "last celebrated" high-water mark, which
-     * makes [StreakMilestones.crossedMilestone] return null again on the next data emission and
-     * closes the overlay. Reads [uiState]'s already-collected value rather than re-observing stats,
-     * matching this ViewModel's existing "no reactive continuation" style for one-shot dismiss
-     * actions (see [pushMissedDayToToday]/[skipMissedDay] above). */
     /** P0-1 — the resume card's "Kết thúc buổi này". */
     fun endResumableWorkout() {
         val workout = uiState.value.resumableWorkout ?: return
         viewModelScope.launch { repository.endInterruptedSession(workout.sessionId) }
     }
 
+    /** W1-C — marks every milestone up to the current streak as celebrated for this run, which
+     * closes the overlay. */
     fun dismissStreakMilestone() {
-        val streakDays = uiState.value.stats.streakDays
-        viewModelScope.launch { repository.celebrateStreakMilestone(streakDays) }
+        val streak = uiState.value.weekStreak ?: return
+        val runStart = streak.runStart ?: return
+        repository.celebrateStreak(runStart, streak.weeks)
     }
+
+    /** W1-C — "Tạm nghỉ" from today for [weeks] weeks. */
+    fun startPause(weeks: Int, reason: PauseReason) = repository.startPause(LocalDate.now(), weeks, reason)
+
+    /** W1-C — "Tập lại": ends the current pause. */
+    fun endPause() = repository.endPause(LocalDate.now())
+
+    /** W1-C — hides one coach hint until tomorrow. */
+    fun hideInsight(insight: CoachInsight) = repository.hideInsight(insight.key, LocalDate.now())
 
     class Factory(
         private val repository: DashboardRepository,
