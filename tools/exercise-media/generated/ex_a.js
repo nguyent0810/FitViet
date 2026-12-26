@@ -190,14 +190,14 @@ export const EX_A = {
     },
   },
   FOREARM_BARBELL_WRIST_CURL_UP: {
-    yaw: 50,
+    yaw: 30,
     frames: [overBench({ p: 20 }), overBench({ p: 150 })],
-    equip(sc, J) { E.bench(sc, { x0: -2, x1: 30, top: 22 }); barAt(sc, J, { half: 45, plateR: 10, bias: 3 }); },
+    equip(sc, J) { E.bench(sc, { x0: -2, x1: 30, top: 22 }); barAt(sc, J, { half: 45, plateR: 8, bias: 3 }); },
   },
   FOREARM_BARBELL_WRIST_CURL_DOWN: {
-    yaw: 50,
+    yaw: 30,
     frames: [overBench({ p: 12 }), overBench({ p: 125 })],
-    equip(sc, J) { E.bench(sc, { x0: -2, x1: 30, top: 22 }); barAt(sc, J, { half: 45, plateR: 10, bias: 3 }); },
+    equip(sc, J) { E.bench(sc, { x0: -2, x1: 30, top: 22 }); barAt(sc, J, { half: 45, plateR: 8, bias: 3 }); },
   },
   FOREARM_WRIST_ROLLER: {
     yaw: 24,
