@@ -18,6 +18,7 @@ import com.fitviet.app.R
 import com.fitviet.app.data.AppContainer
 import com.fitviet.app.data.repository.ImportProgramResult
 import com.fitviet.app.domain.ProgramPresets
+import com.fitviet.app.ui.common.ProvideNavAnimatedScope
 import com.fitviet.app.ui.common.HrMessageKind
 import com.fitviet.app.ui.common.LocalHrMessenger
 import com.fitviet.app.ui.navigation.FitVietDestination
@@ -56,48 +57,51 @@ fun NavGraphBuilder.programRoutes(container: AppContainer, navController: NavHos
         val messenger = LocalHrMessenger.current
         val context = LocalContext.current
         val resources = LocalResources.current
-        ProgramDetailScreen(
-            viewModel = viewModel,
-            onBack = { navController.popBackStack() },
-            onStart = { trainNow ->
-                scope.launch {
-                    val started = try {
-                        viewModel.start()
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        Log.e(TAG, "start() failed", e)
-                        messenger.showError(R.string.w2i_start_failed)
-                        false
+        // r2-craft-rest: the program card → detail hero container transform needs this scope.
+        ProvideNavAnimatedScope(this) {
+            ProgramDetailScreen(
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() },
+                onStart = { trainNow ->
+                    scope.launch {
+                        val started = try {
+                            viewModel.start()
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            Log.e(TAG, "start() failed", e)
+                            messenger.showError(R.string.w2i_start_failed)
+                            false
+                        }
+                        if (!started) return@launch
+                        navController.navigate(FitVietDestination.Home.route) {
+                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                        if (trainNow) {
+                            navController.navigate(FitVietDestination.Workout.createRoute())
+                        } else {
+                            messenger.show(R.string.w2i_start_done, kind = HrMessageKind.Success)
+                        }
                     }
-                    if (!started) return@launch
-                    navController.navigate(FitVietDestination.Home.route) {
-                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
+                },
+                onOpenMonthlyPlan = { navController.navigate(FitVietDestination.MonthlyPlanDetail.route) },
+                onSampleSession = { navController.navigate(FitVietDestination.WorkoutPreview.createRoute(programId)) },
+                onShare = { program ->
+                    scope.launch {
+                        val title = resources.programTitle(program)
+                        val json = viewModel.exportJson()
+                        val uri = json?.let { withContext(Dispatchers.IO) { runCatching { saveProgramForSharing(context, title, it) }.getOrNull() } }
+                        if (uri == null) {
+                            messenger.showError(R.string.programs_export_failed)
+                        } else {
+                            context.startActivity(shareProgramIntent(uri, title, resources.getString(R.string.programs_export_chooser_title)))
+                        }
                     }
-                    if (trainNow) {
-                        navController.navigate(FitVietDestination.Workout.createRoute())
-                    } else {
-                        messenger.show(R.string.w2i_start_done, kind = HrMessageKind.Success)
-                    }
-                }
-            },
-            onOpenMonthlyPlan = { navController.navigate(FitVietDestination.MonthlyPlanDetail.route) },
-            onSampleSession = { navController.navigate(FitVietDestination.WorkoutPreview.createRoute(programId)) },
-            onShare = { program ->
-                scope.launch {
-                    val title = resources.programTitle(program)
-                    val json = viewModel.exportJson()
-                    val uri = json?.let { withContext(Dispatchers.IO) { runCatching { saveProgramForSharing(context, title, it) }.getOrNull() } }
-                    if (uri == null) {
-                        messenger.showError(R.string.programs_export_failed)
-                    } else {
-                        context.startActivity(shareProgramIntent(uri, title, resources.getString(R.string.programs_export_chooser_title)))
-                    }
-                }
-            },
-        )
+                },
+            )
+        }
     }
 
     composable(

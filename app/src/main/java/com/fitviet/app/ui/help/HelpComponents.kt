@@ -28,9 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -44,6 +42,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.fitviet.app.R
+import com.fitviet.app.feedback.HapticEvent
+import com.fitviet.app.ui.common.rememberHrHaptics
 import com.fitviet.app.ui.common.HrBackChip
 import com.fitviet.app.ui.common.LocalHrMessenger
 import com.fitviet.app.ui.icons.FitVietIcons
@@ -305,7 +305,7 @@ class FeedbackLauncher internal constructor(private val open: (FeedbackKind?, St
 internal fun rememberFeedbackLauncher(): FeedbackLauncher {
     val context = LocalContext.current
     val messenger = LocalHrMessenger.current
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHrHaptics()
     val language = stringResource(R.string.help_content_language)
     val bugTitle = stringResource(R.string.help_feedback_bug_title)
     val ideaTitle = stringResource(R.string.help_feedback_idea_title)
@@ -321,7 +321,7 @@ internal fun rememberFeedbackLauncher(): FeedbackLauncher {
     )
     return remember(context, language) {
         FeedbackLauncher { kind, query ->
-            haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+            haptics.perform(HapticEvent.Tick)
             val env = FeedbackLink.environment(context, language)
             val (title, body) = when {
                 query != null -> questionTitle.replace("%s", query.trim()) to questionBody.replace("%s", query.trim())

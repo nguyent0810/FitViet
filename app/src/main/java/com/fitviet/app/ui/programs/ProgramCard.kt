@@ -29,6 +29,8 @@ import com.fitviet.app.domain.MuscleRegion
 import com.fitviet.app.domain.ProgramDifficulty
 import com.fitviet.app.ui.common.musclemap.MuscleBodyMap
 import com.fitviet.app.ui.common.musclemap.regionList
+import com.fitviet.app.ui.common.SharedKeys
+import com.fitviet.app.ui.common.hrSharedBounds
 import com.fitviet.app.ui.common.pressScale
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrShapes
@@ -47,6 +49,8 @@ fun ProgramCard(card: ProgramCardUi, onClick: () -> Unit, modifier: Modifier = M
     val openLabel = stringResource(R.string.w2i_card_open_cd)
     Row(
         modifier = modifier
+            // r2-craft-rest: the card grows into the detail hero (container transform).
+            .hrSharedBounds(SharedKeys.programCard(program.id))
             .fillMaxWidth()
             .pressScale(enabled = true, onClickLabel = openLabel, onClick = onClick)
             .semantics(mergeDescendants = true) {}

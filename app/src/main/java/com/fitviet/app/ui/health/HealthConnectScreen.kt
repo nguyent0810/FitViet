@@ -26,9 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -39,9 +37,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
+import com.fitviet.app.feedback.HapticEvent
 import com.fitviet.app.health.AndroidHealthConnectGateway
 import com.fitviet.app.health.HealthConnectAvailability
 import com.fitviet.app.health.HealthPermissions
+import com.fitviet.app.ui.common.rememberHrHaptics
 import com.fitviet.app.ui.common.HrBackChip
 import com.fitviet.app.ui.common.HrLoading
 import com.fitviet.app.ui.common.HrMessageKind
@@ -65,7 +65,7 @@ fun HealthConnectScreen(viewModel: HealthConnectViewModel, onBack: () -> Unit, o
     val event by viewModel.event.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val messenger = LocalHrMessenger.current
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHrHaptics()
 
     val permissionLauncher = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
         viewModel.onPermissionResult(granted)
@@ -76,7 +76,7 @@ fun HealthConnectScreen(viewModel: HealthConnectViewModel, onBack: () -> Unit, o
         val (kind, count) = event ?: return@LaunchedEffect
         when (kind) {
             HealthEvent.Enabled -> {
-                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                haptics.perform(HapticEvent.Confirm)
                 messenger.show(R.string.hc_enabled_message, kind = HrMessageKind.Success)
             }
             HealthEvent.Disabled -> messenger.show(R.string.hc_disabled_message)

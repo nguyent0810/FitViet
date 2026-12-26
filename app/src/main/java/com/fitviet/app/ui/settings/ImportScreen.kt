@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.os.ConfigurationCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
+import com.fitviet.app.ui.common.overlineCase
 import com.fitviet.app.data.importer.ExerciseChoice
 import com.fitviet.app.data.importer.ExerciseMatch
 import com.fitviet.app.data.importer.ImportReviewItem
@@ -397,7 +398,7 @@ private fun ReviewStep(
 
 @Composable
 private fun Label(text: String, modifier: Modifier = Modifier) {
-    Text(text = text, style = HrType.overline, color = HrColors.TextFaint, modifier = modifier.semantics { heading() })
+    Text(text = text.overlineCase(), style = HrType.overline, color = HrColors.TextFaint, modifier = modifier.semantics { heading() })
 }
 
 @Composable

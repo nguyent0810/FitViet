@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.os.ConfigurationCompat
 import com.fitviet.app.R
+import com.fitviet.app.ui.common.FitVietBrandTile
 import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrDisplay
@@ -414,12 +415,7 @@ private fun StatLine(model: ShareCardModel, colors: ShareCardColors, includeVolu
 @Composable
 private fun BrandFooter(colors: ShareCardColors) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            modifier = Modifier.size(56.dp).clip(RoundedCornerShape(16.dp)).background(colors.accentFill),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(FitVietIcons.Bolt, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(38.dp))
-        }
+        FitVietBrandTile(size = 56.dp, corner = 16.dp)
         Spacer(Modifier.width(18.dp))
         Text(stringResource(R.string.share_card_brand), style = ShareCardType.brand, color = colors.text)
         Spacer(Modifier.weight(1f))

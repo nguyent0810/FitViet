@@ -93,6 +93,7 @@ fun HelpSettingsEntry(onOpen: () -> Unit) {
         SettingsRow(
             label = stringResource(R.string.help_entry_row),
             value = stringResource(R.string.help_entry_value),
+            chevron = true,
             valueColor = HrColors.Accent,
             valueBold = true,
             onClick = onOpen,

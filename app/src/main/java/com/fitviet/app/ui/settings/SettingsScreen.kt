@@ -48,6 +48,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
+import com.fitviet.app.ui.common.overlineCase
 import com.fitviet.app.data.backup.BackupManager
 import com.fitviet.app.data.backup.BackupResult
 import com.fitviet.app.data.export.CsvExportResult
@@ -171,7 +172,7 @@ fun SettingsScreen(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             HrBackChip(onClick = onBack)
-            Text(text = stringResource(R.string.settings_title), style = HrType.headlineM, color = HrColors.TextHi)
+            Text(text = stringResource(R.string.settings_title), style = HrType.headlineM, color = HrColors.TextHi, modifier = Modifier.semantics { heading() })
         }
 
         SectionLabel(text = stringResource(R.string.settings_section_account))
@@ -181,7 +182,8 @@ fun SettingsScreen(
         SettingsCard {
             SettingsRow(
                 label = stringResource(R.string.settings_rest_row),
-                value = stringResource(R.string.settings_rest_seconds, uiState.settings.restSeconds) + " ›",
+                value = stringResource(R.string.settings_rest_seconds, uiState.settings.restSeconds),
+                chevron = true,
                 valueColor = HrColors.Accent,
                 valueBold = true,
                 onClick = { showRestPicker = true },
@@ -190,7 +192,8 @@ fun SettingsScreen(
                 label = stringResource(R.string.settings_set_style_row),
                 value = stringResource(
                     if (uiState.settings.ascendingSets) R.string.settings_set_style_ascending else R.string.settings_set_style_straight,
-                ) + " ›",
+                ),
+                chevron = true,
                 valueColor = HrColors.Accent,
                 valueBold = true,
                 onClick = { showSetStylePicker = true },
@@ -205,7 +208,8 @@ fun SettingsScreen(
                 value = (
                     uiState.settings.targetKcal?.let { stringResource(R.string.settings_body_profile_value, formatVi(it)) }
                         ?: stringResource(R.string.settings_body_profile_missing)
-                    ) + " ›",
+                    ),
+                chevron = true,
                 valueColor = HrColors.Accent,
                 valueBold = true,
                 onClick = viewModel::openBodyProfileSheet,
@@ -232,7 +236,8 @@ fun SettingsScreen(
         SettingsCard {
             SettingsRow(
                 label = stringResource(R.string.settings_health_connect_row),
-                value = stringResource(if (healthConnectEnabled) R.string.settings_health_connect_on else R.string.settings_health_connect_off) + " ›",
+                value = stringResource(if (healthConnectEnabled) R.string.settings_health_connect_on else R.string.settings_health_connect_off),
+                chevron = true,
                 valueColor = if (healthConnectEnabled) HrColors.Accent else HrColors.TextLow,
                 valueBold = healthConnectEnabled,
                 onClick = onOpenHealthConnect,
@@ -399,7 +404,7 @@ internal fun SettingsCard(content: @Composable () -> Unit) {
 @Composable
 private fun SectionLabel(text: String) {
     Text(
-        text = text,
+        text = text.overlineCase(),
         style = HrType.overline,
         color = HrColors.TextFaint,
         modifier = Modifier.padding(bottom = 2.dp).semantics { heading() },
@@ -411,7 +416,8 @@ private fun AccountSection(settings: SettingsEntity, onOpenProfileEdit: () -> Un
     SettingsCard {
         SettingsRow(
             label = stringResource(R.string.settings_profile_row),
-            value = displayNameOrFallback(settings.displayName) + " ›",
+            value = displayNameOrFallback(settings.displayName),
+            chevron = true,
             onClick = onOpenProfileEdit,
             showDivider = false,
         )
@@ -424,6 +430,7 @@ private fun NotificationsSection(reminderCount: Int, onOpenReminders: () -> Unit
         SettingsRow(
             label = stringResource(R.string.settings_reminders_row),
             value = stringResource(R.string.settings_reminders_value, reminderCount),
+            chevron = true,
             valueColor = HrColors.Accent,
             valueBold = true,
             onClick = onOpenReminders,
@@ -448,7 +455,8 @@ private fun DisplaySection(
                     ThemeMode.Dark -> R.string.settings_theme_dark
                     ThemeMode.Light -> R.string.settings_theme_light
                 },
-            ) + " ›",
+            ),
+            chevron = true,
             valueColor = HrColors.Accent,
             valueBold = true,
             onClick = onOpenThemePicker,
@@ -456,7 +464,8 @@ private fun DisplaySection(
         // English is labelled "Beta": some content (program names, tags) is still Vietnamese only.
         SettingsRow(
             label = stringResource(R.string.profile_settings_language),
-            value = stringResource(if (settings.languageIsEnglish) R.string.profile_lang_en_beta else R.string.profile_lang_vi) + " ›",
+            value = stringResource(if (settings.languageIsEnglish) R.string.profile_lang_en_beta else R.string.profile_lang_vi),
+            chevron = true,
             onClick = viewModel::cycleLanguage,
             showDivider = false,
         )
@@ -532,21 +541,25 @@ private fun LegalSection(onOpenLegalPage: (route: String) -> Unit) {
         SettingsRow(
             label = stringResource(R.string.legal_disclaimer_row),
             value = open,
+            chevron = true,
             onClick = { onOpenLegalPage(FitVietDestination.MedicalDisclaimer.route) },
         )
         SettingsRow(
             label = stringResource(R.string.legal_privacy_row),
             value = open,
+            chevron = true,
             onClick = { onOpenLegalPage(FitVietDestination.PrivacyPolicy.route) },
         )
         SettingsRow(
             label = stringResource(R.string.legal_credits_row),
             value = open,
+            chevron = true,
             onClick = { onOpenLegalPage(FitVietDestination.Credits.route) },
         )
         SettingsRow(
             label = stringResource(R.string.legal_about_row),
             value = open,
+            chevron = true,
             onClick = { onOpenLegalPage(FitVietDestination.About.route) },
             showDivider = false,
         )

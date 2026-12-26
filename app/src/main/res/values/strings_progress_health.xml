@@ -81,8 +81,8 @@
 
     <!-- Progress photos -->
     <string name="photos_title">Ảnh tiến độ</string>
-    <string name="photos_compare_link">So sánh ›</string>
-    <string name="photos_open_link">Mở ›</string>
+    <string name="photos_compare_link">So sánh</string>
+    <string name="photos_open_link">Mở</string>
     <string name="photos_add">Thêm ảnh tiến độ</string>
     <string name="photos_strip_empty">Chụp ảnh mỗi vài tuần để thấy thay đổi mà cân nặng không cho thấy.</string>
     <string name="photos_item_cd">Ảnh tiến độ ngày %1$s</string>
@@ -113,7 +113,7 @@
     <string name="photos_before">Trước · %1$s</string>
     <string name="photos_after">Sau · %1$s</string>
     <string name="photos_compare_slider_cd">Thanh so sánh trước và sau</string>
-    <string name="photos_compare_hint">Kéo sang trái hoặc phải để so sánh.</string>
+    <string name="photos_compare_hint">Kéo vạch, chạm vào ảnh hoặc dùng hai nút bên dưới để so sánh.</string>
 
     <!-- Health Connect -->
     <string name="privacy_health_connect_heading">Health Connect (không bắt buộc)</string>

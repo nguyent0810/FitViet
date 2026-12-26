@@ -1,6 +1,7 @@
 package com.fitviet.app.ui.theme
 
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.TextUnitType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -39,6 +40,25 @@ class HrTypeTest {
         for ((name, style) in tokens) {
             assertTrue("$name line height ${style.lineHeight} vs size ${style.fontSize}", style.lineHeight.value >= style.fontSize.value * 1.07f)
         }
+    }
+
+    @Test
+    fun displayTextTiersPutRoomAboveForStackedCapitalMarks() {
+        // Bricolage "Ẩ" reaches 1.054 em above the baseline; ascent is 0.93 em. With Alignment.Bottom the
+        // space above the baseline is ascent + (lineHeight - 1.2 em), so 1.3x keeps the marks in the box.
+        listOf(HrType.displayXL, HrType.displayL, HrType.displayM, HrType.displayS).forEach {
+            assertTrue("${it.fontSize} / ${it.lineHeight}", it.lineHeight.value >= it.fontSize.value * 1.28f)
+            assertEquals(LineHeightStyle.Alignment.Bottom, it.lineHeightStyle?.alignment)
+            assertEquals(LineHeightStyle.Trim.None, it.lineHeightStyle?.trim)
+        }
+    }
+
+    @Test
+    fun bigNumbersKeepTheirTightLineBox() {
+        assertEquals(56f, HrType.numericXL.fontSize.value)
+        assertEquals(60f, HrType.numericXL.lineHeight.value)
+        assertEquals(36f, HrType.numericL.fontSize.value)
+        assertEquals(40f, HrType.numericL.lineHeight.value)
     }
 
     @Test

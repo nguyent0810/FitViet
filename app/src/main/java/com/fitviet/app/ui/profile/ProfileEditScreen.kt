@@ -20,6 +20,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
@@ -31,6 +33,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
 import com.fitviet.app.ui.common.HrBackChip
 import com.fitviet.app.ui.theme.Dimens
+import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDisplay
@@ -57,10 +60,10 @@ fun ProfileEditScreen(viewModel: ProfileEditViewModel, onBack: () -> Unit) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             HrBackChip(onClick = onBack)
-            Text(text = stringResource(R.string.profile_back), fontFamily = HrBody, fontSize = 13.sp, color = HrColors.TextLow)
+            Text(text = stringResource(R.string.profile_back), style = HrType.bodyS, color = HrColors.TextLow)
         }
 
-        Text(text = stringResource(R.string.profile_edit_title), fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 26.sp, color = HrColors.TextHi)
+        Text(text = stringResource(R.string.profile_edit_title), style = HrType.headlineM, color = HrColors.TextHi, modifier = Modifier.semantics { heading() })
 
         if (uiState.isLoaded) {
             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -74,7 +77,7 @@ fun ProfileEditScreen(viewModel: ProfileEditViewModel, onBack: () -> Unit) {
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(text = stringResource(R.string.profile_edit_avatar_label), fontFamily = HrBody, fontSize = 13.sp, color = HrColors.TextLow)
+                Text(text = stringResource(R.string.profile_edit_avatar_label), style = HrType.bodyS, color = HrColors.TextLow)
                 AvatarPicker(
                     selectedAvatarId = uiState.avatarId,
                     initial = avatarInitial(displayNameOrFallback(uiState.displayName)),
@@ -83,7 +86,7 @@ fun ProfileEditScreen(viewModel: ProfileEditViewModel, onBack: () -> Unit) {
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(text = stringResource(R.string.profile_edit_name_label), fontFamily = HrBody, fontSize = 13.sp, color = HrColors.TextLow)
+                Text(text = stringResource(R.string.profile_edit_name_label), style = HrType.bodyS, color = HrColors.TextLow)
                 NameField(value = uiState.displayName, onValueChange = viewModel::updateDisplayName)
             }
 
@@ -99,9 +102,7 @@ fun ProfileEditScreen(viewModel: ProfileEditViewModel, onBack: () -> Unit) {
             ) {
                 Text(
                     text = stringResource(R.string.profile_edit_save),
-                    fontFamily = HrBody,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
+                    style = HrType.button,
                     color = if (canSave) HrColors.OnAccent else HrColors.TextFaint,
                 )
             }
@@ -143,8 +144,8 @@ private fun NameField(value: String, onValueChange: (String) -> Unit) {
         if (value.isEmpty()) {
             Text(
                 text = stringResource(R.string.profile_edit_name_placeholder),
-                fontFamily = HrBody,
-                fontSize = 15.sp,
+                style = HrType.labelL,
+                fontWeight = FontWeight.Normal,
                 color = HrColors.TextFaint,
             )
         }
