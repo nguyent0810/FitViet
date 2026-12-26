@@ -524,7 +524,7 @@ private fun MusclesTabContent(exercise: ExerciseEntity) {
 }
 
 @Composable
-private fun ProgressTabContent(progress: ExerciseProgressSummary, sessionCount: Int) {
+internal fun ProgressTabContent(progress: ExerciseProgressSummary, sessionCount: Int) {
     if (progress.points.isEmpty()) {
         HrEmptyState(
             title = stringResource(R.string.w3_exercise_progress_empty_title),
@@ -574,7 +574,10 @@ private fun ProgressTabContent(progress: ExerciseProgressSummary, sessionCount: 
 @Composable
 private fun ProgressChartCard(progress: ExerciseProgressSummary) {
     val values = progress.points.map { if (progress.hasLoad) it.estimatedOneRepMaxKg else it.reps.toDouble() }
-    val bestIndex = progress.points.indexOf(progress.best).takeIf { it >= 0 }
+    // A long history is grouped into at most 30 points (each the best of its stretch) so the line
+    // stays legible; the record is always one of them.
+    val chartValues = remember(values) { ExerciseChartSeries.bucketBest(values) }
+    val bestIndex = remember(chartValues) { ExerciseChartSeries.bestIndex(chartValues) }
     val first = values.first()
     val last = values.last()
     val title = stringResource(if (progress.hasLoad) R.string.w3_exercise_chart_e1rm else R.string.w3_exercise_chart_reps)
@@ -593,9 +596,9 @@ private fun ProgressChartCard(progress: ExerciseProgressSummary) {
     }
     val prLabel = bestIndex?.let { index ->
         if (progress.hasLoad) {
-            stringResource(R.string.w2h_pr_label, formatWeight(values[index]))
+            stringResource(R.string.w2h_pr_label, formatWeight(chartValues[index]))
         } else {
-            values[index].roundToInt().let { pluralStringResource(R.plurals.w3a_chart_pr_reps, it, it) }
+            chartValues[index].roundToInt().let { pluralStringResource(R.plurals.w3a_chart_pr_reps, it, it) }
         }
     }
     val firstDate = progress.points.first().date
@@ -614,7 +617,7 @@ private fun ProgressChartCard(progress: ExerciseProgressSummary) {
             Text(text = changeText, style = HrType.labelM, color = if (change > 0.05) HrColors.Accent else HrColors.TextLow)
         }
         HrLineChart(
-            values = values,
+            values = chartValues,
             startLabel = stringResource(R.string.w2h_short_date, firstDate.dayOfMonth, firstDate.monthValue),
             endLabel = stringResource(R.string.w2h_short_date, lastDate.dayOfMonth, lastDate.monthValue),
             description = description,

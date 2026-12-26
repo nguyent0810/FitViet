@@ -122,10 +122,10 @@
     <string name="w3_exercise_progress_empty_title">Chưa có lịch sử</string>
     <string name="w3_exercise_pr_e1rm">1RM ước tính (PR)</string>
     <string name="w3_exercise_pr_heaviest">Nặng nhất</string>
-    <string name="w3_exercise_pr_reps">Reps nhiều nhất</string>
+    <string name="w3_exercise_pr_reps">Rep nhiều nhất</string>
     <string name="w3_exercise_sessions">Buổi đã tập</string>
     <string name="w3_exercise_chart_e1rm">1RM ước tính</string>
-    <string name="w3_exercise_chart_reps">Số reps</string>
+    <string name="w3_exercise_chart_reps">Số rep</string>
     <!-- %1$s chart title, %2$s first value, %3$s last value, %4$d number of sessions -->
     <string name="w3_exercise_chart_cd">Biểu đồ %1$s: từ %2$s lên %3$s qua %4$d buổi</string>
     <string name="w3_exercise_recent_title">Các buổi gần đây</string>
