@@ -5,10 +5,8 @@
     <string name="food_log_slot_lunch">Bữa trưa</string>
     <string name="food_log_slot_dinner">Bữa tối</string>
     <string name="food_log_slot_snack">Bữa phụ</string>
-    <string name="food_log_slot_summary">%1$s kcal · %2$d món</string>
     <string name="food_log_slot_empty">Chưa có món</string>
     <string name="food_log_add_to_slot_cd">Thêm món vào %1$s</string>
-    <string name="food_log_repeat_chip">Như hôm qua · %1$d món · %2$s kcal</string>
 
     <string name="food_log_quick_add">Thêm nhanh</string>
     <string name="food_log_quick_add_sub">Tìm món, nhập kcal, món của tôi</string>
@@ -41,7 +39,6 @@
     <string name="food_log_logged">Đã thêm %1$s · %2$s kcal</string>
     <string name="food_log_deleted">Đã xoá %1$s</string>
     <string name="food_log_undo">Hoàn tác</string>
-    <string name="food_log_repeated">Đã thêm %1$d món như hôm qua</string>
     <string name="food_log_nothing_to_repeat">Hôm qua bữa này chưa có món nào</string>
     <string name="food_log_updated">Đã lưu thay đổi</string>
     <string name="food_log_failed">Chưa lưu được. Thử lại nhé.</string>
@@ -53,11 +50,9 @@
     <string name="food_log_manual_chip">Nhập kcal</string>
     <string name="food_log_create_chip">Tạo món của tôi</string>
     <string name="food_log_repeat_row">Lặp lại %1$s hôm qua</string>
-    <string name="food_log_repeat_row_sub">%1$d món · %2$s kcal</string>
     <string name="food_log_tab_recent">Gần đây</string>
     <string name="food_log_tab_favorites">Yêu thích</string>
     <string name="food_log_tab_mine">Món của tôi</string>
-    <string name="food_log_results_header">%1$d KẾT QUẢ</string>
     <string name="food_log_recent_empty_title">Chưa có món gần đây</string>
     <string name="food_log_recent_empty_body">Món bạn ghi sẽ nằm ở đây để thêm lại bằng một chạm. Thử tìm “phở”, “cơm tấm”.</string>
     <string name="food_log_fav_empty_title">Chưa có món yêu thích</string>
@@ -92,7 +87,7 @@
     <string name="food_log_delete_food_body">Món sẽ không còn trong danh sách. Các bữa đã ghi vẫn giữ nguyên.</string>
     <string name="food_log_delete_confirm">Xoá</string>
 
-    <string name="food_log_manual_title">Nhập nhanh</string>
+    <string name="food_log_manual_title">Nhập kcal</string>
     <string name="food_log_manual_sub">Chỉ cần kcal. Đạm, tinh bột, béo có thể bỏ trống.</string>
     <string name="food_log_manual_default_name">Nhập nhanh</string>
     <string name="food_log_manual_add">Thêm vào %1$s</string>

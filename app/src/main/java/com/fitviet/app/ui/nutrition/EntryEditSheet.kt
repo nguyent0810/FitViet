@@ -13,7 +13,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,6 +34,8 @@ import com.fitviet.app.domain.ManualEntryValidator
 import com.fitviet.app.domain.MealEntryType
 import com.fitviet.app.domain.MealSlot
 import com.fitviet.app.domain.NutritionTotals
+import com.fitviet.app.feedback.HapticEvent
+import com.fitviet.app.ui.common.rememberHrHaptics
 import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
@@ -57,7 +58,8 @@ fun EntryEditSheet(
     val meal = state.meal
     val food = state.food
     var slot by remember(meal.id) { mutableStateOf(MealSlot.fromStored(meal.slot)) }
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberFullSheetState()
+    val haptics = rememberHrHaptics()
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = HrColors.Surface) {
         Column(
@@ -104,7 +106,10 @@ fun EntryEditSheet(
                     FoodLogPrimaryButton(
                         text = stringResource(R.string.food_log_save_button, formatVi(totals.kcal)),
                         enabled = FoodPortions.grams(food, portion) > 0.0,
-                        onClick = { onSave(FoodPortions.reportion(meal, food, portion).copy(slot = slot.stored)) },
+                        onClick = {
+                            haptics.perform(HapticEvent.Confirm)
+                            onSave(FoodPortions.reportion(meal, food, portion).copy(slot = slot.stored))
+                        },
                     )
                 }
                 meal.entryType == MealEntryType.MANUAL.name -> {
@@ -121,7 +126,9 @@ fun EntryEditSheet(
                         enabled = true,
                         onClick = {
                             when (result) {
-                                is ManualEntryResult.Valid -> onSave(
+                                is ManualEntryResult.Valid -> {
+                                    haptics.perform(HapticEvent.Confirm)
+                                    onSave(
                                     meal.copy(
                                         nameVi = result.name ?: defaultName,
                                         kcal = result.totals.kcal,
@@ -131,7 +138,11 @@ fun EntryEditSheet(
                                         slot = slot.stored,
                                     ),
                                 )
-                                is ManualEntryResult.Invalid -> showErrors = true
+                                }
+                                is ManualEntryResult.Invalid -> {
+                                    haptics.perform(HapticEvent.Reject)
+                                    showErrors = true
+                                }
                             }
                         },
                     )
@@ -148,7 +159,10 @@ fun EntryEditSheet(
                     FoodLogPrimaryButton(
                         text = stringResource(R.string.food_log_save_button, formatVi(scaled.kcal)),
                         enabled = servings > 0.0,
-                        onClick = { onSave(scaled.copy(slot = slot.stored)) },
+                        onClick = {
+                            haptics.perform(HapticEvent.Confirm)
+                            onSave(scaled.copy(slot = slot.stored))
+                        },
                     )
                 }
             }

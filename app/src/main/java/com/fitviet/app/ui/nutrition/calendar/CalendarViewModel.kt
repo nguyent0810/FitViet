@@ -27,6 +27,8 @@ data class CalendarUiState(
     val hasActivePlan: Boolean = false,
     val days: List<CalendarDayUiItem> = emptyList(),
     val weekAverageKcal: Int = 0,
+    /** W3-B — false until the active plan has been read once (loading, not "no plan"). */
+    val isLoaded: Boolean = false,
 )
 
 /**
@@ -44,7 +46,7 @@ class CalendarViewModel(private val mealPlanRepository: MealPlanRepository) : Vi
     @OptIn(ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<CalendarUiState> = mealPlanRepository.observeActivePlan().flatMapLatest { plan ->
         if (plan == null) {
-            flowOf(CalendarUiState())
+            flowOf(CalendarUiState(isLoaded = true))
         } else {
             // Re-derives "today" on every midnight tick, not just on a database emission — a
             // calendar left open overnight must not keep yesterday's day highlighted. (Not
@@ -65,6 +67,7 @@ class CalendarViewModel(private val mealPlanRepository: MealPlanRepository) : Vi
                 }
                 CalendarUiState(
                     hasActivePlan = true,
+                    isLoaded = true,
                     days = items,
                     weekAverageKcal = if (items.isEmpty()) 0 else items.sumOf { it.totalKcal } / items.size,
                 )

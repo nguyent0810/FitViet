@@ -2,7 +2,6 @@ package com.fitviet.app.ui.nutrition
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -36,7 +35,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,9 +44,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -56,6 +53,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fitviet.app.R
@@ -74,15 +72,19 @@ import com.fitviet.app.domain.UserFoodInput
 import com.fitviet.app.domain.UserFoodResult
 import com.fitviet.app.domain.UserFoodValidator
 import com.fitviet.app.domain.UserFoodValues
+import com.fitviet.app.feedback.HapticEvent
 import com.fitviet.app.ui.common.HrBackChip
 import com.fitviet.app.ui.common.HrEmptyState
 import com.fitviet.app.ui.common.HrLoading
 import com.fitviet.app.ui.common.HrSelectableChip
+import com.fitviet.app.ui.common.rememberHrHaptics
+import com.fitviet.app.ui.common.rememberReducedMotion
 import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.HrType
+import com.fitviet.app.ui.theme.Motion
 import com.fitviet.app.util.formatVi
 import kotlin.math.roundToInt
 
@@ -116,8 +118,14 @@ fun QuickAddSheet(
 ) {
     var slot by remember { mutableStateOf(initialSlot) }
     var mode by remember { mutableStateOf<QuickAddMode>(QuickAddMode.Browse) }
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val haptics = LocalHapticFeedback.current
+    val sheetState = rememberFullSheetState()
+    val haptics = rememberHrHaptics()
+    val reducedMotion = rememberReducedMotion()
+    // Callers pass the food as it was before the tap, so its flag says which way the star turns.
+    val toggleFavorite: (FoodEntity) -> Unit = { food ->
+        haptics.perform(if (food.isFavorite) HapticEvent.ToggleOff else HapticEvent.ToggleOn)
+        onToggleFavorite(food)
+    }
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = HrColors.Surface) {
         BackHandler(enabled = mode != QuickAddMode.Browse) { mode = QuickAddMode.Browse }
@@ -130,7 +138,11 @@ fun QuickAddSheet(
         ) {
             AnimatedContent(
                 targetState = mode,
-                transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(120)) },
+                // Material fade-through: the old step leaves fast, the new one waits for it.
+                transitionSpec = {
+                    fadeIn(Motion.tweenOrSnap(Motion.Duration.FadeThroughIn, Motion.Easing.EmphasizedDecelerate, Motion.Duration.FadeThroughOut, reducedMotion)) togetherWith
+                        fadeOut(Motion.tweenOrSnap(Motion.Duration.FadeThroughOut, Motion.Easing.EmphasizedAccelerate, reduced = reducedMotion))
+                },
                 contentKey = { it::class },
                 label = "quickAddMode",
             ) { current ->
@@ -144,14 +156,14 @@ fun QuickAddSheet(
                         onTabChange = onTabChange,
                         onOpenFood = { mode = QuickAddMode.Portion(it) },
                         onQuickLog = { food ->
-                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            haptics.perform(HapticEvent.Confirm)
                             onLogFood(food, FoodPortions.defaultPortion(food), slot)
                         },
-                        onToggleFavorite = onToggleFavorite,
+                        onToggleFavorite = toggleFavorite,
                         onManual = { mode = QuickAddMode.Manual },
                         onCreateFood = { name -> mode = QuickAddMode.FoodForm(null, name) },
                         onRepeat = {
-                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            haptics.perform(HapticEvent.Confirm)
                             onRepeat(slot)
                         },
                     )
@@ -160,14 +172,14 @@ fun QuickAddSheet(
                         slot = slot,
                         onSlot = { slot = it },
                         onBack = { mode = QuickAddMode.Browse },
-                        onToggleFavorite = onToggleFavorite,
+                        onToggleFavorite = toggleFavorite,
                         onEdit = { mode = QuickAddMode.FoodForm(current.food, "") },
                         onDelete = {
                             onDeleteFood(current.food)
                             mode = QuickAddMode.Browse
                         },
                         onAdd = { portion ->
-                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            haptics.perform(HapticEvent.Confirm)
                             onLogFood(current.food, portion, slot)
                         },
                     )
@@ -176,7 +188,7 @@ fun QuickAddSheet(
                         onSlot = { slot = it },
                         onBack = { mode = QuickAddMode.Browse },
                         onAdd = { name, totals ->
-                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            haptics.perform(HapticEvent.Confirm)
                             onLogManual(name, totals, slot)
                         },
                     )
@@ -240,7 +252,7 @@ private fun BrowseContent(
                 if (searching) {
                     if (state.results.isNotEmpty()) {
                         Text(
-                            text = stringResource(R.string.food_log_results_header, state.results.size),
+                            text = pluralStringResource(R.plurals.w3b_results_header, state.results.size, state.results.size),
                             style = HrType.overline,
                             color = HrColors.TextFaint,
                             modifier = Modifier.padding(top = 4.dp),
@@ -351,7 +363,7 @@ private fun RepeatRow(slot: MealSlot, summary: PreviousSlotSummary, onClick: () 
                 color = HrColors.TextHi,
             )
             Text(
-                text = stringResource(R.string.food_log_repeat_row_sub, summary.count, formatVi(summary.kcal)),
+                text = pluralStringResource(R.plurals.w3b_repeat_row_sub, summary.count, summary.count, formatVi(summary.kcal)),
                 style = HrType.bodyXS,
                 color = HrColors.TextLow,
             )
@@ -361,6 +373,7 @@ private fun RepeatRow(slot: MealSlot, summary: PreviousSlotSummary, onClick: () 
 
 @Composable
 private fun TabsRow(selected: QuickAddTab, onSelect: (QuickAddTab) -> Unit) {
+    val haptics = rememberHrHaptics()
     val tabs = listOf(
         QuickAddTab.RECENT to R.string.food_log_tab_recent,
         QuickAddTab.FAVORITES to R.string.food_log_tab_favorites,
@@ -380,19 +393,24 @@ private fun TabsRow(selected: QuickAddTab, onSelect: (QuickAddTab) -> Unit) {
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .heightIn(min = 42.dp)
+                    .heightIn(min = Dimens.MinTouchTarget)
                     .clip(HrShapes.ButtonSmall)
                     .background(if (isSelected) HrColors.Surface else HrColors.SurfaceInput)
                     .then(if (isSelected) Modifier.border(1.dp, HrColors.Border, HrShapes.ButtonSmall) else Modifier)
-                    .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(tab) }),
+                    .selectable(selected = isSelected, role = Role.Tab, onClick = {
+                        if (!isSelected) haptics.perform(HapticEvent.Segment)
+                        onSelect(tab)
+                    }),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = stringResource(label),
                     style = HrType.labelS,
                     color = if (isSelected) HrColors.TextHi else HrColors.TextLow,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
                 )
             }
         }
@@ -402,7 +420,7 @@ private fun TabsRow(selected: QuickAddTab, onSelect: (QuickAddTab) -> Unit) {
 @Composable
 private fun FoodRow(food: FoodEntity, onOpen: () -> Unit, onQuickLog: () -> Unit, onToggleFavorite: () -> Unit) {
     val meta = foodMeta(food)
-    val rowCd = "${food.nameVi}, $meta"
+    val rowCd = stringResource(R.string.w3b_food_row_cd, food.nameVi, meta)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -555,6 +573,7 @@ private fun foodPer100Label(food: FoodEntity): String =
 
 @Composable
 private fun ManualContent(slot: MealSlot, onSlot: (MealSlot) -> Unit, onBack: () -> Unit, onAdd: (String, NutritionTotals) -> Unit) {
+    val haptics = rememberHrHaptics()
     var input by remember { mutableStateOf(ManualEntryInput()) }
     var showErrors by remember { mutableStateOf(false) }
     val defaultName = stringResource(R.string.food_log_manual_default_name)
@@ -582,7 +601,10 @@ private fun ManualContent(slot: MealSlot, onSlot: (MealSlot) -> Unit, onBack: ()
             onClick = {
                 when (result) {
                     is ManualEntryResult.Valid -> onAdd(result.name ?: defaultName, result.totals)
-                    is ManualEntryResult.Invalid -> showErrors = true
+                    is ManualEntryResult.Invalid -> {
+                        haptics.perform(HapticEvent.Reject)
+                        showErrors = true
+                    }
                 }
             },
         )
@@ -660,6 +682,7 @@ private fun SubHeader(title: String, onBack: () -> Unit) {
 
 @Composable
 private fun FoodFormContent(existing: FoodEntity?, prefillName: String, onBack: () -> Unit, onSave: (UserFoodValues) -> Unit) {
+    val haptics = rememberHrHaptics()
     var input by remember(existing?.id) {
         mutableStateOf(existing?.let(UserFoodValidator::inputOf) ?: UserFoodInput(name = prefillName))
     }
@@ -752,8 +775,14 @@ private fun FoodFormContent(existing: FoodEntity?, prefillName: String, onBack: 
             enabled = true,
             onClick = {
                 when (result) {
-                    is UserFoodResult.Valid -> onSave(result.values)
-                    is UserFoodResult.Invalid -> showErrors = true
+                    is UserFoodResult.Valid -> {
+                        haptics.perform(HapticEvent.Confirm)
+                        onSave(result.values)
+                    }
+                    is UserFoodResult.Invalid -> {
+                        haptics.perform(HapticEvent.Reject)
+                        showErrors = true
+                    }
                 }
             },
         )

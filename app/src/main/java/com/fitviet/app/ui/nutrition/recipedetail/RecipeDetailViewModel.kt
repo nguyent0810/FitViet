@@ -6,8 +6,11 @@ import androidx.lifecycle.viewModelScope
 import com.fitviet.app.data.repository.NutritionRepository
 import com.fitviet.app.data.repository.RecipeDetail
 import com.fitviet.app.data.repository.RecipeRepository
+import com.fitviet.app.domain.NutritionActionResult
 import com.fitviet.app.domain.NutritionTotals
 import com.fitviet.app.domain.RecipeNutritionCalculator
+import com.fitviet.app.domain.runNutritionAction
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +26,8 @@ data class RecipeDetailUiState(
     val totals: NutritionTotals = NutritionTotals(kcal = 0, proteinG = 0, carbG = 0, fatG = 0),
     val kcalRemainingToday: Int = 0,
     val isAdding: Boolean = false,
+    /** W3-B — the recipe could not be read (missing id or a database error): show an error, not an endless skeleton. */
+    val loadFailed: Boolean = false,
 )
 
 /**
@@ -52,17 +57,33 @@ class RecipeDetailViewModel(
     private val servingsFlow = MutableStateFlow(1)
     private val variantFlow = MutableStateFlow(STANDARD_VARIANT_CODE)
     private val isAdding = MutableStateFlow(false)
+    private val loadFailed = MutableStateFlow(false)
 
     init {
+        load()
+    }
+
+    /** W3-B — "Thử lại" on the error state. */
+    fun retry() = load()
+
+    private fun load() {
+        loadFailed.value = false
         viewModelScope.launch {
-            val loaded = recipeRepository.getRecipeDetail(recipeId)
-            detailFlow.value = loaded
-            // Seeds servings to baseServings, i.e. scale 1.0 = "the whole recipe" — deliberately
-            // different from RecipeRepository's own RecipeDetail.standardTotals, which is always
-            // computed at servings = 1.0 (one serving). For baseServings > 1, this screen's default
-            // add-to-meal would log N× what the library's "+ Thêm" logs for the same recipe. Inert
-            // today: every seeded recipe has baseServings = 1.
-            servingsFlow.value = loaded?.baseServings?.coerceAtLeast(MIN_SERVINGS) ?: MIN_SERVINGS
+            try {
+                val loaded = recipeRepository.getRecipeDetail(recipeId)
+                detailFlow.value = loaded
+                // Seeds servings to baseServings, i.e. scale 1.0 = "the whole recipe" — deliberately
+                // different from RecipeRepository's own RecipeDetail.standardTotals, which is always
+                // computed at servings = 1.0 (one serving). For baseServings > 1, this screen's default
+                // add-to-meal would log N× what the library's "+ Thêm" logs for the same recipe. Inert
+                // today: every seeded recipe has baseServings = 1.
+                servingsFlow.value = loaded?.baseServings?.coerceAtLeast(MIN_SERVINGS) ?: MIN_SERVINGS
+                loadFailed.value = loaded == null
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                loadFailed.value = true
+            }
         }
     }
 
@@ -77,9 +98,10 @@ class RecipeDetailViewModel(
         Stage1(detail, servings, variantCode, (nutritionData.targets.kcal - nutritionData.totals.kcal).coerceAtLeast(0))
     }
 
-    val uiState: StateFlow<RecipeDetailUiState> = stage1.combine(isAdding) { stage, adding ->
+    val uiState: StateFlow<RecipeDetailUiState> = combine(stage1, isAdding, loadFailed) { stage, adding, failed ->
         RecipeDetailUiState(
-            isLoading = stage.detail == null,
+            isLoading = stage.detail == null && !failed,
+            loadFailed = failed,
             detail = stage.detail,
             servings = stage.servings,
             selectedVariantCode = stage.variantCode,
@@ -107,23 +129,15 @@ class RecipeDetailViewModel(
      * represents; no time-of-day inference, matching the mock's own fixed two-button design rather
      * than a dynamic slot picker. Re-entrancy guarded the same way every other add/apply action in
      * this phase is, so a fast double-tap can't log the meal twice. */
-    suspend fun addToMeal(slot: String): Boolean {
-        val detail = uiState.value.detail ?: return false
-        if (isAdding.value) return false
-        isAdding.value = true
-        return try {
-            nutritionRepository.addMeal(detail.nameVi, uiState.value.totals, slot, recipeId = recipeId, servings = uiState.value.servings.toDouble())
+    suspend fun addToMeal(slot: String): NutritionActionResult {
+        val state = uiState.value
+        val detail = state.detail ?: return NutritionActionResult.FAILED
+        return runNutritionAction(isAdding) {
+            nutritionRepository.addMeal(detail.nameVi, state.totals, slot, recipeId = recipeId, servings = state.servings.toDouble())
             true
-        } finally {
-            isAdding.value = false
         }
     }
 
-    /** Recomputes directly from [RecipeDetail.baseTotals] (the real, undivided ingredient sum) —
-     * NOT by scaling the already-rounded [RecipeDetail.standardTotals] back up, which would
-     * compound rounding error at higher servings/variant-multiplier combinations (caught in Gate
-     * C4 review: `round(round(base / B) × servings × multiplier)` drifts from the true
-     * `round(base / B × servings × multiplier)` by several units at e.g. 12 servings). */
     private fun recomputeTotals(detail: RecipeDetail, servings: Double, variantCode: String): NutritionTotals {
         val variant = detail.variants.firstOrNull { it.code == variantCode }
         return RecipeNutritionCalculator.computePerServing(detail.baseTotals, detail.baseServings, variant, servings)

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W3-B craft sweep "dinh dưỡng" (ui/nutrition). English in values-en/strings_w3b.xml. -->
+<resources>
+    <!-- Counts (Vietnamese has one form; English needs one/other) -->
+    <plurals name="w3b_copy_day_done">
+        <item quantity="other">Đã chép %1$d món sang %2$s</item>
+    </plurals>
+    <plurals name="w3b_repeated">
+        <item quantity="other">Đã thêm %1$d món như hôm qua</item>
+    </plurals>
+    <plurals name="w3b_slot_summary">
+        <item quantity="other">%1$s kcal · %2$d món</item>
+    </plurals>
+    <plurals name="w3b_repeat_chip">
+        <item quantity="other">Như hôm qua · %1$d món · %2$s kcal</item>
+    </plurals>
+    <plurals name="w3b_repeat_row_sub">
+        <item quantity="other">%1$d món · %2$s kcal</item>
+    </plurals>
+    <plurals name="w3b_results_header">
+        <item quantity="other">%1$d KẾT QUẢ</item>
+    </plurals>
+    <plurals name="w3b_week_logged">
+        <item quantity="other">%1$d/%2$d ngày đã ghi</item>
+    </plurals>
+    <plurals name="w3b_week_summary_cd">
+        <item quantity="other">%1$s. Đã ghi %2$d trên %3$d ngày, trung bình %4$s kcal và %5$d gam đạm mỗi ngày đã ghi.</item>
+    </plurals>
+
+    <!-- Day view and quick add -->
+    <string name="w3b_entry_meta">%1$s · %2$s</string>
+    <string name="w3b_food_row_cd">%1$s, %2$s</string>
+
+    <!-- Library -->
+    <string name="w3b_library_add_cd">Thêm %1$s vào bữa phụ</string>
+    <string name="w3b_library_added">Đã thêm %1$s vào bữa phụ · %2$s kcal</string>
+    <string name="w3b_library_no_results_title">Không thấy món nào khớp “%1$s”</string>
+    <string name="w3b_library_no_results_body">Thử gõ ngắn hơn hoặc không dấu, như “pho” hay “com tam”.</string>
+    <string name="w3b_library_clear_search">Xoá tìm kiếm</string>
+    <string name="w3b_library_empty_body">Món gợi ý sẽ hiện ở đây khi có món hợp với mục tiêu của bạn.</string>
+    <string name="w3b_templates_empty_body">Bạn vẫn có thể tự tạo thực đơn tuần theo calo và số bữa của mình.</string>
+    <string name="w3b_templates_empty_action">Tự tạo thực đơn</string>
+    <string name="w3b_template_applied">Đã tạo thực đơn tuần từ mẫu</string>
+    <string name="w3b_wizard_intro">Chọn mục tiêu và số bữa, app xếp sẵn 7 ngày món Việt. Món nào chưa hợp thì đổi sau.</string>
+    <string name="w3b_stepper_decrease_cd">Giảm %1$s</string>
+    <string name="w3b_stepper_increase_cd">Tăng %1$s</string>
+
+    <!-- Weekly menu and calendar -->
+    <string name="w3b_plan_generated">Đã tạo thực đơn tuần</string>
+    <string name="w3b_plan_week_regenerated">Đã tạo lại thực đơn cả tuần</string>
+    <string name="w3b_plan_day_regenerated">Đã tạo lại thực đơn ngày này</string>
+    <string name="w3b_plan_empty_title">Chưa có thực đơn tuần</string>
+    <string name="w3b_plan_empty_body">Tạo từ thực đơn mẫu hoặc tự chọn calo, đạm và số bữa. Mất chừng 10 giây.</string>
+    <string name="w3b_plan_empty_action">Tạo thực đơn</string>
+    <string name="w3b_plan_empty_back">Quay lại</string>
+    <string name="w3b_plan_open_calendar_cd">Xem lịch thực đơn cả tuần</string>
+    <string name="w3b_plan_meal_cd">%1$s: %2$s, %3$s kcal. Chạm để đổi món</string>
+    <string name="w3b_plan_swap_hint">Chạm một bữa để đổi sang món khác cùng mức calo.</string>
+    <string name="w3b_calendar_day_cd">%1$s: %2$s</string>
+    <string name="w3b_calendar_day_today_cd">%1$s, hôm nay: %2$s</string>
+
+    <!-- Swap sheet -->
+    <string name="w3b_swap_kcal_line">%1$s kcal · %2$s so với món cũ</string>
+    <string name="w3b_swap_next">Gợi ý khác</string>
+    <string name="w3b_swap_apply">Đổi sang món này</string>
+    <string name="w3b_swap_done">Đã đổi món</string>
+    <string name="w3b_swap_empty_body">Chưa có món khác cùng mức calo cho bữa này. Thử tạo lại cả ngày.</string>
+
+    <!-- Recipe detail -->
+    <string name="w3b_recipe_added">Đã thêm %1$s vào %2$s · %3$s kcal</string>
+    <string name="w3b_recipe_over_goal">Món này nhiều hơn phần calo còn lại hôm nay %1$s kcal</string>
+    <string name="w3b_stat_cd">%1$s: %2$s</string>
+</resources>

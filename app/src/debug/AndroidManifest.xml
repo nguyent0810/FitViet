@@ -12,6 +12,11 @@
             android:name="com.fitviet.app.debug.ShareGalleryActivity"
             android:exported="true"
             android:theme="@style/Theme.FitViet" />
+        <!-- W3-B nutrition screens at any theme / font scale (see NutritionGalleryActivity for the adb command). -->
+        <activity
+            android:name="com.fitviet.app.debug.NutritionGalleryActivity"
+            android:exported="true"
+            android:theme="@style/Theme.FitViet" />
         <!-- W3-A workout/exercise craft gallery (see WorkoutCraftGalleryActivity for the adb command). -->
         <activity
             android:name="com.fitviet.app.debug.WorkoutCraftGalleryActivity"
