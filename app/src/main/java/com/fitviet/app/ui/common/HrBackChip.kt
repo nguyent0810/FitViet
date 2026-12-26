@@ -8,7 +8,7 @@ import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Text
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -20,10 +20,9 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.fitviet.app.R
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
-import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrShapes
 
@@ -79,12 +78,11 @@ fun HrBackChip(onClick: () -> Unit, modifier: Modifier = Modifier) {
                 .indication(interactionSource, LocalIndication.current),
             contentAlignment = Alignment.Center,
         ) {
-            Text(
-                text = "‹",
-                fontFamily = HrBody,
-                fontSize = 20.sp,
-                color = HrColors.TextLow,
-                modifier = Modifier.clearAndSetSemantics { },
+            Icon(
+                imageVector = FitVietIcons.ChevronLeft,
+                contentDescription = null,
+                tint = HrColors.TextMid,
+                modifier = Modifier.size(20.dp).clearAndSetSemantics { },
             )
         }
     }

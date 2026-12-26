@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrPalettes
@@ -170,8 +171,8 @@ private fun HrSnackbar(data: SnackbarData) {
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         when (kind) {
-            HrMessageKind.Error -> Icon(HrIcons.Alert, contentDescription = null, tint = HrPalettes.Dark.danger, modifier = Modifier.size(20.dp))
-            HrMessageKind.Success -> Icon(HrIcons.Check, contentDescription = null, tint = content, modifier = Modifier.size(20.dp))
+            HrMessageKind.Error -> Icon(FitVietIcons.Alert, contentDescription = null, tint = HrPalettes.Dark.danger, modifier = Modifier.size(20.dp))
+            HrMessageKind.Success -> Icon(FitVietIcons.Check, contentDescription = null, tint = content, modifier = Modifier.size(20.dp))
             HrMessageKind.Info -> Unit
         }
         Text(

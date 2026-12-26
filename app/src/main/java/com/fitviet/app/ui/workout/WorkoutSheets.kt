@@ -62,6 +62,7 @@ import com.fitviet.app.domain.MuscleGroup
 import com.fitviet.app.domain.PlateCalculator
 import com.fitviet.app.ui.common.HrEmptyState
 import com.fitviet.app.ui.common.HrSelectableChip
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
@@ -116,7 +117,7 @@ internal fun ExerciseListSheet(
                 }
             }
             Spacer(modifier = Modifier.height(12.dp))
-            HrSecondaryActionButton(text = stringResource(R.string.wp_add_exercise), icon = WorkoutIcons.Plus, onClick = onAdd)
+            HrSecondaryActionButton(text = stringResource(R.string.wp_add_exercise), icon = FitVietIcons.Plus, onClick = onAdd)
             Spacer(modifier = Modifier.height(16.dp))
         }
     }
@@ -159,7 +160,7 @@ private fun ExerciseListRow(
             contentAlignment = Alignment.Center,
         ) {
             if (isDone) {
-                Icon(WorkoutIcons.Check, contentDescription = null, tint = HrColors.OnAccent, modifier = Modifier.size(15.dp))
+                Icon(FitVietIcons.Check, contentDescription = null, tint = HrColors.OnAccent, modifier = Modifier.size(15.dp))
             } else {
                 Text("${index + 1}", style = HrType.labelXS, color = HrColors.TextMid)
             }
@@ -175,13 +176,13 @@ private fun ExerciseListRow(
                 color = HrColors.TextLow,
             )
         }
-        IconTapTarget(WorkoutIcons.ArrowUp, stringResource(R.string.wp_move_up_a11y), onMoveUp, enabled = index > 0, tint = HrColors.TextMid)
-        IconTapTarget(WorkoutIcons.ArrowDown, stringResource(R.string.wp_move_down_a11y), onMoveDown, enabled = index < uiState.blocks.lastIndex, tint = HrColors.TextMid)
+        IconTapTarget(FitVietIcons.ArrowUp, stringResource(R.string.wp_move_up_a11y), onMoveUp, enabled = index > 0, tint = HrColors.TextMid)
+        IconTapTarget(FitVietIcons.ArrowDown, stringResource(R.string.wp_move_down_a11y), onMoveDown, enabled = index < uiState.blocks.lastIndex, tint = HrColors.TextMid)
         if (!uiState.hasLoggedSets(block)) {
             if (block is WorkoutBlockPlan.Superset) {
-                IconTapTarget(WorkoutIcons.Link, stringResource(R.string.wp_unlink_superset), onUnlink, tint = HrColors.TextMid)
+                IconTapTarget(FitVietIcons.Link, stringResource(R.string.wp_unlink_superset), onUnlink, tint = HrColors.TextMid)
             }
-            IconTapTarget(WorkoutIcons.Trash, stringResource(R.string.wp_remove_exercise), onRemove, tint = HrColors.TextLow)
+            IconTapTarget(FitVietIcons.Trash, stringResource(R.string.wp_remove_exercise), onRemove, tint = HrColors.TextLow)
         }
     }
 }
@@ -197,7 +198,7 @@ private fun LinkSupersetRow(onClick: () -> Unit) {
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(WorkoutIcons.Link, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(16.dp))
+        Icon(FitVietIcons.Link, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(16.dp))
         Text(stringResource(R.string.wp_link_superset), style = HrType.labelXS, color = HrColors.Accent, modifier = Modifier.padding(start = 6.dp))
     }
 }
@@ -236,7 +237,7 @@ internal fun ExercisePickerSheet(
                 singleLine = true,
                 textStyle = HrType.bodyM.copy(color = HrColors.TextHi),
                 placeholder = { Text(stringResource(R.string.wp_picker_search_hint), style = HrType.bodyM, color = HrColors.TextFaint) },
-                leadingIcon = { Icon(WorkoutIcons.Search, contentDescription = null, tint = HrColors.TextLow) },
+                leadingIcon = { Icon(FitVietIcons.Search, contentDescription = null, tint = HrColors.TextLow) },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 shape = HrShapes.CardSmall,
                 colors = OutlinedTextFieldDefaults.colors(
@@ -300,7 +301,7 @@ private fun PickerRow(exercise: ExerciseEntity, onClick: () -> Unit) {
             val groupLabel = group?.let { stringResource(it.labelRes()) } ?: exercise.primaryMuscle
             Text("$groupLabel · ${exercise.equipment}", style = HrType.bodyXS, color = HrColors.TextLow, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Icon(WorkoutIcons.Plus, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(20.dp))
+        Icon(FitVietIcons.Plus, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -329,14 +330,14 @@ internal fun PlateCalculatorSheet(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
             ) {
-                IconTapTarget(WorkoutIcons.Minus, stringResource(R.string.workout_a11y_decrease_weight), { target = (target - 2.5).coerceAtLeast(barKg) })
+                IconTapTarget(FitVietIcons.Minus, stringResource(R.string.workout_a11y_decrease_weight), { target = (target - 2.5).coerceAtLeast(barKg) })
                 Text(
                     text = stringResource(R.string.workout_weight_kg, formatSetWeight(target)),
                     style = HrType.numericL,
                     color = HrColors.TextHi,
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
-                IconTapTarget(WorkoutIcons.Plus, stringResource(R.string.workout_a11y_increase_weight), { target = (target + 2.5).coerceAtMost(500.0) })
+                IconTapTarget(FitVietIcons.Plus, stringResource(R.string.workout_a11y_increase_weight), { target = (target + 2.5).coerceAtMost(500.0) })
             }
             PlateBarDrawing(perSide = load.perSide, modifier = Modifier.fillMaxWidth().height(120.dp).padding(vertical = 12.dp))
             val perSideText = if (load.perSide.isEmpty()) {
@@ -459,7 +460,7 @@ internal fun EditSetDialog(
                             .clickable(role = Role.Button) { onUndo(); onDismiss() },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(WorkoutIcons.Undo, contentDescription = null, tint = HrColors.Danger, modifier = Modifier.size(20.dp))
+                        Icon(FitVietIcons.Undo, contentDescription = null, tint = HrColors.Danger, modifier = Modifier.size(20.dp))
                         Text(stringResource(R.string.wp_undo_set), style = HrType.labelM, color = HrColors.Danger, modifier = Modifier.padding(start = 8.dp))
                     }
                 }

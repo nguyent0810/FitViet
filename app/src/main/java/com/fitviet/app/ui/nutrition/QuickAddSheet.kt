@@ -75,9 +75,9 @@ import com.fitviet.app.domain.UserFoodValidator
 import com.fitviet.app.domain.UserFoodValues
 import com.fitviet.app.ui.common.HrBackChip
 import com.fitviet.app.ui.common.HrEmptyState
-import com.fitviet.app.ui.common.HrIcons
 import com.fitviet.app.ui.common.HrLoading
 import com.fitviet.app.ui.common.HrSelectableChip
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrShapes
@@ -230,8 +230,8 @@ private fun BrowseContent(
                 SlotChips(selected = slot, onSelect = onSlot)
                 SearchField(query = state.query, onQueryChange = onQueryChange, onDone = { focusManager.clearFocus() })
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FoodLogOutlineAction(FoodLogIcons.Bolt, stringResource(R.string.food_log_manual_chip), onManual, Modifier.weight(1f))
-                    FoodLogOutlineAction(FoodLogIcons.Plus, stringResource(R.string.food_log_create_chip), { onCreateFood(state.query.trim()) }, Modifier.weight(1f))
+                    FoodLogOutlineAction(FitVietIcons.Bolt, stringResource(R.string.food_log_manual_chip), onManual, Modifier.weight(1f))
+                    FoodLogOutlineAction(FitVietIcons.Plus, stringResource(R.string.food_log_create_chip), { onCreateFood(state.query.trim()) }, Modifier.weight(1f))
                 }
                 if (!searching && previous != null && previous.count > 0) {
                     RepeatRow(slot = slot, summary = previous, onClick = onRepeat)
@@ -258,24 +258,24 @@ private fun BrowseContent(
                     searching -> HrEmptyState(
                         title = stringResource(R.string.food_log_no_results, state.query.trim()),
                         body = stringResource(R.string.food_log_no_results_body),
-                        icon = FoodLogIcons.Search,
+                        icon = FitVietIcons.Search,
                         actionLabel = stringResource(R.string.food_log_no_results_action, state.query.trim()),
                         onAction = { onCreateFood(state.query.trim()) },
                     )
                     state.tab == QuickAddTab.RECENT -> HrEmptyState(
                         title = stringResource(R.string.food_log_recent_empty_title),
                         body = stringResource(R.string.food_log_recent_empty_body),
-                        icon = FoodLogIcons.Search,
+                        icon = FitVietIcons.Search,
                     )
                     state.tab == QuickAddTab.FAVORITES -> HrEmptyState(
                         title = stringResource(R.string.food_log_fav_empty_title),
                         body = stringResource(R.string.food_log_fav_empty_body),
-                        icon = FoodLogIcons.Star,
+                        icon = FitVietIcons.Star,
                     )
                     else -> HrEmptyState(
                         title = stringResource(R.string.food_log_mine_empty_title),
                         body = stringResource(R.string.food_log_mine_empty_body),
-                        icon = FoodLogIcons.Pencil,
+                        icon = FitVietIcons.Pencil,
                         actionLabel = stringResource(R.string.food_log_mine_empty_action),
                         onAction = { onCreateFood("") },
                     )
@@ -308,7 +308,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit, onDone: 
             .padding(start = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(FoodLogIcons.Search, contentDescription = null, tint = HrColors.TextLow, modifier = Modifier.size(20.dp))
+        Icon(FitVietIcons.Search, contentDescription = null, tint = HrColors.TextLow, modifier = Modifier.size(20.dp))
         Box(modifier = Modifier.weight(1f).padding(horizontal = 10.dp), contentAlignment = Alignment.CenterStart) {
             if (query.isEmpty()) Text(text = hint, style = HrType.bodyM, color = HrColors.TextFaint, maxLines = 1, overflow = TextOverflow.Ellipsis)
             BasicTextField(
@@ -323,7 +323,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit, onDone: 
             )
         }
         if (query.isNotEmpty()) {
-            FoodLogIconButton(HrIcons.Close, stringResource(R.string.food_log_search_clear_cd), { onQueryChange("") })
+            FoodLogIconButton(FitVietIcons.Close, stringResource(R.string.food_log_search_clear_cd), { onQueryChange("") })
         }
     }
 }
@@ -342,7 +342,7 @@ private fun RepeatRow(slot: MealSlot, summary: PreviousSlotSummary, onClick: () 
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(FoodLogIcons.Repeat, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(22.dp))
+        Icon(FitVietIcons.Repeat, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(22.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.food_log_repeat_row, stringResource(slot.labelRes()).lowercase()),
@@ -438,13 +438,13 @@ private fun FoodRow(food: FoodEntity, onOpen: () -> Unit, onQuickLog: () -> Unit
             Text(text = meta, style = HrType.bodyXS, color = HrColors.TextLow, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         FoodLogIconButton(
-            icon = if (food.isFavorite) FoodLogIcons.StarFilled else FoodLogIcons.Star,
+            icon = if (food.isFavorite) FitVietIcons.StarFilled else FitVietIcons.Star,
             contentDescription = stringResource(if (food.isFavorite) R.string.food_log_fav_remove_cd else R.string.food_log_fav_add_cd),
             onClick = onToggleFavorite,
             tint = if (food.isFavorite) HrColors.Accent else HrColors.TextFaint,
         )
         FoodLogIconButton(
-            icon = FoodLogIcons.Plus,
+            icon = FitVietIcons.Plus,
             contentDescription = stringResource(R.string.food_log_quick_log_cd, food.nameVi),
             onClick = onQuickLog,
             filled = true,
@@ -490,7 +490,7 @@ private fun PortionContent(
                 overflow = TextOverflow.Ellipsis,
             )
             FoodLogIconButton(
-                icon = if (favorite) FoodLogIcons.StarFilled else FoodLogIcons.Star,
+                icon = if (favorite) FitVietIcons.StarFilled else FitVietIcons.Star,
                 contentDescription = stringResource(if (favorite) R.string.food_log_fav_remove_cd else R.string.food_log_fav_add_cd),
                 onClick = {
                     favorite = !favorite
@@ -514,8 +514,8 @@ private fun PortionContent(
         )
         if (isUserFood) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FoodLogOutlineAction(FoodLogIcons.Pencil, stringResource(R.string.food_log_edit_food), onEdit, Modifier.weight(1f))
-                FoodLogOutlineAction(FoodLogIcons.Trash, stringResource(R.string.food_log_delete_food), { confirmDelete = true }, Modifier.weight(1f), tint = HrColors.Danger)
+                FoodLogOutlineAction(FitVietIcons.Pencil, stringResource(R.string.food_log_edit_food), onEdit, Modifier.weight(1f))
+                FoodLogOutlineAction(FitVietIcons.Trash, stringResource(R.string.food_log_delete_food), { confirmDelete = true }, Modifier.weight(1f), tint = HrColors.Danger)
             }
         }
         Spacer(Modifier.size(16.dp))

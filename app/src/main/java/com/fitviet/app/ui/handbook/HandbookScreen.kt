@@ -36,9 +36,9 @@ import com.fitviet.app.data.local.entity.ExerciseEntity
 import com.fitviet.app.domain.MuscleGroup
 import com.fitviet.app.ui.common.HrBackChip
 import com.fitviet.app.ui.common.HrEmptyState
-import com.fitviet.app.ui.exercise.ExerciseIcons
 import com.fitviet.app.ui.exercise.ExerciseLibraryActions
 import com.fitviet.app.ui.exercise.ExerciseLibraryContent
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
@@ -180,7 +180,7 @@ private fun FoodCategoryCard(category: String, foodCount: Int, onClick: () -> Un
                 color = HrColors.TextLow,
             )
         }
-        Icon(imageVector = ExerciseIcons.Chevron, contentDescription = null, tint = HrColors.TextFaint, modifier = Modifier.size(18.dp))
+        Icon(imageVector = FitVietIcons.ChevronRight, contentDescription = null, tint = HrColors.TextFaint, modifier = Modifier.size(18.dp))
     }
 }
 

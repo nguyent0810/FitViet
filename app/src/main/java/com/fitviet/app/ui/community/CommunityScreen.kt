@@ -47,8 +47,8 @@ import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.CommunityPostEntity
 import com.fitviet.app.data.local.entity.CommunityPostType
 import com.fitviet.app.domain.PostAge
-import com.fitviet.app.ui.common.HrIcons
 import com.fitviet.app.ui.common.prBadgeLabel
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
@@ -366,7 +366,7 @@ private fun PostLikeCommentRow(post: CommunityPostEntity, onLikeClick: () -> Uni
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Icon(imageVector = HrIcons.Comment, contentDescription = null, tint = HrColors.TextLow, modifier = Modifier.size(16.dp))
+            Icon(imageVector = FitVietIcons.Comment, contentDescription = null, tint = HrColors.TextLow, modifier = Modifier.size(16.dp))
             Text(
                 text = stringResource(
                     if (post.postType == CommunityPostType.QA) R.string.community_replies else R.string.community_comments,
