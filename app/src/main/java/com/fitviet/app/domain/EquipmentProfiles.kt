@@ -46,6 +46,15 @@ object EquipmentProfiles {
         ),
     )
 
+    /** Equipment a profile is built around, preferred by [MonthlyPlanGenerator] when it fits. */
+    private val SIGNATURE: Map<String, Set<String>> = mapOf(
+        BAR_PARK to setOf("Xà đơn", "Xà kép", "Thanh đòn cố định"),
+    )
+
+    /** True if [equipment] is what [profileKey] is about (the bars for [BAR_PARK]). */
+    fun isSignature(profileKey: String?, equipment: String): Boolean =
+        profileKey != null && SIGNATURE[profileKey]?.contains(equipment) == true
+
     /** Equipment that carries no selectable load: the exercise is done with the lifter's own body
      * weight, a band, or on a cardio machine. Same exact-string matching (and same limitation) as
      * [PROFILES]. */

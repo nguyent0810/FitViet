@@ -295,7 +295,7 @@ class MonthlyPlanGeneratorTest {
     }
 
     @Test
-    fun `the onboarding plan for bars and park fills every day and uses the bars`() {
+    fun `the onboarding plan for bars and park fills every day and builds each day on the bars`() {
         val catalogById = catalog.associateBy { it.id }
         for (days in 2..5) {
             val draft = MonthlyPlanGenerator.generate(
@@ -305,8 +305,19 @@ class MonthlyPlanGeneratorTest {
             training.forEach { day ->
                 assertTrue("$days days: ${day.sessionType} has ${day.exercises.size} exercises", day.exercises.size >= 3)
             }
-            val equipment = training.flatMap { it.exercises }.map { catalogById.getValue(it.exerciseId).equipment }.toSet()
-            assertTrue("$days days should use a pull-up bar, used $equipment", "Xà đơn" in equipment)
+            // Every training day has at least one bar exercise: a park plan is a bar plan.
+            training.forEach { day ->
+                val equipment = day.exercises.map { catalogById.getValue(it.exerciseId).equipment }
+                assertTrue(
+                    "$days days: ${day.sessionType} uses $equipment",
+                    equipment.any { EquipmentProfiles.isSignature(EquipmentProfiles.BAR_PARK, it) },
+                )
+            }
+            val beginnerPicks = training.flatMap { it.exercises }.map { catalogById.getValue(it.exerciseId) }
+            assertTrue(
+                "a beginner's park plan should not reach for advanced bar work",
+                beginnerPicks.none { EquipmentProfiles.isSignature(EquipmentProfiles.BAR_PARK, it.equipment) && it.difficultyCode == ExerciseDifficulty.ADVANCED.name },
+            )
         }
     }
 

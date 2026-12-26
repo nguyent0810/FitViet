@@ -163,12 +163,12 @@ object FitVietIcons {
         }
     }
 
-    /** The [Scale] with an upward arrow under its dial — the "gain weight" goal (W1-F). */
+    /** The [Scale] with a plus under its dial — the "gain weight" goal (W1-F). */
     val ScaleUp: ImageVector by lazy {
         fvIcon("FvScaleUp") {
             stroke("M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z")
-            stroke("M8.5 10a3.5 3.5 0 0 1 7 0z")
-            stroke("M12 17.5v-4.2M10.1 15.1l1.9-1.9 1.9 1.9")
+            stroke("M8.5 9.5a3.5 3.5 0 0 1 7 0zM12 9.5l1.2-1.6")
+            stroke("M12 13v4.5M9.75 15.25h4.5")
         }
     }
 

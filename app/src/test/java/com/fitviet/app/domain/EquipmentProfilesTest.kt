@@ -34,4 +34,14 @@ class EquipmentProfilesTest {
     fun `a park user tapping a gym program keeps the park profile`() {
         assertEquals(EquipmentProfiles.BAR_PARK, ProgramPresets.stricterProfile(null, EquipmentProfiles.BAR_PARK))
     }
+
+    @Test
+    fun `only the bars are signature equipment, and only for the park profile`() {
+        assertTrue(EquipmentProfiles.isSignature(EquipmentProfiles.BAR_PARK, "Xà đơn"))
+        assertTrue(EquipmentProfiles.isSignature(EquipmentProfiles.BAR_PARK, "Xà kép"))
+        assertTrue(EquipmentProfiles.isSignature(EquipmentProfiles.BAR_PARK, "Thanh đòn cố định"))
+        assertFalse(EquipmentProfiles.isSignature(EquipmentProfiles.BAR_PARK, "Không thiết bị"))
+        assertFalse(EquipmentProfiles.isSignature(null, "Xà đơn"))
+        assertFalse(EquipmentProfiles.isSignature(EquipmentProfiles.HOME_DUMBBELLS, "Tạ đơn"))
+    }
 }
