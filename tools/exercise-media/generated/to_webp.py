@@ -16,9 +16,12 @@ OWN = 'Own work (FitViet)'
 W, H, QUALITY = 800, 533, 70
 
 # English names per SeedExerciseNames constant (credits list exercises by English name, like the other entries).
-src = ''.join(open(os.path.join(seed_dir, f), encoding='utf-8').read() for f in ('SeedData.kt', 'SeedExercisesExpansion.kt', 'SeedExercisesExpansionLower.kt'))
+src = ''.join(open(os.path.join(seed_dir, f), encoding='utf-8').read() for f in ('SeedData.kt', 'SeedExercisesExpansion.kt', 'SeedExercisesExpansionLower.kt', 'SeedExercisesCalisthenics.kt'))
 names = dict(re.findall(r'nameVi = SeedExerciseNames\.(\w+),\s*nameEn = "([^"]+)"', src))
 names.update(re.findall(r'ex\(\s*SeedExerciseNames\.(\w+), "([^"]+)"', src))
+# W3-F skill-tree exercises live in their own constants object.
+calisthenics = dict(re.findall(r'ex\(\s*CalisthenicsExerciseNames\.(\w+), "([^"]+)"', src))
+names.update(calisthenics)
 
 consts = sorted({os.path.basename(p).rsplit('_', 1)[0] for p in glob.glob(os.path.join(here, 'out/png/*_1.png'))})
 missing = [c for c in consts if c not in names]
@@ -44,7 +47,8 @@ for c in consts:
             'modified': False, 'changes': '',
             'note': 'Drawn by FitViet\'s figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome).',
         })
-    kt.append(f'    SeedExerciseNames.{c} to listOf(R.drawable.{files[0]}, R.drawable.{files[1]}),')
+    holder = 'CalisthenicsExerciseNames' if c in calisthenics else 'SeedExerciseNames'
+    kt.append(f'    {holder}.{c} to listOf(R.drawable.{files[0]}, R.drawable.{files[1]}),')
 
 credits = json.load(open(credits_path, encoding='utf-8'))
 credits['licenses'][OWN] = {'name': 'FitViet (own work)', 'url': ''}
