@@ -3390,3 +3390,36 @@ Versions checked against Google Maven / Maven Central metadata and the AGP 9.5 r
   (with the "Buổi tập dang dở" card on top, one tap to resume), not straight on the workout screen. The
   navigation back stack is not restored after process death today; fixing that belongs to the navigation
   owner. With the process alive the tap returns to the workout screen.
+
+## W2-A: home-screen widgets "Hôm nay" and "Tuần này" (round 2, 2026-12-27)
+
+- **Glance 1.2.0** (newest stable) + WorkManager 2.12.0, all code in `widget/`.
+- **Hôm nay** (`TodayWidget`, 4x2 by default, resizes to 2x2): eyebrow + session name ("Thân trên A"),
+  "6 bài · ~50 phút" and a lime "Tập" pill (2x2) or a round action plus "Còn 1.060 kcal" with a bar (4x2,
+  tap opens Dinh dưỡng). Other states: open session ("Đang tập dở · Đã ghi 4 set", "Tiếp tục"), finished
+  ("Xong buổi hôm nay", mai: …), rest day ("Hôm nay nghỉ" / "Mai: Thân dưới A"), empty day, no plan, plan
+  finished, before onboarding. No guilt copy (a unit test scans the strings).
+- **Tuần này** (`WeekWidget`, 2x2; 4x2 adds status, 4x3 adds Mon–Sun): segmented ring (one segment per
+  planned session, continuous above 7) with "2/4 buổi", the week streak with flame, "Tạm nghỉ · chuỗi giữ
+  nguyên" when paused, buffers/best. Same numbers as Home: `WeekStreakRepository` + `WeekDayCellCalculator`.
+- **Data**: `WidgetDataSource` combines `onboardingRepository`, `monthlyPlanRepository.observeTodaySession`
+  (today and tomorrow), `workoutRepository.observeResumableSession`, `weekStreakRepository`,
+  `nutritionRepository.observeDay` and the language setting. `WidgetStateBuilder` is pure (unit-tested);
+  `WidgetText` turns it into strings with the in-app language (Android ≤ 12 doesn't apply per-app locale
+  to widgets).
+- **Refresh without polling**: `WidgetSync` (started by one line in `AppContainer`) observes those Room flows
+  while a widget is placed and calls `WidgetRefresher.refreshAll()` (Glance `updateAll`) only when what a
+  widget shows changed (debounced 400 ms). So finishing a session, logging a meal, a pause, a plan change,
+  restore or reset all update widgets with no call at each write site. Day change while the app is dead:
+  `MidnightRefreshWorker` (unique one-off work just after local midnight, re-enqueued each run). Inside a
+  running Glance session the composition collects the same flow.
+- **Taps**: `WidgetLinks` deep link `fitviet://widget/open?target=…` → landing route registered by one line in
+  `FitVietNavHost`, which forwards to the workout (`Workout.createRoute(dayId)`), the plan day, or Nutrition;
+  NEW_TASK|CLEAR_TASK so Back returns to Home.
+- **Look**: the Today-card gradient, launcher corner radius (`system_app_widget_background_radius` on 12+),
+  `HrPalettes` colours as day/night providers (launcher-resolved, follow the home-screen theme), text sizes
+  from `HrType`. Picker: `previewLayout` (12+), `previewImage` (older), generated previews via
+  `setWidgetPreviews` on Android 15+ (republished on app update/locale change).
+- **Pin invite**: `WidgetPinInvite` on the finish screen (one line in `finish/FinishScreen.kt`), shown once
+  ever, only if the launcher supports `requestPinAppWidget` and no widget is placed.
+- Strings `strings_w2a.xml` (vi + en); prefs `widgets.xml` (invite shown, preview stamp).
