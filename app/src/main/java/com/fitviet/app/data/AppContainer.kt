@@ -137,6 +137,8 @@ class AppContainer(
     )
     /** W1-F — the "Tăng cân" flag (a larger surplus on top of the stored BULK goal). */
     val goalPreferences = com.fitviet.app.data.preferences.GoalPreferences(context)
+    /** W2-I — which program the active monthly plan was started from (SharedPreferences). */
+    val programPreferences = com.fitviet.app.data.preferences.ProgramPreferences(context)
     val profileRepository = ProfileRepository(
         settingsDao = database.settingsDao(),
         measurementDao = database.measurementDao(),

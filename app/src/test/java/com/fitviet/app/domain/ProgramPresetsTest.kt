@@ -152,4 +152,50 @@ class ProgramPresetsTest {
             ),
         )
     }
+
+    /** W2-I — existing installs store these exact titles; each must keep resolving to its key, so
+     * display titles (string resources) can change without touching stored rows. Never edit an
+     * entry: add the new storage title to the preset's legacyTitles instead. */
+    private val shippedStorageTitles = mapOf(
+        "Tăng cơ toàn thân 8 tuần" to "fullbody_8w",
+        "Giảm mỡ 30 ngày tại nhà" to "fatloss_home_30d",
+        "Sức mạnh cơ bản 5×5" to "strength_5x5",
+        "Toàn thân cho người mới 3 buổi" to "beginner_fullbody_3",
+        "Push Pull Legs 6 buổi" to "ppl_6",
+        "Upper/Lower 4 buổi" to "upper_lower_4",
+        "PHUL: sức mạnh và cơ bắp" to "phul_4",
+        "Chia nhóm cơ 5 buổi" to "bro_split_5",
+        "Sức mạnh Upper/Lower 4 buổi" to "strength_upper_lower_4",
+        "Mông đùi săn chắc cho nữ" to "glute_focus_4",
+        "Giảm mỡ tại phòng gym" to "fatloss_gym_4",
+        "Tạ đơn tại nhà 4 buổi" to "dumbbell_home_4",
+        "Toàn thân không dụng cụ 3 buổi" to "bodyweight_home_3",
+        "Bận rộn: 2 buổi mỗi tuần" to "busy_2day",
+        "Nhẹ nhàng cho khớp 3 buổi" to "joint_friendly_3",
+    )
+
+    @Test
+    fun `every shipped storage title still maps to the same stable key`() {
+        shippedStorageTitles.forEach { (title, key) ->
+            assertEquals(title, key, ProgramPresets.forTitle(title)?.key)
+            val row = ProgramEntity(titleVi = title, imageAsset = "", durationWeeks = 1, sessionsPerWeek = 3, level = "", equipment = "", tags = emptyList())
+            assertEquals(title, key, ProgramPresets.keyOf(row))
+            assertEquals(key, title, ProgramPresets.forKey(key)?.titleVi)
+        }
+        assertEquals(ProgramPresets.all.size, shippedStorageTitles.size)
+    }
+
+    @Test
+    fun `unknown titles and keys resolve to nothing, stray spaces are tolerated`() {
+        assertNull(ProgramPresets.forTitle("Giáo án tự nhập"))
+        assertNull(ProgramPresets.forKey("nope"))
+        assertNull(ProgramPresets.forKey(null))
+        assertEquals("ppl_6", ProgramPresets.forTitle(" Push Pull Legs 6 buổi ")?.key)
+    }
+
+    @Test
+    fun `no storage or legacy title is claimed by two presets`() {
+        val all = ProgramPresets.all.flatMap { it.legacyTitles + it.titleVi }
+        assertEquals(all.size, all.toSet().size)
+    }
 }

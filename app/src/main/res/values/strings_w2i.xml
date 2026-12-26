@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W2-I: Giáo án (thẻ, chi tiết, bắt đầu/chuyển, nhận tệp) và lịch tháng. -->
+<resources>
+    <!-- Tên hiển thị tiếng Việt cho giáo án có tên gốc tiếng Anh. Khoá ổn định là preset key,
+         không phải tên, nên đổi tên ở đây an toàn với máy đã cài. -->
+    <string name="w2i_program_ppl_6_title">Đẩy · Kéo · Chân 6 buổi</string>
+    <string name="w2i_program_upper_lower_4_title">Thân trên · Thân dưới 4 buổi</string>
+    <string name="w2i_program_strength_upper_lower_4_title">Sức mạnh thân trên · dưới 4 buổi</string>
+    <string name="w2i_program_phul_4_title">Sức mạnh và cơ bắp (PHUL)</string>
+
+    <!-- Kiểu chia buổi cho giáo án tự định nghĩa. -->
+    <string name="w2i_split_fatloss_home_30d">Mạch toàn thân</string>
+    <string name="w2i_split_glute_focus_4">Mông · Đùi · Thân trên</string>
+    <string name="w2i_split_fatloss_gym_4">Toàn thân + cardio</string>
+
+    <!-- "Hợp với ai": một dòng trên thẻ. -->
+    <string name="w2i_program_fullbody_8w_audience">Đã tập vài tháng, muốn tăng cơ đều toàn thân</string>
+    <string name="w2i_program_fatloss_home_30d_audience">Muốn giảm mỡ tại nhà, không có dụng cụ</string>
+    <string name="w2i_program_strength_5x5_audience">Muốn khỏe lên với squat, đẩy ngực, deadlift</string>
+    <string name="w2i_program_beginner_fullbody_3_audience">Mới vào phòng gym, cần lộ trình dễ theo</string>
+    <string name="w2i_program_ppl_6_audience">Tập lâu năm, rảnh 6 buổi mỗi tuần</string>
+    <string name="w2i_program_upper_lower_4_audience">Muốn lịch cân bằng, 4 buổi mỗi tuần</string>
+    <string name="w2i_program_phul_4_audience">Muốn vừa khỏe vừa to cơ, đã quen tạ nặng</string>
+    <string name="w2i_program_bro_split_5_audience">Thích mỗi buổi dồn sức cho một nhóm cơ</string>
+    <string name="w2i_program_strength_upper_lower_4_audience">Đã vững kỹ thuật, muốn tăng tạ nhanh</string>
+    <string name="w2i_program_glute_focus_4_audience">Nữ muốn mông đùi săn chắc, dáng gọn</string>
+    <string name="w2i_program_fatloss_gym_4_audience">Muốn giảm mỡ, có phòng gym gần nhà</string>
+    <string name="w2i_program_dumbbell_home_4_audience">Tập tại nhà với một đôi tạ đơn</string>
+    <string name="w2i_program_bodyweight_home_3_audience">Mới bắt đầu, tập tại nhà 3 buổi mỗi tuần</string>
+    <string name="w2i_program_busy_2day_audience">Bận rộn, chỉ rảnh 2 buổi mỗi tuần</string>
+    <string name="w2i_program_joint_friendly_3_audience">Lớn tuổi, đau khớp hoặc mới quay lại tập</string>
+
+    <!-- "Vì sao chọn giáo án này": các ý cách nhau bằng xuống dòng. -->
+    <string name="w2i_program_fullbody_8w_why">Mỗi nhóm cơ lớn được tập 4 lần một tuần, kích thích tăng cơ đều.\nBuổi nào cũng có chân, ngực và lưng: bỏ một buổi vẫn không hụt nhóm cơ nào.\nTạ tăng dần qua 3 tuần rồi giảm tải 1 tuần để hồi phục.</string>
+    <string name="w2i_program_fatloss_home_30d_why">Tập mạch nối tiếp, nghỉ ngắn nên tim đập nhanh suốt buổi.\nKhông cần dụng cụ, khoảng 40 phút, tập ngay trong phòng khách.\nMỗi buổi kết thúc bằng bài cardio để đốt thêm năng lượng.</string>
+    <string name="w2i_program_strength_5x5_why">Ít bài, nhiều hiệp nặng: tập trung vào các bài tạ đòn cơ bản.\nTăng tạ đều mỗi tuần, dễ thấy mình khỏe lên.\n3 buổi một tuần, đủ thời gian để cơ và khớp hồi phục.</string>
+    <string name="w2i_program_beginner_fullbody_3_why">Bài trên máy và tạ dễ học, an toàn cho người mới.\n3 buổi toàn thân mỗi tuần, ngày nghỉ xen kẽ để hồi phục.\nKhối lượng vừa phải, tạo thói quen trước khi tăng độ khó.</string>
+    <string name="w2i_program_ppl_6_why">Mỗi nhóm cơ được tập 2 lần một tuần với khối lượng cao.\nĐẩy, Kéo, Chân tách riêng nên mỗi buổi tập sâu một nhóm cơ.\nHợp người đã quen tập nặng và hồi phục tốt.</string>
+    <string name="w2i_program_upper_lower_4_why">Thân trên và thân dưới xen kẽ, mỗi nhóm cơ 2 lần một tuần.\n4 buổi, nghỉ giữa tuần: dễ sắp xếp quanh giờ làm.\nCân bằng giữa bài nặng và bài bổ trợ.</string>
+    <string name="w2i_program_phul_4_why">2 buổi sức mạnh: tạ nặng, ít rep, tăng sức đẩy và kéo.\n2 buổi tăng cơ: nhiều rep hơn để cơ to và đầy hơn.\nVừa khỏe lên vừa đẹp dáng trong cùng một lịch.</string>
+    <string name="w2i_program_bro_split_5_why">Mỗi buổi một nhóm cơ: ngực, lưng, chân, vai, tay.\nDồn nhiều bài cho một nhóm, cảm nhận cơ rõ.\nKiểu chia buổi quen thuộc ở phòng gym, dễ hỏi bạn tập.</string>
+    <string name="w2i_program_strength_upper_lower_4_why">Xoay quanh các bài compound nặng: squat, deadlift, đẩy ngực, kéo.\nÍt rep, tạ nặng, tăng tạ mỗi tuần.\nTuần giảm tải giúp khớp và hệ thần kinh hồi phục.</string>
+    <string name="w2i_program_glute_focus_4_why">3 buổi dồn cho mông và đùi: hip thrust, RDL, lunge.\n1 buổi thân trên giữ dáng cân đối.\nTạ tăng dần để mông săn chắc rõ sau vài tuần.</string>
+    <string name="w2i_program_fatloss_gym_4_why">4 buổi toàn thân kết hợp cardio ở phòng gym.\nNghỉ ngắn giữa hiệp để đốt nhiều năng lượng hơn.\nVẫn có bài tạ để giữ cơ trong lúc giảm mỡ.</string>
+    <string name="w2i_program_dumbbell_home_4_why">Chỉ cần một đôi tạ đơn, thêm ghế nếu có.\nThân trên, thân dưới xen kẽ 4 buổi mỗi tuần.\nĐủ bài để tăng cơ mà không cần đến phòng gym.</string>
+    <string name="w2i_program_bodyweight_home_3_why">Dùng trọng lượng cơ thể, không cần dụng cụ.\nKhoảng 35 phút mỗi buổi, 3 buổi mỗi tuần.\nNền tảng tốt trước khi chuyển sang tập với tạ.</string>
+    <string name="w2i_program_busy_2day_why">2 buổi toàn thân 45 phút vẫn giữ được sức khỏe và cơ bắp.\nMỗi buổi gồm các bài lớn, hiệu quả nhất cho thời gian ít.\nDễ duy trì lâu dài khi lịch làm việc kín.</string>
+    <string name="w2i_program_joint_friendly_3_why">Ưu tiên máy và cáp, không bật nhảy, không tạ đòn nặng.\nĐộng tác có kiểm soát, nhẹ nhàng cho gối, lưng và vai.\nTăng dần từ mức nhẹ để quay lại tập an toàn.</string>
+
+    <!-- Danh sách và thẻ giáo án -->
+    <string name="w2i_list_section">Giáo án mẫu</string>
+    <plurals name="w2i_list_count">
+        <item quantity="other">%1$d giáo án</item>
+    </plurals>
+    <string name="w2i_list_import">Nhập tệp</string>
+    <string name="w2i_list_import_cd">Nhập giáo án từ tệp</string>
+    <string name="w2i_card_days">%1$d buổi/tuần</string>
+    <string name="w2i_card_weeks">%1$d tuần</string>
+    <string name="w2i_card_active">Đang theo</string>
+    <string name="w2i_card_imported">Giáo án bạn đã nhập</string>
+    <string name="w2i_card_open_cd">Mở chi tiết giáo án</string>
+    <string name="w2i_card_map_cd">Nhóm cơ tập nhiều nhất: %1$s</string>
+
+    <!-- Chi tiết giáo án -->
+    <string name="w2i_detail_stat_days">buổi/tuần</string>
+    <string name="w2i_detail_stat_weeks">tuần</string>
+    <string name="w2i_detail_stat_minutes">phút/buổi</string>
+    <string name="w2i_detail_audience_title">Hợp với ai</string>
+    <string name="w2i_detail_why_title">Vì sao chọn giáo án này</string>
+    <string name="w2i_detail_imported_why">Giáo án được chia sẻ từ người tập khác.\nFitViet tạo lịch theo số buổi, mục tiêu và kiểu chia buổi trong tệp.\nBài tập được chọn từ thư viện và dụng cụ của bạn.</string>
+    <string name="w2i_detail_focus_title">Nhóm cơ được tập</string>
+    <string name="w2i_detail_focus_caption">Màu càng đậm, nhóm cơ càng được tập nhiều hiệp mỗi tuần.</string>
+    <string name="w2i_detail_roadmap_title">Lộ trình 4 tuần</string>
+    <string name="w2i_detail_roadmap_body">Tạ và số hiệp tăng dần qua từng tuần. Tuần 4 là tuần giảm tải: nhẹ hơn để cơ thể hồi phục.</string>
+    <string name="w2i_detail_block_note">Giáo án %1$d tuần gồm nhiều khối 4 tuần. Hết khối này, bắt đầu lại giáo án để tập khối tiếp theo.</string>
+    <string name="w2i_detail_week_tab">Tuần %1$d</string>
+    <string name="w2i_detail_week_tab_cd">Tuần %1$d, %2$s, %3$d hiệp</string>
+    <string name="w2i_detail_week_summary">%1$d buổi · %2$d hiệp</string>
+    <string name="w2i_detail_deload_hint">Tuần nhẹ để hồi phục</string>
+    <string name="w2i_detail_session_meta">%1$d bài · %2$d hiệp</string>
+    <string name="w2i_detail_rest_days">Nghỉ: %1$s</string>
+    <string name="w2i_detail_show_exercises">Xem bài</string>
+    <string name="w2i_detail_hide_exercises">Thu gọn</string>
+    <string name="w2i_detail_preview_unavailable">Chưa xem trước được lộ trình của giáo án này. Bạn vẫn có thể bắt đầu.</string>
+    <string name="w2i_detail_sample_session">Xem một buổi mẫu</string>
+    <string name="w2i_detail_share">Chia sẻ tệp giáo án</string>
+    <string name="w2i_detail_cta_start">Bắt đầu giáo án</string>
+    <string name="w2i_detail_cta_switch">Chuyển sang giáo án này</string>
+    <string name="w2i_detail_cta_open_plan">Mở lịch tháng</string>
+    <string name="w2i_detail_restart">Bắt đầu lại từ tuần 1</string>
+    <string name="w2i_detail_active_banner">Bạn đang theo giáo án này · tuần %1$d/%2$d</string>
+    <string name="w2i_detail_not_found_title">Không tìm thấy giáo án</string>
+    <string name="w2i_detail_not_found_body">Giáo án này không còn trong danh sách.</string>
+
+    <!-- Bảng xác nhận bắt đầu / chuyển -->
+    <string name="w2i_start_title_new">Bắt đầu %1$s?</string>
+    <string name="w2i_start_title_switch">Chuyển sang %1$s?</string>
+    <string name="w2i_start_point_new_plan">Lịch 4 tuần, %1$d buổi mỗi tuần, bắt đầu từ hôm nay (%2$s).</string>
+    <string name="w2i_start_point_replace">Lịch tháng đang dùng (%1$s, tuần %2$d/%3$d, xong %4$d/%5$d buổi) sẽ dừng và được thay bằng lịch mới.</string>
+    <string name="w2i_start_point_keep">Các buổi đã tập, kỷ lục và lịch sử vẫn giữ nguyên.</string>
+    <string name="w2i_start_point_editable">Bạn đổi bài hay tạo lại từng ngày, từng tuần được bất cứ lúc nào.</string>
+    <string name="w2i_start_now">Bắt đầu và tập luôn</string>
+    <string name="w2i_start_later">Bắt đầu, để sau mới tập</string>
+    <string name="w2i_start_generating">Đang tạo lịch…</string>
+    <string name="w2i_start_done">Đã tạo lịch tháng từ giáo án.</string>
+    <string name="w2i_start_failed">Chưa tạo được lịch tháng.</string>
+
+    <!-- Màn xem trước khi nhập tệp -->
+    <string name="w2i_import_title">Nhập giáo án</string>
+    <string name="w2i_import_overline">Tệp giáo án</string>
+    <string name="w2i_import_week_title">Tuần tập trong tệp</string>
+    <plurals name="w2i_import_missing">
+        <item quantity="other">%1$d bài không có trong thư viện của bạn sẽ được bỏ qua.</item>
+    </plurals>
+    <string name="w2i_import_all_found">Mọi bài tập đều có trong thư viện của bạn.</string>
+    <string name="w2i_import_note">Giáo án được thêm vào danh sách. Lịch tháng đang dùng không đổi cho tới khi bạn chọn bắt đầu.</string>
+    <string name="w2i_import_cta">Thêm vào giáo án của tôi</string>
+    <string name="w2i_import_importing">Đang nhập…</string>
+    <string name="w2i_import_exercises_more">+%1$d bài nữa</string>
+    <string name="w2i_import_err_too_large_title">Tệp quá lớn</string>
+    <string name="w2i_import_err_too_large_body">Tệp giáo án FitViet chỉ nặng vài KB. Tệp này lớn hơn 1 MB nên không phải giáo án.</string>
+    <string name="w2i_import_err_invalid_title">Không phải tệp giáo án FitViet</string>
+    <string name="w2i_import_err_invalid_body">Tệp bị hỏng hoặc không phải giáo án xuất từ FitViet. Nhờ người gửi chia sẻ lại từ màn Giáo án.</string>
+    <string name="w2i_import_err_newer_title">Cần cập nhật FitViet</string>
+    <string name="w2i_import_err_newer_body">Tệp này được tạo từ bản FitViet mới hơn (định dạng %1$d). Cập nhật ứng dụng rồi mở lại tệp.</string>
+    <string name="w2i_import_err_unreadable_title">Không mở được tệp</string>
+    <string name="w2i_import_err_unreadable_body">Tệp có thể đã bị xoá, hoặc ứng dụng gửi không cho đọc. Tải tệp về máy rồi mở lại.</string>
+    <string name="w2i_import_pick_other">Chọn tệp khác</string>
+    <string name="w2i_import_dup_title">Bạn đã có giáo án này</string>
+    <string name="w2i_import_dup_body">\"%1$s\" đã có trong danh sách. Mở bản đang có, hay nhập thêm một bản sao tên \"%2$s\"?</string>
+    <string name="w2i_import_dup_open">Mở bản đang có</string>
+    <string name="w2i_import_dup_copy">Nhập bản sao</string>
+    <string name="w2i_import_done">Đã thêm \"%1$s\" vào giáo án của bạn.</string>
+    <string name="w2i_import_done_skipped">Đã thêm \"%1$s\". Bỏ qua %2$d bài không có trong thư viện.</string>
+    <string name="w2i_import_failed">Nhập giáo án chưa được.</string>
+    <string name="w2i_cancel">Huỷ</string>
+
+    <!-- Lịch tháng -->
+    <string name="w2i_plan_overline">%1$s · %2$d tuần</string>
+    <string name="w2i_plan_progress">Đã xong %1$d/%2$d buổi</string>
+    <string name="w2i_plan_this_week">Tuần này</string>
+    <string name="w2i_plan_today">Hôm nay</string>
+    <string name="w2i_plan_done_cd">Đã tập</string>
+    <string name="w2i_plan_day_date">%1$d/%2$d</string>
+    <string name="w2i_plan_regen_month_title">Tạo lại cả tháng?</string>
+    <string name="w2i_plan_regen_month_body">Các ngày chưa tập sẽ được chọn bài mới. Ngày đã tập giữ nguyên.</string>
+    <string name="w2i_plan_regen_week_title">Tạo lại tuần %1$d?</string>
+    <string name="w2i_plan_regen_week_body">Các ngày chưa tập trong tuần này sẽ được chọn bài mới.</string>
+    <string name="w2i_plan_regen_confirm">Tạo lại</string>
+    <string name="w2i_plan_empty_body">Chọn một giáo án mẫu hoặc tạo lịch tháng tự động ở tab Giáo án.</string>
+    <string name="w2i_day_meta">%1$d bài · %2$d hiệp</string>
+</resources>

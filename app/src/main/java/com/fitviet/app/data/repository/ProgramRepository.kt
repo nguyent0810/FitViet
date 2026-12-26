@@ -11,6 +11,7 @@ import com.fitviet.app.data.local.entity.ProgramDayEntity
 import com.fitviet.app.data.local.entity.ProgramEntity
 import com.fitviet.app.data.local.entity.ProgramExerciseEntity
 import com.fitviet.app.data.local.entity.SettingsEntity
+import com.fitviet.app.domain.ProgramPresets
 import com.fitviet.app.domain.ProgramScheduleCalculator
 import com.fitviet.app.domain.ProgramScheduleDay
 import com.fitviet.app.domain.ProgramTransfer
@@ -64,6 +65,12 @@ interface ProgramRepository {
      * cross-install identity to match against. Exercises are resolved by name against this
      * device's own library; unmatched ones are dropped from their day (see [ImportProgramResult]). */
     suspend fun importProgram(json: String): ImportProgramResult
+
+    /** W2-I — imports an already-checked file (see `util/readProgramFile`), after the preview
+     * screen showed it. [titleOverride] names a deliberate duplicate ("Giáo án (2)"). A file from a
+     * built-in program ([ProgramTransferData.presetKey]) keeps the preset's storage title so the
+     * copy shows the localized name and generates with the full preset. */
+    suspend fun importProgram(data: ProgramTransferData, titleOverride: String? = null): ImportProgramResult
 }
 
 class RoomProgramRepository(
@@ -102,6 +109,7 @@ class RoomProgramRepository(
                 equipment = program.equipment,
                 goal = program.goal,
                 splitTemplate = program.splitTemplate,
+                presetKey = ProgramPresets.keyOf(program),
                 days = schedule.map { day ->
                     ProgramTransferDay(
                         dayOfWeek = day.dayOfWeek.value,
@@ -123,6 +131,13 @@ class RoomProgramRepository(
 
     override suspend fun importProgram(json: String): ImportProgramResult {
         val data = ProgramTransfer.decode(json) ?: return ImportProgramResult.InvalidFormat
+        return importProgram(data, titleOverride = null)
+    }
+
+    override suspend fun importProgram(data: ProgramTransferData, titleOverride: String?): ImportProgramResult {
+        val preset = ProgramPresets.forKey(data.presetKey)
+        val title = titleOverride?.takeIf { it.isNotBlank() } ?: preset?.titleVi ?: data.titleVi
+        val toImport = data.copy(titleVi = title)
         val skipped = mutableListOf<String>()
         // All-or-nothing: a decode()-validated file can still fail partway through (e.g. a Room
         // constraint this method doesn't itself check, or a disk/storage error) — the transaction
@@ -130,16 +145,16 @@ class RoomProgramRepository(
         // into a result the UI can show instead of an uncaught exception crashing the coroutine
         // that launched this suspend call.
         val programId = try {
-            importTransaction(data, skipped)
+            importTransaction(toImport, if (titleOverride == null) preset?.tags.orEmpty() else emptyList(), skipped)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             return ImportProgramResult.Failed
         }
-        return ImportProgramResult.Success(programId, data.titleVi, skipped.distinct())
+        return ImportProgramResult.Success(programId, toImport.titleVi, skipped.distinct())
     }
 
-    private suspend fun importTransaction(data: ProgramTransferData, skipped: MutableList<String>): Long =
+    private suspend fun importTransaction(data: ProgramTransferData, tags: List<String>, skipped: MutableList<String>): Long =
         database.withTransaction {
             val exercisesByName = exerciseDao.getAllOnce().associateBy { it.nameVi }
             val programId = programDao.insert(
@@ -150,7 +165,7 @@ class RoomProgramRepository(
                     sessionsPerWeek = data.sessionsPerWeek,
                     level = data.level,
                     equipment = data.equipment,
-                    tags = emptyList(),
+                    tags = tags,
                     // Redesign Gate 2b — falls back to ProgramEntity's own defaults when the
                     // imported file predates this gate's goal/splitTemplate export fields (see
                     // ProgramTransferData's doc); a decode()-validated non-null value is always a
