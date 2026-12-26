@@ -33,6 +33,10 @@ interface MealDao {
     @Query("UPDATE meals SET deletedAt = :nowMillis, updatedAt = :nowMillis WHERE id = :id AND deletedAt IS NULL")
     suspend fun softDelete(id: Long, nowMillis: Long)
 
+    /** Undo of [softDelete]. */
+    @Query("UPDATE meals SET deletedAt = NULL, updatedAt = :nowMillis WHERE id = :id")
+    suspend fun restore(id: Long, nowMillis: Long)
+
     /** Feature #6 (Gate 37) — the destructive "reset app data" settings action. */
     @Query("DELETE FROM meals")
     suspend fun deleteAll()

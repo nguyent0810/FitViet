@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="food_log_slot_breakfast">Breakfast</string>
+    <string name="food_log_slot_lunch">Lunch</string>
+    <string name="food_log_slot_dinner">Dinner</string>
+    <string name="food_log_slot_snack">Snack</string>
+    <string name="food_log_slot_summary">%1$s kcal · %2$d items</string>
+    <string name="food_log_slot_empty">Nothing yet</string>
+    <string name="food_log_add_to_slot_cd">Add food to %1$s</string>
+    <string name="food_log_repeat_chip">Same as yesterday · %1$d · %2$s kcal</string>
+
+    <string name="food_log_quick_add">Quick add</string>
+    <string name="food_log_quick_add_sub">Search Vietnamese food, type kcal or use your own</string>
+
+    <string name="food_log_day_today">Today</string>
+    <string name="food_log_day_yesterday">Yesterday</string>
+    <string name="food_log_day_date">%1$s, %2$s</string>
+    <string name="food_log_prev_day_cd">Previous day</string>
+    <string name="food_log_next_day_cd">Next day</string>
+    <string name="food_log_pick_date_cd">%1$s. Tap to pick another day</string>
+    <string name="food_log_date_ok">Select</string>
+    <string name="food_log_cancel">Cancel</string>
+
+    <string name="food_log_remaining">%1$s kcal left</string>
+    <string name="food_log_over">%1$s kcal over</string>
+    <string name="food_log_eaten_of">Eaten %1$s / %2$s</string>
+    <string name="food_log_day_empty_title">Nothing logged today</string>
+    <string name="food_log_day_empty_title_past">Nothing logged on this day</string>
+    <string name="food_log_day_empty_body">Tap “Quick add” or the + on a meal. Search works without accents, e.g. “pho bo”.</string>
+
+    <string name="food_log_entry_manual">Typed in</string>
+    <string name="food_log_recipe_servings">%1$s servings</string>
+    <string name="food_log_grams">%1$s g</string>
+    <string name="food_log_serving_with_grams">%1$s %2$s · %3$s g</string>
+    <string name="food_log_default_unit">serving</string>
+    <string name="food_log_macros_short">P %1$dg · C %2$dg · F %3$dg</string>
+    <string name="food_log_swipe_delete">Delete</string>
+    <string name="food_log_entry_cd">%1$s, %2$s, %3$s kcal. Tap to edit</string>
+
+    <string name="food_log_logged">Added %1$s · %2$s kcal</string>
+    <string name="food_log_deleted">Deleted %1$s</string>
+    <string name="food_log_undo">Undo</string>
+    <string name="food_log_repeated">Added %1$d items from yesterday</string>
+    <string name="food_log_nothing_to_repeat">Yesterday had nothing in this meal</string>
+    <string name="food_log_updated">Changes saved</string>
+    <string name="food_log_failed">Couldn’t save that. Please try again.</string>
+
+    <string name="food_log_sheet_title">Add food</string>
+    <string name="food_log_sheet_add_to">Add to</string>
+    <string name="food_log_search_hint">Search food… (pho bo, com tam, chicken)</string>
+    <string name="food_log_search_clear_cd">Clear search</string>
+    <string name="food_log_manual_chip">Type kcal</string>
+    <string name="food_log_create_chip">Create my food</string>
+    <string name="food_log_repeat_row">Repeat yesterday’s %1$s</string>
+    <string name="food_log_repeat_row_sub">%1$d items · %2$s kcal</string>
+    <string name="food_log_tab_recent">Recent</string>
+    <string name="food_log_tab_favorites">Favourites</string>
+    <string name="food_log_tab_mine">My foods</string>
+    <string name="food_log_results_header">%1$d RESULTS</string>
+    <string name="food_log_recent_empty_title">No recent foods yet</string>
+    <string name="food_log_recent_empty_body">Foods you log show up here so you can add them again in one tap. Try searching “phở” or “cơm tấm”.</string>
+    <string name="food_log_fav_empty_title">No favourites yet</string>
+    <string name="food_log_fav_empty_body">Tap the star next to a food to pin it here.</string>
+    <string name="food_log_mine_empty_title">No foods of your own yet</string>
+    <string name="food_log_mine_empty_body">Save home-cooked dishes with kcal per serving or per 100 g.</string>
+    <string name="food_log_mine_empty_action">Create food</string>
+    <string name="food_log_no_results">No match for “%1$s”</string>
+    <string name="food_log_no_results_body">Try a shorter search, type the kcal, or save it as your own food.</string>
+    <string name="food_log_no_results_action">Create “%1$s”</string>
+    <string name="food_log_food_meta_serving">1 %1$s (%2$s g) · %3$s kcal</string>
+    <string name="food_log_food_meta_100g">100 g · %1$s kcal</string>
+    <string name="food_log_per_100g">Per 100 g: %1$s kcal · P %2$dg · C %3$dg · F %4$dg</string>
+    <string name="food_log_badge_mine">Mine</string>
+    <string name="food_log_fav_add_cd">Add to favourites</string>
+    <string name="food_log_fav_remove_cd">Remove from favourites</string>
+    <string name="food_log_quick_log_cd">Add %1$s now</string>
+
+    <string name="food_log_unit_grams">Grams</string>
+    <string name="food_log_unit_g">g</string>
+    <string name="food_log_unit_serving">%1$s (%2$s g)</string>
+    <string name="food_log_amount_cd">Amount</string>
+    <string name="food_log_decrease_cd">Decrease</string>
+    <string name="food_log_increase_cd">Increase</string>
+    <string name="food_log_kcal_unit">kcal</string>
+    <string name="food_log_gram_value">%1$dg</string>
+    <string name="food_log_add_button">Add to %1$s · %2$s kcal</string>
+    <string name="food_log_save_button">Save · %1$s kcal</string>
+    <string name="food_log_edit_food">Edit food</string>
+    <string name="food_log_delete_food">Delete food</string>
+    <string name="food_log_delete_food_title">Delete “%1$s”?</string>
+    <string name="food_log_delete_food_body">It disappears from your lists. Meals you already logged stay as they are.</string>
+    <string name="food_log_delete_confirm">Delete</string>
+
+    <string name="food_log_manual_title">Quick entry</string>
+    <string name="food_log_manual_sub">Only kcal is needed. Protein, carbs and fat are optional.</string>
+    <string name="food_log_manual_default_name">Quick entry</string>
+    <string name="food_log_manual_add">Add to %1$s</string>
+    <string name="food_log_manual_kcal_auto">≈ %1$s (from protein/carbs/fat)</string>
+    <string name="food_log_manual_hint">Leave kcal empty and it is worked out for you: 4 kcal/g protein and carbs, 9 kcal/g fat.</string>
+    <string name="food_log_field_name">Food name</string>
+    <string name="food_log_field_name_optional">Name (optional)</string>
+    <string name="food_log_field_name_hint">e.g. Bánh cuốn</string>
+    <string name="food_log_field_food_name_hint">e.g. Mum’s sour fish soup</string>
+    <string name="food_log_field_kcal">Kcal</string>
+    <string name="food_log_field_kcal_serving">Kcal per serving</string>
+    <string name="food_log_field_kcal_100g">Kcal per 100 g</string>
+    <string name="food_log_field_protein">Protein (g)</string>
+    <string name="food_log_field_carb">Carbs (g)</string>
+    <string name="food_log_field_fat">Fat (g)</string>
+
+    <string name="food_log_err_name_required">Enter a name</string>
+    <string name="food_log_err_name_too_long">Names can be at most 80 characters</string>
+    <string name="food_log_err_kcal_required">Enter kcal, or protein/carbs/fat</string>
+    <string name="food_log_err_kcal_range">That kcal value doesn’t look right</string>
+    <string name="food_log_err_macro_invalid">Check protein, carbs and fat</string>
+    <string name="food_log_err_serving_required">Enter the weight of one serving (g)</string>
+
+    <string name="food_log_food_form_new">Create my food</string>
+    <string name="food_log_food_form_edit">Edit my food</string>
+    <string name="food_log_basis_label">Nutrition values are for</string>
+    <string name="food_log_basis_serving">1 serving</string>
+    <string name="food_log_basis_100g">100 g</string>
+    <string name="food_log_field_serving_unit">Unit</string>
+    <string name="food_log_field_serving_unit_hint">bowl, cup, piece…</string>
+    <string name="food_log_field_serving_grams">1 serving (g)</string>
+    <string name="food_log_field_serving_grams_optional">1 serving (g, optional)</string>
+    <string name="food_log_food_form_save">Save and pick a portion</string>
+    <string name="food_log_food_form_save_edit">Save changes</string>
+    <string name="food_log_food_form_per100_preview">≈ %1$s kcal per 100 g</string>
+
+    <string name="food_log_edit_move">Meal</string>
+    <string name="food_log_delete_entry">Remove from log</string>
+    <string name="food_log_servings_label">Servings</string>
+    <string name="food_log_food_missing">The original food was deleted, so only the servings can change.</string>
+</resources>

@@ -1,14 +1,19 @@
 package com.fitviet.app.ui.nutrition
 
+import android.graphics.BlurMaskFilter
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,19 +21,33 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import android.graphics.BlurMaskFilter
-import android.graphics.Paint as FrameworkPaint
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -37,40 +56,52 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.MealEntity
+import com.fitviet.app.domain.MealSlot
+import com.fitviet.app.domain.MealSlotGroup
 import com.fitviet.app.domain.NutritionTargets
 import com.fitviet.app.domain.NutritionTotals
+import com.fitviet.app.domain.remainingKcal
+import com.fitviet.app.ui.common.HrEmptyState
+import com.fitviet.app.ui.common.HrErrorState
+import com.fitviet.app.ui.common.HrLoading
+import com.fitviet.app.ui.common.HrMessageKind
+import com.fitviet.app.ui.common.LocalHrMessenger
 import com.fitviet.app.ui.common.pressScale
 import com.fitviet.app.ui.common.rememberReducedMotion
 import com.fitviet.app.ui.theme.Dimens
-import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
-import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
+import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.ui.theme.PillShape
 import com.fitviet.app.util.formatVi
+import com.fitviet.app.util.longLabelRes
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import android.graphics.Paint as FrameworkPaint
 
 /**
- * Redesign Gate 5a — Nutrition Home rebuilt per the mock's own literal markup (design_handoff_hit_and_run_redesign,
- * `FitViet Redesign Hit & Run.dc.html` lines ~149-179): title → gradient summary card (kcal ring +
- * 3 macro bars) → "Hôm nay" header + "+ Thêm món" → today's meal rows (or [EmptyMealsRow] when
- * nothing is logged yet) → one library link row → footer. "+ Thêm món" opens the library — see
- * its call site. The old `QuickActionsRow` (4 separate entry chips to Discover/Foods/Templates/CreatePlan)
- * is deleted outright — the mock replaces all four with the single library link row below.
- *
- * Gate 5a kept a `PlannedMealsSection` here as a continuity carry-over (no mock equivalent, but the
- * only entry point into `nutrition/plan` until the Kế hoạch tuần tab shipped) — Gate 5b-ii retires
- * it now that `NutritionLibraryScreen`'s third tab provides that entry point (and a create-plan
- * one) itself. [onOpenLibrary] points at the real `nutrition/library` destination as of Gate 5b-i.
+ * P1-5 — the daily food log. Day switcher → calorie ring + macro bars against the personal targets →
+ * "Thêm nhanh" → the four meal slots (Sáng/Trưa/Tối/Phụ) with their entries. Tap or long-press an
+ * entry to change its portion, swipe it left to delete (undo in the snackbar). An empty slot offers
+ * "Như hôm qua" when the previous day had something in it. The recipe library stays one tap away.
  */
 @Composable
 fun NutritionScreen(
@@ -78,55 +109,159 @@ fun NutritionScreen(
     onOpenLibrary: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val quickAdd by viewModel.quickAdd.collectAsStateWithLifecycle()
+    val editing by viewModel.editing.collectAsStateWithLifecycle()
+    val messenger = LocalHrMessenger.current
+    var quickAddSlot by remember { mutableStateOf<MealSlot?>(null) }
+    var showDatePicker by remember { mutableStateOf(false) }
 
-    Column(
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshToday() }
+
+    LaunchedEffect(viewModel, messenger) {
+        viewModel.events.collect { event ->
+            when (event) {
+                is NutritionEvent.Logged -> {
+                    quickAddSlot = null
+                    messenger.show(
+                        R.string.food_log_logged,
+                        event.name,
+                        formatVi(event.kcal),
+                        kind = HrMessageKind.Success,
+                        actionLabel = R.string.food_log_undo,
+                        onAction = { viewModel.undoLog(event.mealId) },
+                    )
+                }
+                is NutritionEvent.Deleted -> messenger.show(
+                    R.string.food_log_deleted,
+                    event.meal.nameVi,
+                    actionLabel = R.string.food_log_undo,
+                    onAction = { viewModel.restoreMeal(event.meal) },
+                )
+                is NutritionEvent.Repeated -> {
+                    quickAddSlot = null
+                    messenger.show(
+                        R.string.food_log_repeated,
+                        event.count,
+                        kind = HrMessageKind.Success,
+                        actionLabel = R.string.food_log_undo,
+                        onAction = { viewModel.undoRepeat(event.mealIds) },
+                    )
+                }
+                NutritionEvent.NothingToRepeat -> messenger.show(R.string.food_log_nothing_to_repeat)
+                NutritionEvent.Updated -> messenger.show(R.string.food_log_updated, kind = HrMessageKind.Success)
+                is NutritionEvent.FoodSaved -> Unit // the sheet moves straight on to the portion picker
+                NutritionEvent.FoodDeleted -> Unit
+                NutritionEvent.Failed -> messenger.showError(R.string.food_log_failed)
+            }
+        }
+    }
+
+    val openQuickAdd: (MealSlot) -> Unit = { slot ->
+        viewModel.resetQuickAdd()
+        quickAddSlot = slot
+    }
+
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(HrColors.Bg)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = HrDimens.ScreenPaddingHorizontal, vertical = 16.dp),
+            .background(HrColors.Bg),
+        contentPadding = PaddingValues(horizontal = HrDimens.ScreenPaddingHorizontal, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text(text = stringResource(R.string.nutrition_title), fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 30.sp, color = HrColors.TextHi)
-
-        SummaryCard(totals = uiState.totals, targets = uiState.targets)
-        TargetsSourceRow(hasBodyProfile = uiState.hasBodyProfile, onClick = viewModel::openBodyProfileSheet)
-
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(text = stringResource(R.string.nutrition_today_header), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = HrColors.TextHi)
-            Box(
-                modifier = Modifier
-                    .heightIn(min = Dimens.MinTouchTarget)
-                    // Opens the searchable library (each recipe row there has its own "+ Thêm")
-                    // so the user picks what they actually ate — this used to silently log the
-                    // next item of a hardcoded preset rotation.
-                    .pressScale(onClick = onOpenLibrary)
-                    .clip(HrShapes.ButtonSmall)
-                    .border(1.5.dp, HrColors.BorderAccentDim, HrShapes.ButtonSmall)
-                    .padding(horizontal = 14.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(text = stringResource(R.string.nutrition_add_meal_button), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = HrColors.Accent)
+        item(key = "title") {
+            Text(
+                text = stringResource(R.string.nutrition_title),
+                style = HrType.displayS,
+                color = HrColors.TextHi,
+                modifier = Modifier.semantics { heading() },
+            )
+        }
+        item(key = "day") {
+            DaySwitcher(
+                epochDay = uiState.epochDay,
+                todayEpochDay = uiState.todayEpochDay,
+                onPrevious = { viewModel.shiftDay(-1) },
+                onNext = { viewModel.shiftDay(1) },
+                onPick = { showDatePicker = true },
+                onToday = { viewModel.selectDay(uiState.todayEpochDay) },
+            )
+        }
+        when {
+            uiState.loadFailed -> item(key = "error") { HrErrorState(onRetry = viewModel::retry) }
+            !uiState.isLoaded -> item(key = "loading") { HrLoading(modifier = Modifier.fillMaxWidth().height(220.dp)) }
+            else -> {
+                item(key = "summary") { SummaryCard(totals = uiState.totals, targets = uiState.targets) }
+                item(key = "targets") { TargetsSourceRow(hasBodyProfile = uiState.hasBodyProfile, onClick = viewModel::openBodyProfileSheet) }
+                item(key = "quickadd") { QuickAddButton(onClick = { openQuickAdd(viewModel.defaultSlot()) }) }
+                if (uiState.isEmpty) {
+                    item(key = "empty") {
+                        HrEmptyState(
+                            title = stringResource(if (uiState.isToday) R.string.food_log_day_empty_title else R.string.food_log_day_empty_title_past),
+                            body = stringResource(R.string.food_log_day_empty_body),
+                            compact = true,
+                        )
+                    }
+                }
+                items(uiState.groups, key = { "slot-${it.slot.name}" }) { group ->
+                    SlotCard(
+                        group = group,
+                        previous = uiState.previousDay[group.slot],
+                        foodUnits = uiState.foodUnits,
+                        onAdd = { openQuickAdd(group.slot) },
+                        onRepeat = { viewModel.repeatPreviousDay(group.slot) },
+                        onOpenEntry = viewModel::openEntry,
+                        onDeleteEntry = viewModel::removeMeal,
+                    )
+                }
             }
         }
-
-        if (uiState.meals.isEmpty()) {
-            if (uiState.isLoaded) EmptyMealsRow(onClick = onOpenLibrary)
-        } else {
-            uiState.meals.forEach { meal ->
-                MealRow(meal = meal, onRemove = { viewModel.removeMeal(meal) })
-            }
+        item(key = "library") { LibraryLinkRow(onClick = onOpenLibrary) }
+        item(key = "footer") {
+            Text(
+                text = stringResource(R.string.nutrition_footer),
+                style = HrType.caption,
+                color = HrColors.TextFaint,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+            )
         }
+    }
 
-        LibraryLinkRow(onClick = onOpenLibrary)
+    quickAddSlot?.let { slot ->
+        QuickAddSheet(
+            state = quickAdd,
+            initialSlot = slot,
+            previousDay = uiState.previousDay,
+            onQueryChange = viewModel::setQuery,
+            onTabChange = viewModel::selectTab,
+            onLogFood = viewModel::logFood,
+            onLogManual = viewModel::logManual,
+            onRepeat = viewModel::repeatPreviousDay,
+            onToggleFavorite = viewModel::toggleFavorite,
+            onSaveFood = viewModel::saveUserFood,
+            onDeleteFood = viewModel::deleteUserFood,
+            onDismiss = { quickAddSlot = null },
+        )
+    }
 
-        Text(
-            text = stringResource(R.string.nutrition_footer),
-            fontFamily = HrBody,
-            fontSize = 11.sp,
-            color = HrColors.TextFaint,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
+    editing?.let { state ->
+        EntryEditSheet(
+            state = state,
+            onSave = viewModel::saveEntry,
+            onDelete = viewModel::removeMeal,
+            onDismiss = viewModel::closeEntry,
+        )
+    }
+
+    if (showDatePicker) {
+        FoodLogDatePicker(
+            epochDay = uiState.epochDay,
+            todayEpochDay = uiState.todayEpochDay,
+            onPick = { day ->
+                showDatePicker = false
+                viewModel.selectDay(day)
+            },
+            onDismiss = { showDatePicker = false },
         )
     }
 
@@ -140,7 +275,128 @@ fun NutritionScreen(
     }
 }
 
-/** P0-4 — says where the targets above come from, and opens the body-profile sheet. */
+// ---------------------------------------------------------------- Day switcher
+
+@Composable
+private fun DaySwitcher(
+    epochDay: Long,
+    todayEpochDay: Long,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onPick: () -> Unit,
+    onToday: () -> Unit,
+) {
+    val date = LocalDate.ofEpochDay(epochDay)
+    val dateText = stringResource(R.string.food_log_day_date, stringResource(date.dayOfWeek.longLabelRes()), date.format(DAY_MONTH))
+    val title = when (epochDay) {
+        todayEpochDay -> stringResource(R.string.food_log_day_today)
+        todayEpochDay - 1 -> stringResource(R.string.food_log_day_yesterday)
+        else -> dateText
+    }
+    val pickCd = stringResource(R.string.food_log_pick_date_cd, dateText)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(HrShapes.CardSmall)
+            .background(HrColors.Surface)
+            .border(1.dp, HrColors.Border, HrShapes.CardSmall)
+            .padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        FoodLogIconButton(FoodLogIcons.ChevronLeft, stringResource(R.string.food_log_prev_day_cd), onPrevious, tint = HrColors.TextHi)
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .heightIn(min = 52.dp)
+                .clip(HrShapes.ButtonSmall)
+                .clickable(role = Role.Button, onClick = onPick)
+                .semantics(mergeDescendants = true) { contentDescription = pickCd },
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(FoodLogIcons.Calendar, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(18.dp))
+            Column(modifier = Modifier.padding(start = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(text = title, style = HrType.labelL, color = HrColors.TextHi, maxLines = 1)
+                if (title != dateText) Text(text = dateText, style = HrType.caption, color = HrColors.TextLow, maxLines = 1)
+            }
+        }
+        if (epochDay < todayEpochDay - 1) {
+            Text(
+                text = stringResource(R.string.food_log_day_today),
+                style = HrType.labelS,
+                color = HrColors.Accent,
+                modifier = Modifier
+                    .heightIn(min = Dimens.MinTouchTarget)
+                    .clip(HrShapes.ButtonSmall)
+                    .clickable(role = Role.Button, onClick = onToday)
+                    .padding(horizontal = 8.dp, vertical = 14.dp),
+            )
+        }
+        FoodLogIconButton(
+            FoodLogIcons.ChevronRight,
+            stringResource(R.string.food_log_next_day_cd),
+            onNext,
+            tint = HrColors.TextHi,
+            enabled = epochDay < todayEpochDay,
+        )
+    }
+}
+
+private val DAY_MONTH: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM")
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FoodLogDatePicker(epochDay: Long, todayEpochDay: Long, onPick: (Long) -> Unit, onDismiss: () -> Unit) {
+    val todayMillis = todayEpochDay * MILLIS_PER_DAY
+    val state = rememberDatePickerState(
+        initialSelectedDateMillis = epochDay * MILLIS_PER_DAY,
+        selectableDates = object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long): Boolean = utcTimeMillis <= todayMillis
+            override fun isSelectableYear(year: Int): Boolean = year <= LocalDate.ofEpochDay(todayEpochDay).year
+        },
+    )
+    val colors = DatePickerDefaults.colors(
+        containerColor = HrColors.SurfaceRaised,
+        titleContentColor = HrColors.TextLow,
+        headlineContentColor = HrColors.TextHi,
+        weekdayContentColor = HrColors.TextLow,
+        subheadContentColor = HrColors.TextMid,
+        navigationContentColor = HrColors.TextHi,
+        yearContentColor = HrColors.TextMid,
+        currentYearContentColor = HrColors.Accent,
+        selectedYearContentColor = HrColors.OnAccent,
+        selectedYearContainerColor = HrColors.AccentFill,
+        dayContentColor = HrColors.TextHi,
+        disabledDayContentColor = HrColors.TextFaint.copy(alpha = 0.5f),
+        selectedDayContentColor = HrColors.OnAccent,
+        selectedDayContainerColor = HrColors.AccentFill,
+        todayContentColor = HrColors.Accent,
+        todayDateBorderColor = HrColors.Accent,
+        dividerColor = HrColors.Border,
+    )
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        colors = colors,
+        confirmButton = {
+            TextButton(onClick = { state.selectedDateMillis?.let { onPick(it / MILLIS_PER_DAY) } ?: onDismiss() }) {
+                Text(stringResource(R.string.food_log_date_ok), style = HrType.labelM, color = HrColors.Accent)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.food_log_cancel), style = HrType.labelM, color = HrColors.TextMid)
+            }
+        },
+    ) {
+        DatePicker(state = state, colors = colors, showModeToggle = false)
+    }
+}
+
+private const val MILLIS_PER_DAY = 86_400_000L
+
+// ---------------------------------------------------------------- Summary
+
+/** P0-4 — says where the targets come from, and opens the body-profile sheet. */
 @Composable
 private fun TargetsSourceRow(hasBodyProfile: Boolean, onClick: () -> Unit) {
     Row(
@@ -155,141 +411,98 @@ private fun TargetsSourceRow(hasBodyProfile: Boolean, onClick: () -> Unit) {
     ) {
         Text(
             text = stringResource(if (hasBodyProfile) R.string.nutrition_targets_personal else R.string.nutrition_targets_default),
-            fontFamily = HrBody,
-            fontSize = 12.sp,
+            style = HrType.bodyXS,
             color = HrColors.TextLow,
             modifier = Modifier.weight(1f),
         )
         Text(
             text = stringResource(if (hasBodyProfile) R.string.nutrition_targets_edit else R.string.nutrition_targets_personalise),
-            fontFamily = HrBody,
-            fontWeight = FontWeight.Bold,
-            fontSize = 12.sp,
+            style = HrType.labelXS,
             color = HrColors.Accent,
         )
     }
 }
 
-/** Shown in place of the meal rows while nothing has been logged today — same card silhouette as
- * [MealRow] so the layout doesn't jump when the first meal lands, and tappable through to the
- * library like the "+ Thêm món" button itself. */
-@Composable
-private fun EmptyMealsRow(onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(HrShapes.CardSmall)
-            .background(HrColors.Surface)
-            .border(1.dp, HrColors.Border, HrShapes.CardSmall)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 18.dp),
-    ) {
-        Text(
-            text = stringResource(R.string.nutrition_today_empty),
-            fontFamily = HrBody,
-            fontSize = 13.sp,
-            lineHeight = 19.sp,
-            color = HrColors.TextLow,
-        )
-    }
-}
-
-@Composable
-private fun LibraryLinkRow(onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(HrShapes.CardSmall)
-            .background(HrColors.Surface)
-            .border(1.dp, HrColors.Border, HrShapes.CardSmall)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = stringResource(R.string.nutrition_library_link_title), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = HrColors.TextHi)
-            Text(
-                text = stringResource(R.string.nutrition_library_link_subtitle),
-                fontFamily = HrBody,
-                fontSize = 12.sp,
-                color = HrColors.TextLow,
-                modifier = Modifier.padding(top = 2.dp),
-            )
-        }
-        Text(text = "›", fontFamily = HrBody, fontSize = 16.sp, color = HrColors.TextFaint)
-    }
-}
+private val SummaryCardShape = RoundedCornerShape(20.dp)
 
 @Composable
 private fun SummaryCard(totals: NutritionTotals, targets: NutritionTargets) {
-    Row(
+    val remaining = totals.remainingKcal(targets)
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(SummaryCardShape)
             .background(Brush.linearGradient(listOf(HrColors.GradientCardStart, HrColors.GradientCardEnd), start = Offset(0f, 0f)))
             .border(1.dp, HrColors.BorderGradient, SummaryCardShape)
             .padding(20.dp),
-        horizontalArrangement = Arrangement.spacedBy(18.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        KcalRing(kcal = totals.kcal, goalKcal = targets.kcal, percent = totals.kcalPercent(targets))
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            MacroBar(
-                label = stringResource(R.string.nutrition_macro_protein),
-                value = stringResource(R.string.nutrition_macro_value, totals.proteinG, targets.proteinG),
-                percent = totals.proteinPercent(targets),
-                color = HrColors.Accent,
+        Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
+            KcalRing(kcal = totals.kcal, goalKcal = targets.kcal, percent = totals.kcalPercent(targets), over = remaining < 0)
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                MacroBar(
+                    label = stringResource(R.string.nutrition_macro_protein),
+                    value = stringResource(R.string.nutrition_macro_value, totals.proteinG, targets.proteinG),
+                    percent = totals.proteinPercent(targets),
+                    color = HrColors.Accent,
+                )
+                MacroBar(
+                    label = stringResource(R.string.nutrition_macro_carb),
+                    value = stringResource(R.string.nutrition_macro_value, totals.carbG, targets.carbG),
+                    percent = totals.carbPercent(targets),
+                    color = HrColors.MacroCarb,
+                )
+                MacroBar(
+                    label = stringResource(R.string.nutrition_macro_fat),
+                    value = stringResource(R.string.nutrition_macro_value, totals.fatG, targets.fatG),
+                    percent = totals.fatPercent(targets),
+                    color = HrColors.MacroFat,
+                )
+            }
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(HrShapes.ButtonSmall)
+                .background(if (remaining < 0) HrColors.DangerSurface else HrColors.SurfaceAccent)
+                .padding(horizontal = 12.dp, vertical = 9.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = if (remaining >= 0) {
+                    stringResource(R.string.food_log_remaining, formatVi(remaining))
+                } else {
+                    stringResource(R.string.food_log_over, formatVi(-remaining))
+                },
+                style = HrType.labelM,
+                color = if (remaining < 0) HrColors.Danger else HrColors.Accent,
             )
-            MacroBar(
-                label = stringResource(R.string.nutrition_macro_carb),
-                value = stringResource(R.string.nutrition_macro_value, totals.carbG, targets.carbG),
-                percent = totals.carbPercent(targets),
-                color = HrColors.MacroCarb,
-            )
-            MacroBar(
-                label = stringResource(R.string.nutrition_macro_fat),
-                value = stringResource(R.string.nutrition_macro_value, totals.fatG, targets.fatG),
-                percent = totals.fatPercent(targets),
-                color = HrColors.MacroFat,
+            Text(
+                text = stringResource(R.string.food_log_eaten_of, formatVi(totals.kcal), formatVi(targets.kcal)),
+                style = HrType.bodyXS,
+                color = HrColors.TextLow,
             )
         }
     }
 }
 
-// The mock's own literal radius (20px) — between [HrShapes.CardRegular] (17dp) and [HrShapes.CardHero]
-// (24dp), not an exact match for either, so its own local shape rather than forcing a snap the way
-// Gate 1a's 16-18 -> CardRegular resolution did for an actual range.
-private val SummaryCardShape = RoundedCornerShape(20.dp)
-
 @Composable
-private fun KcalRing(kcal: Int, goalKcal: Int, percent: Int) {
+private fun KcalRing(kcal: Int, goalKcal: Int, percent: Int, over: Boolean) {
     val reducedMotion = rememberReducedMotion()
-    // Gate D2 — grows in from 0 on first composition, then re-animates to any later percent
-    // change (e.g. logging another meal). animateFloatAsState was tried first but REJECTED on
-    // review: its very first rendered value already equals the initial target (no 0->target
-    // transition on first composition, only on later target changes), which would have defeated
-    // the entry-animation requirement entirely. An Animatable started at 0f, animated via
-    // LaunchedEffect(percent, ...), correctly covers both first-composition AND later changes.
     val animatedPercent = remember { Animatable(0f) }
     LaunchedEffect(percent, reducedMotion) {
         animatedPercent.animateTo(percent.toFloat(), tween(durationMillis = if (reducedMotion) 0 else 700))
     }
-    // 104dp outer / 82dp inner hole per the mock's literal px values; the accent glow behind the
-    // arc is Gate D2's own Premium Moments addition (not in the mock's static markup) — kept and
-    // re-skinned here for the same "preserve existing motion" reasoning as RestContent's ring.
+    val track = HrColors.Border
+    val arc = if (over) HrColors.Danger else HrColors.Accent
     Box(modifier = Modifier.size(104.dp), contentAlignment = Alignment.Center) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val strokeWidth = 11.dp.toPx()
-            // drawArc's default topLeft/size centers the stroke on the box's INSCRIBED circle, not
-            // one inset by half the stroke width — left at defaults this rendered 115dp outer/93dp
-            // hole against the mock's 104/82, and put the glow's centerline 5.5dp inside the crisp
-            // arc's own (the glow block below already inset correctly, which is what exposed the
-            // mismatch on review). Insetting the rect by strokeWidth/2 on both axes fixes both.
             val inset = strokeWidth / 2f
             val arcTopLeft = Offset(inset, inset)
             val arcSize = Size(size.width - strokeWidth, size.height - strokeWidth)
-            drawArc(color = HrColors.Border, startAngle = -90f, sweepAngle = 360f, useCenter = false, topLeft = arcTopLeft, size = arcSize, style = Stroke(strokeWidth))
+            drawArc(color = track, startAngle = -90f, sweepAngle = 360f, useCenter = false, topLeft = arcTopLeft, size = arcSize, style = Stroke(strokeWidth))
             val sweepAngle = 360f * (animatedPercent.value / 100f)
             if (sweepAngle > 0f) {
                 drawIntoCanvas { canvas ->
@@ -297,31 +510,17 @@ private fun KcalRing(kcal: Int, goalKcal: Int, percent: Int) {
                         isAntiAlias = true
                         style = FrameworkPaint.Style.STROKE
                         this.strokeWidth = strokeWidth * 2.2f
-                        color = HrColors.Accent.copy(alpha = 0.35f).toArgb()
+                        color = arc.copy(alpha = 0.35f).toArgb()
                         maskFilter = BlurMaskFilter(strokeWidth, BlurMaskFilter.Blur.NORMAL)
                     }
-                    canvas.nativeCanvas.drawArc(
-                        inset,
-                        inset,
-                        size.width - inset,
-                        size.height - inset,
-                        -90f,
-                        sweepAngle,
-                        false,
-                        glowPaint,
-                    )
+                    canvas.nativeCanvas.drawArc(inset, inset, size.width - inset, size.height - inset, -90f, sweepAngle, false, glowPaint)
                 }
-                drawArc(color = HrColors.Accent, startAngle = -90f, sweepAngle = sweepAngle, useCenter = false, topLeft = arcTopLeft, size = arcSize, style = Stroke(strokeWidth))
+                drawArc(color = arc, startAngle = -90f, sweepAngle = sweepAngle, useCenter = false, topLeft = arcTopLeft, size = arcSize, style = Stroke(strokeWidth))
             }
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(text = formatVi(kcal), fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = HrColors.TextHi)
-            Text(
-                text = stringResource(R.string.nutrition_kcal_of_goal, formatVi(goalKcal)),
-                fontFamily = HrBody,
-                fontSize = 10.sp,
-                color = HrColors.TextLow,
-            )
+            Text(text = formatVi(kcal), style = HrType.titleL, color = HrColors.TextHi)
+            Text(text = stringResource(R.string.nutrition_kcal_of_goal, formatVi(goalKcal)), style = HrType.caption, color = HrColors.TextLow)
         }
     }
 }
@@ -335,8 +534,8 @@ private fun MacroBar(label: String, value: String, percent: Int, color: Color) {
     }
     Column {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(text = label, fontFamily = HrBody, fontSize = 12.sp, color = HrColors.TextMid)
-            Text(text = value, fontFamily = HrBody, fontSize = 11.sp, color = HrColors.TextLow)
+            Text(text = label, style = HrType.bodyXS, color = HrColors.TextMid)
+            Text(text = value, style = HrType.caption, color = HrColors.TextLow)
         }
         Box(
             modifier = Modifier
@@ -358,51 +557,241 @@ private fun MacroBar(label: String, value: String, percent: Int, color: Color) {
 }
 
 @Composable
-private fun MealRow(meal: MealEntity, onRemove: () -> Unit) {
+private fun QuickAddButton(onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = HrDimens.CtaHeight)
+            .pressScale(onClick = onClick)
+            .clip(HrShapes.ButtonCta)
+            .background(HrColors.AccentFill)
+            .semantics(mergeDescendants = true) { }
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .clip(CircleShape)
+                .background(HrColors.OnAccent.copy(alpha = 0.12f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(FoodLogIcons.Plus, contentDescription = null, tint = HrColors.OnAccent, modifier = Modifier.size(20.dp))
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = stringResource(R.string.food_log_quick_add), style = HrType.button, color = HrColors.OnAccent)
+            Text(
+                text = stringResource(R.string.food_log_quick_add_sub),
+                style = HrType.bodyXS,
+                color = HrColors.OnAccent.copy(alpha = 0.75f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Icon(FoodLogIcons.Search, contentDescription = null, tint = HrColors.OnAccent, modifier = Modifier.size(20.dp))
+    }
+}
+
+// ---------------------------------------------------------------- Slots
+
+@Composable
+private fun SlotCard(
+    group: MealSlotGroup,
+    previous: PreviousSlotSummary?,
+    foodUnits: Map<Long, String>,
+    onAdd: () -> Unit,
+    onRepeat: () -> Unit,
+    onOpenEntry: (MealEntity) -> Unit,
+    onDeleteEntry: (MealEntity) -> Unit,
+) {
+    val slotLabel = stringResource(group.slot.labelRes())
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(HrShapes.CardRegular)
+            .background(HrColors.Surface)
+            .border(1.dp, HrColors.Border, HrShapes.CardRegular)
+            .animateContentSize()
+            .padding(vertical = 6.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f).semantics(mergeDescendants = true) { heading() }) {
+                Text(text = slotLabel, style = HrType.titleS, color = HrColors.TextHi)
+                if (group.entries.isNotEmpty()) {
+                    Text(
+                        text = stringResource(R.string.food_log_slot_summary, formatVi(group.totals.kcal), group.entries.size),
+                        style = HrType.caption,
+                        color = HrColors.TextLow,
+                    )
+                }
+            }
+            FoodLogIconButton(
+                icon = FoodLogIcons.Plus,
+                contentDescription = stringResource(R.string.food_log_add_to_slot_cd, slotLabel.lowercase()),
+                onClick = onAdd,
+                tint = HrColors.Accent,
+            )
+        }
+        if (group.entries.isEmpty()) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.food_log_slot_empty),
+                    style = HrType.bodyS,
+                    color = HrColors.TextFaint,
+                    modifier = Modifier.weight(1f),
+                )
+                if (previous != null && previous.count > 0) {
+                    RepeatChip(summary = previous, onClick = onRepeat)
+                }
+            }
+        } else {
+            group.entries.forEach { meal ->
+                key(meal.id) {
+                    EntryRow(
+                        meal = meal,
+                        unit = meal.foodId?.let { foodUnits[it] },
+                        onOpen = { onOpenEntry(meal) },
+                        onDelete = { onDeleteEntry(meal) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RepeatChip(summary: PreviousSlotSummary, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .heightIn(min = Dimens.MinTouchTarget)
+            .clip(PillShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(
+            modifier = Modifier
+                .clip(PillShape)
+                .background(HrColors.SurfaceAccent)
+                .border(1.dp, HrColors.BorderAccentDim, PillShape)
+                .padding(horizontal = 12.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Icon(FoodLogIcons.Repeat, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(15.dp))
+            Text(
+                text = stringResource(R.string.food_log_repeat_chip, summary.count, formatVi(summary.kcal)),
+                style = HrType.labelXS,
+                color = HrColors.Accent,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@Composable
+private fun EntryRow(meal: MealEntity, unit: String?, onOpen: () -> Unit, onDelete: () -> Unit) {
+    val haptics = LocalHapticFeedback.current
+    val currentOnDelete by rememberUpdatedState(onDelete)
+    val dismissState = rememberSwipeToDismissBoxState(
+        confirmValueChange = { value ->
+            if (value == SwipeToDismissBoxValue.EndToStart) {
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                currentOnDelete()
+                true
+            } else {
+                false
+            }
+        },
+        positionalThreshold = { distance -> distance * 0.4f },
+    )
+    val portion = entryPortionLabel(meal, unit)
+    val deleteLabel = stringResource(R.string.food_log_swipe_delete)
+    val rowCd = stringResource(R.string.food_log_entry_cd, meal.nameVi, portion, formatVi(meal.kcal))
+    SwipeToDismissBox(
+        state = dismissState,
+        enableDismissFromStartToEnd = false,
+        backgroundContent = {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(HrColors.DangerSurface)
+                    .padding(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(text = deleteLabel, style = HrType.labelS, color = HrColors.Danger)
+                Icon(FoodLogIcons.Trash, contentDescription = null, tint = HrColors.Danger, modifier = Modifier.padding(start = 8.dp).size(20.dp))
+            }
+        },
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(HrColors.Surface)
+                .combinedClickable(
+                    role = Role.Button,
+                    onClick = onOpen,
+                    onLongClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onOpen()
+                    },
+                )
+                .semantics(mergeDescendants = true) {
+                    contentDescription = rowCd
+                    customActions = listOf(CustomAccessibilityAction(deleteLabel) { onDelete(); true })
+                }
+                .heightIn(min = 56.dp)
+                .padding(horizontal = 16.dp, vertical = 9.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = meal.nameVi, style = HrType.labelL, color = HrColors.TextHi, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    text = "$portion · ${macrosShort(meal.proteinG, meal.carbG, meal.fatG)}",
+                    style = HrType.caption,
+                    color = HrColors.TextLow,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Text(text = stringResource(R.string.nutrition_meal_kcal, formatVi(meal.kcal)), style = HrType.labelS, color = HrColors.TextMid)
+        }
+    }
+}
+
+@Composable
+private fun LibraryLinkRow(onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(HrShapes.CardSmall)
             .background(HrColors.Surface)
             .border(1.dp, HrColors.Border, HrShapes.CardSmall)
-            // Asymmetric end padding (vs. the mock's flat 16px) — the × glyph sits inside its own
-            // 44dp touch target for a real hit area, so a flat 16dp end padding would land its
-            // visual center ~38dp from the card edge against the mock's ~20dp; 4dp end padding
-            // plus the touch box's own centering lands the glyph in roughly the right place while
-            // keeping the full touch target.
-            .padding(start = 16.dp, end = 4.dp, top = 13.dp, bottom = 13.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            // `meal.slot` displayed as-is (no case transform / vocabulary remap) — the mock's own
-            // 3-bucket SÁNG/TRƯA/TỐI vocabulary doesn't reconcile with this app's real slot data
-            // (4 buckets, including "Bữa phụ" with no "Bữa tối" at all). Non-functional: slot
-            // values render verbatim with no grouping/bucketing, so nothing mis-sorts. Reconciling
-            // the display vocabulary itself is a known Phase 5 deferral, not scheduled to a gate.
-            Text(text = meal.slot, fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = 1.sp, color = HrColors.TextFaint)
+            Text(text = stringResource(R.string.nutrition_library_link_title), style = HrType.labelL, color = HrColors.TextHi)
             Text(
-                text = meal.nameVi,
-                fontFamily = HrBody,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 15.sp,
-                color = HrColors.TextHi,
+                text = stringResource(R.string.nutrition_library_link_subtitle),
+                style = HrType.bodyXS,
+                color = HrColors.TextLow,
                 modifier = Modifier.padding(top = 2.dp),
             )
         }
-        Text(
-            text = stringResource(R.string.nutrition_meal_kcal, formatVi(meal.kcal)),
-            fontFamily = HrBody,
-            fontSize = 13.sp,
-            color = HrColors.TextMid,
-        )
-        Box(
-            modifier = Modifier
-                .size(Dimens.MinTouchTarget)
-                .clickable(onClick = onRemove),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(text = "×", fontFamily = HrBody, fontSize = 18.sp, color = HrColors.TextFaint)
-        }
+        Icon(FoodLogIcons.ChevronRight, contentDescription = null, tint = HrColors.TextFaint, modifier = Modifier.size(20.dp))
     }
 }

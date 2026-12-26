@@ -61,6 +61,14 @@ interface FoodDao {
     @Query("UPDATE foods SET isFavorite = :favorite WHERE id = :id")
     suspend fun setFavorite(id: Long, favorite: Boolean)
 
+    /** P1-5 — the "Món của tôi" tab: foods the user created. */
+    @Query("SELECT * FROM foods WHERE source = 'USER' AND deletedAt IS NULL ORDER BY nameVi")
+    fun observeUserFoods(): Flow<List<FoodEntity>>
+
+    /** Not filtered by `deletedAt`, so a logged entry can still show the food it came from. */
+    @Query("SELECT * FROM foods WHERE id = :id")
+    suspend fun getById(id: Long): FoodEntity?
+
     /** P1-5 — inserts a user-added food (pass `source = FoodSource.USER.name` and a
      * `normalizedName` from [com.fitviet.app.util.VietnameseText.normalize]). */
     @Insert

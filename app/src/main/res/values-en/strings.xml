@@ -351,7 +351,6 @@
     <string name="onboarding_name_label">YOUR NAME</string>
     <string name="onboarding_name_placeholder">Your name (optional)</string>
     <!-- Empty states for a fresh install (no demo history is seeded). -->
-    <string name="nutrition_today_empty">No meals logged today — add one to track calories and protein</string>
     <string name="profile_name_fallback">You</string>
     <string name="profile_meta_short">%1$s · Goal: %2$s</string>
     <string name="profile_tenure_first_week">First week</string>
@@ -453,8 +452,6 @@
     <string name="nutrition_macro_value">%1$d/%2$dg</string>
     <string name="nutrition_meal_kcal">%1$s kcal</string>
     <string name="nutrition_footer">Vietnamese food database · works offline</string>
-    <string name="nutrition_today_header">Today</string>
-    <string name="nutrition_add_meal_button">+ Add meal</string>
     <string name="nutrition_library_link_title">Recipe &amp; meal plan library</string>
     <string name="nutrition_library_link_subtitle">Vietnamese dishes · goal-matched plans · build a weekly plan</string>
 

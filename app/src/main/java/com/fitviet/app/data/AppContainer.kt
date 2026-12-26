@@ -82,7 +82,7 @@ class AppContainer(
         workoutSessionDao = database.workoutSessionDao(),
         setLogDao = database.setLogDao(),
     )
-    val nutritionRepository = NutritionRepository(database.mealDao(), database.settingsDao())
+    val nutritionRepository = NutritionRepository(database.mealDao(), database.settingsDao(), database.foodDao())
     val profileRepository = ProfileRepository(
         settingsDao = database.settingsDao(),
         measurementDao = database.measurementDao(),
