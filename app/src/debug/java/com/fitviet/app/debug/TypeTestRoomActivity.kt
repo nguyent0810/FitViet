@@ -20,11 +20,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.fitviet.app.ui.common.hrMinTouchTarget
 import com.fitviet.app.ui.theme.FitVietTheme
@@ -42,8 +44,9 @@ import java.util.Locale
  *
  * ```
  * adb shell am start -n com.fitviet.app/com.fitviet.app.debug.TypeTestRoomActivity --es theme light --ei part 0
- * adb shell settings put system font_scale 1.3   # then 2.0; restore 1.0 afterwards
  * ```
+ * Add `--ef fontScale 1.3` (or 2.0) to render at another font scale without touching the device-wide
+ * setting; `adb shell settings put system font_scale` works too (restore 1.0 afterwards).
  * `part`: 0 = display/headline/title tiers, 1 = label/body/caption tiers and colours, 2 = rest bar.
  */
 class TypeTestRoomActivity : ComponentActivity() {
@@ -58,30 +61,37 @@ class TypeTestRoomActivity : ComponentActivity() {
         val light = intent.getStringExtra("theme") == "light"
         HrColors.palette = if (light) HrPalettes.Light else HrPalettes.Dark
         val part = intent.getIntExtra("part", 0)
+        val fontScaleExtra = intent.getFloatExtra("fontScale", 0f)
         setContent {
-            FitVietTheme {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(HrColors.Bg)
-                        .systemBarsPadding()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 20.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    val scale = LocalDensity.current.fontScale
-                    Text(
-                        text = "Phòng thử chữ · ${if (light) "Sáng" else "Tối"} · cỡ chữ ${"%.1f".format(scale)} · phần $part",
-                        style = HrType.overline,
-                        color = HrColors.Accent,
-                    )
-                    when (part) {
-                        0 -> Tiers(LARGE_TIERS)
-                        1 -> {
-                            Tiers(SMALL_TIERS)
-                            Colours()
+            // Optional local font scale, so the room can be shot at 1.3 / 2.0 without changing the
+            // device-wide setting other apps (and other test runs) share.
+            val base = LocalDensity.current
+            val density = if (fontScaleExtra > 0f) Density(base.density, fontScaleExtra) else base
+            CompositionLocalProvider(LocalDensity provides density) {
+                FitVietTheme {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(HrColors.Bg)
+                            .systemBarsPadding()
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 20.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        val scale = LocalDensity.current.fontScale
+                        Text(
+                            text = "Phòng thử chữ · ${if (light) "Sáng" else "Tối"} · cỡ chữ ${"%.1f".format(scale)} · phần $part",
+                            style = HrType.overline,
+                            color = HrColors.Accent,
+                        )
+                        when (part) {
+                            0 -> Tiers(LARGE_TIERS)
+                            1 -> {
+                                Tiers(SMALL_TIERS)
+                                Colours()
+                            }
+                            else -> RestStates()
                         }
-                        else -> RestStates()
                     }
                 }
             }
@@ -104,17 +114,18 @@ private val LARGE_TIERS: List<Pair<String, TextStyle>> = listOf(
 )
 
 private val SMALL_TIERS: List<Pair<String, TextStyle>> = listOf(
-    "button 16" to HrType.button,
-    "labelL 15" to HrType.labelL,
-    "labelM 14" to HrType.labelM,
-    "labelS 13" to HrType.labelS,
-    "labelXS 12" to HrType.labelXS,
-    "bodyL 16" to HrType.bodyL,
-    "bodyM 14" to HrType.bodyM,
-    "bodyS 13" to HrType.bodyS,
-    "bodyXS 12" to HrType.bodyXS,
+    // Smallest first: at font scale 2.0 these are the ones that must still fit on the first screen.
     "caption 12" to HrType.caption,
     "overline 12" to HrType.overline,
+    "bodyXS 12" to HrType.bodyXS,
+    "labelXS 12" to HrType.labelXS,
+    "bodyS 13" to HrType.bodyS,
+    "labelS 13" to HrType.labelS,
+    "bodyM 14" to HrType.bodyM,
+    "labelM 14" to HrType.labelM,
+    "labelL 15" to HrType.labelL,
+    "bodyL 16" to HrType.bodyL,
+    "button 16" to HrType.button,
 )
 
 @Composable

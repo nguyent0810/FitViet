@@ -3071,7 +3071,20 @@ Screenshots (MuMu, dark/light, font scale 1.0/1.3/2.0): `docs/ui/r2-w1e/`.
 - **Type test room** (debug builds only, `app/src/debug/.../TypeTestRoomActivity`): every HrType tier with
   stacked diacritics, text colours on surfaces, and the rest bar in both states. Launch with
   `adb shell am start -n com.fitviet.app/com.fitviet.app.debug.TypeTestRoomActivity --es theme light --ei part 0`
-  (`part` 0 = large tiers, 1 = small tiers + colours, 2 = rest bar).
+  (`part` 0 = large tiers, 1 = small tiers + colours, 2 = rest bar). Add `--ef fontScale 1.3` (or 2.0) to
+  render at another font scale through a local `LocalDensity` override, so the shared emulator's global
+  `font_scale` never changes; the screenshots in `docs/ui/r2-w1e/type-room-*` were taken that way.
+- **Finding for W3 (not fixed here):** the display tiers have tight line heights (displayXL 56/60, displayL
+  48/54, displayM 36/40, displayS 30/34). Stacked capital diacritics (Ễ, Ẩ, Ỗ) on the first line rise above
+  the line box and overlap whatever sits directly above (see `type-room-large-dark-1.0.png`). Digits and
+  lowercase words are fine, which covers today's uses (countdown, "XONG!", hero numbers), but a Vietnamese
+  title set in a display tier (Today card session name, Dinh dưỡng title) needs ≥8dp clear space above it,
+  or a headline tier. Raising the tokens would shift every big number in the app, so it was left for the
+  screen sweeps to decide.
+- **Screenshots:** `rest-bar-before-{dark,light}` / `rest-bar-after-{dark,light}` (type room, both rest
+  states), `rest-bar-after-light-scale2.0`, `rest-bar-live-light-done` and `pr-banner-after-{dark,light}`
+  (real workout flow on MuMu: the PR banner over the header, exercise name visible; compare
+  `docs/ui/w3-workout-player/33-live-pr-light.png`), `type-room-{large,small}-{dark,light}-{1.0,1.3,2.0}`.
 
 ### W1-E contrast table
 
