@@ -119,8 +119,7 @@ fun ProgramsListScreen(
                     text = stringResource(R.string.programs_title),
                     maxFontSize = 30.sp,
                     minFontSize = 20.sp,
-                    fontFamily = HrDisplay,
-                    fontWeight = FontWeight.ExtraBold,
+                    style = HrType.displayS,
                     color = HrColors.TextHi,
                     modifier = Modifier.weight(1f).padding(end = 12.dp).semantics { heading() },
                 )
