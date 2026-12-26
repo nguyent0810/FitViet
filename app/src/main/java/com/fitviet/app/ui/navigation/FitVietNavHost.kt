@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -117,13 +118,7 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
             if (currentRoute in BOTTOM_NAV_ROUTES) {
                 BottomNavBar(
                     currentRoute = currentRoute,
-                    onNavigate = { destination ->
-                        navController.navigate(destination.route) {
-                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
+                    onNavigate = { destination -> navController.navigateToTab(destination) },
                     onFabClick = { navController.navigate(FitVietDestination.Workout.createRoute()) },
                 )
             }
@@ -197,7 +192,8 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                 DashboardScreen(
                     viewModel = viewModel,
                     onOpenProfile = { navController.navigate(FitVietDestination.Profile.route) },
-                    onOpenDiary = { navController.navigate(FitVietDestination.Diary.route) },
+                    // Diary is the "Tiến độ" bottom-nav tab now, so switch tabs rather than push.
+                    onOpenDiary = { navController.navigateToTab(FitVietDestination.Diary) },
                     // "Hit & Run" (Gate 63+) — goes straight to the live session; see
                     // DashboardScreen's own doc comment on this param for why it skips WorkoutPreview
                     // unconditionally.
@@ -357,9 +353,9 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                 val viewModel: DiaryViewModel = viewModel(factory = DiaryViewModel.Factory(container.diaryRepository))
                 DiaryScreen(
                     viewModel = viewModel,
-                    onBack = { navController.popBackStack() },
                     onOpenCalendar = { navController.navigate(FitVietDestination.WorkoutCalendar.route) },
                     onOpenWeeklyRecap = { navController.navigate(FitVietDestination.DiaryWeeklyRecap.route) },
+                    onOpenMeasurements = { navController.navigate(FitVietDestination.Profile.route) },
                 )
             }
             composable(FitVietDestination.WorkoutCalendar.route) {
@@ -572,6 +568,8 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                 val viewModel: CalendarViewModel = viewModel(factory = CalendarViewModel.Factory(container.mealPlanRepository))
                 CalendarScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
             }
+            // Hidden: nothing in the UI navigates here (the feed is local-only with no real backend).
+            // Kept registered so the feature can return without re-plumbing.
             composable(FitVietDestination.Community.route) {
                 val viewModel: CommunityViewModel = viewModel(factory = CommunityViewModel.Factory(container.communityRepository))
                 CommunityScreen(viewModel = viewModel)
@@ -628,5 +626,14 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
             }
             }
         }
+    }
+}
+
+/** Bottom-nav tab switch: one saved back stack per tab, rooted at the graph's start destination. */
+private fun NavHostController.navigateToTab(destination: FitVietDestination) {
+    navigate(destination.route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
     }
 }

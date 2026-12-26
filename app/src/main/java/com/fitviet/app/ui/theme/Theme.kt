@@ -9,8 +9,8 @@ import androidx.compose.ui.graphics.Color
 //
 // Phase 8 checkpoint (Gates 8a-8e): every live screen in the app now styles itself explicitly via
 // HrColors/HrShapes/HrDisplay/HrBody rather than reading MaterialTheme.colorScheme/.shapes/.typography
-// — confirmed by an app-wide sweep finding zero remaining call sites outside `ui/common/LockedListItem.kt`
-// and `ui/onboarding/OnboardingComponents.kt` (both confirmed dead code, no live call sites). Despite
+// — confirmed by an app-wide sweep (the two dead files that still read them, LockedListItem.kt and
+// OnboardingComponents.kt, have since been deleted). Despite
 // that, FitVietTheme below is NOT dead code and must not be removed or simplified: it wraps the whole
 // app (see MainActivity) in a real MaterialTheme, which every *unstyled* Material3 component — AlertDialog
 // and ModalBottomSheet's own default container color, Text's default LocalTextStyle, etc. — still reads

@@ -753,6 +753,10 @@ class WorkoutViewModel(
         return MonthlyPlanProgress.summarize(weeks, days, completedDayIds, LocalDate.now())
     }
 
+    // The share-composer functions below are currently unreachable: the Community feed is hidden
+    // until it has a real backend, and the finished screen shares through the Android share sheet.
+    // Kept (with their tests) so posting can return without re-plumbing.
+
     /** Redesign Gate 6c — opens the share composer instead of posting immediately (Gate 40's
      * original `shareToCommunity()`, which this replaces, posted directly on tap). Only reachable
      * in practice from [WorkoutScreen]'s `SessionFinished`-phase branch, but the phase guard is

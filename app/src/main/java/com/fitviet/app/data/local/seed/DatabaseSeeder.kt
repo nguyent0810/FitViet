@@ -13,7 +13,9 @@ import com.fitviet.app.domain.RecipeInstructionsCodec
 
 /**
  * Populates an empty database with the seed CATALOG content (programs + schedules, exercises,
- * foods, recipes, meal-plan templates, sample community posts) on first app launch. Idempotent,
+ * foods, recipes, meal-plan templates) on first app launch. No community posts: the 3 fake
+ * demo posts it used to seed are gone, and [com.fitviet.app.data.repository.CommunityRepository]
+ * hides any copies an older install still has. Idempotent,
  * atomic. Never seeds user history (meals, measurements, workout sessions).
  *
  * Exercises are backfilled independently of the "first launch" gate below: a database seeded by
@@ -25,7 +27,6 @@ class DatabaseSeeder(private val database: FitVietDatabase) {
     suspend fun seedIfEmpty() {
         database.withTransaction {
             seedMissingExercises()
-            seedMissingCommunityPosts()
             seedMissingFoods()
 
             // Catalog content only. A fresh install starts with NO personal history: no logged
@@ -47,15 +48,6 @@ class DatabaseSeeder(private val database: FitVietDatabase) {
         if (missing.isNotEmpty()) database.exerciseDao().insertAll(missing)
     }
 
-    /** Backfills independently of the "is this a fresh DB" gate above — same reason as
-     * [seedMissingExercises]: a database already seeded by an earlier gate (pre-Gate-7) would
-     * otherwise never pick up the community posts added here, since [seedIfEmpty] only checks
-     * whether programs exist. */
-    private suspend fun seedMissingCommunityPosts() {
-        if (database.communityPostDao().count() > 0) return
-        database.communityPostDao().insertAll(SeedData.communityPosts)
-    }
-
     /** Same by-name backfill as [seedMissingExercises] — NOT a coarse "count() > 0" check
      * (Nutrition Gate B4 expanded this list from ~17 to ~37 entries; a device already seeded by
      * an earlier build, e.g. one used for on-device testing before Gate B4 landed, must still
@@ -70,7 +62,7 @@ class DatabaseSeeder(private val database: FitVietDatabase) {
 
     /**
      * Seeds each program's weekly schedule (Gate 15) if it has none — same "content-only, no
-     * schema change" backfill pattern as [seedMissingExercises]/[seedMissingCommunityPosts]. In
+     * schema change" backfill pattern as [seedMissingExercises]. In
      * practice this gate's own schema change (new tables/columns) already forces a destructive
      * recreate on any pre-Gate-15 install via [FitVietDatabase]'s version bump, so this method's
      * real-world job today is just seeding the fresh database that recreate produces. It stays in

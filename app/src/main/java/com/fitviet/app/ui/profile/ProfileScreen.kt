@@ -88,6 +88,11 @@ import kotlin.math.abs
  * Diary/Reminders entry point is a scope decision beyond a token re-skin, deliberately left for a
  * later gate rather than folded in silently here.
  */
+/** Off until lb/in is applied on every screen, not just this one: until then Profile shows
+ * kg/cm whatever the stored setting says, and Settings hides the unit switch, so no screen mixes
+ * units. */
+private const val IMPERIAL_UNITS_ENABLED = false
+
 @Composable
 fun ProfileScreen(
     viewModel: ProfileViewModel,
@@ -96,6 +101,7 @@ fun ProfileScreen(
     onOpenSettings: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val useImperial = IMPERIAL_UNITS_ENABLED && uiState.settings.useImperialUnits
 
     Column(
         modifier = Modifier
@@ -120,7 +126,7 @@ fun ProfileScreen(
                 chestCm = uiState.latestMeasurement?.chestCm,
                 waistCm = uiState.latestMeasurement?.waistCm,
                 armCm = uiState.latestMeasurement?.armCm,
-                useImperial = uiState.settings.useImperialUnits,
+                useImperial = useImperial,
                 onUpdateClick = viewModel::openUpdateSheet,
                 onHistoryClick = viewModel::openHistorySheet,
             )
@@ -128,12 +134,13 @@ fun ProfileScreen(
                 points = uiState.weightHistoryPoints,
                 totalCheckInDays = uiState.weightCheckInDayCount,
                 range = uiState.weightHistoryRange,
-                useImperial = uiState.settings.useImperialUnits,
+                useImperial = useImperial,
                 onRangeSelect = viewModel::selectWeightHistoryRange,
             )
             SingleRowCard(label = stringResource(R.string.profile_settings_edit_profile), onClick = onEditProfile)
             SingleRowCard(label = stringResource(R.string.profile_settings_open_settings), onClick = onOpenSettings)
-            DonateCard(donated = uiState.settings.hasDonated, onDonateClick = viewModel::toggleDonated)
+            // The donate banner is hidden: there is no real payment flow behind it yet (it only
+            // flipped a local flag). DonateCard is kept for when one exists.
         }
     }
 
@@ -148,7 +155,7 @@ fun ProfileScreen(
     if (uiState.showHistorySheet) {
         MeasurementHistorySheet(
             history = uiState.measurementHistory,
-            useImperial = uiState.settings.useImperialUnits,
+            useImperial = useImperial,
             onEdit = viewModel::openEditSheet,
             onDelete = { viewModel.deleteMeasurement(it.id) },
             onDismiss = viewModel::dismissHistorySheet,

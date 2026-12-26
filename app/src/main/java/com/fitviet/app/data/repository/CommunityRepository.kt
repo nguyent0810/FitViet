@@ -6,12 +6,15 @@ import com.fitviet.app.data.local.entity.CommunityPostEntity
 import com.fitviet.app.data.local.entity.CommunityPostType
 import com.fitviet.app.data.local.entity.SettingsEntity
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 class CommunityRepository(
     private val dao: CommunityPostDao,
     private val settingsDao: SettingsDao,
 ) {
-    fun observe(): Flow<List<CommunityPostEntity>> = dao.observeAll()
+    /** Every post except the fake demo posts older installs were seeded with (see
+     * [withoutSeededDemoPosts]); the table itself is left alone. */
+    fun observe(): Flow<List<CommunityPostEntity>> = dao.observeAll().map { it.withoutSeededDemoPosts() }
 
     suspend fun toggleLike(post: CommunityPostEntity) = dao.setLiked(post.id, !post.likedByUser)
 
@@ -63,3 +66,13 @@ class CommunityRepository(
         return dao.insert(post)
     }
 }
+
+/** Authors of the 3 fake demo posts the seeder used to insert (copied from the design prototype).
+ * The seeder no longer inserts them, but an install that ran an older version still has them in
+ * `community_posts`. */
+internal val SEEDED_DEMO_POST_AUTHORS = setOf("Hùng Trần", "Lan Phạm", "Tuấn Vũ")
+
+/** Drops the old seeded demo posts: a non-workout-share post by one of [SEEDED_DEMO_POST_AUTHORS].
+ * A real workout share is never dropped, even if the user's own name matches one of them. */
+internal fun List<CommunityPostEntity>.withoutSeededDemoPosts(): List<CommunityPostEntity> =
+    filterNot { it.postType != CommunityPostType.WORKOUT_SHARE && it.authorName in SEEDED_DEMO_POST_AUTHORS }

@@ -57,7 +57,10 @@ private val NAV_ITEMS_LEFT = listOf(
 // the centering compromise the old 2-vs-3 split forced (see the Row below).
 private val NAV_ITEMS_RIGHT = listOf(
     NavItem(FitVietDestination.Nutrition, R.string.nav_nutrition, NavIcons.Nutrition),
-    NavItem(FitVietDestination.Community, R.string.nav_community, NavIcons.Community),
+    // The 4th tab used to be Community, a local-only feed seeded with fake posts. It is hidden
+    // until it has a real backend (the screen and its route still exist, unreachable from the UI);
+    // the slot now opens the training diary as "Tiến độ" (progress).
+    NavItem(FitVietDestination.Diary, R.string.nav_progress, NavIcons.Progress),
 )
 
 // The bar's own content height, excluding the system navigation-bar inset below it. A floor, not a

@@ -29,9 +29,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.sp
 import com.fitviet.app.R
 import com.fitviet.app.domain.CaloriesCalculator
 import com.fitviet.app.ui.common.HrAutoShrinkText
+import com.fitviet.app.ui.common.prBadgeLabel
 import com.fitviet.app.ui.common.pressScale
 import com.fitviet.app.ui.common.rememberReducedMotion
 import com.fitviet.app.ui.theme.Dimens
@@ -53,8 +54,10 @@ import com.fitviet.app.ui.theme.HrDimens
 import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.Motion
+import com.fitviet.app.util.buildSessionShareText
 import com.fitviet.app.util.formatMinutesSeconds
 import com.fitviet.app.util.formatVi
+import com.fitviet.app.util.shareTextIntent
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -91,12 +94,11 @@ private data class ConfettiParticle(
  * with no confetti, but the Premium Moments handoff locks this mechanic by name ("2f Finished —
  * chốt theo 1a: confetti rơi + count-up đồng bộ") and the redesign's own motion clause protects
  * *existing* motion from being removed (README line 147). Kept, re-skinned to Hr tokens. The
- * `sessionShared` filled "Đã chia sẻ ✓" state on [ShareToCommunityButton] is a third retained
- * non-mock behavior for the same reason — the mock shows the share button unconditionally, this
- * app's own share-guard predates the mock and stays.
+ * share button opens the Android share sheet with a text summary of the session (it used to post to
+ * the local-only Community feed, which is hidden until it has a real backend).
  */
 @Composable
-fun SessionFinishedContent(uiState: WorkoutUiState, onBackToHome: () -> Unit, onShare: () -> Unit) {
+fun SessionFinishedContent(uiState: WorkoutUiState, onBackToHome: () -> Unit) {
     val reducedMotion = rememberReducedMotion()
     val haptics = LocalHapticFeedback.current
 
@@ -195,9 +197,11 @@ fun SessionFinishedContent(uiState: WorkoutUiState, onBackToHome: () -> Unit, on
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 16.dp),
             )
-            ShareToCommunityButton(
-                shared = uiState.sessionShared,
-                onClick = onShare,
+            val context = LocalContext.current
+            val shareText = sessionShareText(uiState)
+            val chooserTitle = stringResource(R.string.workout_share_chooser_title)
+            ShareSessionButton(
+                onClick = { context.startActivity(shareTextIntent(shareText, chooserTitle)) },
                 modifier = Modifier.padding(top = 20.dp),
             )
             HrPrimaryActionButton(
@@ -283,27 +287,42 @@ private fun ConfettiOverlay(modifier: Modifier = Modifier) {
     }
 }
 
-/** Outlined while unshared (matches the app's established secondary-action style, e.g.
- * `RemindersScreen`'s "+ Thêm nhắc nhở"); once shared, flips to a filled/inert confirmation state
- * with no click handler. [onClick] is [WorkoutViewModel.openShareComposer] (Gate 6c) — this button
- * itself no longer posts directly, it opens the composer, but `shared` still gates it correctly:
- * [WorkoutViewModel.submitShareComposer] is what actually sets [WorkoutUiState.sessionShared], and
- * only a real post (not opening or cancelling the composer) can flip it, so there's still nothing
- * left for a second tap to do once it's true. */
+/** The session summary shared through the system share sheet: day label, the four headline stats
+ * (sets, kg, time, estimated kcal — the same numbers as the tiles above), the PR line when this
+ * session set one, and the app sign-off. */
 @Composable
-private fun ShareToCommunityButton(shared: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun sessionShareText(uiState: WorkoutUiState): String {
+    val kcal = CaloriesCalculator.estimateKcal(uiState.sessionElapsedSeconds)
+    return buildSessionShareText(
+        headline = stringResource(R.string.workout_share_text_headline, uiState.dayLabel),
+        stats = stringResource(
+            R.string.workout_share_text_stats,
+            uiState.sessionTotalSets,
+            formatVi(uiState.sessionTotalVolumeKg),
+            formatMinutesSeconds(uiState.sessionElapsedSeconds),
+            kcal,
+        ),
+        prLine = uiState.sessionPrBadgeText?.let { prBadgeLabel(it) },
+        footer = stringResource(R.string.workout_share_text_footer),
+    )
+}
+
+/** Outlined secondary action (the app's established style, e.g. `RemindersScreen`'s "+ Thêm nhắc
+ * nhở"). Sharing through the share sheet can be repeated, so there is no "already shared" state. */
+@Composable
+private fun ShareSessionButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .then(if (shared) Modifier else Modifier.pressScale(onClick = onClick).semantics { role = Role.Button })
+            .pressScale(onClick = onClick)
+            .semantics { role = Role.Button }
             .clip(HrShapes.ButtonCta)
-            .background(if (shared) HrColors.SurfaceAccent else Color.Transparent)
             .border(Dimens.SelectedBorderWidth, HrColors.BorderAccentDim, HrShapes.ButtonCta)
             .padding(vertical = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = stringResource(if (shared) R.string.workout_share_button_done else R.string.workout_share_button),
+            text = stringResource(R.string.workout_share_button),
             fontFamily = HrBody,
             fontWeight = FontWeight.Bold,
             fontSize = 16.sp,

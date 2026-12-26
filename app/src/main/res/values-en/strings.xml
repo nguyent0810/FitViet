@@ -8,6 +8,7 @@
     <string name="nav_workout_fab">TRAIN</string>
     <string name="nav_nutrition">Nutrition</string>
     <string name="nav_community">Community</string>
+    <string name="nav_progress">Progress</string>
     <string name="nav_workout_fab_cd">Start workout</string>
     <string name="common_back">Back</string>
     <string name="common_clear_search">Clear search</string>
@@ -280,8 +281,11 @@
     <string name="workout_session_finished_subtitle_streak_only">%1$d-day streak</string>
     <string name="workout_session_finished_note">New PRs are saved to your diary</string>
     <string name="workout_back_to_home">Back to Today</string>
-    <string name="workout_share_button">Share to Community</string>
-    <string name="workout_share_button_done">Shared ✓</string>
+    <string name="workout_share_button">Share workout</string>
+    <string name="workout_share_chooser_title">Share workout</string>
+    <string name="workout_share_text_headline">Just finished a workout: %1$s 💪</string>
+    <string name="workout_share_text_stats">%1$d sets · %2$s kg · %3$s · ~%4$d kcal</string>
+    <string name="workout_share_text_footer">Training with FitViet</string>
     <string name="workout_weight_kg">%1$s kg</string>
 
     <!-- Redesign Gate 6c — Share composer -->
@@ -372,6 +376,8 @@
 
     <!-- 1f Diary & stats -->
     <string name="diary_title">Training diary</string>
+    <string name="progress_title">Progress</string>
+    <string name="progress_open_measurements">Body measurements ›</string>
     <string name="diary_hint_trained">%1$s · %2$s — trained · %3$s, %4$s kg</string>
     <string name="diary_hint_rest">%1$s · Rest day</string>
     <string name="diary_hint_today_pending">%1$s · Today — not trained yet</string>
@@ -556,11 +562,12 @@
     <string name="profile_settings_language">Language</string>
     <string name="profile_lang_vi">Tiếng Việt</string>
     <string name="profile_lang_en">English</string>
+    <string name="profile_lang_en_beta">English (Beta)</string>
     <string name="profile_settings_backup">Back up data</string>
     <string name="profile_settings_units">Units</string>
     <string name="profile_unit_metric">kg / cm</string>
     <string name="profile_unit_imperial">lb / in</string>
-    <string name="profile_donate_title">100% free app</string>
+    <string name="profile_donate_title" formatted="false">100% free app</string>
     <string name="profile_donate_body">No ads, no fees. If the app has been useful, you can chip in to help keep the servers running and fund new features.</string>
     <string name="profile_donate_cta">Support the project</string>
     <string name="profile_donated_title">Thanks for your support!</string>
@@ -619,10 +626,6 @@
     <string name="exercise_difficulty_beginner">Beginner</string>
     <string name="exercise_difficulty_intermediate">Intermediate</string>
     <string name="exercise_difficulty_advanced">Advanced</string>
-
-    <!-- ui/common — LockedListItem (Gate 36, ships unused by design) -->
-    <string name="locked_item_requires_upgrade">Requires upgrade</string>
-    <string name="locked_item_not_yet_unlocked">Not yet unlocked</string>
 
     <!-- ui/settings — SettingsScreen (Gate 37) -->
     <string name="settings_title">Settings</string>
