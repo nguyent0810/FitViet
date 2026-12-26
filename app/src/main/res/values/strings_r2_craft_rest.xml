@@ -13,4 +13,7 @@
     <string name="r2cr_calendar_prev_month">Tháng trước</string>
     <string name="r2cr_calendar_next_month">Tháng sau</string>
     <string name="r2cr_calendar_day_trained">có buổi tập</string>
+    <string name="r2cr_about_promise_free">Miễn phí</string>
+    <string name="r2cr_about_promise_no_ads">Không quảng cáo</string>
+    <string name="r2cr_about_promise_data">Dữ liệu ở trên máy bạn</string>
 </resources>
