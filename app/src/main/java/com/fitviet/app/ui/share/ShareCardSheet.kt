@@ -477,3 +477,13 @@ private fun ShareTheme.labelRes(): Int = when (this) {
 }
 
 private const val TAG = "ShareCardSheet"
+
+/**
+ * One personal record as a share card (plan W1-A: "Thẻ PR mở được từ dòng PR ở tab Tiến độ"). A PR
+ * row only needs `var shareRecord by remember { mutableStateOf<SharePr?>(null) }` and this call.
+ */
+@Composable
+fun RecordShareSheet(record: SharePr, date: java.time.LocalDate, weekStreak: Int, onDismiss: () -> Unit) {
+    val model = remember(record, date, weekStreak) { ShareCardModel.forRecord(record, date, weekStreak) }
+    ShareCardSheet(model = model, onDismiss = onDismiss, initialStyle = ShareCardStyle(template = ShareTemplate.PR))
+}
