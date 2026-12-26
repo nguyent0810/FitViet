@@ -59,7 +59,7 @@
     <string name="w3h_suggest_apply">Use suggestion</string>
     <string name="w3h_suggest_dismiss">Not now</string>
     <string name="w3h_suggest_applied">Reminder added for %1$s.</string>
-    <string name="w3h_days_separator">, </string>
+    <string name="w3h_days_separator">,\u0020</string>
 
     <string name="w3h_empty_title">No reminders yet</string>
     <string name="w3h_empty_body">Pick the time you usually train and FitViet will nudge you with today\'s session.</string>

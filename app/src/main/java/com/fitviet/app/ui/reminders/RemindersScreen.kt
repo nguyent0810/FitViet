@@ -236,6 +236,8 @@ fun RemindersScreen(viewModel: RemindersViewModel, onBack: () -> Unit) {
                 icon = FitVietIcons.Bell,
                 actionLabel = stringResource(R.string.w3h_empty_action),
                 onAction = addReminder,
+                // Beside a suggestion the empty state steps back, so one primary action leads.
+                compact = uiState.suggestion != null,
             )
             else -> {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

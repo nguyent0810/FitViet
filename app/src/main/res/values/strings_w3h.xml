@@ -64,7 +64,7 @@
     <string name="w3h_suggest_apply">Dùng gợi ý</string>
     <string name="w3h_suggest_dismiss">Để sau</string>
     <string name="w3h_suggest_applied">Đã thêm giờ nhắc %1$s.</string>
-    <string name="w3h_days_separator">, </string>
+    <string name="w3h_days_separator">,\u0020</string>
 
     <string name="w3h_empty_title">Chưa có giờ nhắc nào</string>
     <string name="w3h_empty_body">Chọn giờ bạn hay tập, FitViet sẽ nhắc nhẹ kèm buổi hôm nay.</string>
