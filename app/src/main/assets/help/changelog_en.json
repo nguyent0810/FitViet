@@ -1,0 +1,140 @@
+{
+  "_note": "W3-E 'What's new'. Must mirror changelog_vi.json: same ids, highlight count and links.",
+  "releases": [
+    {
+      "id": 2,
+      "label": "12/2026",
+      "date": "2026-12-27",
+      "title": "Our biggest update yet",
+      "summary": "A forgiving week streak, workouts worth sharing, badges, recaps and FitViet even when the app is closed.",
+      "highlights": [
+        {
+          "icon": "flame",
+          "title": "Week streak, with Pause",
+          "body": "Your streak now counts weeks that meet your goal, with buffer weeks. Sick or away? Pause it and it stays put.",
+          "link": "home"
+        },
+        {
+          "icon": "trophy",
+          "title": "Show off your workouts",
+          "body": "Share cards in 3 templates, a new finish screen, 33 badges and weekly, monthly and yearly recaps.",
+          "link": "achievements"
+        },
+        {
+          "icon": "bell",
+          "title": "Beyond the workout screen",
+          "body": "A workout notification with the rest timer, +15 sec and Skip. Add the Today and This week widgets to your home screen."
+        },
+        {
+          "icon": "calendar",
+          "title": "52-week calendar and muscle map",
+          "body": "See a whole year of training at a glance, and tap any muscle to see what you did.",
+          "link": "progress"
+        },
+        {
+          "icon": "shield",
+          "title": "Your data is yours",
+          "body": "Export to CSV and import your history from Hevy or Strong.",
+          "link": "import"
+        }
+      ],
+      "groups": [
+        {
+          "title": "Motivation",
+          "items": [
+            "Week streak instead of day streak everywhere: Home, Progress, the finish screen and widgets.",
+            "Buffer weeks: every 4 weeks met earns 1, which covers a missed week.",
+            "Pause for 1, 2 or 4 weeks when sick, injured, travelling or on Tet holiday.",
+            "Tips on Home: a neglected muscle group, a stalled lift, sessions left this week.",
+            "33 badges in 5 groups, worked out from your whole history.",
+            "Weekly, monthly and yearly recaps as stories, every page shareable."
+          ]
+        },
+        {
+          "title": "Workouts",
+          "items": [
+            "A “workout in progress” notification with the current exercise, the rest timer and +15 sec, Skip.",
+            "A new finish screen: compared to last time, the week ring, how it felt and notes.",
+            "Share cards: Summary, Record, Minimal; 9:16 or 4:5; dark or light."
+          ]
+        },
+        {
+          "title": "Progress",
+          "items": [
+            "A 52-week training heat calendar.",
+            "A front and back muscle map, also on exercise pages.",
+            "Share a record as an image from the Progress tab."
+          ]
+        },
+        {
+          "title": "Setup and plans",
+          "items": [
+            "A Gain weight goal and a Bars and park training place.",
+            "Session names in Vietnamese in the Vietnamese app.",
+            "A summary step that explains why the plan suits you.",
+            "A program detail page with a 4-week roadmap, muscles trained and a sample session.",
+            "Open a program file straight from Zalo or a files app, preview it, then add it."
+          ]
+        },
+        {
+          "title": "Reminders",
+          "items": [
+            "Smart reminders: at most once a day, with the session name, never after you've trained, while paused or on a rest day.",
+            "A suggested reminder time from when you usually train, and Start and Tomorrow buttons on the notification.",
+            "Shortcuts on the app icon: today's workout, empty workout, log a meal, weight."
+          ]
+        },
+        {
+          "title": "Data",
+          "items": [
+            "Export to CSV (workouts, measurements, nutrition).",
+            "Import history from Hevy or Strong without duplicates.",
+            "A reminder when you haven't backed up for a while."
+          ]
+        },
+        {
+          "title": "Easier to use",
+          "items": [
+            "Today and This week widgets.",
+            "Text no smaller than 12sp and contrast that passes in both light and dark themes.",
+            "A searchable Help page that works offline, and a way to send feedback."
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "label": "Launch",
+      "date": "2026-12-26",
+      "title": "FitViet for the community",
+      "summary": "A free training and food log in Vietnamese, no account, your data on your phone.",
+      "highlights": [],
+      "groups": [
+        {
+          "title": "Training",
+          "items": [
+            "Auto-built monthly plans and 15 ready-made programs.",
+            "A set table with the previous column, a rest timer with alarm, warm-up sets, a plate calculator, supersets.",
+            "Empty workouts, logging past workouts and workout templates.",
+            "A library of more than 270 exercises with illustrations and common mistakes, plus your own exercises."
+          ]
+        },
+        {
+          "title": "Nutrition and body",
+          "items": [
+            "Quick meal logging with more than 450 Vietnamese dishes, accents optional.",
+            "Calorie targets from your body profile.",
+            "7 body measurements and before/after progress photos."
+          ]
+        },
+        {
+          "title": "Trust",
+          "items": [
+            "Backup and restore with a file, optional Health Connect.",
+            "Light and dark themes, crash reports only sent if you agree."
+          ]
+        }
+      ]
+    }
+  ]
+}

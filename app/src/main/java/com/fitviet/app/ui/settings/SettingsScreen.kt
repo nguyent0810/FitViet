@@ -258,6 +258,7 @@ fun SettingsScreen(
         PrivacySection(crashReportsEnabled = crashReportsEnabled, onCrashReportsChange = onCrashReportsChange)
 
         SectionLabel(text = stringResource(R.string.legal_section))
+        com.fitviet.app.ui.help.HelpSettingsEntry(onOpen = { onOpenLegalPage(com.fitviet.app.ui.help.HelpRoutes.CENTER) })
         LegalSection(onOpenLegalPage = onOpenLegalPage)
 
         Text(

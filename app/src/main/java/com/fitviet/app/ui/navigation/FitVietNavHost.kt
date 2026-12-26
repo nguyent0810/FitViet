@@ -297,6 +297,8 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                         )
                     },
                 )
+                // W3-E: the one-time "Có gì mới" sheet after an app update.
+                com.fitviet.app.ui.help.WhatsNewHost(navController)
             }
             composable(FitVietDestination.MonthlyPlanDetail.route) {
                 val viewModel: MonthlyPlanDetailViewModel = viewModel(
@@ -420,6 +422,7 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     onBack = { navController.popBackStack() },
                     onEditProfile = { navController.navigate(FitVietDestination.ProfileEdit.route) },
                     onOpenSettings = { navController.navigate(FitVietDestination.Settings.route) },
+                    onOpenHelp = { navController.navigate(com.fitviet.app.ui.help.HelpRoutes.CENTER) },
                 )
             }
             composable(FitVietDestination.ProfileMeasure.route) {
@@ -437,6 +440,7 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     onBack = { navController.popBackStack() },
                     onEditProfile = { navController.navigate(FitVietDestination.ProfileEdit.route) },
                     onOpenSettings = { navController.navigate(FitVietDestination.Settings.route) },
+                    onOpenHelp = { navController.navigate(com.fitviet.app.ui.help.HelpRoutes.CENTER) },
                 )
             }
             composable(FitVietDestination.ProfileEdit.route) {
@@ -717,6 +721,10 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
             }
             // W2-A: landing route for home-screen widget taps (deep link fitviet://widget/open).
             com.fitviet.app.widget.WidgetLinks.register(this, navController)
+            // W3-H: landing route for app shortcuts and reminder actions (deep link fitviet://quick/open).
+            com.fitviet.app.shortcuts.ShortcutLinks.register(this, navController)
+            // W3-E: help center, article, topic and changelog screens.
+            com.fitviet.app.ui.help.HelpGraph.register(this, navController)
             }
         }
     }

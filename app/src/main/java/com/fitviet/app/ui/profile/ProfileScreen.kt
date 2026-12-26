@@ -106,6 +106,7 @@ fun ProfileScreen(
     onBack: () -> Unit,
     onEditProfile: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenHelp: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val useImperial = IMPERIAL_UNITS_ENABLED && uiState.settings.useImperialUnits
@@ -142,6 +143,7 @@ fun ProfileScreen(
             )
             SingleRowCard(label = stringResource(R.string.profile_settings_edit_profile), onClick = onEditProfile)
             SingleRowCard(label = stringResource(R.string.profile_settings_open_settings), onClick = onOpenSettings)
+            SingleRowCard(label = stringResource(R.string.help_profile_row), onClick = onOpenHelp)
             // The donate banner is hidden: there is no real payment flow behind it yet (it only
             // flipped a local flag). DonateCard is kept for when one exists.
         }

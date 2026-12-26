@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W3-E help center, "Có gì mới" and feedback (ui/help). Article text lives in assets/help/. -->
+<resources>
+    <!-- Which assets/help/*_<lang>.json to read. -->
+    <string name="help_content_language">vi</string>
+
+    <!-- Entry rows -->
+    <string name="help_entry_row">Trợ giúp &amp; góp ý</string>
+    <string name="help_entry_value">Hỏi đáp, có gì mới ›</string>
+    <string name="help_profile_row">Trợ giúp &amp; góp ý</string>
+
+    <!-- Help center -->
+    <string name="help_title">Trợ giúp</string>
+    <string name="help_subtitle">Mọi thứ về FitViet, đọc được cả khi không có mạng</string>
+    <string name="help_search_hint">Tìm câu hỏi… (sao luu, tam nghi, 1RM)</string>
+    <string name="help_search_cd">Tìm trong trợ giúp</string>
+    <string name="help_search_clear_cd">Xoá tìm kiếm</string>
+    <string name="help_categories">Chủ đề</string>
+    <string name="help_popular">Hay được hỏi</string>
+    <plurals name="help_category_count">
+        <item quantity="other">%1$d bài</item>
+    </plurals>
+    <plurals name="help_results_count">
+        <item quantity="other">%1$d kết quả</item>
+    </plurals>
+    <string name="help_no_results_title">Chưa có bài nào cho “%1$s”</string>
+    <string name="help_no_results_body">Thử từ ngắn hơn hoặc gõ không dấu. Vẫn chưa thấy? Gửi câu hỏi cho nhóm phát triển.</string>
+    <string name="help_no_results_action">Đặt câu hỏi trên GitHub</string>
+    <string name="help_article_cd">%1$s. Chủ đề %2$s</string>
+    <string name="help_whats_new_card_eyebrow">CÓ GÌ MỚI · %1$s</string>
+    <string name="help_whats_new_card_action">Xem các thay đổi</string>
+    <string name="help_load_failed_title">Không mở được trang trợ giúp</string>
+    <string name="help_load_failed_body">Nội dung trợ giúp nằm sẵn trong ứng dụng. Thử mở lại nhé.</string>
+
+    <!-- Article -->
+    <string name="help_article_open">Mở %1$s</string>
+    <string name="help_article_related">Bài liên quan</string>
+    <string name="help_article_not_found">Bài này không còn trong trợ giúp.</string>
+    <string name="help_article_back_to_help">Về trang trợ giúp</string>
+    <string name="help_link_failed">Chưa mở được màn hình này.</string>
+    <string name="help_step_cd">Bước %1$d: %2$s</string>
+
+    <!-- Feedback -->
+    <string name="help_feedback_title">Chưa tìm được câu trả lời?</string>
+    <string name="help_feedback_body">FitViet miễn phí cho cộng đồng. Lỗi và ý tưởng của bạn được ghi công khai trên trang GitHub của dự án, ai cũng theo dõi được.</string>
+    <string name="help_feedback_bug">Báo lỗi</string>
+    <string name="help_feedback_idea">Góp ý tính năng</string>
+    <string name="help_feedback_privacy">Trang GitHub là công khai và cần tài khoản GitHub. Mẫu đã điền sẵn phiên bản ứng dụng và Android, không có thông tin cá nhân. Đừng ghi tên, số điện thoại hay đính kèm ảnh cơ thể.</string>
+    <string name="help_feedback_no_browser">Máy chưa có trình duyệt để mở trang góp ý.</string>
+    <string name="help_feedback_bug_title">[Lỗi]</string>
+    <string name="help_feedback_idea_title">[Góp ý]</string>
+    <string name="help_feedback_question_title">[Câu hỏi] %1$s</string>
+    <string name="help_feedback_bug_body">### Chuyện gì đã xảy ra?\n\n\n### Bạn mong app làm gì?\n\n\n### Các bước để gặp lại lỗi\n1. \n2. \n3. \n\n</string>
+    <string name="help_feedback_idea_body">### Bạn muốn FitViet làm được gì?\n\n\n### Điều đó giúp gì cho việc tập của bạn?\n\n\n</string>
+    <string name="help_feedback_question_body">### Câu hỏi của bạn\n\n\n(Mình đã tìm “%1$s” trong trợ giúp nhưng chưa thấy.)\n\n</string>
+    <string name="help_feedback_env_heading">---\nThông tin máy (tự điền, không có dữ liệu cá nhân)</string>
+    <string name="help_feedback_env_app">Phiên bản FitViet</string>
+    <string name="help_feedback_env_android">Android</string>
+    <string name="help_feedback_env_language">Ngôn ngữ</string>
+    <string name="help_version_footer">FitViet %1$s · miễn phí, không quảng cáo, dữ liệu ở trên máy bạn</string>
+
+    <!-- Changelog -->
+    <string name="help_changelog_title">Có gì mới</string>
+    <string name="help_changelog_subtitle">Các bản cập nhật của FitViet</string>
+    <string name="help_changelog_latest">Mới nhất</string>
+    <string name="help_changelog_highlights">Điểm nổi bật</string>
+    <string name="help_changelog_try">Thử ngay</string>
+
+    <!-- What's new sheet -->
+    <string name="help_whats_new_eyebrow">VỪA CẬP NHẬT · %1$s</string>
+    <string name="help_whats_new_see_all">Xem tất cả thay đổi</string>
+    <string name="help_whats_new_done">Tập thôi</string>
+    <string name="help_whats_new_highlight_cd">%1$s. %2$s</string>
+    <string name="help_whats_new_open_cd">Mở %1$s</string>
+
+    <!-- Links an article can open -->
+    <string name="help_link_home">Trang chủ</string>
+    <string name="help_link_workout_hub">Bắt đầu buổi tập</string>
+    <string name="help_link_workout_empty">Buổi tập trống</string>
+    <string name="help_link_workout_backdated">Thêm buổi đã qua</string>
+    <string name="help_link_programs">Giáo án</string>
+    <string name="help_link_monthly_plan">Lịch tháng</string>
+    <string name="help_link_library">Thư viện bài tập</string>
+    <string name="help_link_custom_exercise">Tạo bài tập riêng</string>
+    <string name="help_link_nutrition">Dinh dưỡng</string>
+    <string name="help_link_progress">Tiến độ</string>
+    <string name="help_link_calendar">Lịch tập</string>
+    <string name="help_link_photos">Ảnh tiến độ</string>
+    <string name="help_link_measure">Cập nhật số đo</string>
+    <string name="help_link_profile">Hồ sơ</string>
+    <string name="help_link_achievements">Thành tựu</string>
+    <string name="help_link_recaps">Tổng kết</string>
+    <string name="help_link_weekly_recap">Tổng kết tuần</string>
+    <string name="help_link_settings">Cài đặt</string>
+    <string name="help_link_reminders">Nhắc nhở tập luyện</string>
+    <string name="help_link_health_connect">Health Connect</string>
+    <string name="help_link_import">Nhập từ Hevy hoặc Strong</string>
+    <string name="help_link_privacy">Chính sách quyền riêng tư</string>
+    <string name="help_link_health_notice">Lưu ý sức khỏe</string>
+    <string name="help_link_about">Giới thiệu FitViet</string>
+    <string name="help_link_changelog">Có gì mới</string>
+</resources>
