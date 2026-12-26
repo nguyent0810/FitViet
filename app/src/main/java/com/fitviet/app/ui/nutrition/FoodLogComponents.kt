@@ -55,6 +55,7 @@ import com.fitviet.app.domain.NutritionTotals
 import com.fitviet.app.domain.formatAmount
 import com.fitviet.app.domain.parseAmountOrNull
 import com.fitviet.app.ui.common.HrSelectableChip
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrShapes
@@ -359,7 +360,7 @@ internal fun PortionEditor(
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FoodLogIconButton(
-                icon = FoodLogIcons.Minus,
+                icon = FitVietIcons.Minus,
                 contentDescription = stringResource(R.string.food_log_decrease_cd),
                 onClick = { emit(current - step) },
                 enabled = current - step > 0.0,
@@ -404,7 +405,7 @@ internal fun PortionEditor(
                 )
             }
             FoodLogIconButton(
-                icon = FoodLogIcons.Plus,
+                icon = FitVietIcons.Plus,
                 contentDescription = stringResource(R.string.food_log_increase_cd),
                 onClick = { emit(current + step) },
                 tint = HrColors.TextHi,
@@ -431,7 +432,7 @@ internal fun ServingsEditor(servings: Double, onChange: (Double) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(text = stringResource(R.string.food_log_servings_label), style = HrType.labelXS, color = HrColors.TextLow)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FoodLogIconButton(FoodLogIcons.Minus, stringResource(R.string.food_log_decrease_cd), { onChange((servings - 0.5).coerceAtLeast(0.5)) }, enabled = servings > 0.5, tint = HrColors.TextHi)
+            FoodLogIconButton(FitVietIcons.Minus, stringResource(R.string.food_log_decrease_cd), { onChange((servings - 0.5).coerceAtLeast(0.5)) }, enabled = servings > 0.5, tint = HrColors.TextHi)
             Text(
                 text = amountLabel(servings),
                 style = HrType.numericS,
@@ -439,7 +440,7 @@ internal fun ServingsEditor(servings: Double, onChange: (Double) -> Unit) {
                 textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f),
             )
-            FoodLogIconButton(FoodLogIcons.Plus, stringResource(R.string.food_log_increase_cd), { onChange((servings + 0.5).coerceAtMost(20.0)) }, tint = HrColors.TextHi)
+            FoodLogIconButton(FitVietIcons.Plus, stringResource(R.string.food_log_increase_cd), { onChange((servings + 0.5).coerceAtMost(20.0)) }, tint = HrColors.TextHi)
         }
         FlowRow(modifier = Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             FoodPortions.QUICK_MULTIPLIERS.forEach { m ->

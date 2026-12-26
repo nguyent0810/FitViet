@@ -69,6 +69,7 @@ import com.fitviet.app.ui.common.HrEmptyState
 import com.fitviet.app.ui.common.pressScale
 import com.fitviet.app.ui.common.rememberReducedMotion
 import com.fitviet.app.ui.exercise.ExerciseMediaBox
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
@@ -268,7 +269,7 @@ private fun PlayerCta(uiState: WorkoutUiState, nextBlockIndex: Int?, viewModel: 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             HrSecondaryActionButton(
                 text = stringResource(R.string.wp_add_exercise),
-                icon = WorkoutIcons.Plus,
+                icon = FitVietIcons.Plus,
                 onClick = onAddExercise,
                 modifier = Modifier.weight(1f),
             )
@@ -377,7 +378,7 @@ private fun ExerciseFocusCard(
                 }
             }
             Icon(
-                imageVector = if (expanded) WorkoutIcons.ChevronUp else WorkoutIcons.ChevronDown,
+                imageVector = if (expanded) FitVietIcons.ChevronUp else FitVietIcons.ChevronDown,
                 contentDescription = null,
                 tint = HrColors.TextLow,
                 modifier = Modifier.size(20.dp),
@@ -396,18 +397,18 @@ private fun ExerciseFocusCard(
 private fun ExerciseMenu(canReplace: Boolean, onReplace: () -> Unit, onOpenList: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
-        IconTapTarget(icon = WorkoutIcons.More, description = stringResource(R.string.wp_exercise_menu_a11y), onClick = { open = true })
+        IconTapTarget(icon = FitVietIcons.More, description = stringResource(R.string.wp_exercise_menu_a11y), onClick = { open = true })
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = HrColors.SurfaceRaised) {
             if (canReplace) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.wp_replace_exercise), style = HrType.labelM, color = HrColors.TextHi) },
-                    leadingIcon = { Icon(WorkoutIcons.Swap, contentDescription = null, tint = HrColors.Accent) },
+                    leadingIcon = { Icon(FitVietIcons.Swap, contentDescription = null, tint = HrColors.Accent) },
                     onClick = { open = false; onReplace() },
                 )
             }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.wp_open_exercise_list), style = HrType.labelM, color = HrColors.TextHi) },
-                leadingIcon = { Icon(WorkoutIcons.ListIcon, contentDescription = null, tint = HrColors.Accent) },
+                leadingIcon = { Icon(FitVietIcons.List, contentDescription = null, tint = HrColors.Accent) },
                 onClick = { open = false; onOpenList() },
             )
         }
@@ -429,7 +430,7 @@ private fun WarmupSuggestion(workingKg: Double, barKg: Double, onAdd: () -> Unit
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(WorkoutIcons.Flame, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(22.dp))
+        Icon(FitVietIcons.WarmUp, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(22.dp))
         Column(modifier = Modifier.weight(1f).padding(horizontal = 10.dp)) {
             Text(text = pluralStringResource(R.plurals.wp_warmup_suggestion_title, ramp.size, ramp.size), style = HrType.labelM, color = HrColors.TextHi)
             Text(text = summary, style = HrType.bodyXS, color = HrColors.TextLow)
@@ -451,7 +452,7 @@ private fun SetTableHeader() {
         Text(stringResource(R.string.workout_stepper_kg_label), style = HrType.overline, color = HrColors.TextFaint, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
         Text(stringResource(R.string.workout_stepper_reps_label), style = HrType.overline, color = HrColors.TextFaint, textAlign = TextAlign.Center, modifier = Modifier.weight(0.9f))
         Box(modifier = Modifier.width(CheckColumnWidth), contentAlignment = Alignment.Center) {
-            Icon(WorkoutIcons.Check, contentDescription = null, tint = HrColors.TextFaint, modifier = Modifier.size(14.dp))
+            Icon(FitVietIcons.Check, contentDescription = null, tint = HrColors.TextFaint, modifier = Modifier.size(14.dp))
         }
     }
 }
@@ -487,7 +488,7 @@ private fun DoneSetRow(label: String, isWarmup: Boolean, previous: PlannedSet?, 
                 modifier = Modifier.size(30.dp).scale(checkScale).clip(CircleShape).background(HrColors.AccentFill),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(WorkoutIcons.Check, contentDescription = null, tint = HrColors.OnAccent, modifier = Modifier.size(18.dp))
+                Icon(FitVietIcons.Check, contentDescription = null, tint = HrColors.OnAccent, modifier = Modifier.size(18.dp))
             }
         }
     }
@@ -526,7 +527,7 @@ private fun PendingSetRow(
         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = HrColors.SurfaceRaised) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.wp_remove_set), style = HrType.labelM, color = HrColors.Danger) },
-                leadingIcon = { Icon(WorkoutIcons.Trash, contentDescription = null, tint = HrColors.Danger) },
+                leadingIcon = { Icon(FitVietIcons.Trash, contentDescription = null, tint = HrColors.Danger) },
                 onClick = { menuOpen = false; onRemove() },
             )
         }
@@ -575,10 +576,10 @@ private fun ActiveSetRow(
                 )
             }
             if (showPlates) {
-                IconTapTarget(icon = WorkoutIcons.Plates, description = stringResource(R.string.wp_plates_open_a11y), onClick = onOpenPlates)
+                IconTapTarget(icon = FitVietIcons.Plate, description = stringResource(R.string.wp_plates_open_a11y), onClick = onOpenPlates)
             }
             if (canRemove) {
-                IconTapTarget(icon = WorkoutIcons.Trash, description = stringResource(R.string.wp_remove_set), onClick = onRemove, tint = HrColors.TextLow)
+                IconTapTarget(icon = FitVietIcons.Trash, description = stringResource(R.string.wp_remove_set), onClick = onRemove, tint = HrColors.TextLow)
             }
             // One tap completes the set with the values shown — same as the bottom CTA.
             Box(
@@ -592,7 +593,7 @@ private fun ActiveSetRow(
                     modifier = Modifier.size(36.dp).clip(CircleShape).border(2.dp, HrColors.Accent, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(WorkoutIcons.Check, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(20.dp))
+                    Icon(FitVietIcons.Check, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(20.dp))
                 }
             }
         }
@@ -635,9 +636,9 @@ private fun SetLabel(label: String, isWarmup: Boolean, emphasized: Boolean, modi
 @Composable
 private fun TableActions(onAddSet: () -> Unit, showPlates: Boolean, onOpenPlates: () -> Unit) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        SmallActionChip(text = stringResource(R.string.wp_add_set), icon = WorkoutIcons.Plus, onClick = onAddSet, modifier = Modifier.weight(1f))
+        SmallActionChip(text = stringResource(R.string.wp_add_set), icon = FitVietIcons.Plus, onClick = onAddSet, modifier = Modifier.weight(1f))
         if (showPlates) {
-            SmallActionChip(text = stringResource(R.string.wp_plates_title), icon = WorkoutIcons.Plates, onClick = onOpenPlates, modifier = Modifier.weight(1f))
+            SmallActionChip(text = stringResource(R.string.wp_plates_title), icon = FitVietIcons.Plate, onClick = onOpenPlates, modifier = Modifier.weight(1f))
         }
     }
 }
@@ -662,7 +663,7 @@ private fun UpNextRow(label: String, onClick: () -> Unit) {
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).padding(start = 8.dp),
         )
-        Icon(WorkoutIcons.Skip, contentDescription = null, tint = HrColors.TextLow, modifier = Modifier.size(18.dp))
+        Icon(FitVietIcons.Skip, contentDescription = null, tint = HrColors.TextLow, modifier = Modifier.size(18.dp))
     }
 }
 
@@ -674,7 +675,7 @@ private fun SessionNotesField(notes: String, onNotesChange: (String) -> Unit) {
         modifier = Modifier.fillMaxWidth(),
         textStyle = HrType.bodyM.copy(color = HrColors.TextHi),
         placeholder = { Text(stringResource(R.string.wp_notes_placeholder), style = HrType.bodyM, color = HrColors.TextFaint) },
-        leadingIcon = { Icon(WorkoutIcons.Note, contentDescription = null, tint = HrColors.TextLow) },
+        leadingIcon = { Icon(FitVietIcons.Note, contentDescription = null, tint = HrColors.TextLow) },
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         maxLines = 4,
         shape = HrShapes.CardSmall,
@@ -694,7 +695,7 @@ private fun EmptySessionContent(isBackdated: Boolean, onAddExercise: () -> Unit)
         HrEmptyState(
             title = stringResource(if (isBackdated) R.string.wp_empty_backdated_title else R.string.wp_empty_free_title),
             body = stringResource(R.string.wp_empty_body),
-            icon = WorkoutIcons.Bolt,
+            icon = FitVietIcons.Bolt,
             actionLabel = stringResource(R.string.wp_add_exercise),
             onAction = onAddExercise,
         )

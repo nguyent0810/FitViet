@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import com.fitviet.app.R
 import com.fitviet.app.domain.CaloriesCalculator
 import com.fitviet.app.domain.MuscleGroup
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.util.labelRes
 import com.fitviet.app.ui.common.HrAutoShrinkText
@@ -208,7 +209,7 @@ fun SessionFinishedContent(uiState: WorkoutUiState, onBackToHome: () -> Unit, on
                 FinishedSection(title = stringResource(R.string.wp_finished_prs, uiState.sessionPrs.size)) {
                     uiState.sessionPrs.forEach { pr ->
                         Row(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(WorkoutIcons.Trophy, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(18.dp))
+                            Icon(FitVietIcons.Trophy, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(18.dp))
                             Text(pr.exerciseName, style = HrType.labelM, color = HrColors.TextHi, modifier = Modifier.weight(1f).padding(start = 8.dp))
                             Text(stringResource(R.string.workout_weight_kg, formatSetWeight(pr.weightKg)), style = HrType.titleS, color = HrColors.Accent)
                         }

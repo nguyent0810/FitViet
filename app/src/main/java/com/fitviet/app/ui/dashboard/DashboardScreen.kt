@@ -64,6 +64,7 @@ import com.fitviet.app.ui.common.HrAutoShrinkText
 import com.fitviet.app.ui.common.HrSelectableChip
 import com.fitviet.app.ui.common.pressScale
 import com.fitviet.app.ui.common.tiltOnDrag
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.profile.AvatarStyle
 import com.fitviet.app.ui.profile.MonogramAvatar
 import com.fitviet.app.ui.profile.avatarInitial
@@ -222,10 +223,10 @@ fun DashboardScreen(
 
         QuickActionsRow(
             actions = listOf(
-                QuickAction(HomeIcons.Play, R.string.w3_home_quick_empty, onQuickEmptyWorkout),
-                QuickAction(HomeIcons.CalendarPast, R.string.w3_home_quick_backdated, onQuickBackdatedWorkout),
-                QuickAction(HomeIcons.Bowl, R.string.w3_home_quick_meal, onQuickLogMeal),
-                QuickAction(HomeIcons.Scale, R.string.w3_home_quick_weight, onQuickUpdateWeight),
+                QuickAction(FitVietIcons.Play, R.string.w3_home_quick_empty, onQuickEmptyWorkout),
+                QuickAction(FitVietIcons.CalendarPast, R.string.w3_home_quick_backdated, onQuickBackdatedWorkout),
+                QuickAction(FitVietIcons.Bowl, R.string.w3_home_quick_meal, onQuickLogMeal),
+                QuickAction(FitVietIcons.Scale, R.string.w3_home_quick_weight, onQuickUpdateWeight),
             ),
         )
 
