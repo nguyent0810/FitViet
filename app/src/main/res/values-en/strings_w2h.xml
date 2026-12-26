@@ -118,4 +118,5 @@
     <string name="w2h_pr_up">Your estimated 1RM on %1$s rose %2$s kg in this range.</string>
     <string name="w2h_pr_down">Your estimated 1RM on %1$s fell %2$s kg in this range.</string>
     <string name="w2h_pr_flat">Your estimated 1RM on %1$s held steady in this range.</string>
+    <string name="w2h_share_record">Share record</string>
 </resources>

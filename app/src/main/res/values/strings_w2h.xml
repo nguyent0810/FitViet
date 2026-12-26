@@ -120,4 +120,5 @@
     <string name="w2h_pr_up">1RM ước tính của %1$s tăng %2$s kg trong khoảng này.</string>
     <string name="w2h_pr_down">1RM ước tính của %1$s giảm %2$s kg trong khoảng này.</string>
     <string name="w2h_pr_flat">1RM ước tính của %1$s giữ nguyên trong khoảng này.</string>
+    <string name="w2h_share_record">Chia sẻ kỷ lục</string>
 </resources>

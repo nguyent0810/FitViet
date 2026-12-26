@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -30,6 +31,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -74,6 +76,9 @@ import com.fitviet.app.domain.TrendBucket
 import com.fitviet.app.domain.TrendBucketSize
 import com.fitviet.app.domain.WeekSummary
 import com.fitviet.app.ui.common.HrEmptyState
+import com.fitviet.app.ui.share.RecordShareSheet
+import com.fitviet.app.ui.share.SharePr
+import com.fitviet.app.ui.share.ShareIcons
 import com.fitviet.app.ui.common.RangePills
 import com.fitviet.app.ui.common.charts.ChartScale
 import com.fitviet.app.ui.common.charts.HrBarChart
@@ -166,7 +171,7 @@ fun DiaryScreen(
                         onSelect = viewModel::selectBucket,
                     )
                 }
-                item(key = "records") { PersonalRecordsCard(records = state.personalRecords, onOpenExercise = onOpenExercise) }
+                item(key = "records") { PersonalRecordsCard(records = state.personalRecords, weekStreak = state.weekSummary.weekStreak, onOpenExercise = onOpenExercise) }
                 item(key = "muscles") {
                     MuscleMapCard(
                         data = state.muscleMap,
@@ -466,7 +471,17 @@ private fun InsightLine(text: String, accent: Boolean = false) {
 // ---------------------------------------------------------------- Records
 
 @Composable
-private fun PersonalRecordsCard(records: List<PersonalRecordTrend>, onOpenExercise: (Long) -> Unit) {
+private fun PersonalRecordsCard(records: List<PersonalRecordTrend>, weekStreak: Int, onOpenExercise: (Long) -> Unit) {
+    // The record whose share card is open; null = sheet closed.
+    var sharing by remember { mutableStateOf<PersonalRecordTrend?>(null) }
+    sharing?.let { record ->
+        RecordShareSheet(
+            record = SharePr(exerciseName = record.name, weightKg = record.maxWeightKg),
+            date = record.points.lastOrNull()?.date ?: java.time.LocalDate.now(),
+            weekStreak = weekStreak,
+            onDismiss = { sharing = null },
+        )
+    }
     CardColumn {
         CardTitle(text = stringResource(R.string.diary_pr_title))
         if (records.isEmpty()) {
@@ -475,7 +490,7 @@ private fun PersonalRecordsCard(records: List<PersonalRecordTrend>, onOpenExerci
             Text(text = stringResource(R.string.progress_pr_hint), style = HrType.bodyXS, color = HrColors.TextLow)
             records.filter { it.points.size >= 3 }.maxByOrNull { it.points.size }?.let { FeaturedRecordChart(it) }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                records.forEach { record -> PersonalRecordRow(record = record, onClick = { onOpenExercise(record.exerciseId) }) }
+                records.forEach { record -> PersonalRecordRow(record = record, onClick = { onOpenExercise(record.exerciseId) }, onShare = { sharing = record }) }
             }
         }
     }
@@ -523,7 +538,7 @@ private fun FeaturedRecordChart(record: PersonalRecordTrend) {
 }
 
 @Composable
-private fun PersonalRecordRow(record: PersonalRecordTrend, onClick: () -> Unit) {
+private fun PersonalRecordRow(record: PersonalRecordTrend, onClick: () -> Unit, onShare: () -> Unit) {
     val change = record.e1rmChangeKg
     val changeText = when {
         change == null -> null
@@ -541,7 +556,7 @@ private fun PersonalRecordRow(record: PersonalRecordTrend, onClick: () -> Unit) 
             .semantics(mergeDescendants = true) {}
             .padding(horizontal = 4.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(text = record.name, style = HrType.labelM, color = HrColors.TextHi, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -573,6 +588,19 @@ private fun PersonalRecordRow(record: PersonalRecordTrend, onClick: () -> Unit) 
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(text = stringResource(R.string.progress_kg, formatOneDecimal(record.maxWeightKg)), style = HrType.titleS, color = HrColors.Accent, maxLines = 1)
             HrSparkline(values = record.points.map { it.e1rmKg }, modifier = Modifier.width(56.dp).height(18.dp))
+        }
+        val shareLabel = stringResource(R.string.w2h_share_record)
+        Box(
+            modifier = Modifier
+                // Bleeds into the card's end padding so the record text keeps its room.
+                .offset(x = 10.dp)
+                .size(Dimens.MinTouchTarget)
+                .clip(CircleShape)
+                .clickable(role = Role.Button, onClickLabel = shareLabel, onClick = onShare)
+                .semantics { contentDescription = shareLabel },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(ShareIcons.Share, contentDescription = null, tint = HrColors.TextLow, modifier = Modifier.size(18.dp))
         }
     }
 }
