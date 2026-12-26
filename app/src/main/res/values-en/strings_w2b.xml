@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W2-B Achievements (badges). -->
+<resources>
+    <string name="w2b_title">Achievements</string>
+    <string name="w2b_subtitle">%1$d/%2$d badges</string>
+    <string name="w2b_hero_title">%1$d of %2$d badges unlocked</string>
+    <string name="w2b_hero_body">Every badge comes from your real workouts and logs. No points, no levels, no leaderboards.</string>
+    <string name="w2b_hero_empty_title">Your first badge is waiting</string>
+    <string name="w2b_hero_empty_body">Finish one workout to unlock your first badge.</string>
+    <string name="w2b_next_up">Closest to unlocking</string>
+    <string name="w2b_new">New</string>
+    <string name="w2b_unlocked_on">Unlocked %s</string>
+    <string name="w2b_locked">Locked</string>
+    <string name="w2b_share">Share badge</string>
+    <string name="w2b_share_chooser">Share badge</string>
+    <string name="w2b_share_failed">Couldn\'t create the badge image. Please try again.</string>
+    <string name="w2b_share_headline">New badge</string>
+    <string name="w2b_close">Close</string>
+    <string name="w2b_group_progress">%1$d/%2$d</string>
+    <string name="w2b_badge_a11y_unlocked">%1$s, unlocked %2$s</string>
+    <string name="w2b_badge_a11y_locked">%1$s, locked, %2$s</string>
+    <string name="w2b_badge_a11y_new">new</string>
+    <string name="w2b_open_detail">View details</string>
+    <string name="w2b_volume_comparison">About %s</string>
+    <string name="w2b_how_to">How to earn</string>
+
+    <string name="w2b_group_consistency">Consistency</string>
+    <string name="w2b_group_volume">Volume</string>
+    <string name="w2b_group_records">Records</string>
+    <string name="w2b_group_habits">Habits</string>
+    <string name="w2b_group_milestones">Milestones</string>
+
+    <string name="w2b_progress_weeks">%1$s/%2$s weeks</string>
+    <string name="w2b_progress_kg">%1$s/%2$s kg</string>
+    <string name="w2b_progress_records">%1$s/%2$s records</string>
+    <string name="w2b_progress_ratio">%1$s×/%2$s× body weight</string>
+    <string name="w2b_progress_sessions">%1$s/%2$s workouts</string>
+    <string name="w2b_progress_days_in_row">%1$s/%2$s days in a row</string>
+    <string name="w2b_progress_days">%1$s/%2$s days</string>
+    <string name="w2b_progress_areas">%1$s/%2$s muscle areas</string>
+    <string name="w2b_needs_body_weight">Log your body weight to measure</string>
+
+    <string name="w2b_entry_title">Achievements</string>
+    <string name="w2b_entry_value">%1$d/%2$d badges</string>
+    <string name="w2b_home_new_title">New badge</string>
+    <string name="w2b_home_new_more">%1$s and %2$d more</string>
+    <string name="w2b_home_new_action">See badges</string>
+
+    <string name="w2b_badge_streak_2_name">In the groove</string>
+    <string name="w2b_badge_streak_2_desc">Hit your weekly workout goal 2 weeks in a row.</string>
+    <string name="w2b_badge_streak_4_name">A steady month</string>
+    <string name="w2b_badge_streak_4_desc">Hit your weekly workout goal 4 weeks in a row.</string>
+    <string name="w2b_badge_streak_8_name">Two months strong</string>
+    <string name="w2b_badge_streak_8_desc">Hit your weekly workout goal 8 weeks in a row.</string>
+    <string name="w2b_badge_streak_12_name">A disciplined quarter</string>
+    <string name="w2b_badge_streak_12_desc">Hit your weekly workout goal 12 weeks in a row.</string>
+    <string name="w2b_badge_streak_26_name">Half a year of steel</string>
+    <string name="w2b_badge_streak_26_desc">Hit your weekly workout goal 26 weeks in a row.</string>
+    <string name="w2b_badge_streak_52_name">Four seasons</string>
+    <string name="w2b_badge_streak_52_desc">Hit your weekly workout goal 52 weeks in a row.</string>
+
+    <string name="w2b_badge_volume_1t_name">First tonne</string>
+    <string name="w2b_badge_volume_1t_desc">Lift 1 tonne in total, about 10 scooters.</string>
+    <string name="w2b_badge_volume_4t_name">Lift an elephant</string>
+    <string name="w2b_badge_volume_4t_desc">Lift 4 tonnes in total, about one elephant.</string>
+    <string name="w2b_badge_volume_12t_name">Bus ride</string>
+    <string name="w2b_badge_volume_12t_desc">Lift 12 tonnes in total, about one city bus.</string>
+    <string name="w2b_badge_volume_40t_name">Express carriage</string>
+    <string name="w2b_badge_volume_40t_desc">Lift 40 tonnes in total, about one railway carriage.</string>
+    <string name="w2b_badge_volume_150t_name">Blue whale</string>
+    <string name="w2b_badge_volume_150t_desc">Lift 150 tonnes in total, about one blue whale.</string>
+    <string name="w2b_badge_volume_400t_name">Take-off</string>
+    <string name="w2b_badge_volume_400t_desc">Lift 400 tonnes in total, about a Boeing 747 at take-off.</string>
+    <string name="w2b_badge_session_5t_name">Five-tonne session</string>
+    <string name="w2b_badge_session_5t_desc">Lift 5 tonnes in a single workout.</string>
+
+    <string name="w2b_badge_pr_first_name">First record</string>
+    <string name="w2b_badge_pr_first_desc">Beat your own heaviest weight on an exercise for the first time.</string>
+    <string name="w2b_badge_pr_10_name">Ten times better</string>
+    <string name="w2b_badge_pr_10_desc">Set 10 personal records.</string>
+    <string name="w2b_badge_pr_50_name">Record hunter</string>
+    <string name="w2b_badge_pr_50_desc">Set 50 personal records.</string>
+    <string name="w2b_badge_bench_bw_name">Bodyweight bench</string>
+    <string name="w2b_badge_bench_bw_desc">Barbell bench press your body weight (from your latest weigh-in).</string>
+    <string name="w2b_badge_squat_1_5bw_name">One and a half squat</string>
+    <string name="w2b_badge_squat_1_5bw_desc">Barbell squat 1.5 times your body weight.</string>
+    <string name="w2b_badge_deadlift_2bw_name">Double deadlift</string>
+    <string name="w2b_badge_deadlift_2bw_desc">Deadlift twice your body weight.</string>
+
+    <string name="w2b_badge_early_5_name">Dawn person</string>
+    <string name="w2b_badge_early_5_desc">Start 5 workouts before 7 a.m.</string>
+    <string name="w2b_badge_late_5_name">Night owl</string>
+    <string name="w2b_badge_late_5_desc">Start 5 workouts at 9 p.m. or later.</string>
+    <string name="w2b_badge_meals_7_name">A week on the books</string>
+    <string name="w2b_badge_meals_7_desc">Log your meals 7 days in a row.</string>
+    <string name="w2b_badge_meals_30_name">Thirty days logged</string>
+    <string name="w2b_badge_meals_30_desc">Log your meals on 30 days.</string>
+    <string name="w2b_badge_weigh_10_name">On the scale</string>
+    <string name="w2b_badge_weigh_10_desc">Log your body weight on 10 days.</string>
+    <string name="w2b_badge_full_week_name">All-rounder</string>
+    <string name="w2b_badge_full_week_desc">Train all 6 main areas in one week: chest, back, legs, shoulders, arms, abs.</string>
+
+    <string name="w2b_badge_sessions_1_name">First workout</string>
+    <string name="w2b_badge_sessions_1_desc">Finish your first workout.</string>
+    <string name="w2b_badge_sessions_10_name">10 workouts</string>
+    <string name="w2b_badge_sessions_10_desc">Finish 10 workouts.</string>
+    <string name="w2b_badge_sessions_25_name">25 workouts</string>
+    <string name="w2b_badge_sessions_25_desc">Finish 25 workouts.</string>
+    <string name="w2b_badge_sessions_50_name">50 workouts</string>
+    <string name="w2b_badge_sessions_50_desc">Finish 50 workouts.</string>
+    <string name="w2b_badge_sessions_100_name">100 workouts</string>
+    <string name="w2b_badge_sessions_100_desc">Finish 100 workouts.</string>
+    <string name="w2b_badge_sessions_250_name">250 workouts</string>
+    <string name="w2b_badge_sessions_250_desc">Finish 250 workouts.</string>
+    <string name="w2b_badge_tet_name">Training through Tết</string>
+    <string name="w2b_badge_tet_desc">Work out on one of the first three days of Lunar New Year.</string>
+    <string name="w2b_badge_one_year_name">One year in</string>
+    <string name="w2b_badge_one_year_desc">Still training a year after your first workout.</string>
+</resources>

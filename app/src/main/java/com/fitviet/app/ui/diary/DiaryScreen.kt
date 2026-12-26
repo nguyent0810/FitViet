@@ -123,6 +123,8 @@ fun DiaryScreen(
     onOpenPhotos: () -> Unit,
     loadThumbnail: suspend (String) -> Bitmap?,
     onStartWorkout: () -> Unit = {},
+    /** W2-B/W2-C entry row (Thành tựu · Tổng kết), shown under this week's card. */
+    highlights: @Composable () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -153,6 +155,7 @@ fun DiaryScreen(
             }
             if (state.hasAnySession) {
                 item(key = "week") { ThisWeekCard(summary = state.weekSummary, onOpenWeeklyRecap = onOpenWeeklyRecap) }
+                item(key = "highlights") { highlights() }
                 item(key = "volume") {
                     VolumeTrendCard(
                         buckets = state.volumeTrend,
