@@ -3,6 +3,7 @@ package com.fitviet.macrobenchmark
 import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 
@@ -35,7 +36,22 @@ object FitVietUi {
         device.wait(Until.hasObject(By.text("Trang chủ")), WAIT_MS)
     }
 
+    /** A warm start returns to whatever screen the previous iteration left open (a sheet, the
+     * exercise library): go back until the bottom navigation shows again. */
+    fun MacrobenchmarkScope.backToTabs() {
+        repeat(4) {
+            if (device.wait(Until.hasObject(By.text("Trang chủ")), 1_500L)) return
+            device.pressBack()
+            device.waitForIdle()
+        }
+        if (!device.hasObject(By.text("Trang chủ"))) {
+            startActivityAndWait()
+            waitForHome()
+        }
+    }
+
     fun MacrobenchmarkScope.openTab(label: String) {
+        backToTabs()
         val tab = device.wait(Until.findObject(By.text(label)), WAIT_MS) ?: error("Tab '$label' not found")
         tab.click()
         device.waitForIdle()
@@ -51,29 +67,36 @@ object FitVietUi {
 
     fun MacrobenchmarkScope.openNutritionQuickAdd() {
         openTab("Dinh dưỡng")
-        val quickAdd = device.wait(Until.findObject(By.text("Thêm nhanh")), WAIT_MS) ?: error("Quick add not found")
+        val quickAdd = device.wait(Until.findObject(By.textContains("Thêm nhanh")), WAIT_MS) ?: error("Quick add not found")
         quickAdd.click()
         device.wait(Until.hasObject(By.text("Gần đây")), WAIT_MS)
     }
 
-    /** Flings the main scrollable down and back up, the frame-timing workload. */
+    /** Flings the main scrollable down twice and back up, the frame-timing workload. The node is
+     * looked up again for each gesture: Compose may replace it while the list moves. */
     fun MacrobenchmarkScope.flingMainList() {
-        val list = device.findObject(By.scrollable(true)) ?: error("No scrollable list on screen")
-        list.setGestureMargin(device.displayWidth / 5)
-        repeat(2) {
-            list.fling(Direction.DOWN)
+        for (direction in listOf(Direction.DOWN, Direction.DOWN, Direction.UP)) {
+            try {
+                val list = device.findObject(By.scrollable(true)) ?: error("No scrollable list on screen")
+                list.setGestureMargin(device.displayWidth / 5)
+                list.fling(direction)
+            } catch (e: StaleObjectException) {
+                // Re-composed mid-gesture; the next gesture looks it up again.
+            }
             device.waitForIdle()
         }
-        list.fling(Direction.UP)
-        device.waitForIdle()
     }
 
     private fun MacrobenchmarkScope.scrollUntilFound(text: String): UiObject2? {
-        device.wait(Until.findObject(By.text(text)), 2_000L)?.let { return it }
-        val list = device.findObject(By.scrollable(true)) ?: return null
-        repeat(6) {
-            list.scroll(Direction.DOWN, 0.8f)
-            device.findObject(By.text(text))?.let { return it }
+        // Rows with merged semantics expose "title, subtitle" as one text, hence textContains.
+        device.wait(Until.findObject(By.textContains(text)), 2_000L)?.let { return it }
+        repeat(8) {
+            try {
+                device.findObject(By.scrollable(true))?.scroll(Direction.DOWN, 0.8f)
+            } catch (e: StaleObjectException) {
+                // Re-composed while scrolling; look it up again on the next round.
+            }
+            device.findObject(By.textContains(text))?.let { return it }
         }
         return null
     }

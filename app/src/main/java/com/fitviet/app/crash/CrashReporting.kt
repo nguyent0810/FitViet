@@ -2,7 +2,6 @@ package com.fitviet.app.crash
 
 import android.app.Application
 import com.fitviet.app.R
-import com.fitviet.app.data.preferences.ThemeMode
 import org.acra.ACRA
 import org.acra.ReportField
 import org.acra.config.dialog
@@ -12,7 +11,8 @@ import org.acra.ktx.initAcra
 
 /**
  * P1-15 crash reporting with ACRA, consent first and offline:
- * - a crash opens ACRA's dialog (in its own `:acra` process) asking whether to email the report;
+ * - a crash opens [CrashReportActivity] (in ACRA's own `:acra` process) asking whether to email
+ *   the report;
  * - "Gửi qua email" hands the report to the user's email app as plain text in the message body, so
  *   they see every line before deciding to send it; "Không gửi" deletes it;
  * - nothing is sent by the app itself: no network sender, no INTERNET permission;
@@ -68,7 +68,7 @@ object CrashReporting {
 
     /** Call from [Application.attachBaseContext], before anything else can crash. Safe in every
      * process: in ACRA's own `:acra` process it only configures the dialog and sender. */
-    fun init(app: Application, themeMode: ThemeMode) {
+    fun init(app: Application) {
         app.initAcra {
             reportFormat = StringFormat.KEY_VALUE_LIST
             reportContent = REPORT_FIELDS
@@ -77,13 +77,9 @@ object CrashReporting {
             // A report the user did not approve is dropped on the next start, never kept around.
             deleteUnapprovedReportsOnApplicationStart = true
             dialog {
-                title = app.getString(R.string.crash_dialog_title)
-                text = app.getString(R.string.crash_dialog_text)
-                commentPrompt = app.getString(R.string.crash_dialog_comment_prompt)
-                positiveButtonText = app.getString(R.string.crash_dialog_send)
-                negativeButtonText = app.getString(R.string.crash_dialog_dont_send)
-                resIcon = null
-                resTheme = dialogTheme(themeMode)
+                // Our own Compose dialog (CrashReportActivity): app design, saved theme and the
+                // language chosen in the app, resolved when the dialog shows.
+                reportDialogClass = CrashReportActivity::class.java
             }
             mailSender {
                 mailTo = app.getString(R.string.crash_report_email)
@@ -97,12 +93,4 @@ object CrashReporting {
 
     /** True in ACRA's `:acra` process (dialog and sender), where the app must not open its database. */
     fun isCrashReporterProcess(): Boolean = ACRA.isACRASenderServiceProcess()
-
-    /** The dialog runs before (and outside) the app's own UI, so the theme is picked from the saved
-     * theme choice. "System" uses a style that follows night mode through values-night. */
-    private fun dialogTheme(mode: ThemeMode): Int = when (mode) {
-        ThemeMode.Dark -> R.style.Theme_FitViet_CrashDialog_Dark
-        ThemeMode.Light -> R.style.Theme_FitViet_CrashDialog_Light
-        ThemeMode.System -> R.style.Theme_FitViet_CrashDialog_System
-    }
 }

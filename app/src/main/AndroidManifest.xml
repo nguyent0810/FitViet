@@ -73,14 +73,21 @@
             </intent-filter>
         </activity-alias>
 
-        <!-- P1-15 ACRA crash dialog (from acra-dialog, runs in the :acra process). Only the theme is
-             replaced: an invisible translucent window instead of the library's legacy Theme.Dialog
-             frame, so just the styled AlertDialog shows. No internet permission anywhere: the report
-             leaves the phone only as an email the user sends. -->
+        <!-- P1-15 crash reports (ACRA). CrashReportActivity is the consent dialog ACRA opens after a
+             crash, in ACRA's own :acra process like the library's stock dialog it replaces (removed
+             below). No internet permission anywhere: a report leaves the phone only as an email the
+             user sends. -->
+        <activity
+            android:name=".crash.CrashReportActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:finishOnTaskLaunch="true"
+            android:launchMode="singleInstance"
+            android:process=":acra"
+            android:theme="@style/Theme.FitViet.CrashReport" />
         <activity
             android:name="org.acra.dialog.CrashReportDialog"
-            android:theme="@style/Theme.FitViet.CrashDialog.Dark"
-            tools:replace="android:theme" />
+            tools:node="remove" />
 
         <!-- Target of the per-reminder AlarmManager PendingIntent. Not exported and no
              intent-filter: only this app's own explicit PendingIntent can reach it. -->

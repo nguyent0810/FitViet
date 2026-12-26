@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Night-mode dependent variants ("Theo hệ thống"); values-night/ holds the dark versions. -->
-    <style name="FitVietCrashAlert.System" parent="FitVietCrashAlert.Light" />
-</resources>

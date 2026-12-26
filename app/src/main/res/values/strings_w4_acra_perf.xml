@@ -10,8 +10,12 @@
     <string name="crash_dialog_comment_prompt">Bạn đang làm gì khi lỗi xảy ra? (không bắt buộc)</string>
     <string name="crash_dialog_send">Gửi qua email</string>
     <string name="crash_dialog_dont_send">Không gửi</string>
-    <string name="crash_mail_subject">Báo cáo lỗi FitViet</string>
-    <string name="crash_mail_body">Cảm ơn bạn đã giúp FitViet tốt hơn. Bạn có thể xóa bất kỳ dòng nào bên dưới trước khi gửi.\n\n</string>
+    <string name="crash_dialog_no_email_app">Máy này chưa có ứng dụng email nên chưa gửi được báo cáo. Báo cáo sẽ được xóa khi bạn đóng.</string>
+    <string name="crash_dialog_close">Đóng</string>
+    <!-- Mail subject and body are resolved when the app starts, possibly in the system language
+         rather than the one chosen in the app, so they are bilingual. -->
+    <string name="crash_mail_subject" translatable="false">FitViet – báo cáo lỗi / crash report</string>
+    <string name="crash_mail_body" translatable="false">Cảm ơn bạn đã giúp FitViet tốt hơn. Bạn có thể xóa bất kỳ dòng nào bên dưới trước khi gửi.\nThank you for helping improve FitViet. Feel free to delete any line below before sending.\n\n</string>
 
     <string name="settings_section_privacy">QUYỀN RIÊNG TƯ</string>
     <string name="settings_crash_reports_row">Gửi báo cáo lỗi</string>

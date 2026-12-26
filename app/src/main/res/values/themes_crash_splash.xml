@@ -27,43 +27,14 @@
         <item name="postSplashScreenTheme">@style/Theme.FitViet</item>
     </style>
 
-    <!-- P1-15 ACRA crash dialog (org.acra.dialog.CrashReportDialog, runs in the :acra process,
-         outside Compose). The activity itself is an invisible translucent window; only the
-         AlertDialog it opens is seen, styled from the HrColors palettes. CrashReporting picks the
-         variant from the saved theme choice. -->
-    <style name="Theme.FitViet.CrashDialog.Base" parent="@android:style/Theme.Material.NoActionBar">
+    <!-- P1-15 crash dialog host (crash.CrashReportActivity, :acra process): an invisible
+         translucent window; the Compose dialog it shows carries all the styling. -->
+    <style name="Theme.FitViet.CrashReport" parent="Theme.AppCompat.NoActionBar">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
-        <item name="android:windowNoTitle">true</item>
         <item name="android:backgroundDimEnabled">false</item>
         <item name="android:windowAnimationStyle">@null</item>
-    </style>
-
-    <style name="Theme.FitViet.CrashDialog.Dark" parent="Theme.FitViet.CrashDialog.Base">
-        <item name="android:alertDialogTheme">@style/FitVietCrashAlert.Dark</item>
-    </style>
-
-    <style name="Theme.FitViet.CrashDialog.Light" parent="Theme.FitViet.CrashDialog.Base">
-        <item name="android:alertDialogTheme">@style/FitVietCrashAlert.Light</item>
-    </style>
-
-    <style name="Theme.FitViet.CrashDialog.System" parent="Theme.FitViet.CrashDialog.Base">
-        <item name="android:alertDialogTheme">@style/FitVietCrashAlert.System</item>
-    </style>
-
-    <style name="FitVietCrashAlert.Dark" parent="@android:style/Theme.Material.Dialog.Alert">
-        <item name="android:colorBackground">@color/crash_surface_dark</item>
-        <item name="android:colorAccent">@color/crash_accent_dark</item>
-        <item name="android:textColorPrimary">@color/crash_text_hi_dark</item>
-        <item name="android:textColorSecondary">@color/crash_text_mid_dark</item>
-        <item name="android:fontFamily">@font/archivo_variable</item>
-    </style>
-
-    <style name="FitVietCrashAlert.Light" parent="@android:style/Theme.Material.Light.Dialog.Alert">
-        <item name="android:colorBackground">@color/crash_surface_light</item>
-        <item name="android:colorAccent">@color/crash_accent_light</item>
-        <item name="android:textColorPrimary">@color/crash_text_hi_light</item>
-        <item name="android:textColorSecondary">@color/crash_text_mid_light</item>
-        <item name="android:fontFamily">@font/archivo_variable</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 </resources>

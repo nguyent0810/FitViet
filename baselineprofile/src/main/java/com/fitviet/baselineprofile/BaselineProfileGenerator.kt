@@ -4,6 +4,7 @@ import androidx.benchmark.macro.junit4.BaselineProfileRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.Until
 import org.junit.Rule
 import org.junit.Test
@@ -38,14 +39,14 @@ class BaselineProfileGenerator {
         flingIfScrollable()
         tab("Giáo án")
         flingIfScrollable()
-        device.findObject(By.text("Thư viện bài tập"))?.let {
+        device.findObject(By.textContains("Thư viện bài tập"))?.let {
             it.click()
             device.wait(Until.hasObject(By.text("Cẩm nang")), WAIT_MS)
             flingIfScrollable()
             device.pressBack()
         }
         tab("Dinh dưỡng")
-        device.wait(Until.findObject(By.text("Thêm nhanh")), WAIT_MS)?.let {
+        device.wait(Until.findObject(By.textContains("Thêm nhanh")), WAIT_MS)?.let {
             it.click()
             device.wait(Until.hasObject(By.text("Gần đây")), WAIT_MS)
             device.pressBack()
@@ -60,13 +61,19 @@ class BaselineProfileGenerator {
         device.waitForIdle()
     }
 
+    /** Flings the screen's scrollable down and up. Compose may replace the node between finding
+     * and flinging it, so it is looked up again for each gesture and a stale one is skipped. */
     private fun androidx.benchmark.macro.MacrobenchmarkScope.flingIfScrollable() {
-        val list = device.findObject(By.scrollable(true)) ?: return
-        list.setGestureMargin(device.displayWidth / 5)
-        list.fling(Direction.DOWN)
-        device.waitForIdle()
-        list.fling(Direction.UP)
-        device.waitForIdle()
+        for (direction in listOf(Direction.DOWN, Direction.UP)) {
+            try {
+                val list = device.findObject(By.scrollable(true)) ?: return
+                list.setGestureMargin(device.displayWidth / 5)
+                list.fling(direction)
+            } catch (e: StaleObjectException) {
+                // Re-composed mid-gesture; the next direction looks it up again.
+            }
+            device.waitForIdle()
+        }
     }
 
     private companion object {

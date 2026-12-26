@@ -81,6 +81,12 @@ android {
         }
     }
 
+    // The generated profile lives in the release source set; the benchmark build type measures the
+    // same code, so it ships the same profile (BaselineProfileMode.Require in :macrobenchmark).
+    sourceSets.getByName("benchmark") {
+        baselineProfiles.srcDir("src/release/generated/baselineProfiles")
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

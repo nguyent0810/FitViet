@@ -33,7 +33,7 @@ class FitVietApp : Application() {
         super.attachBaseContext(base)
         // As early as possible so a crash anywhere in start-up is caught. Runs in every process,
         // including ACRA's own `:acra` process (crash dialog + email hand-off).
-        CrashReporting.init(this, ThemePreferences.readStoredMode(base))
+        CrashReporting.init(this)
     }
 
     override fun onCreate() {
