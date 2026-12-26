@@ -1,5 +1,6 @@
 package com.fitviet.app.ui.workout
 
+import com.fitviet.app.ui.common.overlineCase
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -181,7 +182,7 @@ private fun ExerciseListRow(
         Column(modifier = Modifier.weight(1f).padding(horizontal = 10.dp)) {
             when (block) {
                 is WorkoutBlockPlan.Superset -> {
-                    Text(stringResource(R.string.superset_badge), style = HrType.overline, color = HrColors.Accent)
+                    Text(stringResource(R.string.superset_badge).overlineCase(), style = HrType.overline, color = HrColors.Accent)
                     // W3-A — one exercise per line: "A + B" on one line was cut to "Row tạ đơn mộ…".
                     Text(block.plan.exerciseA.nameVi, style = HrType.labelM, color = HrColors.TextHi, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(
@@ -419,7 +420,7 @@ internal fun PlateCalculatorSheet(
                     if (list.size > 1) "${list.size}×${formatPlate(plate)}" else formatPlate(plate)
                 }
             }
-            Text(stringResource(R.string.wp_plates_per_side), style = HrType.overline, color = HrColors.TextLow)
+            Text(stringResource(R.string.wp_plates_per_side).overlineCase(), style = HrType.overline, color = HrColors.TextLow)
             Text(perSideText, style = HrType.titleL, color = HrColors.Accent, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 2.dp))
             if (!load.isExact) {
                 Text(
@@ -432,7 +433,7 @@ internal fun PlateCalculatorSheet(
             }
             // W2-G — any bar: the three common ones, the user's own (Smith, hex…) and "Đòn khác".
             Text(
-                stringResource(R.string.wp_plates_bar).uppercase(),
+                stringResource(R.string.wp_plates_bar).overlineCase(),
                 style = HrType.overline,
                 color = HrColors.TextLow,
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
@@ -473,7 +474,7 @@ internal fun PlateCalculatorSheet(
             }
             // W2-G — the plates this gym actually has; the loader only uses these.
             Text(
-                stringResource(R.string.w2g_plates_available),
+                stringResource(R.string.w2g_plates_available).overlineCase(),
                 style = HrType.overline,
                 color = HrColors.TextLow,
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp),

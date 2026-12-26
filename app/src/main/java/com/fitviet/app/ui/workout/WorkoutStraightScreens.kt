@@ -1,5 +1,6 @@
 package com.fitviet.app.ui.workout
 
+import com.fitviet.app.ui.common.overlineCase
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -572,10 +573,10 @@ private fun SetTableHeader() {
         modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp).clearAndSetSemantics { },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(stringResource(R.string.wp_col_set), style = HrType.overline, color = HrColors.TextFaint, modifier = Modifier.width(SetColumnWidth))
-        Text(stringResource(R.string.wp_col_previous), style = HrType.overline, color = HrColors.TextFaint, modifier = Modifier.weight(1.3f))
-        Text(stringResource(R.string.workout_stepper_kg_label), style = HrType.overline, color = HrColors.TextFaint, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
-        Text(stringResource(R.string.workout_stepper_reps_label), style = HrType.overline, color = HrColors.TextFaint, textAlign = TextAlign.Center, modifier = Modifier.weight(0.9f))
+        Text(stringResource(R.string.wp_col_set).overlineCase(), style = HrType.overline, color = HrColors.TextFaint, modifier = Modifier.width(SetColumnWidth))
+        Text(stringResource(R.string.wp_col_previous).overlineCase(), style = HrType.overline, color = HrColors.TextFaint, modifier = Modifier.weight(1.3f))
+        Text(stringResource(R.string.workout_stepper_kg_label).overlineCase(), style = HrType.overline, color = HrColors.TextFaint, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.workout_stepper_reps_label).overlineCase(), style = HrType.overline, color = HrColors.TextFaint, textAlign = TextAlign.Center, modifier = Modifier.weight(0.9f))
         Box(modifier = Modifier.width(CheckColumnWidth), contentAlignment = Alignment.Center) {
             Icon(FitVietIcons.Check, contentDescription = null, tint = HrColors.TextFaint, modifier = Modifier.size(14.dp))
         }
@@ -763,7 +764,7 @@ private fun ActiveSetRow(
         )
         AnimatedVisibility(visible = rpeEnabled, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
             Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.w2g_rpe_short), style = HrType.overline, color = HrColors.TextLow, modifier = Modifier.width(SetColumnWidth))
+                Text(stringResource(R.string.w2g_rpe_short).overlineCase(), style = HrType.overline, color = HrColors.TextLow, modifier = Modifier.width(SetColumnWidth))
                 RpeStrip(selected = rpe, onSelect = onRpeChange, modifier = Modifier.weight(1f))
             }
         }
@@ -806,7 +807,7 @@ private fun UpNextRow(label: String, onClick: () -> Unit) {
             .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(stringResource(R.string.wp_up_next), style = HrType.overline, color = HrColors.TextFaint)
+        Text(stringResource(R.string.wp_up_next).overlineCase(), style = HrType.overline, color = HrColors.TextFaint)
         Text(
             text = label,
             style = HrType.labelM,

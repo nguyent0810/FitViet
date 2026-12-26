@@ -1,5 +1,6 @@
 package com.fitviet.app.ui.workout
 
+import com.fitviet.app.ui.common.overlineCase
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -83,7 +84,7 @@ fun SupersetWorkContent(uiState: WorkoutUiState, viewModel: WorkoutViewModel, re
                         .background(HrColors.AccentFill)
                         .padding(horizontal = 6.dp, vertical = 2.dp),
                 ) {
-                    Text(text = stringResource(R.string.superset_badge), style = HrType.overline, color = HrColors.OnAccent)
+                    Text(text = stringResource(R.string.superset_badge).overlineCase(), style = HrType.overline, color = HrColors.OnAccent)
                 }
                 Text(
                     text = if (isResting) {

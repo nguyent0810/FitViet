@@ -1,5 +1,6 @@
 package com.fitviet.app.ui.workout
 
+import com.fitviet.app.ui.common.overlineCase
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.BackHandler
@@ -522,7 +523,7 @@ private fun LivePrBanner(pr: LivePr?, onShown: (Int) -> Unit, modifier: Modifier
         ) {
             Icon(FitVietIcons.Trophy, contentDescription = null, tint = HrColors.OnAccent, modifier = Modifier.size(26.dp))
             Column(modifier = Modifier.padding(start = 12.dp)) {
-                Text(stringResource(R.string.wp_live_pr_title), style = HrType.overline, color = HrColors.OnAccent)
+                Text(stringResource(R.string.wp_live_pr_title).overlineCase(), style = HrType.overline, color = HrColors.OnAccent)
                 Text(
                     stringResource(R.string.wp_live_pr_body, current.exerciseName, formatSetWeight(current.weightKg)),
                     style = HrType.titleS,

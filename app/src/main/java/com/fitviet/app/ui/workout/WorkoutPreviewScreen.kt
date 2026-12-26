@@ -1,5 +1,6 @@
 package com.fitviet.app.ui.workout
 
+import com.fitviet.app.ui.common.overlineCase
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -214,7 +215,7 @@ private fun PreviewSupersetCard(first: ProgramDayWorkoutItem, second: ProgramDay
         ) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = stringResource(R.string.superset_group_header, groupLetter, rounds),
+                    text = stringResource(R.string.superset_group_header, groupLetter, rounds).overlineCase(),
                     style = HrType.overline,
                     color = HrColors.Accent,
                     modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp),

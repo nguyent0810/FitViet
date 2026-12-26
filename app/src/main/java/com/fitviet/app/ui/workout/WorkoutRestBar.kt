@@ -1,5 +1,6 @@
 package com.fitviet.app.ui.workout
 
+import com.fitviet.app.ui.common.overlineCase
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -124,7 +125,7 @@ internal fun RestBar(
                 Text(text = timeText, style = timeStyle, color = HrColors.TextHi, maxLines = 1, softWrap = false)
             }
             Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
-                Text(text = stringResource(R.string.workout_rest_title).uppercase(), style = HrType.overline, color = HrColors.Accent)
+                Text(text = stringResource(R.string.workout_rest_title).overlineCase(), style = HrType.overline, color = HrColors.Accent)
                 Text(text = nextLabel, style = HrType.bodyS, color = HrColors.TextMid, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (onDropSet != null) {

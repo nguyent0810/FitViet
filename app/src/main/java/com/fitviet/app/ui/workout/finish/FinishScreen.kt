@@ -1,5 +1,6 @@
 package com.fitviet.app.ui.workout.finish
 
+import com.fitviet.app.ui.common.overlineCase
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -620,7 +621,7 @@ private fun FinishCard(
             .padding(horizontal = 16.dp, vertical = 14.dp),
     ) {
         if (title != null) {
-            Text(title.uppercase(), style = HrType.overline, color = if (accent) HrColors.Accent else HrColors.TextLow, modifier = Modifier.padding(bottom = 8.dp).semantics { heading() })
+            Text(title.overlineCase(), style = HrType.overline, color = if (accent) HrColors.Accent else HrColors.TextLow, modifier = Modifier.padding(bottom = 8.dp).semantics { heading() })
         }
         content()
     }

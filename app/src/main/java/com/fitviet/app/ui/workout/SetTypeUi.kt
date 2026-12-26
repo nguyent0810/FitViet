@@ -1,5 +1,6 @@
 package com.fitviet.app.ui.workout
 
+import com.fitviet.app.ui.common.overlineCase
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
@@ -305,7 +306,7 @@ internal fun SetDetailsSheet(
 
 @Composable
 private fun SectionLabel(text: String) {
-    Text(text, style = HrType.overline, color = HrColors.TextLow, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp))
+    Text(text.overlineCase(), style = HrType.overline, color = HrColors.TextLow, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp))
 }
 
 @Composable
