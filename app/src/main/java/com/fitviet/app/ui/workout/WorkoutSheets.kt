@@ -377,7 +377,7 @@ internal fun PlateCalculatorSheet(
             }
             // W2-G — any bar: the three common ones, the user's own (Smith, hex…) and "Đòn khác".
             Text(
-                stringResource(R.string.wp_plates_bar),
+                stringResource(R.string.wp_plates_bar).uppercase(),
                 style = HrType.overline,
                 color = HrColors.TextLow,
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp),

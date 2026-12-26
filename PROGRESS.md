@@ -3531,6 +3531,12 @@ Versions checked against Google Maven / Maven Central metadata and the AGP 9.5 r
 - **Hot/shared files touched**: `ui/common/TestTags.kt` (+8 tags), `ui/settings/DataSection.kt` (+3 lines for the
   CSV labels), `data/export/*` and `res/values*/strings_w1d.xml` (3 header items), `data/importer/ImportPlanner.kt`
   (writes setType for imported warm-ups), `data/repository/WorkoutRepository.kt` (maps the new columns).
+- **Drop set entry points**: the rest bar after a working set ("Drop set", the moment it is decided) and a chip
+  under the table (table actions now wrap instead of truncating).
+- **Verified on MuMu** (temporary `.w2g` package, uninstalled after): Maestro 02 and 03 pass; screenshots
+  dark/light in `docs/ui/r2-set-depth/` (type sheet, active row with RPE, drop set active, logged-set sheet
+  with RPE + note, table with failure/drop rows, superset rest bar, plate sheet with a 7 kg bar and no 5 kg
+  plates). The plate shots predate one cosmetic change (the "Đòn tạ" label is now upper case like the others).
 - **Not done**: opening the workout screen straight from the live notification after process death (needs a
   navigation/back-stack restore in MainActivity/NavHost, outside this item); splitting `WorkoutViewModel.kt`
   (the new rules live in `domain/SetType` and `DoubleProgression` instead of growing the VM further).
