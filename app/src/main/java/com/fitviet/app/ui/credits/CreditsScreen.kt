@@ -132,6 +132,10 @@ fun CreditsScreen(onBack: () -> Unit) {
             }
         }
 
+        // W3-F — the calisthenics skill trees follow these public progressions (text is FitViet's own).
+        item(key = "skills-sources-title") { SectionTitle(stringResource(R.string.w3f_credits_section)) }
+        item(key = "skills-sources") { BodyText(stringResource(R.string.w3f_sources_body)) }
+
         item(key = "fonts-title") { SectionTitle(stringResource(R.string.credits_section_fonts)) }
         items(BUNDLED_FONTS, key = { "font-${it.name}" }) { font ->
             CreditCard(onClick = { uriHandler.openSafely(font.projectUrl) }) {

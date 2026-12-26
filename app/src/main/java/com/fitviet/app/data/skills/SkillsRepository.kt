@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.core.content.edit
 import com.fitviet.app.data.local.dao.ExerciseDao
 import com.fitviet.app.data.local.dao.SetLogDao
+import com.fitviet.app.data.local.entity.ExerciseEntity
 import com.fitviet.app.domain.skills.SkillBoard
 import com.fitviet.app.domain.skills.SkillCatalog
 import com.fitviet.app.domain.skills.SkillEvaluator
@@ -70,8 +71,8 @@ private class SharedPreferencesSkillsStore(context: Context) : SkillsStore {
 /** Everything the skill screens show. */
 data class SkillsSnapshot(
     val trees: List<TreeProgress>,
-    /** Seed exercise id by `nameVi`, for "Xem cách tập" and "Thêm vào buổi hôm nay". */
-    val exerciseIds: Map<String, Long>,
+    /** Seed exercises of the trees by `nameVi`: art, names, "Xem cách tập" and "Thêm vào buổi hôm nay". */
+    val exercises: Map<String, ExerciseEntity>,
     /** Mastered steps not celebrated yet, newest first. */
     val newlyMastered: List<StepProgress>,
 ) {
@@ -90,16 +91,16 @@ class SkillsRepository(
     private val zone: ZoneId = ZoneId.systemDefault(),
 ) {
     fun observe(): Flow<SkillsSnapshot> {
-        val seedIds = exerciseDao.observeAll()
-            .map { all -> all.filter { !it.isCustom && it.nameVi in SkillCatalog.exerciseNames }.associate { it.nameVi to it.id } }
+        val seedExercises = exerciseDao.observeAll()
+            .map { all -> all.filter { !it.isCustom && it.nameVi in SkillCatalog.exerciseNames }.associateBy { it.nameVi } }
             .distinctUntilChanged()
-        val progress = combine(seedIds, setLogDao.observeCompletedSetBreakdown(0L)) { ids, rows ->
-            val nameById = ids.entries.associate { (name, id) -> id to name }
+        val progress = combine(seedExercises, setLogDao.observeCompletedSetBreakdown(0L)) { exercises, rows ->
+            val nameById = exercises.values.associate { it.id to it.nameVi }
             val sets = rows.mapNotNull { row -> nameById[row.exerciseId]?.let { SkillSet(it, row.reps, row.completedAt) } }
-            ids to SkillEvaluator.evaluateAll(sets, zone)
+            exercises to SkillEvaluator.evaluateAll(sets, zone)
         }
-        return combine(progress, preferences.acknowledged) { (ids, trees), acknowledged ->
-            SkillsSnapshot(trees = trees, exerciseIds = ids, newlyMastered = SkillBoard.newlyMastered(trees, acknowledged))
+        return combine(progress, preferences.acknowledged) { (exercises, trees), acknowledged ->
+            SkillsSnapshot(trees = trees, exercises = exercises, newlyMastered = SkillBoard.newlyMastered(trees, acknowledged))
         }.flowOn(Dispatchers.Default)
     }
 
