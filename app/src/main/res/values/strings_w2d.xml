@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W2-D finish screen (ui/workout/finish). -->
+<resources>
+    <string name="finish_title_first">BUỔI ĐẦU TIÊN!</string>
+    <string name="finish_title_week">ĐẠT TUẦN!</string>
+    <string name="finish_title_pr">KỶ LỤC MỚI!</string>
+    <string name="finish_subtitle_plan">Buổi %1$d/%2$d của lịch tập</string>
+    <string name="finish_stat_reps">Rep</string>
+    <string name="finish_kcal_hint">Khoảng %1$d kcal (ước tính)</string>
+    <string name="finish_prs_title">Kỷ lục mới · %1$d</string>
+    <string name="finish_compare_title">So với lần trước</string>
+    <string name="finish_compare_kg">%1$s kg</string>
+    <string name="finish_compare_reps">%1$s rep</string>
+    <string name="finish_compare_steady">Giữ đúng phong độ lần trước</string>
+    <string name="finish_compare_lower">Nhẹ hơn lần trước. Ngày tập nhẹ cũng là một phần của tiến bộ.</string>
+    <string name="finish_compare_row">%1$s kg × %2$d → %3$s kg × %4$d</string>
+    <string name="finish_first_title">Buổi đầu tiên đã vào sổ</string>
+    <string name="finish_first_body">Từ buổi sau, FitViet so từng bài với lần trước để bạn thấy mình tiến bộ.</string>
+    <string name="finish_week_title">Tuần này</string>
+    <string name="finish_week_already_met">Vượt mục tiêu: %1$d/%2$d buổi tuần này.</string>
+    <string name="finish_week_remaining">Còn %1$d buổi nữa là đạt tuần.</string>
+    <string name="finish_week_paused">Đang Tạm nghỉ. Buổi này vẫn được ghi vào nhật ký.</string>
+    <string name="finish_week_streak">Chuỗi %1$d tuần</string>
+    <string name="finish_week_ring_description">Đã tập %1$d trên %2$d buổi tuần này</string>
+    <string name="finish_muscles_title">Nhóm cơ đã tập</string>
+    <string name="finish_feel_title">Buổi này thấy thế nào?</string>
+    <string name="finish_feel_optional">Tuỳ chọn</string>
+    <string name="finish_feel_easy">Nhẹ nhàng</string>
+    <string name="finish_feel_good">Vừa sức</string>
+    <string name="finish_feel_hard">Rất nặng</string>
+    <string name="finish_notes_add">Thêm ghi chú</string>
+    <string name="finish_notes_label">Ghi chú</string>
+    <string name="finish_notes_placeholder">Giấc ngủ, năng lượng, chỗ đau…</string>
+    <string name="finish_notes_saved">Đã lưu</string>
+
+    <plurals name="finish_compare_scope">
+        <item quantity="other">Tính trên %1$d bài bạn đã tập lần trước</item>
+    </plurals>
+
+    <plurals name="finish_week_just_met">
+        <item quantity="other">Đạt mục tiêu tuần! Chuỗi giờ là %1$d tuần.</item>
+    </plurals>
+</resources>

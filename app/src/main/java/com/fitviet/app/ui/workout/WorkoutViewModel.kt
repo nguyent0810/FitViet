@@ -26,8 +26,13 @@ import com.fitviet.app.reminders.NoOpRestTimerAlarm
 import com.fitviet.app.reminders.RestTimerAlarm
 import com.fitviet.app.ui.common.PR_BADGE_PREFIX
 import com.fitviet.app.util.VietnameseText
+import com.fitviet.app.workoutlive.NoOpWorkoutLiveSink
+import com.fitviet.app.workoutlive.WorkoutLiveSink
+import com.fitviet.app.workoutlive.WorkoutLiveStateMapper
+import com.fitviet.app.workoutlive.WorkoutRestControls
 import java.time.LocalDate
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -37,11 +42,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 // Not private: ProgramDayWorkoutPlanner.estimateDurationMinutes and
 // MonthlyPlanDayCardEstimator/MonthlyPlanGenerator's time estimates need the same value the
@@ -224,6 +232,8 @@ class WorkoutViewModel(
     /** P1-3 — how the screen was opened. */
     private val launch: WorkoutLaunch = WorkoutLaunch(),
     private val labels: WorkoutLabels = WorkoutLabels(),
+    /** W1-B — the ongoing "buổi tập đang diễn ra" notification. */
+    private val liveSink: WorkoutLiveSink = NoOpWorkoutLiveSink,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(WorkoutUiState())
     val uiState: StateFlow<WorkoutUiState> = _uiState.asStateFlow()
@@ -246,10 +256,21 @@ class WorkoutViewModel(
     /** The monthly-plan day the RUNNING session was actually started for (null for free/backdated). */
     private var activeSessionDayId: Long? = null
     private var sessionRestSeconds: Int = DEFAULT_REST_SECONDS
+    /** W1-B — the two clock anchors the live notification needs that aren't in [WorkoutUiState]:
+     * (rest deadline, session start), mirrored by the setters below. */
+    private val liveClock = MutableStateFlow(0L to 0L)
     /** [elapsedRealtimeMillis] timestamp the running rest ends at. */
     private var restDeadlineMillis = 0L
+        set(value) {
+            field = value
+            liveClock.update { it.copy(first = value) }
+        }
     /** [elapsedRealtimeMillis] timestamp the running session started at. */
     private var sessionStartedAtMillis = 0L
+        set(value) {
+            field = value
+            liveClock.update { it.copy(second = value) }
+        }
     /** A backdated session's duration: its elapsed time doesn't come from the clock. */
     private var fixedElapsedSeconds: Int? = null
     private var restJob: Job? = null
@@ -270,8 +291,38 @@ class WorkoutViewModel(
     private var livePrCounter = 0
     private var nextExerciseOrder = 0
 
+    /** W1-B — what the notification's "+15 giây" / "Bỏ qua" do: the same as the rest screen's buttons. */
+    private val liveRestControls = object : WorkoutRestControls {
+        override fun addRestTime() = when (_uiState.value.phase) {
+            WorkoutPhase.StraightRest -> addRest()
+            WorkoutPhase.SupersetRest -> addSupersetRest()
+            else -> Unit
+        }
+
+        override fun skipRest() = when (_uiState.value.phase) {
+            WorkoutPhase.StraightRest -> this@WorkoutViewModel.skipRest()
+            WorkoutPhase.SupersetRest -> skipSupersetRest()
+            else -> Unit
+        }
+    }
+
     init {
         loadInitialSession()
+        publishLiveState()
+    }
+
+    /** W1-B — mirrors the session to [liveSink] whenever something it shows changes (not every
+     * tick: the mapped state has no ticking fields). Outside a session it clears the notification,
+     * which also drops one left behind by a process that was killed. */
+    private fun publishLiveState() {
+        liveSink.attachControls(this, liveRestControls)
+        viewModelScope.launch {
+            combine(_uiState, liveClock) { state, (restDeadline, sessionStart) ->
+                WorkoutLiveStateMapper.map(state, restDeadline, sessionStart)
+            }
+                .distinctUntilChanged()
+                .collect { live -> if (live != null) liveSink.publish(live) else liveSink.clear() }
+        }
     }
 
     private fun loadInitialSession() {
@@ -1358,9 +1409,13 @@ class WorkoutViewModel(
         val target = sessionIdDeferred ?: return
         val writes = pendingSetLogJobs.toList()
         pendingSetLogJobs.clear()
-        viewModelScope.launch(NonCancellable) {
-            writes.joinAll()
-            workoutRepository.discardSession(target.await(), currentTimeMillis())
+        // Undispatched into NonCancellable: the screen closes right after, and clearing the
+        // ViewModel must not cancel the delete before it starts.
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            withContext(NonCancellable) {
+                writes.joinAll()
+                workoutRepository.discardSession(target.await(), currentTimeMillis())
+            }
         }
     }
 
@@ -1595,6 +1650,8 @@ class WorkoutViewModel(
         elapsedJob?.cancel()
         sessionFinishJob?.cancel()
         restTimerAlarm.cancel()
+        liveSink.attachControls(this, null)
+        liveSink.clear()
     }
 
     class Factory(
@@ -1609,6 +1666,7 @@ class WorkoutViewModel(
         private val restTimerAlarm: RestTimerAlarm = NoOpRestTimerAlarm,
         private val launch: WorkoutLaunch = WorkoutLaunch(),
         private val labels: WorkoutLabels = WorkoutLabels(),
+        private val liveSink: WorkoutLiveSink = NoOpWorkoutLiveSink,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T = WorkoutViewModel(
@@ -1623,6 +1681,7 @@ class WorkoutViewModel(
             restTimerAlarm = restTimerAlarm,
             launch = launch,
             labels = labels,
+            liveSink = liveSink,
         ) as T
     }
 

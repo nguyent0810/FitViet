@@ -1,0 +1,38 @@
+    NotificationRecord(0x0cbd9a8e: pkg=com.fitviet.app.r2live user=UserHandle{0} id=4606 tag=null importance=3 key=0|com.fitviet.app.r2live|4606|null|10403: Notification(channel=workout_live shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0xa color=0xffb7f542 category=workout groupKey=silent vis=PUBLIC))
+      uid=10403 userId=0
+      opPkg=com.fitviet.app.r2live
+      icon=Icon(typ=RESOURCE pkg=com.fitviet.app.r2live id=0x7f08023d)
+      flags=0xa
+      pri=0
+      key=0|com.fitviet.app.r2live|4606|null|10403
+      seen=true
+      groupKey=0|com.fitviet.app.r2live|g:silent
+      notification=
+            fullscreenIntent=null
+            contentIntent=PendingIntent{9a642af: PendingIntentRecord{6310956 com.fitviet.app.r2live startActivity (allowlist: 781bd30:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+            deleteIntent=null
+            number=0
+            groupAlertBehavior=1
+            when=1798304778700
+            tickerText=null
+            contentView=null
+            bigContentView=null
+            headsUpContentView=null
+            color=0xffb7f542
+            timeout=1970-01-01 10:00:00
+            extras={
+                android.title=String (Đẩy ngực tạ đòn)
+                android.reduced.images=Boolean (true)
+                android.chronometerCountDown=Boolean (false)
+                android.subText=String (Thân trên A)
+                android.showChronometer=Boolean (true)
+                android.text=String (Set 1/4 · 20 kg × 8)
+                android.progress=Integer (0)
+                android.progressMax=Integer (22)
+                android.appInfo=ApplicationInfo (ApplicationInfo{675e6bc com.fitviet.app.r2live})
+                android.showWhen=Boolean (true)
+                android.largeIcon=null
+                android.infoText=null
+                android.progressIndeterminate=Boolean (false)
+                android.remoteInputHistory=null
+                android.shortCriticalText=String (Set 1/4)

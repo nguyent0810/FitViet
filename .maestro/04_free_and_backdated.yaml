@@ -19,7 +19,8 @@ name: "04 Free and backdated workouts from Home quick actions"
     id: "workout_exit"
 - tapOn: "Kết thúc và lưu"
 - extendedWaitUntil:
-    visible: "XONG!"
+    visible:
+      id: "finish_title"
     timeout: 10000
 - assertVisible: "Buổi tập tự do"
 - tapOn: "Về Hôm nay"
@@ -43,7 +44,8 @@ name: "04 Free and backdated workouts from Home quick actions"
     id: "workout_exit"
 - tapOn: "Kết thúc và lưu"
 - extendedWaitUntil:
-    visible: "XONG!"
+    visible:
+      id: "finish_title"
     timeout: 10000
 - assertVisible: "Buổi tập đã qua"
 - tapOn: "Về Hôm nay"
