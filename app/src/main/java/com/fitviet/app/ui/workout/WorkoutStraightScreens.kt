@@ -12,6 +12,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -767,20 +769,27 @@ private fun ActiveSetRow(
     }
 }
 
+/** "+ Thêm set", "Drop set" (after a working set) and "Bánh tạ", sized to their labels and
+ * wrapping to a second line rather than truncating (large font, narrow screens). */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TableActions(onAddSet: () -> Unit, showPlates: Boolean, onOpenPlates: () -> Unit, onAddDrop: (() -> Unit)? = null) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        SmallActionChip(text = stringResource(R.string.wp_add_set), icon = FitVietIcons.Plus, onClick = onAddSet, modifier = Modifier.weight(1f))
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        SmallActionChip(text = stringResource(R.string.wp_add_set), icon = FitVietIcons.Plus, onClick = onAddSet)
         if (onAddDrop != null) {
             SmallActionChip(
                 text = stringResource(R.string.w2g_add_drop),
                 icon = FitVietIcons.ArrowDown,
                 onClick = onAddDrop,
-                modifier = Modifier.weight(1f).testTag(TestTags.WORKOUT_ADD_DROP),
+                modifier = Modifier.testTag(TestTags.WORKOUT_ADD_DROP),
             )
         }
         if (showPlates) {
-            SmallActionChip(text = stringResource(R.string.wp_plates_title), icon = FitVietIcons.Plate, onClick = onOpenPlates, modifier = Modifier.weight(1f))
+            SmallActionChip(text = stringResource(R.string.wp_plates_title), icon = FitVietIcons.Plate, onClick = onOpenPlates)
         }
     }
 }

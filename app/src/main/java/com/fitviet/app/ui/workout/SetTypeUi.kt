@@ -343,6 +343,7 @@ private fun SetTypeOption(type: SetType, selected: Boolean, enabled: Boolean, on
         }
         Box(
             modifier = Modifier
+                .padding(start = 10.dp)
                 .size(20.dp)
                 .clip(CircleShape)
                 .background(if (selected) HrColors.AccentFill else Color.Transparent)

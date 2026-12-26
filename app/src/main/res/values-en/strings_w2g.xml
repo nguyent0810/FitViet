@@ -36,7 +36,7 @@
     <string name="w2g_rpe_toggle">Log RPE for each set</string>
     <string name="w2g_rpe_toggle_desc">Rate effort 6–10 as you train. Off keeps the set table cleaner.</string>
 
-    <string name="w2g_note_label">Note for this set</string>
+    <string name="w2g_note_label">NOTE FOR THIS SET</string>
     <string name="w2g_note_placeholder">e.g. changed grip, shoulder felt tired</string>
 
     <string name="w2g_add_drop">Drop set</string>

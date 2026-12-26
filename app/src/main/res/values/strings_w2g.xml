@@ -41,7 +41,7 @@
     <string name="w2g_rpe_toggle_desc">Chấm độ nặng 6–10 ngay lúc tập. Tắt thì bảng set gọn hơn.</string>
 
     <!-- Per-set note. -->
-    <string name="w2g_note_label">Ghi chú cho set này</string>
+    <string name="w2g_note_label">GHI CHÚ CHO SET NÀY</string>
     <string name="w2g_note_placeholder">VD: đổi tay cầm, hơi mỏi vai</string>
 
     <!-- Drop set action under the table. -->
