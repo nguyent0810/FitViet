@@ -53,6 +53,36 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- W2-I: open a shared program file (.fitviet.json) from Zalo, Files, Gmail… straight
+                 into the import preview (ui/programs/ProgramFileIntentEffect). Nothing is imported
+                 until the user confirms there; the file is size- and version-checked first. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="application/json" />
+            </intent-filter>
+            <!-- Messengers often label attachments application/octet-stream: accept those only when
+                 the name ends in .fitviet.json. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:host="*" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:pathPattern=".*\\.fitviet\\.json" />
+                <data android:pathPattern=".*\\..*\\.fitviet\\.json" />
+            </intent-filter>
+            <!-- "Chia sẻ" → FitViet from another app. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/json" />
+            </intent-filter>
         </activity>
 
         <!-- Health Connect permission rationale (privacy policy), Android 13 and lower. -->
