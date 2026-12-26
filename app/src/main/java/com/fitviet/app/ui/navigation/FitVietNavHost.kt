@@ -92,6 +92,10 @@ import com.fitviet.app.ui.profile.ProfileViewModel
 import com.fitviet.app.ui.programs.ProgramsListScreen
 import com.fitviet.app.ui.programs.ProgramsViewModel
 import com.fitviet.app.ui.quickgenerate.QuickGenerateViewModel
+import com.fitviet.app.ui.recap.HighlightsRoutes
+import com.fitviet.app.ui.recap.HomeHighlightCard
+import com.fitviet.app.ui.recap.ProgressHighlightsRow
+import com.fitviet.app.ui.recap.highlightsGraph
 import com.fitviet.app.ui.reminders.RemindersScreen
 import com.fitviet.app.ui.reminders.RemindersViewModel
 import com.fitviet.app.ui.settings.ImportScreen
@@ -172,6 +176,7 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                 popEnterTransition = { fadeIn(animationSpec = tween(220)) },
                 popExitTransition = { fadeOut(animationSpec = tween(180)) },
             ) {
+            highlightsGraph(container.highlightsRepository, navController)
             composable(FitVietDestination.Onboarding.route) {
                 val viewModel: OnboardingViewModel = viewModel(
                     factory = OnboardingViewModel.Factory(container.onboardingRepository, container.monthlyPlanRepository, container.profileRepository),
@@ -272,6 +277,13 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     onOpenReminders = { navController.navigate(FitVietDestination.Reminders.route) },
                     onOpenExercise = { id -> navController.navigate(FitVietDestination.ExerciseDetail.createRoute(id)) },
                     onOpenMuscleGroup = { code -> navController.navigate(FitVietDestination.HandbookMuscleGroup.createRoute(code)) },
+                    highlightCard = {
+                        HomeHighlightCard(
+                            repository = container.highlightsRepository,
+                            onOpenRecap = { period -> navController.navigate(HighlightsRoutes.story(period)) },
+                            onOpenAchievements = { navController.navigate(HighlightsRoutes.ACHIEVEMENTS) },
+                        )
+                    },
                 )
             }
             composable(FitVietDestination.MonthlyPlanDetail.route) {
@@ -378,6 +390,13 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     onOpenPhotos = { navController.navigate(FitVietDestination.ProgressPhotos.route) },
                     loadThumbnail = container.progressPhotoStore::loadThumbnail,
                     onStartWorkout = { navController.navigate(FitVietDestination.Workout.createRoute()) },
+                    highlights = {
+                        ProgressHighlightsRow(
+                            repository = container.highlightsRepository,
+                            onOpenAchievements = { navController.navigate(HighlightsRoutes.ACHIEVEMENTS) },
+                            onOpenRecaps = { navController.navigate(HighlightsRoutes.RECAPS) },
+                        )
+                    },
                 )
             }
             composable(FitVietDestination.ProgressPhotos.route) {
