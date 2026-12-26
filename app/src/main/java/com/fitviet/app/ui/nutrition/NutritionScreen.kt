@@ -101,6 +101,8 @@ import com.fitviet.app.util.shortLabelRes
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import android.graphics.Paint as FrameworkPaint
+import com.fitviet.app.ui.common.TestTags
+import androidx.compose.ui.platform.testTag
 
 /**
  * P1-5 — the daily food log. Day switcher → calorie ring + macro bars against the personal targets →
@@ -589,6 +591,7 @@ private fun QuickAddButton(onClick: () -> Unit) {
             .fillMaxWidth()
             .heightIn(min = HrDimens.CtaHeight)
             .pressScale(onClick = onClick)
+            .testTag(TestTags.NUTRITION_QUICK_ADD)
             .clip(HrShapes.ButtonCta)
             .background(HrColors.AccentFill)
             .semantics(mergeDescendants = true) { }

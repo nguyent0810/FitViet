@@ -101,6 +101,8 @@ import com.fitviet.app.ui.theme.PillShape
 import com.fitviet.app.util.labelRes
 import kotlin.math.absoluteValue
 import java.time.LocalDate
+import com.fitviet.app.ui.common.TestTags
+import androidx.compose.ui.platform.testTag
 
 private val DAYS_PER_WEEK_OPTIONS = 2..5
 private const val STEP_COUNT = OnboardingViewModel.LAST_STEP + 1
@@ -557,6 +559,7 @@ private fun BottomActions(isLastStep: Boolean, isSubmitting: Boolean, onNext: ()
                 .fillMaxWidth()
                 .heightIn(min = HrDimens.CtaHeight)
                 .pressScale(onClick = { if (isLastStep) onSubmit(true) else onNext() })
+                .testTag(TestTags.ONBOARDING_PRIMARY)
                 .clip(HrShapes.ButtonCta)
                 .background(HrColors.AccentFill)
                 .padding(vertical = 14.dp, horizontal = 16.dp),

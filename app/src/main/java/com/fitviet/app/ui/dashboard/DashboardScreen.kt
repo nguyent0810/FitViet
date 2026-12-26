@@ -98,6 +98,8 @@ import com.fitviet.app.domain.DayPeriod
 import com.fitviet.app.domain.KcalSummary
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import com.fitviet.app.ui.common.TestTags
+import androidx.compose.ui.platform.testTag
 
 /**
  * Home (W3, plan §4.3). Hierarchy, top to bottom:
@@ -279,10 +281,10 @@ fun DashboardScreen(
 
         QuickActionsRow(
             actions = listOf(
-                QuickAction(FitVietIcons.Play, R.string.w3_home_quick_empty, onQuickEmptyWorkout),
-                QuickAction(FitVietIcons.CalendarPast, R.string.w3_home_quick_backdated, onQuickBackdatedWorkout),
-                QuickAction(FitVietIcons.Bowl, R.string.w3_home_quick_meal, onQuickLogMeal),
-                QuickAction(FitVietIcons.Scale, R.string.w3_home_quick_weight, onQuickUpdateWeight),
+                QuickAction(FitVietIcons.Play, R.string.w3_home_quick_empty, onQuickEmptyWorkout, TestTags.HOME_QUICK_EMPTY),
+                QuickAction(FitVietIcons.CalendarPast, R.string.w3_home_quick_backdated, onQuickBackdatedWorkout, TestTags.HOME_QUICK_BACKDATED),
+                QuickAction(FitVietIcons.Bowl, R.string.w3_home_quick_meal, onQuickLogMeal, TestTags.HOME_QUICK_MEAL),
+                QuickAction(FitVietIcons.Scale, R.string.w3_home_quick_weight, onQuickUpdateWeight, TestTags.HOME_QUICK_WEIGHT),
             ),
         )
 
@@ -397,6 +399,7 @@ private fun ResumeWorkoutCard(workout: ResumableWorkout, onResume: () -> Unit, o
                 .fillMaxWidth()
                 .padding(top = 14.dp)
                 .pressScale(onClick = onResume)
+                .testTag(TestTags.HOME_RESUME)
                 .clip(HrShapes.ButtonCta)
                 .background(HrColors.AccentFill)
                 .padding(vertical = 18.dp),

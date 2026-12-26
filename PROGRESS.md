@@ -3253,3 +3253,15 @@ Screenshots (MuMu, dark/light): `docs/ui/r2-w1c/`.
   only, < 80 % of target), deload week ahead. One hint at a time, each with one action, "hide for today".
   Hidden entirely when nothing applies. Gated by the existing `showRecommendationCard` setting.
 - New strings: `res/values*/strings_w1c.xml`. New icons in `FitVietIcons`: Shield, Pause, Spark.
+## W4: End-to-end safety net with Maestro (P1-14, 2026-12-26)
+
+- `.maestro/` holds 8 Maestro flows (onboarding, workout core, resume after kill, free + backdated,
+  nutrition quick-add/undo, measurements, theme + legal pages, exercise library). Each starts from
+  `clearState`; shared setup is in `.maestro/common/`. Last local run on MuMu: 8/8 passed
+  (`docs/qa/maestro/results/`).
+- Stable selectors: `ui/common/TestTags.kt` lists every Compose `testTag` the flows use. The nav host
+  Scaffold sets `testTagsAsResourceId`; sheets/dialogs are separate windows and must set it again
+  (done in `UpdateMeasurementSheet`). Renaming a tag means updating the flows.
+- How to install/run: `docs/qa/maestro/README.md`, `tools/e2e/install-maestro.sh` (pinned release +
+  SHA-256 check), `tools/e2e/run-e2e.sh`. CI: `.github/workflows/e2e.yml` (API 31 emulator with KVM,
+  nightly + manual, no secrets); not part of the per-push CI.

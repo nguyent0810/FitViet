@@ -1,0 +1,60 @@
+appId: com.fitviet.app
+name: "04 Free and backdated workouts from Home quick actions"
+---
+- runFlow: common/onboard_to_home.yaml
+# Free (empty) workout.
+- scrollUntilVisible:
+    element:
+      id: "home_quick_empty"
+- tapOn:
+    id: "home_quick_empty"
+- assertVisible: "Buổi tập tự do.*"
+- tapOn: "Thêm bài tập"
+- tapOn: "Tìm bài tập.*"
+- inputText: "hit dat"
+- tapOn: "Hít đất"
+- tapOn:
+    id: "workout_primary_cta"
+- tapOn:
+    id: "workout_exit"
+- tapOn: "Kết thúc và lưu"
+- extendedWaitUntil:
+    visible: "XONG!"
+    timeout: 10000
+- assertVisible: "Buổi tập tự do"
+- tapOn: "Về Hôm nay"
+# Backdated workout, two days ago.
+- scrollUntilVisible:
+    element:
+      id: "home_quick_backdated"
+- tapOn:
+    id: "home_quick_backdated"
+- assertVisible: "Thêm buổi đã qua"
+- tapOn: "2 ngày trước"
+- tapOn: "Bắt đầu ghi"
+- assertVisible: "Buổi tập đã qua · .*"
+- tapOn: "Thêm bài tập"
+- tapOn: "Tìm bài tập.*"
+- inputText: "squat"
+- tapOn: "Squat không tạ"
+- tapOn:
+    id: "workout_primary_cta"
+- tapOn:
+    id: "workout_exit"
+- tapOn: "Kết thúc và lưu"
+- extendedWaitUntil:
+    visible: "XONG!"
+    timeout: 10000
+- assertVisible: "Buổi tập đã qua"
+- tapOn: "Về Hôm nay"
+# Both show up in the Progress tab.
+- tapOn:
+    id: "nav_diary"
+- assertVisible: "Tập luyện, kỷ lục và cơ thể của bạn"
+- assertVisible: "Đã tập 2 trên .*"
+- scrollUntilVisible:
+    element: "Buổi gần đây"
+- scrollUntilVisible:
+    element: "Buổi tập đã qua"
+- assertVisible: "Buổi tập tự do"
+- takeScreenshot: 04_progress_history

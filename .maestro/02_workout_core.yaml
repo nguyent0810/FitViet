@@ -1,0 +1,54 @@
+appId: com.fitviet.app
+name: "02 Workout core - sets, edit, add exercise, finish"
+tags: [smoke]
+---
+- runFlow: common/onboard_and_train.yaml
+- assertVisible: "Bài 1/.* · 0/.* set"
+# Set 1, then skip the rest timer.
+- tapOn:
+    id: "workout_primary_cta"
+- tapOn:
+    id: "workout_rest_skip"
+# Edit the completed set 1: +2.5 kg.
+- tapOn:
+    id: "workout_set_done_0"
+- assertVisible: "Sửa set 1"
+- tapOn: "Tăng kg"
+- tapOn: "Lưu"
+- assertVisible: "Set 1, 22,5 kg × 8, đã xong"
+# Sets 2 and 3.
+- tapOn:
+    id: "workout_primary_cta"
+- tapOn:
+    id: "workout_rest_skip"
+- tapOn:
+    id: "workout_primary_cta"
+- tapOn:
+    id: "workout_rest_skip"
+- assertVisible: "Bài 1/7 · 3/.* set"
+# Add an exercise mid-workout through the picker, searching without accents.
+- tapOn:
+    id: "workout_exercise_list"
+- assertVisible: "Các bài của buổi"
+- tapOn: "Thêm bài tập"
+- tapOn: "Tìm bài tập.*"
+- inputText: "keo xa"
+- tapOn: "Kéo xà ngửa tay"
+- assertVisible: "Bài 1/8 · 3/.* set"
+- tapOn:
+    id: "workout_exercise_list"
+- scrollUntilVisible:
+    element: "Kéo xà ngửa tay"
+- back
+# Finish from the exit menu.
+- tapOn:
+    id: "workout_exit"
+- tapOn: "Kết thúc và lưu"
+- extendedWaitUntil:
+    visible: "XONG!"
+    timeout: 10000
+- assertVisible: "500"
+- assertVisible: "Tổng kg"
+- takeScreenshot: 02_finished_summary
+- tapOn: "Về Hôm nay"
+- assertVisible: "Đã hoàn thành hôm nay"

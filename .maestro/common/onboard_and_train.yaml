@@ -1,0 +1,23 @@
+# Fresh install -> 4 onboarding steps -> medical disclaimer -> today's workout player.
+appId: com.fitviet.app
+---
+- launchApp:
+    clearState: true
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Mục tiêu của bạn là gì?"
+    timeout: 15000
+- tapOn:
+    id: "onboarding_primary"
+- tapOn:
+    id: "onboarding_primary"
+- tapOn:
+    id: "onboarding_primary"
+- assertVisible: "Sẵn sàng rồi.*"
+- tapOn:
+    id: "onboarding_primary"
+- tapOn: "Tôi đã hiểu"
+- extendedWaitUntil:
+    visible:
+      id: "workout_primary_cta"
+    timeout: 15000

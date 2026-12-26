@@ -1,0 +1,21 @@
+# Fresh install -> onboarding with "Tạo lịch, tập sau" -> disclaimer -> Home.
+appId: com.fitviet.app
+---
+- launchApp:
+    clearState: true
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Mục tiêu của bạn là gì?"
+    timeout: 15000
+- tapOn:
+    id: "onboarding_primary"
+- tapOn:
+    id: "onboarding_primary"
+- tapOn:
+    id: "onboarding_primary"
+- tapOn: "Tạo lịch, tập sau"
+- tapOn: "Tôi đã hiểu"
+- extendedWaitUntil:
+    visible:
+      id: "nav_home"
+    timeout: 15000

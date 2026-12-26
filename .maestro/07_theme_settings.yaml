@@ -1,0 +1,35 @@
+appId: com.fitviet.app
+name: "07 Theme switch and legal pages in Settings"
+---
+- runFlow: common/onboard_to_home.yaml
+- tapOn: "Hồ sơ"
+- tapOn: "Cài đặt"
+# Light theme.
+- scrollUntilVisible:
+    element: "Giao diện"
+- tapOn: "Giao diện"
+- tapOn: "Sáng"
+- scrollUntilVisible:
+    element: "Sáng ›"
+- takeScreenshot: 07_settings_light
+# Legal pages open and come back.
+- scrollUntilVisible:
+    element: "Chính sách quyền riêng tư"
+- tapOn: "Chính sách quyền riêng tư"
+- assertVisible: "Quyền riêng tư"
+- assertVisible: "Tóm tắt"
+- takeScreenshot: 07_privacy_light
+- tapOn: "Quay lại"
+- scrollUntilVisible:
+    element: "Ghi công nội dung"
+- tapOn: "Ghi công nội dung"
+- assertVisible: "Hình minh hoạ bài tập"
+- tapOn: "Quay lại"
+# Back to dark.
+- scrollUntilVisible:
+    element: "Giao diện"
+    direction: UP
+- tapOn: "Giao diện"
+- tapOn: "Tối"
+- scrollUntilVisible:
+    element: "Tối ›"

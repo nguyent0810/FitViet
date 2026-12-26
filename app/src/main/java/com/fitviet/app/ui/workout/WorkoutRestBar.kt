@@ -53,6 +53,8 @@ import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.ui.theme.tabular
 import com.fitviet.app.util.formatMinutesSeconds
+import com.fitviet.app.ui.common.TestTags
+import androidx.compose.ui.platform.testTag
 
 private val RING_MIN_SIZE = 58.dp
 
@@ -134,6 +136,7 @@ internal fun RestBar(
                     .clip(HrShapes.ButtonSmall)
                     .background(HrColors.AccentFill)
                     .clickable(role = Role.Button, onClick = onSkip)
+                    .testTag(TestTags.WORKOUT_REST_SKIP)
                     .padding(horizontal = 12.dp),
                 contentAlignment = Alignment.Center,
             ) {

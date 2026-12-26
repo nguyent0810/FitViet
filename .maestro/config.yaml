@@ -1,0 +1,5 @@
+# Maestro workspace config (P1-14). Run from the repo root: maestro test .maestro/
+flows:
+  - "*"
+executionOrder:
+  continueOnFailure: true

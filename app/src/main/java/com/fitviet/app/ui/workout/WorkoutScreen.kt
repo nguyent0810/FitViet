@@ -77,6 +77,8 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.delay
+import com.fitviet.app.ui.common.TestTags
+import androidx.compose.ui.platform.testTag
 
 private const val LIVE_PR_VISIBLE_MILLIS = 2_600L
 
@@ -395,7 +397,12 @@ private fun WorkoutHeader(uiState: WorkoutUiState, onOpenList: () -> Unit, onExi
                     maxLines = 1,
                 )
             }
-            IconTapTarget(icon = FitVietIcons.List, description = stringResource(R.string.wp_open_exercise_list), onClick = onOpenList)
+            IconTapTarget(
+                icon = FitVietIcons.List,
+                description = stringResource(R.string.wp_open_exercise_list),
+                onClick = onOpenList,
+                modifier = Modifier.testTag(TestTags.WORKOUT_EXERCISE_LIST),
+            )
             Box(
                 modifier = Modifier
                     .heightIn(min = Dimens.MinTouchTarget)
@@ -403,6 +410,7 @@ private fun WorkoutHeader(uiState: WorkoutUiState, onOpenList: () -> Unit, onExi
                     .background(HrColors.Surface)
                     .border(1.dp, HrColors.Border, HrShapes.CardSmall)
                     .clickable(role = Role.Button, onClickLabel = stringResource(R.string.workout_exit_a11y), onClick = onExit)
+                    .testTag(TestTags.WORKOUT_EXIT)
                     .padding(horizontal = 14.dp),
                 contentAlignment = Alignment.Center,
             ) {

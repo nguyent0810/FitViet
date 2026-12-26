@@ -46,6 +46,8 @@ import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.PillShape
+import com.fitviet.app.ui.common.TestTags
+import androidx.compose.ui.platform.testTag
 
 // [selectedIcon] is the duotone variant of [icon], shown while the tab is selected.
 private data class NavItem(
@@ -159,6 +161,7 @@ private fun RowScope.NavItemView(item: NavItem, selected: Boolean, onClick: () -
             // Clip first so the ripple is bounded to a soft rounded rect, not the raw cell.
             .clip(RoundedCornerShape(14.dp))
             .selectable(selected = selected, role = Role.Tab, onClick = onClick)
+            .testTag(TestTags.navTab(item.destination.route))
             .padding(horizontal = 2.dp, vertical = 5.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -209,6 +212,7 @@ private fun WorkoutFab(onClick: () -> Unit) {
             // "TẬP" alone is a terse visual label; announce the action it performs instead.
             .semantics { contentDescription = fabDescription }
             .clickable(role = Role.Button, onClick = onClick)
+            .testTag(TestTags.NAV_FAB)
             .padding(horizontal = 9.dp),
         contentAlignment = Alignment.Center,
     ) {
