@@ -50,6 +50,15 @@ object FoodPortions {
 
     fun hasServing(food: FoodEntity): Boolean = (food.servingSizeG ?: 0.0) > 0.0
 
+    private val LEADING_ONE = Regex("^1\\s+")
+
+    /**
+     * The unit of one serving without its count: `servingUnit` is stored as the label of a single
+     * serving ("1 tô", "1 phần (6 cuốn)"), so "1 tô" -> "tô" and amounts read "1,5 tô".
+     */
+    fun unitName(servingUnit: String?): String? =
+        servingUnit?.trim()?.replace(LEADING_ONE, "")?.takeIf { it.isNotBlank() }
+
     fun defaultPortion(food: FoodEntity): FoodPortion =
         if (hasServing(food)) FoodPortion.Servings(1.0) else FoodPortion.Grams(DEFAULT_GRAMS)
 
@@ -302,7 +311,8 @@ object UserFoodValidator {
                 carbG = round1(c),
                 fatG = round1(f),
                 servingSizeG = validServing,
-                servingUnit = validServing?.let { unit.ifEmpty { defaultUnit } },
+                // Stored like the seed data: the label of one serving ("1 tô").
+                servingUnit = validServing?.let { "1 " + (FoodPortions.unitName(unit) ?: defaultUnit) },
             ),
         )
     }
@@ -314,7 +324,7 @@ object UserFoodValidator {
         return UserFoodInput(
             name = food.nameVi,
             basis = if (serving != null) FoodValueBasis.PER_SERVING else FoodValueBasis.PER_100G,
-            servingUnit = food.servingUnit.orEmpty(),
+            servingUnit = FoodPortions.unitName(food.servingUnit).orEmpty(),
             servingGrams = serving?.let(::formatAmount).orEmpty(),
             kcal = (food.kcalPer100g * factor).roundToInt().toString(),
             protein = formatAmount(food.proteinG * factor),

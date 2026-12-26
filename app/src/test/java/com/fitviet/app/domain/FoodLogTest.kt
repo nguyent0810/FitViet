@@ -219,7 +219,7 @@ class FoodLogTest {
         assertEquals(5.0, r.values.carbG, 0.001)
         assertEquals(1.5, r.values.fatG, 0.001)
         assertEquals(400.0, r.values.servingSizeG!!, 0.0)
-        assertEquals("tô", r.values.servingUnit)
+        assertEquals("1 tô", r.values.servingUnit)
     }
 
     @Test
@@ -230,7 +230,7 @@ class FoodLogTest {
         ) as UserFoodResult.Valid
         assertEquals(350, r.values.kcalPer100g)
         assertEquals(60.0, r.values.servingSizeG!!, 0.0)
-        assertEquals("phần", r.values.servingUnit)
+        assertEquals("1 phần", r.values.servingUnit)
 
         val noServing = UserFoodValidator.validate(UserFoodInput(name = "X", basis = FoodValueBasis.PER_100G, kcal = "100"), "phần") as UserFoodResult.Valid
         assertNull(noServing.values.servingSizeG)
@@ -258,6 +258,17 @@ class FoodLogTest {
         assertEquals("16", input.protein)
         assertEquals("400", input.servingGrams)
         assertEquals(FoodValueBasis.PER_SERVING, input.basis)
+        assertEquals("tô", input.servingUnit)
+    }
+
+    @Test
+    fun `unit name drops the leading one of a stored serving label`() {
+        assertEquals("tô", FoodPortions.unitName("1 tô"))
+        assertEquals("phần (6 cuốn)", FoodPortions.unitName(" 1 phần (6 cuốn) "))
+        assertEquals("quả", FoodPortions.unitName("quả"))
+        assertEquals("10 viên", FoodPortions.unitName("10 viên"))
+        assertNull(FoodPortions.unitName("  "))
+        assertNull(FoodPortions.unitName(null))
     }
 
     // ---- Day log ----

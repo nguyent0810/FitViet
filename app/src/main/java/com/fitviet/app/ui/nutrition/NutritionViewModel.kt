@@ -22,7 +22,9 @@ import com.fitviet.app.domain.NutritionCalculator
 import com.fitviet.app.domain.NutritionTargets
 import com.fitviet.app.domain.NutritionTotals
 import com.fitviet.app.domain.UserFoodValues
+import com.fitviet.app.data.repository.dayTicker
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.LocalTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -122,6 +124,8 @@ class NutritionViewModel(
     val events: Flow<NutritionEvent> = _events.receiveAsFlow()
 
     init {
+        // Keeps "today" right when the tab stays open across midnight.
+        viewModelScope.launch { dayTicker(ZoneId.systemDefault()).collect { today.value = it.toEpochDay() } }
         viewModelScope.launch {
             val data = repository.observe().first()
             if (!data.hasBodyProfile && !data.bodyProfilePrompted) {
@@ -135,7 +139,7 @@ class NutritionViewModel(
     private fun currentDay(): Long = pickedDay.value ?: today.value
 
     private val foodUnits: Flow<Map<Long, String>> = repository.observeFoods()
-        .map { foods -> foods.mapNotNull { f -> f.servingUnit?.takeIf { it.isNotBlank() }?.let { f.id to it } }.toMap() }
+        .map { foods -> foods.mapNotNull { f -> FoodPortions.unitName(f.servingUnit)?.let { f.id to it } }.toMap() }
         .flowOn(Dispatchers.Default)
 
     private data class DaySnapshot(val day: Long, val today: Long, val data: NutritionData, val previous: List<MealEntity>)

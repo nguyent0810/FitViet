@@ -11,7 +11,7 @@
     <string name="food_log_repeat_chip">Như hôm qua · %1$d món · %2$s kcal</string>
 
     <string name="food_log_quick_add">Thêm nhanh</string>
-    <string name="food_log_quick_add_sub">Tìm món Việt, nhập kcal hoặc món của bạn</string>
+    <string name="food_log_quick_add_sub">Tìm món, nhập kcal, món của tôi</string>
 
     <string name="food_log_day_today">Hôm nay</string>
     <string name="food_log_day_yesterday">Hôm qua</string>
@@ -78,7 +78,7 @@
 
     <string name="food_log_unit_grams">Gam</string>
     <string name="food_log_unit_g">g</string>
-    <string name="food_log_unit_serving">%1$s (%2$s g)</string>
+    <string name="food_log_unit_serving">1 %1$s (%2$s g)</string>
     <string name="food_log_amount_cd">Lượng</string>
     <string name="food_log_decrease_cd">Giảm</string>
     <string name="food_log_increase_cd">Tăng</string>

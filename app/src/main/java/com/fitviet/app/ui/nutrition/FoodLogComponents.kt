@@ -84,7 +84,7 @@ internal fun amountLabel(value: Double): String = formatAmount(value).replace('.
 
 @Composable
 internal fun servingUnitLabel(food: FoodEntity): String =
-    food.servingUnit?.takeIf { it.isNotBlank() } ?: stringResource(R.string.food_log_default_unit)
+    FoodPortions.unitName(food.servingUnit) ?: stringResource(R.string.food_log_default_unit)
 
 /** "1 tô (450 g) · 520 kcal" or "100 g · 130 kcal" — the default portion of a search result. */
 @Composable
@@ -153,7 +153,7 @@ internal fun FoodLogOutlineAction(icon: ImageVector, text: String, onClick: () -
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
         Icon(imageVector = icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
         Text(text = text, style = HrType.labelS, color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis)

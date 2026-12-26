@@ -465,7 +465,6 @@
 
     <!-- 1g Nutrition -->
     <string name="nutrition_title">Dinh dưỡng</string>
-    <string name="nutrition_kcal_of_goal">/ %1$s kcal</string>
     <string name="nutrition_macro_protein">Đạm</string>
     <string name="nutrition_macro_carb">Tinh bột</string>
     <string name="nutrition_macro_fat">Chất béo</string>

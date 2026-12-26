@@ -445,7 +445,6 @@
 
     <!-- 1g Nutrition -->
     <string name="nutrition_title">Nutrition</string>
-    <string name="nutrition_kcal_of_goal">/ %1$s kcal</string>
     <string name="nutrition_macro_protein">Protein</string>
     <string name="nutrition_macro_carb">Carbs</string>
     <string name="nutrition_macro_fat">Fat</string>

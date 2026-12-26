@@ -13,6 +13,8 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -78,6 +80,7 @@ import com.fitviet.app.domain.MealSlotGroup
 import com.fitviet.app.domain.NutritionTargets
 import com.fitviet.app.domain.NutritionTotals
 import com.fitviet.app.domain.remainingKcal
+import com.fitviet.app.ui.common.HrAutoShrinkText
 import com.fitviet.app.ui.common.HrEmptyState
 import com.fitviet.app.ui.common.HrErrorState
 import com.fitviet.app.ui.common.HrLoading
@@ -93,6 +96,7 @@ import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.ui.theme.PillShape
 import com.fitviet.app.util.formatVi
 import com.fitviet.app.util.longLabelRes
+import com.fitviet.app.util.shortLabelRes
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import android.graphics.Paint as FrameworkPaint
@@ -288,11 +292,15 @@ private fun DaySwitcher(
 ) {
     val date = LocalDate.ofEpochDay(epochDay)
     val dateText = stringResource(R.string.food_log_day_date, stringResource(date.dayOfWeek.longLabelRes()), date.format(DAY_MONTH))
+    // Older days use the short weekday ("T5, 24/12") so the title fits next to "Hôm nay" even at
+    // large font scales; the long form stays in the subtitle/TalkBack label.
+    val shortDate = stringResource(R.string.food_log_day_date, stringResource(date.dayOfWeek.shortLabelRes()), date.format(DAY_MONTH))
     val title = when (epochDay) {
         todayEpochDay -> stringResource(R.string.food_log_day_today)
         todayEpochDay - 1 -> stringResource(R.string.food_log_day_yesterday)
-        else -> dateText
+        else -> shortDate
     }
+    val showSubtitle = epochDay >= todayEpochDay - 1
     val pickCd = stringResource(R.string.food_log_pick_date_cd, dateText)
     Row(
         modifier = Modifier
@@ -316,8 +324,10 @@ private fun DaySwitcher(
         ) {
             Icon(FoodLogIcons.Calendar, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(18.dp))
             Column(modifier = Modifier.padding(start = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(text = title, style = HrType.labelL, color = HrColors.TextHi, maxLines = 1)
-                if (title != dateText) Text(text = dateText, style = HrType.caption, color = HrColors.TextLow, maxLines = 1)
+                Text(text = title, style = HrType.labelL, color = HrColors.TextHi, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (showSubtitle) {
+                    Text(text = dateText, style = HrType.caption, color = HrColors.TextLow, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
         if (epochDay < todayEpochDay - 1) {
@@ -356,7 +366,7 @@ private fun FoodLogDatePicker(epochDay: Long, todayEpochDay: Long, onPick: (Long
         },
     )
     val colors = DatePickerDefaults.colors(
-        containerColor = HrColors.SurfaceRaised,
+        containerColor = HrColors.Surface,
         titleContentColor = HrColors.TextLow,
         headlineContentColor = HrColors.TextHi,
         weekdayContentColor = HrColors.TextLow,
@@ -425,6 +435,7 @@ private fun TargetsSourceRow(hasBodyProfile: Boolean, onClick: () -> Unit) {
 
 private val SummaryCardShape = RoundedCornerShape(20.dp)
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SummaryCard(totals: NutritionTotals, targets: NutritionTargets) {
     val remaining = totals.remainingKcal(targets)
@@ -438,7 +449,7 @@ private fun SummaryCard(totals: NutritionTotals, targets: NutritionTargets) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
-            KcalRing(kcal = totals.kcal, goalKcal = targets.kcal, percent = totals.kcalPercent(targets), over = remaining < 0)
+            KcalRing(kcal = totals.kcal, percent = totals.kcalPercent(targets), over = remaining < 0)
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 MacroBar(
                     label = stringResource(R.string.nutrition_macro_protein),
@@ -460,14 +471,15 @@ private fun SummaryCard(totals: NutritionTotals, targets: NutritionTargets) {
                 )
             }
         }
-        Row(
+        // FlowRow: at large font scales the two halves stack instead of colliding.
+        FlowRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(HrShapes.ButtonSmall)
                 .background(if (remaining < 0) HrColors.DangerSurface else HrColors.SurfaceAccent)
                 .padding(horizontal = 12.dp, vertical = 9.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
                 text = if (remaining >= 0) {
@@ -488,7 +500,7 @@ private fun SummaryCard(totals: NutritionTotals, targets: NutritionTargets) {
 }
 
 @Composable
-private fun KcalRing(kcal: Int, goalKcal: Int, percent: Int, over: Boolean) {
+private fun KcalRing(kcal: Int, percent: Int, over: Boolean) {
     val reducedMotion = rememberReducedMotion()
     val animatedPercent = remember { Animatable(0f) }
     LaunchedEffect(percent, reducedMotion) {
@@ -518,9 +530,21 @@ private fun KcalRing(kcal: Int, goalKcal: Int, percent: Int, over: Boolean) {
                 drawArc(color = arc, startAngle = -90f, sweepAngle = sweepAngle, useCenter = false, topLeft = arcTopLeft, size = arcSize, style = Stroke(strokeWidth))
             }
         }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(text = formatVi(kcal), style = HrType.titleL, color = HrColors.TextHi)
-            Text(text = stringResource(R.string.nutrition_kcal_of_goal, formatVi(goalKcal)), style = HrType.caption, color = HrColors.TextLow)
+        // The goal itself is spelled out in the row under the ring ("Đã ăn x / y"), so the centre
+        // only carries the eaten figure — it has to fit an 82dp hole even at large font scales.
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.padding(horizontal = 16.dp),
+        ) {
+            HrAutoShrinkText(
+                text = formatVi(kcal),
+                maxFontSize = HrType.titleL.fontSize,
+                minFontSize = HrType.labelM.fontSize,
+                color = HrColors.TextHi,
+                fontFamily = HrType.titleL.fontFamily,
+                fontWeight = HrType.titleL.fontWeight,
+            )
+            Text(text = stringResource(R.string.food_log_kcal_unit), style = HrType.caption, color = HrColors.TextLow, maxLines = 1)
         }
     }
 }
@@ -642,14 +666,16 @@ private fun SlotCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(
-                    text = stringResource(R.string.food_log_slot_empty),
-                    style = HrType.bodyS,
-                    color = HrColors.TextFaint,
-                    modifier = Modifier.weight(1f),
-                )
                 if (previous != null && previous.count > 0) {
+                    // The chip already says the slot is empty; it is the one useful action here.
                     RepeatChip(summary = previous, onClick = onRepeat)
+                } else {
+                    Text(
+                        text = stringResource(R.string.food_log_slot_empty),
+                        style = HrType.bodyS,
+                        color = HrColors.TextFaint,
+                        modifier = Modifier.weight(1f),
+                    )
                 }
             }
         } else {

@@ -83,6 +83,7 @@ import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.util.formatVi
+import kotlin.math.roundToInt
 
 private sealed interface QuickAddMode {
     data object Browse : QuickAddMode
@@ -523,7 +524,7 @@ private fun PortionContent(
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            containerColor = HrColors.SurfaceRaised,
+            containerColor = HrColors.Surface,
             title = { Text(stringResource(R.string.food_log_delete_food_title, food.nameVi), style = HrType.titleM, color = HrColors.TextHi) },
             text = { Text(stringResource(R.string.food_log_delete_food_body), style = HrType.bodyM, color = HrColors.TextMid) },
             confirmButton = {
@@ -542,7 +543,7 @@ private fun PortionContent(
 
 @Composable
 private fun foodPer100Label(food: FoodEntity): String =
-    stringResource(R.string.food_log_per_100g, formatVi(food.kcalPer100g), food.proteinG.toInt(), food.carbG.toInt(), food.fatG.toInt())
+    stringResource(R.string.food_log_per_100g, formatVi(food.kcalPer100g), food.proteinG.roundToInt(), food.carbG.roundToInt(), food.fatG.roundToInt())
 
 // ---------------------------------------------------------------- Manual
 
