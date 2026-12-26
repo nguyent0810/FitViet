@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fitviet.app.R
+import com.fitviet.app.ui.common.overlineCase
 import com.fitviet.app.domain.TodayMonthlyPlanCard
 import com.fitviet.app.ui.common.HrChevron
 import com.fitviet.app.ui.common.pressScale
@@ -225,7 +226,7 @@ internal fun UpcomingDayRow(day: UpcomingDayUi, onClick: () -> Unit) {
     ) {
         Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
             Text(
-                text = stringResource(R.string.programs_upcoming_day_label, stringResource(day.dayOfWeek.shortLabelRes()), day.dayOfPlan),
+                text = stringResource(R.string.programs_upcoming_day_label, stringResource(day.dayOfWeek.shortLabelRes()), day.dayOfPlan).overlineCase(),
                 style = HrType.overline,
                 color = HrColors.TextFaint,
             )

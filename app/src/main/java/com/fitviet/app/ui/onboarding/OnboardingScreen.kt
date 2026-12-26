@@ -79,6 +79,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
+import com.fitviet.app.ui.common.overlineCase
 import com.fitviet.app.domain.BodyProfileForm
 import com.fitviet.app.domain.EquipmentProfiles
 import com.fitviet.app.domain.ExerciseDifficulty
@@ -468,7 +469,7 @@ private fun SummaryRow(@StringRes label: Int, value: String, onEdit: () -> Unit)
             .clickable(role = Role.Button, onClickLabel = editLabel, onClick = onEdit),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = stringResource(label), style = HrType.overline, color = HrColors.TextLow, modifier = Modifier.weight(1f))
+        Text(text = stringResource(label).overlineCase(), style = HrType.overline, color = HrColors.TextLow, modifier = Modifier.weight(1f))
         Text(text = value, style = HrType.labelM, color = HrColors.TextHi)
         Spacer(Modifier.width(8.dp))
         HrChevron(color = HrColors.TextFaint)
@@ -490,7 +491,7 @@ private fun ValuePoints() {
 
 @Composable
 private fun SectionLabel(@StringRes res: Int) {
-    Text(text = stringResource(res), style = HrType.overline, color = HrColors.TextLow, modifier = Modifier.semantics { heading() })
+    Text(text = stringResource(res).overlineCase(), style = HrType.overline, color = HrColors.TextLow, modifier = Modifier.semantics { heading() })
 }
 
 @Composable

@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fitviet.app.R
+import com.fitviet.app.ui.common.overlineCase
 import com.fitviet.app.data.local.entity.MeasurementEntity
 import com.fitviet.app.domain.BodyMetric
 import com.fitviet.app.ui.theme.Dimens
@@ -154,6 +155,6 @@ private fun HistoryActionButton(label: String, color: Color, onClick: () -> Unit
             .padding(horizontal = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text = label, style = HrType.overline, color = color)
+        Text(text = label.overlineCase(), style = HrType.overline, color = color)
     }
 }

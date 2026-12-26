@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
+import com.fitviet.app.ui.common.overlineCase
 import com.fitviet.app.domain.SplitTemplate
 import com.fitviet.app.domain.TrainingGoal
 import com.fitviet.app.ui.common.pressScale
@@ -202,7 +203,7 @@ fun GenerateSheet(
 
 @Composable
 private fun SectionLabel(text: String) {
-    Text(text = text, style = HrType.overline, letterSpacing = 1.sp, color = HrColors.TextLow)
+    Text(text = text.overlineCase(), style = HrType.overline, letterSpacing = 1.sp, color = HrColors.TextLow)
 }
 
 @Composable

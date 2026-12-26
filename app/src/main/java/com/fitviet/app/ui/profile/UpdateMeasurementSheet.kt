@@ -41,6 +41,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.fitviet.app.R
+import com.fitviet.app.ui.common.overlineCase
 import com.fitviet.app.data.local.entity.MeasurementEntity
 import com.fitviet.app.domain.BodyMetric
 import com.fitviet.app.domain.MeasurementValues
@@ -158,7 +159,7 @@ fun UpdateMeasurementSheet(
 
 @Composable
 private fun SheetSectionLabel(text: String) {
-    Text(text = text, style = HrType.overline, color = HrColors.TextFaint, modifier = Modifier.semantics { heading() })
+    Text(text = text.overlineCase(), style = HrType.overline, color = HrColors.TextFaint, modifier = Modifier.semantics { heading() })
 }
 
 @Composable

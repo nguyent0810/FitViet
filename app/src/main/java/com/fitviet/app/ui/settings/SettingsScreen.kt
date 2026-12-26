@@ -48,6 +48,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
+import com.fitviet.app.ui.common.overlineCase
 import com.fitviet.app.data.backup.BackupManager
 import com.fitviet.app.data.backup.BackupResult
 import com.fitviet.app.data.export.CsvExportResult
@@ -403,7 +404,7 @@ internal fun SettingsCard(content: @Composable () -> Unit) {
 @Composable
 private fun SectionLabel(text: String) {
     Text(
-        text = text,
+        text = text.overlineCase(),
         style = HrType.overline,
         color = HrColors.TextFaint,
         modifier = Modifier.padding(bottom = 2.dp).semantics { heading() },
