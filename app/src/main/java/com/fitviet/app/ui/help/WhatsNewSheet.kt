@@ -205,7 +205,7 @@ internal fun HighlightRow(highlight: Highlight, onOpenLink: (HelpLink) -> Unit, 
                 },
             )
             .clearAndSetSemantics { contentDescription = cd }
-            .padding(vertical = if (compact) 10.dp else 8.dp),
+            .padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         HelpIconBadge(icon = helpIcon(highlight.icon), filled = compact)

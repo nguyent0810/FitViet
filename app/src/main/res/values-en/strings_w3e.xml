@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- W3-E help center, "What's new" and feedback (ui/help). Article text lives in assets/help/. -->
 <resources>
-    <string name="help_content_language" translatable="false">en</string>
+    <string name="help_content_language">en</string>
 
     <string name="help_entry_row">Help &amp; feedback</string>
     <string name="help_entry_value">FAQ, what\'s new ›</string>
@@ -14,8 +14,14 @@
     <string name="help_search_clear_cd">Clear search</string>
     <string name="help_categories">Topics</string>
     <string name="help_popular">Frequently asked</string>
-    <string name="help_category_count">%1$d articles</string>
-    <string name="help_results_count">%1$d results</string>
+    <plurals name="help_category_count">
+        <item quantity="one">%1$d article</item>
+        <item quantity="other">%1$d articles</item>
+    </plurals>
+    <plurals name="help_results_count">
+        <item quantity="one">%1$d result</item>
+        <item quantity="other">%1$d results</item>
+    </plurals>
     <string name="help_no_results_title">Nothing yet for “%1$s”</string>
     <string name="help_no_results_body">Try a shorter word. Still nothing? Ask the developers.</string>
     <string name="help_no_results_action">Ask on GitHub</string>
@@ -25,9 +31,7 @@
     <string name="help_load_failed_title">Couldn\'t open help</string>
     <string name="help_load_failed_body">Help ships inside the app. Please try again.</string>
 
-    <string name="help_category_title_cd">Topic %1$s</string>
-
-    <string name="help_article_open">Open screen</string>
+    <string name="help_article_open">Open %1$s</string>
     <string name="help_article_related">Related</string>
     <string name="help_article_not_found">This article is no longer in help.</string>
     <string name="help_article_back_to_help">Back to help</string>
@@ -35,7 +39,7 @@
     <string name="help_step_cd">Step %1$d: %2$s</string>
 
     <string name="help_feedback_title">Didn\'t find your answer?</string>
-    <string name="help_feedback_body">FitViet is free and community-made. Every report is read and answered in public on GitHub.</string>
+    <string name="help_feedback_body">FitViet is free for everyone. Bugs and ideas go to the project\'s public GitHub page, where anyone can follow them.</string>
     <string name="help_feedback_bug">Report a bug</string>
     <string name="help_feedback_idea">Suggest a feature</string>
     <string name="help_feedback_privacy">GitHub pages are public and need a GitHub account. The form is pre-filled with the app and Android version, nothing personal. Don\'t add your name, phone number or body photos.</string>
@@ -56,7 +60,6 @@
     <string name="help_changelog_subtitle">FitViet updates</string>
     <string name="help_changelog_latest">Latest</string>
     <string name="help_changelog_highlights">Highlights</string>
-    <string name="help_changelog_all_changes">All changes</string>
     <string name="help_changelog_try">Try it</string>
 
     <string name="help_whats_new_eyebrow">JUST UPDATED · %1$s</string>

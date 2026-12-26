@@ -3,9 +3,9 @@ package com.fitviet.app.ui.help
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import androidx.core.content.pm.PackageInfoCompat
+import androidx.core.net.toUri
 import java.net.URLEncoder
 
 /** The two kinds of feedback the help center offers. */
@@ -39,7 +39,7 @@ object FeedbackLink {
     }
 
     /** Percent-encoding for a query value (spaces as %20, not '+', which GitHub would show literally). */
-    internal fun encode(value: String): String = URLEncoder.encode(value, Charsets.UTF_8).replace("+", "%20")
+    internal fun encode(value: String): String = URLEncoder.encode(value, "UTF-8").replace("+", "%20")
 
     data class EnvironmentLabels(val app: String, val android: String, val language: String)
 
@@ -56,7 +56,7 @@ object FeedbackLink {
 
     /** Opens [url] in a browser. False when the device has nothing that can open a web link. */
     fun open(context: Context, url: String): Boolean = try {
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         true
     } catch (e: ActivityNotFoundException) {
         false

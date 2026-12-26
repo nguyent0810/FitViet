@@ -118,8 +118,8 @@ internal fun HelpCard(
         modifier = modifier
             .fillMaxWidth()
             .clip(HrShapes.CardRegular)
-            .background(if (accent) HrColors.SurfaceAccent else HrColors.Surface)
-            .border(1.dp, if (accent) HrColors.BorderAccentDim else HrColors.Border, HrShapes.CardRegular)
+            .background(HrColors.Surface)
+            .border(if (accent) 1.5.dp else 1.dp, if (accent) HrColors.BorderAccentDim else HrColors.Border, HrShapes.CardRegular)
             .padding(Dimens.CardPaddingLarge),
         verticalArrangement = Arrangement.spacedBy(10.dp),
         content = content,
@@ -204,9 +204,10 @@ internal fun HelpDivider() {
 
 /** Renders an article body ([HelpMarkdown]). */
 @Composable
-internal fun HelpMarkdownBody(body: String, modifier: Modifier = Modifier) {
+internal fun HelpMarkdownBody(body: String, modifier: Modifier = Modifier, compact: Boolean = false) {
     val blocks = remember(body) { HelpMarkdown.blocks(body) }
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val textStyle = if (compact) HrType.bodyM else HrType.bodyL
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 12.dp)) {
         blocks.forEach { block ->
             when (block) {
                 is HelpBlock.Heading -> Text(
@@ -215,12 +216,12 @@ internal fun HelpMarkdownBody(body: String, modifier: Modifier = Modifier) {
                     color = HrColors.TextHi,
                     modifier = Modifier.padding(top = 6.dp).semantics { heading() },
                 )
-                is HelpBlock.Paragraph -> Text(text = styled(block.text), style = HrType.bodyL, color = HrColors.TextMid)
-                is HelpBlock.Bullets -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    block.items.forEach { item -> ListItemRow(marker = "•", text = item, markerColor = HrColors.Accent) }
+                is HelpBlock.Paragraph -> Text(text = styled(block.text), style = textStyle, color = HrColors.TextMid)
+                is HelpBlock.Bullets -> Column(verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 8.dp)) {
+                    block.items.forEach { item -> ListItemRow(marker = "•", text = item, markerColor = HrColors.Accent, style = textStyle) }
                 }
                 is HelpBlock.Steps -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    block.items.forEachIndexed { i, item -> StepRow(number = i + 1, text = item) }
+                    block.items.forEachIndexed { i, item -> StepRow(number = i + 1, text = item, style = textStyle) }
                 }
             }
         }
@@ -228,15 +229,15 @@ internal fun HelpMarkdownBody(body: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun ListItemRow(marker: String, text: String, markerColor: Color) {
+private fun ListItemRow(marker: String, text: String, markerColor: Color, style: androidx.compose.ui.text.TextStyle) {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(text = marker, style = HrType.bodyL, color = markerColor, modifier = Modifier.semantics { contentDescription = "" })
-        Text(text = styled(text), style = HrType.bodyL, color = HrColors.TextMid, modifier = Modifier.weight(1f))
+        Text(text = marker, style = style, color = markerColor, modifier = Modifier.clearAndSetSemantics { })
+        Text(text = styled(text), style = style, color = HrColors.TextMid, modifier = Modifier.weight(1f))
     }
 }
 
 @Composable
-private fun StepRow(number: Int, text: String) {
+private fun StepRow(number: Int, text: String, style: androidx.compose.ui.text.TextStyle) {
     val plain = remember(text) { text.replace("**", "") }
     val cd = stringResource(R.string.help_step_cd, number, plain)
     Row(
@@ -249,7 +250,7 @@ private fun StepRow(number: Int, text: String) {
         ) {
             Text(text = number.toString(), style = HrType.labelS, color = HrColors.Accent)
         }
-        Text(text = styled(text), style = HrType.bodyL, color = HrColors.TextMid, modifier = Modifier.weight(1f).padding(top = 1.dp))
+        Text(text = styled(text), style = style, color = HrColors.TextMid, modifier = Modifier.weight(1f).padding(top = 1.dp))
     }
 }
 
@@ -268,7 +269,14 @@ private fun styled(line: String): AnnotatedString {
 
 /** Filled or outlined button at least 48dp tall. */
 @Composable
-internal fun HelpButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, filled: Boolean = true, icon: ImageVector? = null) {
+internal fun HelpButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    filled: Boolean = true,
+    icon: ImageVector? = null,
+    trailingIcon: ImageVector? = null,
+) {
     Row(
         modifier = modifier
             .heightIn(min = Dimens.MinTouchTarget)
@@ -282,6 +290,7 @@ internal fun HelpButton(text: String, onClick: () -> Unit, modifier: Modifier = 
     ) {
         if (icon != null) Icon(imageVector = icon, contentDescription = null, tint = if (filled) HrColors.OnAccent else HrColors.Accent, modifier = Modifier.size(18.dp))
         Text(text = text, style = HrType.button, color = if (filled) HrColors.OnAccent else HrColors.Accent)
+        if (trailingIcon != null) Icon(imageVector = trailingIcon, contentDescription = null, tint = if (filled) HrColors.OnAccent else HrColors.Accent, modifier = Modifier.size(18.dp))
     }
 }
 

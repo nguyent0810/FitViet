@@ -2,7 +2,7 @@
 <!-- W3-E help center, "Có gì mới" and feedback (ui/help). Article text lives in assets/help/. -->
 <resources>
     <!-- Which assets/help/*_<lang>.json to read. -->
-    <string name="help_content_language" translatable="false">vi</string>
+    <string name="help_content_language">vi</string>
 
     <!-- Entry rows -->
     <string name="help_entry_row">Trợ giúp &amp; góp ý</string>
@@ -17,8 +17,12 @@
     <string name="help_search_clear_cd">Xoá tìm kiếm</string>
     <string name="help_categories">Chủ đề</string>
     <string name="help_popular">Hay được hỏi</string>
-    <string name="help_category_count">%1$d bài</string>
-    <string name="help_results_count">%1$d kết quả</string>
+    <plurals name="help_category_count">
+        <item quantity="other">%1$d bài</item>
+    </plurals>
+    <plurals name="help_results_count">
+        <item quantity="other">%1$d kết quả</item>
+    </plurals>
     <string name="help_no_results_title">Chưa có bài nào cho “%1$s”</string>
     <string name="help_no_results_body">Thử từ ngắn hơn hoặc gõ không dấu. Vẫn chưa thấy? Gửi câu hỏi cho nhóm phát triển.</string>
     <string name="help_no_results_action">Đặt câu hỏi trên GitHub</string>
@@ -28,11 +32,8 @@
     <string name="help_load_failed_title">Không mở được trang trợ giúp</string>
     <string name="help_load_failed_body">Nội dung trợ giúp nằm sẵn trong ứng dụng. Thử mở lại nhé.</string>
 
-    <!-- Category screen -->
-    <string name="help_category_title_cd">Chủ đề %1$s</string>
-
     <!-- Article -->
-    <string name="help_article_open">Mở màn hình</string>
+    <string name="help_article_open">Mở %1$s</string>
     <string name="help_article_related">Bài liên quan</string>
     <string name="help_article_not_found">Bài này không còn trong trợ giúp.</string>
     <string name="help_article_back_to_help">Về trang trợ giúp</string>
@@ -41,7 +42,7 @@
 
     <!-- Feedback -->
     <string name="help_feedback_title">Chưa tìm được câu trả lời?</string>
-    <string name="help_feedback_body">FitViet do cộng đồng làm và miễn phí. Mỗi góp ý được đọc và trả lời công khai trên GitHub.</string>
+    <string name="help_feedback_body">FitViet miễn phí cho cộng đồng. Lỗi và ý tưởng của bạn được ghi công khai trên trang GitHub của dự án, ai cũng theo dõi được.</string>
     <string name="help_feedback_bug">Báo lỗi</string>
     <string name="help_feedback_idea">Góp ý tính năng</string>
     <string name="help_feedback_privacy">Trang GitHub là công khai và cần tài khoản GitHub. Mẫu đã điền sẵn phiên bản ứng dụng và Android, không có thông tin cá nhân. Đừng ghi tên, số điện thoại hay đính kèm ảnh cơ thể.</string>
@@ -63,7 +64,6 @@
     <string name="help_changelog_subtitle">Các bản cập nhật của FitViet</string>
     <string name="help_changelog_latest">Mới nhất</string>
     <string name="help_changelog_highlights">Điểm nổi bật</string>
-    <string name="help_changelog_all_changes">Tất cả thay đổi</string>
     <string name="help_changelog_try">Thử ngay</string>
 
     <!-- What's new sheet -->

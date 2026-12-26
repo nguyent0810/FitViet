@@ -8,7 +8,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -32,6 +35,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -118,13 +122,13 @@ private fun androidx.compose.foundation.lazy.LazyListScope.homeItems(
     val content = library.content
     val rows = content.categories.chunked(2)
     items(rows, key = { row -> "cat_" + row.joinToString { it.id } }) { row ->
-        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.ListGapLarge), modifier = Modifier.fillMaxWidth()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.ListGapLarge), modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
             row.forEach { category ->
                 CategoryTile(
                     category = category,
                     count = content.articlesIn(category.id).size,
                     onClick = { onOpenCategory(category.id) },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
             }
             if (row.size == 1) Box(modifier = Modifier.weight(1f))
@@ -167,7 +171,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.resultItems(
     }
     item(key = "results_count") {
         Text(
-            text = stringResource(R.string.help_results_count, state.hits.size),
+            text = pluralStringResource(R.plurals.help_results_count, state.hits.size, state.hits.size),
             style = HrType.overline,
             color = HrColors.TextLow,
             modifier = Modifier.padding(top = 4.dp).semantics { liveRegion = LiveRegionMode.Polite },
@@ -258,7 +262,7 @@ private fun WhatsNewCard(release: Release, onClick: () -> Unit) {
 
 @Composable
 private fun CategoryTile(category: HelpCategory, count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val countLabel = stringResource(R.string.help_category_count, count)
+    val countLabel = pluralStringResource(R.plurals.help_category_count, count, count)
     Column(
         modifier = modifier
             .heightIn(min = 112.dp)
@@ -266,13 +270,19 @@ private fun CategoryTile(category: HelpCategory, count: Int, onClick: () -> Unit
             .background(HrColors.Surface)
             .border(1.dp, HrColors.Border, HrShapes.CardRegular)
             .pressScale(enabled = true, role = Role.Button, onClick = onClick)
-            .clearAndSetSemantics { contentDescription = "${category.title}, $countLabel" }
+            .clearAndSetSemantics { contentDescription = "${category.title}, $countLabel. ${category.summary}" }
             .padding(Dimens.CardPaddingSmall),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        HelpIconBadge(icon = helpIcon(category.icon), size = 36)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            HelpIconBadge(icon = helpIcon(category.icon), size = 36)
+            Box(modifier = Modifier.weight(1f))
+            Text(text = countLabel, style = HrType.caption, color = HrColors.TextLow)
+        }
         Text(text = category.title, style = HrType.labelL, color = HrColors.TextHi)
-        Text(text = countLabel, style = HrType.caption, color = HrColors.TextLow)
+        if (category.summary.isNotBlank()) {
+            Text(text = category.summary, style = HrType.bodyXS, color = HrColors.TextMid, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
 

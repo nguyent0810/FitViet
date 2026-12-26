@@ -139,10 +139,10 @@ fun HelpArticleScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             article.links.forEachIndexed { i, link ->
                                 HelpButton(
-                                    text = stringResource(R.string.help_article_open) + ": " + stringResource(link.labelRes),
+                                    text = stringResource(R.string.help_article_open, stringResource(link.labelRes)),
                                     onClick = { onOpenLink(link) },
                                     filled = i == 0,
-                                    icon = FitVietIcons.ChevronRight,
+                                    trailingIcon = FitVietIcons.ChevronRight,
                                     modifier = Modifier.fillMaxWidth(),
                                 )
                             }
@@ -194,9 +194,9 @@ fun ChangelogScreen(viewModel: HelpViewModel, onBack: () -> Unit, onOpenLink: (H
 @Composable
 private fun ReleaseCard(release: Release, latest: Boolean, onOpenLink: (HelpLink) -> Unit) {
     HelpCard(accent = latest, modifier = Modifier.entranceFade()) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Text(text = release.label.uppercase(), style = HrType.overline, color = HrColors.Accent)
-            if (latest) Text(text = "· " + stringResource(R.string.help_changelog_latest).uppercase(), style = HrType.overline, color = HrColors.TextLow)
+            if (latest) Text(text = "  ·  " + stringResource(R.string.help_changelog_latest).uppercase(), style = HrType.overline, color = HrColors.TextLow)
         }
         Text(text = release.title, style = HrType.titleL, color = HrColors.TextHi, modifier = Modifier.semantics { heading() })
         if (release.summary.isNotBlank()) Text(text = release.summary, style = HrType.bodyM, color = HrColors.TextMid)
@@ -216,7 +216,7 @@ private fun ReleaseCard(release: Release, latest: Boolean, onOpenLink: (HelpLink
                 color = HrColors.TextHi,
                 modifier = Modifier.padding(top = 8.dp).semantics { heading() },
             )
-            HelpMarkdownBody(body = group.items.joinToString("\n") { "- $it" })
+            HelpMarkdownBody(body = group.items.joinToString("\n") { "- $it" }, compact = true)
         }
     }
 }
