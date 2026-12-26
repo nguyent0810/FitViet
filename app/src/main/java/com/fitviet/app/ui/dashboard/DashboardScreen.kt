@@ -681,7 +681,9 @@ private fun StatTile(value: String, label: String, modifier: Modifier = Modifier
             .semantics(mergeDescendants = true) { }
             .padding(horizontal = 6.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        // Top, not Center: when one label wraps to two lines (font scale 1.3) the values of all four
+        // tiles stay on one baseline instead of the wrapped tile's value jumping up.
+        verticalArrangement = Arrangement.Top,
     ) {
         Text(
             text = value,

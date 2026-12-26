@@ -2897,3 +2897,29 @@ screen; release builds still have no signing config in the repo.
 
 **Known limits**: no plan generator sets `supersetGroup`, so the live superset screens are currently
 unreachable from a monthly plan; program names and tags stay Vietnamese in the English UI.
+
+## UI foundation (P1-11, 2026-12-26)
+
+Shared layer for the screen redesigns that follow. Screenshots (dark/light, font scale 1.0/1.3) are in
+`docs/ui/foundation/`.
+
+- **Theme**: `HrColors.X` call sites are unchanged, but every token now forwards to `HrColors.palette`
+  (snapshot state: `HrPalettes.Dark` = the original look, `HrPalettes.Light` = new). Settings › Hiển thị ›
+  Giao diện offers Theo hệ thống / Tối / Sáng (default Tối), stored in SharedPreferences `display.xml`
+  (`data/preferences/ThemePreferences.kt`, not Room) and applied by `ui/theme/ThemeController` from
+  `MainActivity`, outside composition. Don't capture tokens in top-level vals, enum constructors or
+  `remember {}` without the palette as a key: they would not follow a switch.
+- **Accent roles**: `HrColors.Accent` is accent *content* (text, icons, strokes); on light it is a deep
+  olive. A filled lime surface with `OnAccent` content on it must use `HrColors.AccentFill`.
+  `HrPaletteContrastTest` checks WCAG AA for the key pairs of both palettes; extend it for new tokens.
+- **Type**: use `Text(style = HrType.bodyM, …)` instead of literal `fontFamily`/`fontSize` (scale and
+  usage table in `ui/theme/HrType.kt`; nothing below 11sp). Common components, Home, Settings and Profile
+  are migrated; other screens still use literals until their redesign.
+- **Feedback**: no `Toast`. `LocalHrMessenger.current.show(R.string.x)` / `.showError(R.string.x, onRetry)`
+  shows a snackbar above the bottom bar (`HrSnackbarHost` in the root Scaffold; `HrSnackbarOverlay` where
+  there is no Scaffold). Log exceptions, never show `e.message`. `HrEmptyState`, `HrErrorState` and
+  `HrLoading` (150 ms delay before the skeleton) live in `ui/common/HrStates.kt`.
+- **Accessibility**: `Dimens.MinTouchTarget` is 48dp; static `SettingsRow`s merge semantics; bottom-nav
+  labels stop growing above 1.15× font scale.
+- **Exercise drawings** are re-inked per theme with a colour-matrix `ColorFilter`
+  (`ui/exercise/IllustrationTint.kt`): light lines on a dark card in the dark theme.

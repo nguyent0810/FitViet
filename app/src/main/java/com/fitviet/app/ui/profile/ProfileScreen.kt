@@ -248,7 +248,7 @@ private fun MeasurementsCard(
             .padding(Dimens.CardPaddingLarge),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text(text = stringResource(R.string.profile_measurements_title), style = HrType.labelL, fontWeight = FontWeight.Bold, color = HrColors.TextHi)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (hasMeasurements) {
