@@ -1,0 +1,32 @@
+# Font-size debt (W1-E, 2026-12-27)
+#
+# Files that still set a literal `fontSize = N.sp` with N < 12 (HrType.MinTextSize), and how many
+# lines each may keep. Enforced by app/src/test/java/com/fitviet/app/ui/theme/FontSizeDebtTest.kt:
+# a file not listed here may have none; a listed file may not exceed its number.
+#
+# Paying it down (W3-A workout/exercise/handbook/quickgenerate, W3-B nutrition, W3-C the rest):
+# replace the literal with an HrType tier (HrType.caption / overline / labelXS are 12sp), then
+# lower or delete the file's line here. Never raise a number.
+#
+# Format: <path under app/src/main/java> <count>
+# Total at creation: 38 lines in 19 files.
+
+com/fitviet/app/ui/calendar/WorkoutCalendarScreen.kt 1
+com/fitviet/app/ui/community/CommunityScreen.kt 3
+com/fitviet/app/ui/credits/CreditsScreen.kt 1
+com/fitviet/app/ui/diary/WeeklyRecapScreen.kt 2
+com/fitviet/app/ui/handbook/HandbookFoodCategoryScreen.kt 1
+com/fitviet/app/ui/monthlyplan/MonthlyPlanDetailScreen.kt 1
+com/fitviet/app/ui/nutrition/calendar/CalendarScreen.kt 1
+com/fitviet/app/ui/nutrition/library/NutritionLibraryScreen.kt 8
+com/fitviet/app/ui/nutrition/plan/PlanScreen.kt 1
+com/fitviet/app/ui/nutrition/recipedetail/RecipeDetailScreen.kt 2
+com/fitviet/app/ui/profile/MeasurementHistorySheet.kt 1
+com/fitviet/app/ui/programs/ProgramsListScreen.kt 4
+com/fitviet/app/ui/quickgenerate/GenerateSheet.kt 1
+com/fitviet/app/ui/reminders/RemindersScreen.kt 1
+com/fitviet/app/ui/workout/SessionFinishedContent.kt 1
+com/fitviet/app/ui/workout/SetValueSteppers.kt 1
+com/fitviet/app/ui/workout/ShareComposerOverlay.kt 4
+com/fitviet/app/ui/workout/SupersetScreens.kt 1
+com/fitviet/app/ui/workout/WorkoutPreviewScreen.kt 3

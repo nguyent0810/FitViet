@@ -63,5 +63,6 @@ val FitVietTypography = Typography(
     bodySmall = TextStyle(fontFamily = HrBody, fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 18.sp),
     labelLarge = TextStyle(fontFamily = HrBody, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 18.sp),
     labelMedium = TextStyle(fontFamily = HrBody, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, lineHeight = 16.sp),
-    labelSmall = TextStyle(fontFamily = HrBody, fontWeight = FontWeight.SemiBold, fontSize = 9.sp, lineHeight = 12.sp),
+    // W1-E: was 9sp; Material widgets that fall back to labelSmall must not go below HrType.MinTextSize.
+    labelSmall = TextStyle(fontFamily = HrBody, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, lineHeight = 16.sp),
 )

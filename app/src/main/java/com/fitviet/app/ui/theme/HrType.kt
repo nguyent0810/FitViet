@@ -35,13 +35,14 @@ import androidx.compose.ui.unit.sp
  * | bodyM        | Archivo 400      | 14 / 20          | Secondary text, row values                       |
  * | bodyS        | Archivo 400      | 13 / 18          | Supporting text under titles                     |
  * | bodyXS       | Archivo 400      | 12 / 17          | Hints, footnotes                                 |
- * | caption      | Archivo 400      | 11 / 14          | Captions — the smallest size allowed             |
- * | overline     | Archivo 700      | 11 / 14, +1sp    | Upper-case section labels                        |
+ * | caption      | Archivo 400      | 12 / 16          | Captions — the smallest size allowed             |
+ * | overline     | Archivo 700      | 12 / 16, +1sp    | Upper-case section labels                        |
  *
  * Numeric variants ([numericXL] … [numericS]) are the display tiers with tabular figures, so digits do
  * not jitter while a timer or counter changes.
  *
- * Nothing goes below 11sp. Line heights are generous enough for stacked Vietnamese diacritics
+ * Nothing goes below 12sp ([MinTextSize], raised from 11sp in W1-E so captions stay legible outdoors).
+ * `FontSizeDebtTest` fails the build on a new literal `fontSize` under 12sp outside `ui/theme`. Line heights are generous enough for stacked Vietnamese diacritics
  * ("Ễ", "Ẩ"), and [LineHeightStyle.Trim.None] keeps the extra room above the first line so marks are
  * never clipped.
  */
@@ -87,8 +88,8 @@ object HrType {
     val bodyS = body(13.sp, 18.sp)
     val bodyXS = body(12.sp, 17.sp)
 
-    val caption = body(11.sp, 14.sp)
-    val overline = body(11.sp, 14.sp, FontWeight.Bold).copy(letterSpacing = 1.sp)
+    val caption = body(12.sp, 16.sp)
+    val overline = body(12.sp, 16.sp, FontWeight.Bold).copy(letterSpacing = 1.sp)
 
     val numericXL = displayXL.tabular()
     val numericL = displayM.tabular()
@@ -96,7 +97,7 @@ object HrType {
     val numericS = titleS.tabular()
 
     /** Smallest size any text in the app may use. */
-    val MinTextSize = 11.sp
+    val MinTextSize = 12.sp
 }
 
 /** Tabular (fixed-width) figures, for numbers that change in place. */

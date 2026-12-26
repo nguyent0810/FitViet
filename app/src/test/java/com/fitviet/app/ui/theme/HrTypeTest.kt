@@ -42,6 +42,28 @@ class HrTypeTest {
     }
 
     @Test
+    fun minimumTextSizeIsTwelveSp() {
+        assertEquals(12f, HrType.MinTextSize.value)
+        assertEquals(TextUnitType.Sp, HrType.MinTextSize.type)
+    }
+
+    @Test
+    fun materialFallbackTypographyRespectsTheMinimumToo() {
+        // Unstyled Material widgets read FitVietTypography; labelSmall used to be 9sp.
+        val t = FitVietTypography
+        val styles = mapOf(
+            "displayLarge" to t.displayLarge, "displayMedium" to t.displayMedium, "displaySmall" to t.displaySmall,
+            "headlineLarge" to t.headlineLarge, "headlineMedium" to t.headlineMedium, "headlineSmall" to t.headlineSmall,
+            "titleLarge" to t.titleLarge, "titleMedium" to t.titleMedium, "titleSmall" to t.titleSmall,
+            "bodyLarge" to t.bodyLarge, "bodyMedium" to t.bodyMedium, "bodySmall" to t.bodySmall,
+            "labelLarge" to t.labelLarge, "labelMedium" to t.labelMedium, "labelSmall" to t.labelSmall,
+        )
+        for ((name, style) in styles) {
+            assertTrue("$name is ${style.fontSize}", style.fontSize.value >= HrType.MinTextSize.value)
+        }
+    }
+
+    @Test
     fun numericTokensUseTabularFigures() {
         listOf(HrType.numericXL, HrType.numericL, HrType.numericM, HrType.numericS).forEach {
             assertEquals("tnum", it.fontFeatureSettings)
