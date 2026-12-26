@@ -134,7 +134,7 @@ interface WorkoutRepository {
     /** Redesign Gate 6d — did this just-finished session set a genuine new all-time best for any
      * exercise it trained (per [PersonalRecordCalculator.isNewRecord])? One-shot, called right
      * after [completeSession] lands, same "read once at session-finish time" pattern
-     * [getCurrentStreakDays] already established. When more than one exercise PR'd in the same
+     * [getCurrentWeekStreak] already established. When more than one exercise PR'd in the same
      * session, the heaviest one wins — the mock's own result card has room for exactly one badge,
      * and the heaviest lift is the one worth leading with. Null when nothing in this session beat
      * its own prior best. */
