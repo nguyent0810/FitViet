@@ -25,20 +25,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
 import com.fitviet.app.ui.common.HrBackChip
-import com.fitviet.app.ui.common.LoadingSkeleton
+import com.fitviet.app.ui.common.HrLoading
 import com.fitviet.app.ui.exercise.ExerciseMediaBox
-import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
-import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
+import com.fitviet.app.ui.theme.HrType
+import com.fitviet.app.ui.common.HrEmptyState
+import com.fitviet.app.ui.common.hrMinTouchTarget
+import com.fitviet.app.ui.icons.FitVietIcons
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import com.fitviet.app.ui.theme.PillShape
 import com.fitviet.app.util.formatWeight
 import com.fitviet.app.util.sessionLabelText
@@ -58,7 +61,7 @@ fun WorkoutPreviewScreen(
 
     Column(modifier = Modifier.fillMaxSize().background(HrColors.Bg)) {
         if (uiState.isLoading) {
-            LoadingSkeleton(modifier = Modifier.padding(horizontal = HrDimens.ScreenPaddingHorizontal, vertical = 16.dp))
+            HrLoading(modifier = Modifier.padding(horizontal = HrDimens.ScreenPaddingHorizontal, vertical = 16.dp))
             return@Column
         }
 
@@ -81,10 +84,9 @@ fun WorkoutPreviewScreen(
                 Column(modifier = Modifier.padding(bottom = PreviewHeaderExtraSpacing), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
                         text = sessionLabelText(uiState.dayTitleVi).ifBlank { stringResource(R.string.workout_preview_title) },
-                        fontFamily = HrDisplay,
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 28.sp,
+                        style = HrType.headlineL,
                         color = HrColors.TextHi,
+                        modifier = Modifier.semantics { heading() },
                     )
                     // Uses ProgramDayWorkoutPlanner.estimateDurationMinutes' own per-rep/rest
                     // assumptions, so this program gives a real sense of session length before the
@@ -93,9 +95,8 @@ fun WorkoutPreviewScreen(
                     if (uiState.estimatedDurationMinutes > 0) {
                         Text(
                             text = stringResource(R.string.workout_preview_estimated_duration, uiState.estimatedDurationMinutes),
-                            fontFamily = HrBody,
-                            fontSize = 14.sp,
-                            color = HrColors.TextFaint,
+                            style = HrType.bodyM,
+                            color = HrColors.TextLow,
                         )
                     }
                 }
@@ -107,7 +108,12 @@ fun WorkoutPreviewScreen(
             }
             if (uiState.groupings.isEmpty()) {
                 item(key = "empty", contentType = "empty") {
-                    Text(text = stringResource(R.string.workout_preview_empty), fontFamily = HrBody, fontSize = 14.sp, color = HrColors.TextLow)
+                    HrEmptyState(
+                        title = stringResource(R.string.workout_preview_empty),
+                        icon = FitVietIcons.Bolt,
+                        actionLabel = stringResource(R.string.w3_common_back),
+                        onAction = onBack,
+                    )
                 }
             } else {
                 itemsIndexed(
@@ -158,7 +164,7 @@ private fun PreviewExerciseCard(item: ProgramDayWorkoutItem, onClick: () -> Unit
             .clip(HrShapes.CardRegular)
             .background(HrColors.Surface)
             .border(1.dp, HrColors.Border, HrShapes.CardRegular)
-            .clickable(onClick = onClick),
+            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.w3a_open_howto), onClick = onClick),
     ) {
         PreviewExerciseContent(item = item, badge = null)
     }
@@ -193,7 +199,7 @@ private fun PreviewSupersetCard(first: ProgramDayWorkoutItem, second: ProgramDay
                     .border(1.5.dp, HrColors.Accent, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(text = groupLetter, fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, color = HrColors.Accent)
+                Text(text = groupLetter, style = HrType.labelXS, color = HrColors.Accent)
             }
             Box(modifier = Modifier.weight(1f).width(2.dp).background(HrColors.Accent))
         }
@@ -209,17 +215,14 @@ private fun PreviewSupersetCard(first: ProgramDayWorkoutItem, second: ProgramDay
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = stringResource(R.string.superset_group_header, groupLetter, rounds),
-                    fontFamily = HrBody,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 11.sp,
-                    letterSpacing = 0.08.em,
+                    style = HrType.overline,
                     color = HrColors.Accent,
+                    modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp),
                 )
                 Text(
                     text = stringResource(R.string.superset_group_rest, DEFAULT_REST_SECONDS),
-                    fontFamily = HrBody,
-                    fontSize = 12.sp,
-                    color = HrColors.TextFaint,
+                    style = HrType.caption,
+                    color = HrColors.TextLow,
                 )
             }
             SupersetExerciseCard(item = first, badge = stringResource(R.string.superset_badge_a1), onClick = { onExerciseClick(first.exercise.id) })
@@ -240,7 +243,7 @@ private fun SupersetExerciseCard(item: ProgramDayWorkoutItem, badge: String, onC
             .clip(HrShapes.CardRegular)
             .background(HrColors.Surface)
             .border(1.dp, HrColors.Border, HrShapes.CardRegular)
-            .clickable(onClick = onClick),
+            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.w3a_open_howto), onClick = onClick),
     ) {
         PreviewExerciseContent(item = item, badge = badge)
     }
@@ -254,9 +257,7 @@ private fun SupersetConnector() {
         Box(modifier = Modifier.weight(1f).height(1.dp).background(HrColors.BorderAccentDim))
         Text(
             text = stringResource(R.string.superset_no_rest_note),
-            fontFamily = HrBody,
-            fontWeight = FontWeight.Bold,
-            fontSize = 11.sp,
+            style = HrType.labelXS,
             color = HrColors.Accent,
         )
         Box(modifier = Modifier.weight(1f).height(1.dp).background(HrColors.BorderAccentDim))
@@ -274,8 +275,8 @@ private fun PreviewExerciseContent(item: ProgramDayWorkoutItem, badge: String?) 
         horizontalArrangement = if (badge != null) Arrangement.SpaceBetween else Arrangement.Start,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(text = item.exercise.nameVi, fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = HrColors.TextHi)
+        Column(modifier = Modifier.weight(1f, fill = badge == null), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(text = item.exercise.nameVi, style = HrType.labelL, color = HrColors.TextHi, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 text = if (item.recommendedWeightKg > 0.0) {
                     stringResource(
@@ -293,13 +294,12 @@ private fun PreviewExerciseContent(item: ProgramDayWorkoutItem, badge: String?) 
                         item.targetRepsMax,
                     )
                 },
-                fontFamily = HrBody,
-                fontSize = 12.sp,
+                style = HrType.bodyXS,
                 color = HrColors.TextLow,
             )
         }
         if (badge != null) {
-            Text(text = badge, fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = HrColors.Accent)
+            Text(text = badge, style = HrType.titleS, color = HrColors.Accent, modifier = Modifier.padding(start = 8.dp))
         }
     }
 }
@@ -322,30 +322,29 @@ private fun SupersetHintCard(onDismiss: () -> Unit, modifier: Modifier = Modifie
     ) {
         Text(
             text = stringResource(R.string.workout_preview_superset_hint_title),
-            fontFamily = HrBody,
-            fontWeight = FontWeight.Bold,
-            fontSize = 15.sp,
+            style = HrType.labelL,
             color = HrColors.TextHi,
         )
         Text(
             text = stringResource(R.string.workout_preview_superset_hint_body),
-            fontFamily = HrBody,
-            fontSize = 13.sp,
+            style = HrType.bodyS,
             color = HrColors.TextMid,
         )
         Box(
             modifier = Modifier
+                .hrMinTouchTarget()
                 .clip(PillShape)
-                .border(1.dp, HrColors.BorderAccentDim, PillShape)
-                .clickable(onClick = onDismiss)
-                .padding(horizontal = 14.dp, vertical = 7.dp),
+                .clickable(role = Role.Button, onClick = onDismiss),
+            contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = stringResource(R.string.workout_preview_superset_hint_dismiss),
-                fontFamily = HrBody,
-                fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
+                style = HrType.labelS,
                 color = HrColors.Accent,
+                modifier = Modifier
+                    .clip(PillShape)
+                    .border(1.dp, HrColors.BorderAccentDim, PillShape)
+                    .padding(horizontal = 14.dp, vertical = 7.dp),
             )
         }
     }

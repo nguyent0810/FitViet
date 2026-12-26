@@ -8,7 +8,6 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.provider.Settings
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -47,6 +46,9 @@ import androidx.compose.ui.unit.dp
 import com.fitviet.app.R
 import com.fitviet.app.ui.common.hrMinTouchTarget
 import com.fitviet.app.ui.common.rememberReducedMotion
+import com.fitviet.app.ui.common.rememberHrHaptics
+import com.fitviet.app.feedback.HapticEvent
+import com.fitviet.app.ui.theme.Motion
 import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrShapes
@@ -77,8 +79,10 @@ internal fun RestBar(
     onDropSet: (() -> Unit)? = null,
 ) {
     val reducedMotion = rememberReducedMotion()
+    // W3-A — ±15 s are steps (Tick); skipping ends the rest on purpose (Confirm).
+    val haptics = rememberHrHaptics()
     val fraction = (secondsRemaining.toFloat() / totalSeconds.coerceAtLeast(1)).coerceIn(0f, 1f)
-    val animated by animateFloatAsState(fraction, if (reducedMotion) tween(0) else tween(900), label = "restRing")
+    val animated by animateFloatAsState(fraction, Motion.tweenOrSnap(Motion.Duration.ExtraLong3, Motion.Easing.Standard, reduced = reducedMotion), label = "restRing")
     val timeText = formatMinutesSeconds(secondsRemaining)
     val restA11y = stringResource(R.string.wp_rest_a11y, timeText)
     // W1-E: BarDim almost vanished on the light SurfaceAccent (1.1:1), so the ring read as a bare
@@ -151,15 +155,24 @@ internal fun RestBar(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            RestRoundButton(text = stringResource(R.string.wp_rest_minus), description = stringResource(R.string.wp_rest_minus_a11y), onClick = onSubtract)
-            RestRoundButton(text = stringResource(R.string.wp_rest_plus), description = stringResource(R.string.wp_rest_plus_a11y), onClick = onAdd)
+            RestRoundButton(text = stringResource(R.string.wp_rest_minus), description = stringResource(R.string.wp_rest_minus_a11y), onClick = {
+                haptics.perform(HapticEvent.Tick)
+                onSubtract()
+            })
+            RestRoundButton(text = stringResource(R.string.wp_rest_plus), description = stringResource(R.string.wp_rest_plus_a11y), onClick = {
+                haptics.perform(HapticEvent.Tick)
+                onAdd()
+            })
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .hrMinTouchTarget()
                     .clip(HrShapes.ButtonSmall)
                     .background(HrColors.AccentFill)
-                    .clickable(role = Role.Button, onClick = onSkip)
+                    .clickable(role = Role.Button) {
+                        haptics.perform(HapticEvent.Confirm)
+                        onSkip()
+                    }
                     .testTag(TestTags.WORKOUT_REST_SKIP)
                     .padding(horizontal = 12.dp),
                 contentAlignment = Alignment.Center,

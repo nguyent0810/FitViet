@@ -50,7 +50,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -123,7 +122,6 @@ internal fun SetTablePlayer(
         EmptySessionContent(isBackdated = uiState.isBackdated, onAddExercise = actions.onAddExercise)
         return
     }
-    val view = LocalView.current
     val logged = uiState.loggedSetsThisExercise
     val previous = uiState.previousSets[block.exercise.id].orEmpty()
     val previousWorking = previous.filter { it.type.countsTowardRecords }
@@ -212,7 +210,7 @@ internal fun SetTablePlayer(
                         onSetWeight = viewModel::setEditableWeight,
                         onSetReps = viewModel::setEditableReps,
                         onComplete = {
-                            performSetHaptic(view)
+                            haptics.perform(WorkoutFeedback.setDone)
                             viewModel.completeCurrentSet()
                         },
                         onOpenPlates = { actions.onOpenPlates(uiState.editableWeightKg) },
@@ -294,7 +292,7 @@ internal fun SetTablePlayer(
 /** The bottom CTA for the non-rest state. */
 @Composable
 private fun PlayerCta(uiState: WorkoutUiState, nextBlockIndex: Int?, viewModel: WorkoutViewModel, onAddExercise: () -> Unit) {
-    val view = LocalView.current
+    val haptics = rememberHrHaptics()
     val block = uiState.currentStraight ?: return
     val planned = block.plannedSets.getOrNull(uiState.currentSetIndex)
     if (planned != null) {
@@ -310,7 +308,7 @@ private fun PlayerCta(uiState: WorkoutUiState, nextBlockIndex: Int?, viewModel: 
                 else -> stringResource(R.string.workout_complete_set, workingNumber)
             },
             onClick = {
-                performSetHaptic(view)
+                haptics.perform(WorkoutFeedback.setDone)
                 viewModel.completeCurrentSet()
             },
             modifier = Modifier.testTag(TestTags.WORKOUT_PRIMARY),
@@ -947,13 +945,3 @@ internal fun exerciseLabelFor(block: WorkoutBlockPlan): String = when (block) {
 }
 
 private fun androidx.compose.ui.text.TextStyle.tabularNums() = copy(fontFeatureSettings = "tnum")
-
-/** A short confirm tick on set completion (API 30+), a keyboard tap before that. */
-internal fun performSetHaptic(view: android.view.View) {
-    val constant = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
-        android.view.HapticFeedbackConstants.CONFIRM
-    } else {
-        android.view.HapticFeedbackConstants.KEYBOARD_TAP
-    }
-    view.performHapticFeedback(constant)
-}

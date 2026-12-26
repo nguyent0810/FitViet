@@ -8,7 +8,7 @@
     <string name="settings_sounds_row">Âm thanh ăn mừng</string>
     <string name="settings_sounds_on">Bật. Không kêu khi máy để im lặng hoặc rung</string>
     <string name="settings_sounds_off">Tắt</string>
-    <string name="settings_feedback_hint">Rung theo cả cài đặt \"Phản hồi xúc giác\" của máy. Âm thanh phát khi bạn chạm cột mốc chuỗi tuần.</string>
+    <string name="settings_feedback_hint">Rung theo cả cài đặt \"Phản hồi xúc giác\" của máy. Âm thanh phát khi bạn lập kỷ lục ngay trong buổi tập, khi tập xong buổi và khi chạm cột mốc chuỗi tuần.</string>
     <string name="nav_rail_cd">Điều hướng chính</string>
     <string name="two_pane_pick_exercise">Chọn một bài tập để xem chi tiết</string>
 </resources>

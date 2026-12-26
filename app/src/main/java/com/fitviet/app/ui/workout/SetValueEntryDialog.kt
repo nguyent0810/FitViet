@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -19,14 +18,15 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.sp
 import com.fitviet.app.R
-import com.fitviet.app.ui.theme.HrDisplay
+import com.fitviet.app.ui.theme.HrColors
+import com.fitviet.app.ui.theme.HrType
+import com.fitviet.app.ui.common.rememberHrHaptics
+import com.fitviet.app.feedback.HapticEvent
 import com.fitviet.app.util.parseDecimalInput
 import kotlinx.coroutines.delay
 
@@ -90,8 +90,12 @@ private fun NumberEntryDialog(
     var field by remember { mutableStateOf(TextFieldValue(text = initialText, selection = TextRange(0, initialText.length))) }
     val focusRequester = remember { FocusRequester() }
     val canConfirm = isConfirmable(field.text)
+    val haptics = rememberHrHaptics()
     val submit: () -> Unit = {
-        if (canConfirm) {
+        if (!canConfirm) {
+            // Keyboard "Done" on a blank/zero draft: refuse it with the Reject buzz instead of nothing.
+            haptics.perform(HapticEvent.Reject)
+        } else {
             // Confirming an untouched pre-fill must not rewrite the value: the pre-fill is the
             // one-decimal DISPLAY text, which can differ from the stored planned weight.
             if (field.text != initialText) onConfirmText(field.text)
@@ -101,21 +105,16 @@ private fun NumberEntryDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(text = title) },
+        title = { Text(text = title, style = HrType.titleM, color = HrColors.TextHi) },
         text = {
             OutlinedTextField(
                 value = field,
                 onValueChange = { updated ->
                     // Selection/cursor-only changes always pass; text changes only if still a valid draft.
-                    if (updated.text == field.text || isAcceptableDraft(updated.text)) field = updated
+                    if (updated.text == field.text || isAcceptableDraft(updated.text)) field = updated else haptics.perform(HapticEvent.Reject)
                 },
                 singleLine = true,
-                textStyle = LocalTextStyle.current.copy(
-                    fontFamily = HrDisplay,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 24.sp,
-                    textAlign = TextAlign.Center,
-                ),
+                textStyle = HrType.numericM.copy(color = HrColors.TextHi, textAlign = TextAlign.Center),
                 keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { submit() }),
                 modifier = Modifier

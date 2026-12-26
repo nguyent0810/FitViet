@@ -21,18 +21,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material3.Icon
+import com.fitviet.app.ui.common.rememberHrHaptics
+import com.fitviet.app.ui.icons.FitVietIcons
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.ExerciseEntity
 import com.fitviet.app.ui.exercise.ExerciseMediaBox
 import com.fitviet.app.ui.theme.Dimens
-import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
-import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.ui.common.TestTags
@@ -64,6 +66,7 @@ fun SupersetWorkContent(uiState: WorkoutUiState, viewModel: WorkoutViewModel, re
     val isResting = uiState.phase == WorkoutPhase.SupersetRest
     val shownRound = if (isResting) (uiState.supersetRound + 1).coerceAtMost(block.totalRounds) else uiState.supersetRound.coerceAtMost(block.totalRounds)
     val roundFraction = stringResource(R.string.superset_round_fraction, shownRound, block.totalRounds)
+    val haptics = rememberHrHaptics()
 
     Column(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -154,7 +157,11 @@ fun SupersetWorkContent(uiState: WorkoutUiState, viewModel: WorkoutViewModel, re
             } else {
                 HrPrimaryActionButton(
                     text = supersetButtonLabel(uiState, block),
-                    onClick = viewModel::supersetNext,
+                    onClick = {
+                        // Each tap logs one half of the round: same Confirm as a straight set.
+                        haptics.perform(WorkoutFeedback.setDone)
+                        viewModel.supersetNext()
+                    },
                     modifier = Modifier.testTag(TestTags.WORKOUT_PRIMARY),
                 )
             }
@@ -203,21 +210,23 @@ private fun SupersetExerciseRow(
                 modifier = Modifier.size(26.dp).clip(HrShapes.ButtonSmall).background(badgeBg),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(text = badge, fontFamily = HrBody, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = badgeColor)
+                Text(text = badge, style = HrType.labelXS, color = badgeColor)
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = exercise.nameVi, fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = HrColors.TextHi)
+                Text(text = exercise.nameVi, style = HrType.labelL, color = HrColors.TextHi, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (!isActive) {
                     Text(
-                        text = stringResource(R.string.workout_set_kg_reps, formatSetWeight(plannedWeightKg), plannedReps) + " · ${exercise.primaryMuscle}",
-                        fontFamily = HrBody,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 12.sp,
+                        text = stringResource(
+                            R.string.w3a_superset_planned_line,
+                            stringResource(R.string.workout_set_kg_reps, formatSetWeight(plannedWeightKg), plannedReps),
+                            exercise.primaryMuscle,
+                        ),
+                        style = HrType.labelXS,
                         color = HrColors.TextLow,
                     )
                 }
             }
-            Text(text = stringResource(tagRes), fontFamily = HrBody, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = tagColor)
+            Text(text = stringResource(tagRes), style = HrType.labelXS, color = tagColor)
         }
         if (isActive) {
             // A full-width row of its own — squeezing two steppers next to the badge/name/tag left
@@ -265,27 +274,30 @@ fun SupersetBlockDoneContent(uiState: WorkoutUiState, viewModel: WorkoutViewMode
                 .border(2.dp, HrColors.Accent, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Text(text = "✓", fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 26.sp, color = HrColors.Accent)
+            Icon(FitVietIcons.Check, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(30.dp))
         }
         Text(
             text = stringResource(R.string.superset_done_title),
-            fontFamily = HrDisplay,
-            fontWeight = FontWeight.ExtraBold,
-            fontSize = 20.sp,
+            style = HrType.titleL,
             color = HrColors.TextHi,
-            modifier = Modifier.padding(top = 16.dp),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 16.dp).semantics { heading() },
         )
+        // What was actually logged (a skipped half or an edited weight shows as it happened), not
+        // the plan.
+        val logged = (uiState.currentBlock?.orders ?: listOf(block.orderA, block.orderB)).flatMap { uiState.loggedFor(it) }.filterNot { it.isWarmup }
+        val loggedVolume = logged.sumOf { it.volumeKg }
         Text(
-            text = stringResource(R.string.superset_done_summary, block.totalRounds, block.totalRounds * 2, block.exerciseA.nameVi, block.exerciseB.nameVi),
-            fontFamily = HrBody,
-            fontSize = 13.sp,
+            text = stringResource(R.string.superset_done_summary, block.totalRounds, logged.size, block.exerciseA.nameVi, block.exerciseB.nameVi),
+            style = HrType.bodyS,
             color = HrColors.TextLow,
+            textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 6.dp),
         )
         Row(modifier = Modifier.fillMaxWidth().padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            HrSummaryTile(value = (block.totalRounds * 2).toString(), label = stringResource(R.string.workout_stat_sets), accent = true, modifier = Modifier.weight(1f))
+            HrSummaryTile(value = logged.size.toString(), label = stringResource(R.string.workout_stat_sets), accent = true, modifier = Modifier.weight(1f))
             HrSummaryTile(
-                value = formatVi(block.totalRounds * (block.plannedA.weightKg * block.plannedA.reps + block.plannedB.weightKg * block.plannedB.reps)),
+                value = formatVi(loggedVolume),
                 label = stringResource(R.string.workout_stat_volume),
                 modifier = Modifier.weight(1f),
             )

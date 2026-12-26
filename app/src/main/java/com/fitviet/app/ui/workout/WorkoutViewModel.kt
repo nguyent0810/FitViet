@@ -70,8 +70,8 @@ private const val MAX_REST_SECONDS = 600
 
 // Upper bounds shared by the ± steppers and direct entry (WorkoutViewModel.setEditableWeight/
 // setEditableReps) — three digits is the most the stepper's value slot and the entry dialog show.
-private const val MAX_EDITABLE_WEIGHT_KG = 999.5
-private const val MAX_EDITABLE_REPS = 999
+private const val MAX_EDITABLE_WEIGHT_KG = SetValueLimits.MAX_WEIGHT_KG
+private const val MAX_EDITABLE_REPS = SetValueLimits.MAX_REPS
 
 /** Sets a newly added exercise starts with when it has no history (P1-1 "Thêm bài"). */
 private const val ADDED_EXERCISE_DEFAULT_SETS = 3
