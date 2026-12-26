@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Unit tests, lint, release build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # Strictly increasing version code for every CI build (see app/build.gradle.kts).
+      FITVIET_VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # AGP 8.7 needs JDK 17+; the app compiles to Java 17 bytecode.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      # Caches the Gradle distribution, dependencies and build cache. Only builds on master write
+      # the cache; pull requests read it.
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/master' }}
+
+      # Release signing is optional. Add these repository secrets to get a signed APK on master:
+      # FITVIET_KEYSTORE_BASE64 (base64 of the upload .jks), FITVIET_KEYSTORE_PASSWORD,
+      # FITVIET_KEY_ALIAS, FITVIET_KEY_PASSWORD. Pull requests from forks never see secrets and
+      # build an unsigned release.
+      - name: Prepare release keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.FITVIET_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.FITVIET_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.FITVIET_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.FITVIET_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+            {
+              echo "FITVIET_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks"
+              echo "FITVIET_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+              echo "FITVIET_KEY_ALIAS=$KEY_ALIAS"
+              echo "FITVIET_KEY_PASSWORD=$KEY_PASSWORD"
+            } >> "$GITHUB_ENV"
+            echo "Release build will be signed."
+          else
+            echo "No signing secrets: release build stays unsigned."
+          fi
+
+      - name: Build and check
+        run: |
+          chmod +x gradlew
+          ./gradlew --stacktrace testDebugUnitTest lintDebug assembleRelease
+
+      - name: Upload test and lint reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            app/build/reports/
+            app/build/test-results/
+          if-no-files-found: ignore
+
+      - name: Upload release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-apk
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      - name: Upload R8 mapping
+        uses: actions/upload-artifact@v4
+        with:
+          name: r8-mapping
+          path: app/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: warn
+
+      - name: Remove keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"
