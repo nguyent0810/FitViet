@@ -137,6 +137,8 @@ class AppContainer(
     )
     /** W1-F — the "Tăng cân" flag (a larger surplus on top of the stored BULK goal). */
     val goalPreferences = com.fitviet.app.data.preferences.GoalPreferences(context)
+    /** W2-I — which program the active monthly plan was started from (SharedPreferences). */
+    val programPreferences = com.fitviet.app.data.preferences.ProgramPreferences(context)
     val profileRepository = ProfileRepository(
         settingsDao = database.settingsDao(),
         measurementDao = database.measurementDao(),
@@ -170,6 +172,7 @@ class AppContainer(
         preferenceResets = listOf(
             { streakPreferences.reset() },
             { goalPreferences.weightGain = false },
+            { highlightsPreferences.reset() },
         ),
     )
     /** Health-notice acknowledgement (SharedPreferences, not Room; survives "Reset app"). */
@@ -203,6 +206,19 @@ class AppContainer(
         recipeIngredientDao = database.recipeIngredientDao(),
         recipeVariantDao = database.recipeVariantDao(),
         foodDao = database.foodDao(),
+    )
+
+    /** W2-B/W2-C — badge unlock days, seen badges and opened recaps (SharedPreferences `highlights.xml`). */
+    val highlightsPreferences = com.fitviet.app.data.highlights.HighlightsPreferences(context)
+    /** W2-B/W2-C — badges and monthly/yearly recaps, derived from the training log. */
+    val highlightsRepository = com.fitviet.app.data.highlights.HighlightsRepository(
+        workoutSessionDao = database.workoutSessionDao(),
+        setLogDao = database.setLogDao(),
+        exerciseDao = database.exerciseDao(),
+        mealDao = database.mealDao(),
+        measurementDao = database.measurementDao(),
+        weekStreakRepository = weekStreakRepository,
+        preferences = highlightsPreferences,
     )
 
     /** Drives [com.fitviet.app.util.LocaleController] from the persisted 1i language setting — a
@@ -252,6 +268,8 @@ class AppContainer(
                 .onFailure { Log.w("AppContainer", "Progress photo sweep failed", it) }
             // P1-10: mirror finished workouts and weights while the Health Connect switch is on.
             healthConnectManager.start(applicationScope)
+            // W2-A: keep placed home-screen widgets current (no-op while none is placed).
+            com.fitviet.app.widget.WidgetSync.start(context, this@AppContainer, applicationScope)
         }
     }
 }

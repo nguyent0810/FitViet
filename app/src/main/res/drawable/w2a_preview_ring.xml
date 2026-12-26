@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W2-A widget-picker preview only: the week ring at 2 of 4 sessions (generated, see WeekRing). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="88dp" android:height="88dp" android:viewportWidth="100" android:viewportHeight="100">
+    <path android:pathData="M59.55,7.05 A44.0,44.0 0 0 1 92.95,40.45" android:strokeColor="@color/w2a_accent" android:strokeWidth="8.5" android:strokeLineCap="round" />
+    <path android:pathData="M92.95,59.55 A44.0,44.0 0 0 1 59.55,92.95" android:strokeColor="@color/w2a_accent" android:strokeWidth="8.5" android:strokeLineCap="round" />
+    <path android:pathData="M40.45,92.95 A44.0,44.0 0 0 1 7.05,59.55" android:strokeColor="@color/w2a_track" android:strokeWidth="8.5" android:strokeLineCap="round" />
+    <path android:pathData="M7.05,40.45 A44.0,44.0 0 0 1 40.45,7.05" android:strokeColor="@color/w2a_track" android:strokeWidth="8.5" android:strokeLineCap="round" />
+</vector>

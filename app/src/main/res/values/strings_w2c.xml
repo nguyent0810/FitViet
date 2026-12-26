@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W2-C Tổng kết tháng và năm. -->
+<resources>
+    <!-- Hub -->
+    <string name="w2c_hub_title">Tổng kết</string>
+    <string name="w2c_hub_subtitle">Nhìn lại từng tháng và cả năm tập của bạn</string>
+    <string name="w2c_year_title">Năm %d của bạn</string>
+    <string name="w2c_year_hub_body">Tổng kết năm, miễn phí như mọi thứ khác.</string>
+    <string name="w2c_month_title">%1$s/%2$d</string>
+    <string name="w2c_open">Xem</string>
+    <string name="w2c_new">Mới</string>
+    <string name="w2c_months_header">Theo tháng</string>
+    <string name="w2c_empty_title">Chưa có tổng kết nào</string>
+    <string name="w2c_empty_next">Tổng kết tháng này sẽ mở vào ngày %s.</string>
+    <string name="w2c_empty_no_session">Tập buổi đầu tiên, tổng kết tháng sẽ tự xuất hiện vào đầu tháng sau.</string>
+    <string name="w2c_year_rule">Tổng kết năm mở từ 15/12 đến hết tháng 1, khi năm đó có từ 10 buổi tập.</string>
+
+    <!-- Entry points -->
+    <string name="w2c_entry_title">Tổng kết</string>
+    <string name="w2c_entry_value_year">Năm %d đã sẵn sàng</string>
+    <string name="w2c_entry_value_month">%s đã sẵn sàng</string>
+    <string name="w2c_entry_value_default">Tháng và năm</string>
+    <string name="w2c_home_year_title">Năm %d của bạn đã sẵn sàng</string>
+    <string name="w2c_home_month_title">Tổng kết %s đã sẵn sàng</string>
+    <string name="w2c_home_body">Một phút nhìn lại những gì bạn đã làm được.</string>
+    <string name="w2c_home_action">Xem ngay</string>
+
+    <!-- Story chrome -->
+    <string name="w2c_close">Đóng tổng kết</string>
+    <string name="w2c_share_page">Chia sẻ</string>
+    <string name="w2c_share_chooser">Chia sẻ tổng kết</string>
+    <string name="w2c_share_failed">Chưa tạo được ảnh tổng kết. Thử lại nhé.</string>
+    <string name="w2c_prev_page">Trang trước</string>
+    <string name="w2c_next_page">Trang sau</string>
+    <string name="w2c_page_of">Trang %1$d trên %2$d</string>
+    <string name="w2c_brand_footer">FitViet · nhật ký tập miễn phí</string>
+    <string name="w2c_replay">Xem lại từ đầu</string>
+
+    <!-- Period labels -->
+    <string name="w2c_period_month">%1$s %2$d</string>
+    <string name="w2c_period_year">Năm %d</string>
+    <string name="w2c_period_week">Tuần %1$s – %2$s</string>
+    <string name="w2c_cover_month">%s của bạn</string>
+    <string name="w2c_cover_year">Năm %d của bạn</string>
+    <string name="w2c_cover_week">Tuần của bạn</string>
+    <string name="w2c_cover_eyebrow">Tổng kết</string>
+    <string name="w2c_in_progress">Tính đến hôm nay</string>
+
+    <!-- Page 1: sessions -->
+    <string name="w2c_vs_previous_more_month">Nhiều hơn tháng trước %d buổi</string>
+    <string name="w2c_vs_previous_more_year">Nhiều hơn năm trước %d buổi</string>
+    <string name="w2c_vs_previous_more_week">Nhiều hơn tuần trước %d buổi</string>
+    <string name="w2c_vs_previous_same">Đều như kỳ trước</string>
+    <string name="w2c_vs_previous_first">Kỳ đầu tiên bạn ghi lại. Khởi đầu đẹp.</string>
+
+    <!-- Page 2: volume -->
+    <string name="w2c_volume_eyebrow">Khối lượng</string>
+    <string name="w2c_volume_label">kg đã nâng</string>
+    <string name="w2c_volume_comparison">Nặng khoảng %s</string>
+    <string name="w2c_reps_label">rep bằng sức nặng cơ thể</string>
+    <string name="w2c_bodyweight_body">Không cần tạ, cơ thể là dụng cụ của bạn.</string>
+    <string name="w2c_volume_per_session">Trung bình %s kg mỗi buổi</string>
+    <string name="w2c_summary_top">Bài ruột: %s</string>
+    <string name="w2c_sets_meta">%s set đã xong</string>
+
+    <!-- Page 3: rhythm -->
+    <string name="w2c_rhythm_eyebrow">Nhịp tập</string>
+    <string name="w2c_best_week">Tuần sung nhất</string>
+    <string name="w2c_best_month">Tháng sung nhất</string>
+    <string name="w2c_best_day">Ngày sung nhất</string>
+    <string name="w2c_streak_none">Đạt mục tiêu tuần để bắt đầu một chuỗi</string>
+
+    <!-- Page 4: top exercises -->
+    <string name="w2c_top_eyebrow">Bài tập ruột</string>
+    <string name="w2c_top_title">Ba bài bạn quay lại nhiều nhất</string>
+
+    <!-- Page 5: records -->
+    <string name="w2c_pr_eyebrow">Kỷ lục lớn nhất</string>
+    <string name="w2c_pr_gain">+%s kg so với mức cũ</string>
+
+    <!-- Page 6: habits -->
+    <string name="w2c_habit_eyebrow">Thói quen</string>
+    <string name="w2c_muscle_title">Nhóm cơ được ưu ái</string>
+    <string name="w2c_muscle_share">%d%% số set</string>
+    <string name="w2c_time_title">Giờ ruột</string>
+    <string name="w2c_time_value">Hay tập vào %s</string>
+    <string name="w2c_weekday_value">Ngày hay tập nhất: %s</string>
+    <string name="w2c_day_part_dawn">sáng sớm</string>
+    <string name="w2c_day_part_morning">buổi sáng</string>
+    <string name="w2c_day_part_noon">buổi trưa</string>
+    <string name="w2c_day_part_afternoon">buổi chiều</string>
+    <string name="w2c_day_part_evening">buổi tối</string>
+    <string name="w2c_day_part_night">đêm khuya</string>
+
+    <!-- Page 7: persona -->
+    <string name="w2c_persona_eyebrow">Danh hiệu của bạn</string>
+    <string name="w2c_persona_dawn_title">Chiến binh bình minh</string>
+    <string name="w2c_persona_dawn_body">Phần lớn buổi tập bắt đầu trước 8 giờ sáng. Thành phố còn ngủ, bạn đã xong việc.</string>
+    <string name="w2c_persona_night_title">Cú đêm thép</string>
+    <string name="w2c_persona_night_body">Phòng tập buổi tối là của bạn: phần lớn buổi bắt đầu từ 20 giờ.</string>
+    <string name="w2c_persona_records_title">Thợ săn kỷ lục</string>
+    <string name="w2c_persona_records_body">Kỷ lục cứ thế rơi: %d lần bạn vượt chính mình.</string>
+    <string name="w2c_persona_steady_title">Bền như bàn thạch</string>
+    <string name="w2c_persona_steady_body">Gần như tuần nào cũng đủ buổi. Đều đặn là siêu năng lực.</string>
+    <string name="w2c_persona_legs_title">Không bỏ ngày chân</string>
+    <string name="w2c_persona_legs_body">Chân và mông nhận nhiều set nhất. Đôi chân này đáng tự hào.</string>
+    <string name="w2c_persona_upper_title">Kiến trúc sư thân trên</string>
+    <string name="w2c_persona_upper_body">Ngực, lưng, vai và tay được đầu tư nhiều nhất.</string>
+    <string name="w2c_persona_bodyweight_title">Nghệ nhân tạ thân</string>
+    <string name="w2c_persona_bodyweight_body">Không cần tạ, cơ thể là dụng cụ của bạn.</string>
+    <string name="w2c_persona_balanced_title">Toàn năng</string>
+    <string name="w2c_persona_balanced_body">Phân bổ đều, không bỏ nhóm cơ nào. Một lịch tập biết điều.</string>
+    <string name="w2c_persona_warming_title">Đang vào guồng</string>
+    <string name="w2c_persona_warming_body">Những buổi đầu là khó nhất, và bạn đã vượt qua.</string>
+
+    <!-- Page 8: summary -->
+    <string name="w2c_summary_eyebrow">Toàn cảnh</string>
+    <string name="w2c_summary_sessions">Buổi tập</string>
+    <string name="w2c_summary_volume">Khối lượng</string>
+    <string name="w2c_summary_hours">Giờ tập</string>
+    <string name="w2c_summary_records">Kỷ lục</string>
+    <string name="w2c_summary_streak">Chuỗi tuần</string>
+    <string name="w2c_summary_reps">Rep</string>
+    <string name="w2c_tonnes">%s tấn</string>
+
+    <!-- Volume comparisons, with a count -->
+    <plurals name="w2c_thing_scooter">
+        <item quantity="other">%d chiếc xe máy</item>
+    </plurals>
+    <plurals name="w2c_thing_elephant">
+        <item quantity="other">%d con voi</item>
+    </plurals>
+    <plurals name="w2c_thing_bus">
+        <item quantity="other">%d chiếc xe buýt</item>
+    </plurals>
+    <plurals name="w2c_thing_rail_car">
+        <item quantity="other">%d toa tàu khách</item>
+    </plurals>
+    <plurals name="w2c_thing_blue_whale">
+        <item quantity="other">%d con cá voi xanh</item>
+    </plurals>
+    <plurals name="w2c_thing_jumbo_jet">
+        <item quantity="other">%d chiếc Boeing 747</item>
+    </plurals>
+    <plurals name="w2c_count_workouts">
+        <item quantity="other">%d buổi</item>
+    </plurals>
+    <plurals name="w2c_count_sets">
+        <item quantity="other">%d set</item>
+    </plurals>
+    <plurals name="w2c_count_training_days">
+        <item quantity="other">%d ngày có tập</item>
+    </plurals>
+    <plurals name="w2c_count_hours_on_floor">
+        <item quantity="other">%s giờ trên sàn</item>
+    </plurals>
+    <plurals name="w2c_sessions_label">
+        <item quantity="other">buổi tập</item>
+    </plurals>
+    <plurals name="w2c_vs_previous_less">
+        <item quantity="other">Kỳ trước %d buổi. Kỳ này vẫn là một kỳ đáng nhớ.</item>
+    </plurals>
+    <plurals name="w2c_streak_line">
+        <item quantity="other">Chuỗi tuần dài nhất: %d tuần đạt mục tiêu</item>
+    </plurals>
+    <plurals name="w2c_pr_count">
+        <item quantity="other">%d kỷ lục cá nhân trong kỳ này</item>
+    </plurals>
+</resources>

@@ -3391,6 +3391,100 @@ Versions checked against Google Maven / Maven Central metadata and the AGP 9.5 r
   navigation back stack is not restored after process death today; fixing that belongs to the navigation
   owner. With the process alive the tap returns to the workout screen.
 
+## W2-B Thành tựu and W2-C Tổng kết tháng/năm (round 2, 2026-12-27)
+
+- **Data, no schema change.** `data/highlights/HighlightsRepository` reads the training log through existing
+  queries only (completed sessions, `observeCompletedSetBreakdown(0)` — warm-ups and deleted rows already
+  excluded — exercises, meals, measurements, week-streak goal/pauses) into one pure `domain/recap/TrainingHistory`.
+  Sets are matched to their session by the session's `completedAt`, which the breakdown query carries.
+  `HighlightsPreferences` (`highlights.xml`) keeps badge unlock days, seen badges and opened recaps; it is cleared
+  by "Đặt lại ứng dụng" and, like the streak preferences, not part of the database backup (unlock days are a
+  cache of what history proves and come back after a restore).
+- **Badges** (`domain/achievements`): 33 badges in 5 groups (Bền bỉ, Khối lượng, Kỷ lục, Thói quen, Dấu mốc).
+  `AchievementEngine` is pure and deterministic, so existing history is backfilled with the real unlock day
+  (week-streak days found by binary search over the same `WeekStreak.compute` Home uses). Rules that guard
+  against unearned badges: a session counts only with ≥ 1 counted set; time-of-day badges ignore BACKDATED
+  sessions (their clock time is a guess, and Hevy/Strong imports are BACKDATED); body-weight ratio badges need a
+  weigh-in on/before the lift (or ≤ 30 days after) and only count the seed barbell lifts by their stable `nameVi`;
+  Tết uses a lookup table (`LunarNewYear`, 2015–2040). A stored unlock day is kept stable, but a badge is shown
+  unlocked only while history still proves it.
+- **Recaps** (`domain/recap`): `RecapEngine.build(history, period)` for week/month/year; records are judged
+  against the whole history. `RecapSchedule`: a month from the 1st of the next month; the year from 15/12 to
+  31/1 with ≥ 10 real sessions; Home promotes the in-season year, else last month during days 1–7, until opened.
+- **UI**: `ui/achievements` (Compose-drawn medallions: silhouette per group, tier adds rims/dotted ring/spark and
+  warms lime towards gold; grid, detail sheet, 4:5 share card), `ui/recap` (hub, 6–8 page story: tap right/left,
+  swipe, ‹ › buttons and TalkBack custom actions; count-up and entrance skip under reduced motion; 9:16 share
+  image per page). Share images are laid out on a 360 dp canvas rendered at exactly 1080 px off screen
+  (`OffscreenShareCard`), and go through `HighlightImageSharer` (today: share sheet with ClipData thumbnail and
+  EXTRA_TITLE) so the shared `ui/share` utility can replace it in one place.
+- **Entry points**: Progress tab card (Thành tựu · Tổng kết), Home highlight card (ready recap, else new badges),
+  `highlightsGraph(...)` registered with one line in the nav host. For the finish screen (W2-D):
+  `HighlightsRepository.observeBoard().newItems` lists unlocked-but-unseen badges.
+- **Not done here**: the weekly recap screen (`ui/diary/WeeklyRecap*`) still has its own card; moving it onto
+  `RecapEngine` + the story is left for whoever owns that screen next, to avoid colliding with the share-card work.
+## W2-A: home-screen widgets "Hôm nay" and "Tuần này" (round 2, 2026-12-27)
+
+- **Glance 1.2.0** (newest stable) + WorkManager 2.12.0, all code in `widget/`.
+- **Hôm nay** (`TodayWidget`, 4x2 by default, resizes to 2x2): eyebrow + session name ("Thân trên A"),
+  "6 bài · ~50 phút" and a lime "Tập" pill (2x2) or a round action plus "Còn 1.060 kcal" with a bar (4x2,
+  tap opens Dinh dưỡng). Other states: open session ("Đang tập dở · Đã ghi 4 set", "Tiếp tục"), finished
+  ("Xong buổi hôm nay", mai: …), rest day ("Hôm nay nghỉ" / "Mai: Thân dưới A"), empty day, no plan, plan
+  finished, before onboarding. No guilt copy (a unit test scans the strings).
+- **Tuần này** (`WeekWidget`, 2x2; 4x2 adds status, 4x3 adds Mon–Sun): segmented ring (one segment per
+  planned session, continuous above 7) with "2/4 buổi", the week streak with flame, "Tạm nghỉ · chuỗi giữ
+  nguyên" when paused, buffers/best. Same numbers as Home: `WeekStreakRepository` + `WeekDayCellCalculator`.
+- **Data**: `WidgetDataSource` combines `onboardingRepository`, `monthlyPlanRepository.observeTodaySession`
+  (today and tomorrow), `workoutRepository.observeResumableSession`, `weekStreakRepository`,
+  `nutritionRepository.observeDay` and the language setting. `WidgetStateBuilder` is pure (unit-tested);
+  `WidgetText` turns it into strings with the in-app language (Android ≤ 12 doesn't apply per-app locale
+  to widgets).
+- **Refresh without polling**: `WidgetSync` (started by one line in `AppContainer`) observes those Room flows
+  while a widget is placed and calls `WidgetRefresher.refreshAll()` (Glance `updateAll`) only when what a
+  widget shows changed (debounced 400 ms). So finishing a session, logging a meal, a pause, a plan change,
+  restore or reset all update widgets with no call at each write site. Day change while the app is dead:
+  `MidnightRefreshWorker` (unique one-off work just after local midnight, re-enqueued each run). Inside a
+  running Glance session the composition collects the same flow.
+- **Taps**: `WidgetLinks` deep link `fitviet://widget/open?target=…` → landing route registered by one line in
+  `FitVietNavHost`, which forwards to the workout (`Workout.createRoute(dayId)`), the plan day, or Nutrition;
+  NEW_TASK|CLEAR_TASK so Back returns to Home.
+- **Look**: the Today-card gradient, launcher corner radius (`system_app_widget_background_radius` on 12+),
+  `HrPalettes` colours as day/night providers (launcher-resolved, follow the home-screen theme), text sizes
+  from `HrType`. Picker: `previewLayout` (12+), `previewImage` (older), generated previews via
+  `setWidgetPreviews` on Android 15+ (republished on app update/locale change).
+- **Pin invite**: `WidgetPinInvite` on the finish screen (one line in `finish/FinishScreen.kt`), shown once
+  ever, only if the launcher supports `requestPinAppWidget` and no widget is placed.
+- Strings `strings_w2a.xml` (vi + en); prefs `widgets.xml` (invite shown, preview stamp).
+
+## W2-I — Giáo án: thẻ, chi tiết, bắt đầu/chuyển, nhận tệp (branch `r2-programs`)
+
+- **Stable preset keys**: `ProgramPreset.key` is the identity of a built-in program; all display copy
+  (title, description, "hợp với ai", "vì sao", custom split label) is looked up by key in
+  `ui/programs/ProgramCopy.kt` (`PROGRAM_COPY`). `titleVi` is now only the frozen *storage* title that
+  existing rows carry; `ProgramPresets.forTitle/keyOf` map it (plus optional `legacyTitles`) back to the key.
+  `ProgramPresetsTest` pins all 15 shipped storage titles → keys. Vietnamese titles first:
+  "Đẩy · Kéo · Chân 6 buổi", "Thân trên · Thân dưới 4 buổi", "Sức mạnh thân trên · dưới 4 buổi",
+  "Sức mạnh và cơ bắp (PHUL)" (new `w2i_program_*_title` strings; old ones in strings.xml are unused now).
+- **Cards** (`ProgramCard.kt`): no "MIỄN PHÍ" badge; body-map thumbnail of the program's first generated
+  week (`ProgramPreviewBuilder.focus`), title, "hợp với ai", one fact line (level bars · buổi/tuần · tuần ·
+  dụng cụ). The program the active plan came from is marked "Đang theo" and listed first
+  (`data/preferences/ProgramPreferences.kt`, prefs `programs.xml`, matched by plan/program uuids).
+  A card tap opens the detail; it no longer generates a plan.
+- **Detail** (`ProgramDetailScreen`, route `programs/detail/{programId}`): hero with stats, who/why,
+  muscles worked, 4-week roadmap (week tabs with set volume, deload marked, expandable sessions), sample
+  session, share file. Sticky CTA: Bắt đầu / Chuyển sang / Mở lịch tháng (+ "Bắt đầu lại từ tuần 1").
+  `ProgramStartSheet` spells out the switch: current plan (split, week, sessions done) stops; history stays.
+- **Files**: `ProgramTransfer` writes `schemaVersion` (2) and `presetKey`; `inspect()` tells
+  invalid / newer-version / valid. `util/readProgramFile` adds size (1 MB) and unreadable checks;
+  `findDuplicateProgram` + `nextCopyTitle` back the "Bạn đã có giáo án này" dialog. Exports are
+  `*.fitviet.json`. Import preview route `programs/import?uri=…` (`ProgramImportScreen`), reached from
+  "Nhập tệp" and from other apps via VIEW (application/json; octet-stream named *.fitviet.json) and SEND
+  filters on MainActivity, handled by `ProgramFileIntentEffect` (one line in `FitVietNavHost`).
+  Sample files for manual checks: `docs/qa/program-files/`.
+- **Monthly plan**: header with progress, current week outlined, deload chip, dates, done/today states,
+  regenerate month/week now asks first; day detail with 48dp swap buttons. `ProgramsListScreen.kt` split
+  into `ProgramsPlanCards.kt` / `ProgramsSearch.kt` / `ProgramCard.kt`.
+- Strings `strings_w2i.xml` (vi + en). Screenshots `docs/ui/r2-programs/`.
+
 ## W2-G: chiều sâu ghi set (`r2-set-depth`, schema v29)
 
 - **Schema v29** (`MIGRATION_28_29`, the only bump of round 2): `set_logs.setType TEXT NOT NULL DEFAULT 'NORMAL'`

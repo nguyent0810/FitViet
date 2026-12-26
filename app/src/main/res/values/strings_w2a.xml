@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W2-A: home-screen widgets "Hôm nay" and "Tuần này" (widget/), and the one-time invite to pin one.
+     Tone: encouraging, never guilt ("bỏ lỡ" is not used anywhere). -->
+<resources>
+    <!-- Widget picker -->
+    <string name="w2a_today_widget_name">Hôm nay</string>
+    <string name="w2a_today_widget_description">Buổi tập hôm nay, một chạm là tập</string>
+    <string name="w2a_week_widget_name">Tuần này</string>
+    <string name="w2a_week_widget_description">Số buổi trong tuần và chuỗi tuần</string>
+
+    <!-- "Hôm nay" widget -->
+    <string name="w2a_eyebrow_today">HÔM NAY</string>
+    <plurals name="w2a_exercise_count">
+        <item quantity="other">%1$d bài</item>
+    </plurals>
+    <!-- %1$s: "6 bài", %2$d: minutes -->
+    <string name="w2a_exercises_minutes">%1$s · ~%2$d phút</string>
+    <string name="w2a_action_train">Tập</string>
+    <string name="w2a_action_continue">Tiếp tục</string>
+    <string name="w2a_action_open">Mở</string>
+    <string name="w2a_action_create">Tạo</string>
+    <string name="w2a_action_start">Bắt đầu</string>
+    <string name="w2a_in_progress_title">Đang tập dở</string>
+    <plurals name="w2a_in_progress_sets">
+        <item quantity="other">Đã ghi %1$d set</item>
+    </plurals>
+    <string name="w2a_done_title">Xong buổi hôm nay</string>
+    <string name="w2a_rest_title">Hôm nay nghỉ</string>
+    <string name="w2a_rest_body">Ngủ đủ, ăn đủ đạm cũng là tiến bộ</string>
+    <!-- %1$s: tomorrow's session name, e.g. "Thân trên A" -->
+    <string name="w2a_tomorrow">Mai: %1$s</string>
+    <string name="w2a_tomorrow_rest">Mai: nghỉ tiếp</string>
+    <string name="w2a_unavailable_title">Buổi hôm nay chưa có bài</string>
+    <string name="w2a_unavailable_body">Mở để chọn bài phù hợp</string>
+    <string name="w2a_no_plan_title">Chưa có kế hoạch tháng</string>
+    <string name="w2a_no_plan_body">Tạo trong một phút, lịch tập có ngay</string>
+    <string name="w2a_plan_finished_title">Xong kế hoạch tháng!</string>
+    <string name="w2a_plan_finished_body">Tạo kế hoạch mới để tập tiếp</string>
+    <string name="w2a_welcome_title">Chào mừng đến FitViet</string>
+    <string name="w2a_welcome_body">Thiết lập một phút là có lịch tập</string>
+    <!-- %1$s: kcal number, e.g. "1.240" -->
+    <string name="w2a_kcal_left">Còn %1$s kcal</string>
+    <string name="w2a_kcal_over">Vượt %1$s kcal</string>
+    <string name="w2a_kcal_cd">Đã ăn %1$s trên %2$s kcal. Chạm để mở Dinh dưỡng</string>
+
+    <!-- "Tuần này" widget -->
+    <string name="w2a_eyebrow_week">TUẦN NÀY</string>
+    <!-- %1$d done, %2$d target -->
+    <string name="w2a_ring_value">%1$d/%2$d</string>
+    <string name="w2a_ring_unit">buổi</string>
+    <string name="w2a_ring_cd">Tuần này đã tập %1$d trên %2$d buổi</string>
+    <plurals name="w2a_streak_weeks">
+        <item quantity="other">%1$d tuần liên tiếp</item>
+    </plurals>
+    <string name="w2a_streak_first">Buổi đầu tiên mở chuỗi tuần</string>
+    <string name="w2a_streak_new">Bắt đầu chuỗi mới</string>
+    <string name="w2a_week_met">Đạt mục tiêu tuần</string>
+    <plurals name="w2a_week_remaining">
+        <item quantity="other">Còn %1$d buổi</item>
+    </plurals>
+    <string name="w2a_paused">Tạm nghỉ · chuỗi giữ nguyên</string>
+    <plurals name="w2a_best_weeks">
+        <item quantity="other">Kỷ lục %1$d tuần</item>
+    </plurals>
+    <plurals name="w2a_buffers">
+        <item quantity="other">%1$d tuần dự phòng</item>
+    </plurals>
+    <string name="w2a_open_app_cd">Mở FitViet</string>
+
+    <!-- One-time invite on the finish screen -->
+    <string name="w2a_pin_title">Đưa FitViet ra màn hình chính</string>
+    <string name="w2a_pin_body">Buổi hôm nay và chuỗi tuần, nhìn là thấy, chạm là tập.</string>
+    <string name="w2a_pin_add">Thêm widget</string>
+    <string name="w2a_pin_later">Để sau</string>
+    <!-- Widget-picker preview layouts (sample content) -->
+    <string name="w2a_preview_session">Thân trên A</string>
+    <string name="w2a_preview_meta">6 bài · ~50 phút</string>
+    <string name="w2a_preview_kcal">Còn 1.060 kcal</string>
+    <string name="w2a_preview_ring">2/4</string>
+    <string name="w2a_preview_streak">5 tuần liên tiếp</string>
+    <string name="w2a_preview_status">Còn 2 buổi</string>
+</resources>

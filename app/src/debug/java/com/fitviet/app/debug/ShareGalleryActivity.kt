@@ -29,6 +29,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.fitviet.app.domain.MuscleGroup
+import com.fitviet.app.domain.achievements.AchievementCatalog
+import com.fitviet.app.domain.achievements.AchievementItem
+import com.fitviet.app.domain.achievements.AchievementProgress
+import com.fitviet.app.ui.achievements.FinishNewBadgesCard
 import com.fitviet.app.ui.common.HrFeedbackProvider
 import com.fitviet.app.ui.share.ShareCardInput
 import com.fitviet.app.ui.share.ShareCardModel
@@ -69,7 +73,8 @@ import kotlinx.coroutines.delay
  * `--es sample bodyweight|long|nopr` swaps the sample session.
  *
  * Finish screen: `--es mode finish --es variant plain|pr|week|first --es theme light`, optionally
- * `--ef fontScale 2.0` and `--ez small true` (360×640 dp frame), `--ez sheet true` (opens the sheet).
+ * `--ef fontScale 2.0` and `--ez small true` (360×640 dp frame), `--ez sheet true` (opens the sheet),
+ * `--ez badges true` (the "Huy hiệu mới" card with three sample badges).
  */
 class ShareGalleryActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) {
@@ -87,6 +92,7 @@ class ShareGalleryActivity : ComponentActivity() {
         val fontScale = intent.getFloatExtra("fontScale", 0f)
         val small = intent.getBooleanExtra("small", false)
         val sheet = intent.getBooleanExtra("sheet", false)
+        val badges = intent.getBooleanExtra("badges", false)
         val outDir = File(getExternalFilesDir(null), "share").apply { mkdirs() }
         setContent {
             val base = LocalDensity.current
@@ -98,7 +104,7 @@ class ShareGalleryActivity : ComponentActivity() {
                             when (mode) {
                                 "finish" -> {
                                     val frame = if (small) Modifier.requiredSize(360.dp, 640.dp) else Modifier.fillMaxSize()
-                                    Box(frame.background(HrColors.BgDeep)) { FinishSample(variant, openSheet = sheet) }
+                                    Box(frame.background(HrColors.BgDeep)) { FinishSample(variant, openSheet = sheet, withBadges = badges) }
                                 }
                                 else -> CardExporter(sampleModel(sample), sample, outDir)
                             }
@@ -167,7 +173,7 @@ private fun sampleModel(sample: String): ShareCardModel {
 }
 
 @Composable
-private fun FinishSample(variant: String, openSheet: Boolean) {
+private fun FinishSample(variant: String, openSheet: Boolean, withBadges: Boolean = false) {
     val prs = listOf(LivePr(1, 1, "Đẩy ngực ngang với tạ đòn", 82.5), LivePr(2, 2, "Kéo xô trước ngực", 60.0))
     val comparison = FinishComparison(
         volumeDeltaKg = 450.0,
@@ -211,6 +217,16 @@ private fun FinishSample(variant: String, openSheet: Boolean) {
         onBackToHome = {},
         onFeelChange = {},
         onNotesChange = {},
+        newBadges = {
+            if (withBadges) {
+                val today = LocalDate.of(2026, 12, 27)
+                val items = listOf("sessions_10", "pr_first", "volume_4t").map { id ->
+                    val achievement = AchievementCatalog.byId(id)!!
+                    AchievementItem(AchievementProgress(achievement, achievement.target, today), unlockedOn = today, isNew = true)
+                }
+                FinishNewBadgesCard(badges = items)
+            }
+        },
     )
     if (showSheet) {
         ShareCardSheet(
