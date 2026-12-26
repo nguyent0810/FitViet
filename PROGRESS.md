@@ -3137,7 +3137,8 @@ Screenshots (MuMu, dark/light, font scale 1.0/1.3/2.0): `docs/ui/r2-w1e/`.
   69f1caa had already replaced with `SurfaceAccent`; it does not reproduce on master. What remained on light:
   the −15/+15 buttons had no visible edge (BtnCircle on SurfaceAccent ≈1:1) and the ring track was barely
   there. Buttons now have a white face (light) or BtnCircle (dark) with a BorderAccentDim outline; the ring
-  track uses BorderSoft.
+  track uses BorderSoft. The type room also showed the time spilling out of the fixed 58dp ring at font scale
+  2.0; the ring now grows to fit the measured time (58dp minimum, unchanged at 1.0).
 - **PR banner** (`WorkoutScreen.LivePrBanner`): moved from 64dp down (it covered the exercise name for 2.6 s)
   to 4dp, over the session header; the body is one line (TalkBack still reads it whole).
 - **Type test room** (debug builds only, `app/src/debug/.../TypeTestRoomActivity`): every HrType tier with
@@ -3154,7 +3155,7 @@ Screenshots (MuMu, dark/light, font scale 1.0/1.3/2.0): `docs/ui/r2-w1e/`.
   or a headline tier. Raising the tokens would shift every big number in the app, so it was left for the
   screen sweeps to decide.
 - **Screenshots:** `rest-bar-before-{dark,light}` / `rest-bar-after-{dark,light}` (type room, both rest
-  states), `rest-bar-after-light-scale2.0`, `rest-bar-live-light-done` and `pr-banner-after-{dark,light}`
+  states), `rest-bar-after-light-scale2.0`, `rest-bar-after-dark-scale1.3`, `rest-bar-live-light-done` and `pr-banner-after-{dark,light}`
   (real workout flow on MuMu: the PR banner over the header, exercise name visible; compare
   `docs/ui/w3-workout-player/33-live-pr-light.png`), `type-room-{large,small}-{dark,light}-{1.0,1.3,2.0}`.
 
