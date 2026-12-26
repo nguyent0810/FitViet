@@ -74,6 +74,8 @@ import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.HrType
+import com.fitviet.app.ui.common.TestTags
+import androidx.compose.ui.platform.testTag
 
 private val SetColumnWidth = 40.dp
 private val CheckColumnWidth = 48.dp
@@ -162,6 +164,7 @@ internal fun SetTablePlayer(
                         weightKg = loggedSet.weightKg,
                         reps = loggedSet.reps,
                         onClick = { actions.onEditSet(index) },
+                        modifier = Modifier.testTag(TestTags.doneSetRow(index)),
                     )
                     index == uiState.currentSetIndex -> ActiveSetRow(
                         label = label,
@@ -258,11 +261,13 @@ private fun PlayerCta(uiState: WorkoutUiState, nextBlockIndex: Int?, viewModel: 
                 performSetHaptic(view)
                 viewModel.completeCurrentSet()
             },
+            modifier = Modifier.testTag(TestTags.WORKOUT_PRIMARY),
         )
     } else if (nextBlockIndex != null) {
         HrPrimaryActionButton(
             text = stringResource(R.string.workout_next_exercise, exerciseLabelFor(uiState.blocks[nextBlockIndex])),
             onClick = viewModel::goToNextExercise,
+            modifier = Modifier.testTag(TestTags.WORKOUT_PRIMARY),
         )
     } else {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -275,7 +280,7 @@ private fun PlayerCta(uiState: WorkoutUiState, nextBlockIndex: Int?, viewModel: 
             HrPrimaryActionButton(
                 text = stringResource(R.string.wp_finish_session),
                 onClick = viewModel::finishSessionNow,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).testTag(TestTags.WORKOUT_FINISH),
             )
         }
     }
@@ -461,14 +466,22 @@ private fun previousText(previous: PlannedSet?): String =
     previous?.let { stringResource(R.string.wp_previous_value, formatSetWeight(it.weightKg), it.reps) } ?: "—"
 
 @Composable
-private fun DoneSetRow(label: String, isWarmup: Boolean, previous: PlannedSet?, weightKg: Double, reps: Int, onClick: () -> Unit) {
+private fun DoneSetRow(
+    label: String,
+    isWarmup: Boolean,
+    previous: PlannedSet?,
+    weightKg: Double,
+    reps: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val reducedMotion = rememberReducedMotion()
     var appeared by remember { mutableStateOf(reducedMotion) }
     LaunchedEffect(Unit) { appeared = true }
     val checkScale by animateFloatAsState(if (appeared) 1f else 0.6f, spring(dampingRatio = 0.45f, stiffness = 500f), label = "check")
     val a11y = stringResource(R.string.wp_done_row_a11y, label, formatSetWeight(weightKg), reps)
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .heightIn(min = RowMinHeight)
             .clip(HrShapes.CardSmall)
@@ -704,9 +717,16 @@ private fun EmptySessionContent(isBackdated: Boolean, onAddExercise: () -> Unit)
 // ---- Shared small controls ----
 
 @Composable
-internal fun IconTapTarget(icon: ImageVector, description: String, onClick: () -> Unit, tint: Color = HrColors.Accent, enabled: Boolean = true) {
+internal fun IconTapTarget(
+    icon: ImageVector,
+    description: String,
+    onClick: () -> Unit,
+    tint: Color = HrColors.Accent,
+    enabled: Boolean = true,
+    modifier: Modifier = Modifier,
+) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .size(Dimens.MinTouchTarget)
             .clip(CircleShape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)

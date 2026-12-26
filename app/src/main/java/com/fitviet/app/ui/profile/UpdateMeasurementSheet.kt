@@ -51,6 +51,10 @@ import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.util.formatWeight
 import java.time.LocalDate
+import com.fitviet.app.ui.common.TestTags
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.ExperimentalComposeUiApi
 
 /** Parses either "72.5" or the Vietnamese-typed "72,5". Blank/invalid -> null (field left unset). */
 private fun String.toMeasurementOrNull(): Double? = trim().replace(',', '.').toDoubleOrNull()
@@ -63,7 +67,7 @@ private val GIRTH_METRICS = listOf(BodyMetric.CHEST, BodyMetric.WAIST, BodyMetri
  * optional; a value outside the metric's plausible range is flagged inline and blocks saving rather
  * than storing a typo like "720 kg". When editing, the entry's date is shown (it is kept as-is).
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
 fun UpdateMeasurementSheet(
     prefill: MeasurementEntity?,
@@ -94,6 +98,8 @@ fun UpdateMeasurementSheet(
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = HrColors.Surface) {
         Column(
             modifier = Modifier
+                // P1-14: a sheet is its own window, so re-expose testTags (see TestTags).
+                .semantics { testTagsAsResourceId = true }
                 .verticalScroll(rememberScrollState())
                 .imePadding()
                 .navigationBarsPadding()
@@ -189,6 +195,7 @@ private fun MeasurementField(
                 cursorBrush = SolidColor(HrColors.Accent),
                 modifier = Modifier
                     .weight(1f)
+                    .testTag(TestTags.measureField(metric.name))
                     .semantics {
                         contentDescription = label
                         if (isInvalid) error(errorText)

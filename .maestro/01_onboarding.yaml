@@ -1,0 +1,35 @@
+appId: com.fitviet.app
+name: "01 Onboarding - 4 steps, disclaimer, workout player"
+tags: [smoke]
+---
+- launchApp:
+    clearState: true
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Mục tiêu của bạn là gì?"
+    timeout: 15000
+- assertVisible: "Bước 1 trên 4"
+- tapOn: "Giảm mỡ"
+- tapOn:
+    id: "onboarding_primary"
+- assertVisible: "Bạn tập ở đâu?"
+- tapOn:
+    id: "onboarding_primary"
+- assertVisible: "Bạn đã tập bao lâu?"
+- tapOn:
+    id: "onboarding_primary"
+- assertVisible: "Sẵn sàng rồi.*"
+- assertVisible: "Giảm mỡ"
+- takeScreenshot: 01_onboarding_summary
+- tapOn:
+    id: "onboarding_primary"
+- assertVisible: "Lưu ý sức khỏe"
+- tapOn: "Tôi đã hiểu"
+- extendedWaitUntil:
+    visible:
+      id: "workout_primary_cta"
+    timeout: 15000
+- assertVisible: "Set đang tập"
+- assertVisible:
+    id: "workout_exit"
+- takeScreenshot: 01_workout_player

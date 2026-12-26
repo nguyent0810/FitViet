@@ -48,6 +48,8 @@ import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.util.formatMinutesSeconds
+import com.fitviet.app.ui.common.TestTags
+import androidx.compose.ui.platform.testTag
 
 /**
  * P1-2 — the sticky rest bar (plan §4.1): a countdown ring, what comes next, −15 s / +15 s and
@@ -112,6 +114,7 @@ internal fun RestBar(
                     .clip(HrShapes.ButtonSmall)
                     .background(HrColors.AccentFill)
                     .clickable(role = Role.Button, onClick = onSkip)
+                    .testTag(TestTags.WORKOUT_REST_SKIP)
                     .padding(horizontal = 12.dp),
                 contentAlignment = Alignment.Center,
             ) {

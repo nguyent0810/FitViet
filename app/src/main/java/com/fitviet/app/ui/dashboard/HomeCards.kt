@@ -71,6 +71,7 @@ import com.fitviet.app.util.shortLabelRes
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import androidx.compose.ui.platform.testTag
 
 /** Home header: date line, a greeting phrased for the time of day, and the profile avatar
  * (initials, or a person glyph while no name is set — never a "?"). */
@@ -353,7 +354,7 @@ private fun WeekDayCircle(cell: WeekDayCell, modifier: Modifier = Modifier) {
 }
 
 /** One quick action tile: icon in a tinted circle and a short (≤2 line) label. */
-internal data class QuickAction(val icon: ImageVector, val labelRes: Int, val onClick: () -> Unit)
+internal data class QuickAction(val icon: ImageVector, val labelRes: Int, val onClick: () -> Unit, val testTag: String = "")
 
 @Composable
 internal fun QuickActionsRow(actions: List<QuickAction>) {
@@ -367,6 +368,7 @@ internal fun QuickActionsRow(actions: List<QuickAction>) {
                     .background(HrColors.Surface)
                     .border(1.dp, HrColors.Border, HrShapes.CardSmall)
                     .clickable(role = Role.Button, onClick = action.onClick)
+                    .testTag(action.testTag)
                     .padding(horizontal = 4.dp, vertical = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),

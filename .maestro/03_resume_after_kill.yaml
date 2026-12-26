@@ -1,0 +1,29 @@
+appId: com.fitviet.app
+name: "03 Resume a workout after the app is killed"
+tags: [smoke]
+---
+- runFlow: common/onboard_and_train.yaml
+- tapOn:
+    id: "workout_primary_cta"
+- tapOn:
+    id: "workout_rest_skip"
+- tapOn:
+    id: "workout_primary_cta"
+- tapOn:
+    id: "workout_rest_skip"
+- assertVisible: "Bài 1/.* · 2/.* set"
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "home_resume_cta"
+    timeout: 15000
+- takeScreenshot: 03_home_resume_card
+- tapOn:
+    id: "home_resume_cta"
+- extendedWaitUntil:
+    visible: "Xong set 3 ✓"
+    timeout: 10000
+- assertVisible: "Bài 1/.* · 2/.* set"
+- assertVisible:
+    id: "workout_set_done_1"

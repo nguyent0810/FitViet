@@ -19,8 +19,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -127,7 +130,7 @@ fun FitVietNavHost(container: AppContainer) {
     }
 }
 
-@OptIn(ExperimentalSharedTransitionApi::class)
+@OptIn(ExperimentalSharedTransitionApi::class, ExperimentalComposeUiApi::class)
 @Composable
 private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer) {
     val navController = rememberNavController()
@@ -136,6 +139,8 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
     val messenger = LocalHrMessenger.current
 
     Scaffold(
+        // P1-14: expose Compose testTags as resource ids so Maestro (.maestro/) can select them.
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         // P1-11: app-wide messages (LocalHrMessenger) appear above the bottom navigation.
         snackbarHost = { HrSnackbarHost() },
         bottomBar = {

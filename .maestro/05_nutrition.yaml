@@ -1,0 +1,37 @@
+appId: com.fitviet.app
+name: "05 Nutrition quick-add, portion, delete and undo"
+---
+- runFlow: common/onboard_to_home.yaml
+- tapOn:
+    id: "nav_nutrition"
+# The first visit offers the body profile sheet; dismiss it.
+- runFlow:
+    when:
+      visible: "Hồ sơ cơ thể"
+    commands:
+      - back
+- assertVisible: "Đã ăn 0 / .*"
+- tapOn:
+    id: "nutrition_quick_add"
+- assertVisible: "Thêm món"
+- tapOn: "Tìm món… .*"
+- inputText: "pho"
+- tapOn: "Phở bò tái"
+- assertVisible: "537"
+- tapOn: "1½"
+- tapOn: "Thêm vào .* · 806 kcal"
+- assertVisible: "Đã ăn 806 / .*"
+- assertVisible: "806"
+- takeScreenshot: 05_nutrition_ring
+# Delete the entry, then undo from the snackbar.
+- scrollUntilVisible:
+    element: "Phở bò tái, .* Chạm để sửa"
+- tapOn: "Phở bò tái, .* Chạm để sửa"
+- tapOn: "Xoá khỏi nhật ký"
+- assertVisible: "Đã xoá Phở bò tái"
+- assertNotVisible: "Phở bò tái, .* Chạm để sửa"
+- tapOn: "HOÀN TÁC"
+- assertVisible: "Phở bò tái, .* Chạm để sửa"
+- scrollUntilVisible:
+    element: "Đã ăn 806 / .*"
+    direction: UP

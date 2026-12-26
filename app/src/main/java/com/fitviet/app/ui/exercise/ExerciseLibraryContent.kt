@@ -75,6 +75,8 @@ import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.ui.theme.PillShape
 import com.fitviet.app.util.labelRes
+import com.fitviet.app.ui.common.TestTags
+import androidx.compose.ui.platform.testTag
 
 /** Display label for an [EquipmentCategory] filter chip. */
 fun EquipmentCategory.labelRes(): Int = when (this) {
@@ -314,7 +316,7 @@ private fun LibrarySearchField(initialText: String, onTextChange: (String) -> Un
                 cursorBrush = SolidColor(HrColors.Accent),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
-                modifier = Modifier.fillMaxWidth().semantics { contentDescription = searchLabel },
+                modifier = Modifier.fillMaxWidth().testTag(TestTags.LIBRARY_SEARCH).semantics { contentDescription = searchLabel },
             )
         }
         if (text.isNotEmpty()) {
