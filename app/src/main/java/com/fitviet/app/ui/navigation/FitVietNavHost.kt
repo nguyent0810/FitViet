@@ -31,6 +31,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.fitviet.app.R
+import androidx.compose.ui.res.stringResource
 import com.fitviet.app.data.AppContainer
 import com.fitviet.app.domain.MuscleGroup
 import com.fitviet.app.ui.calendar.WorkoutCalendarScreen
@@ -96,6 +97,9 @@ import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.workout.WorkoutPreviewScreen
 import com.fitviet.app.ui.workout.WorkoutPreviewViewModel
 import com.fitviet.app.ui.workout.WorkoutScreen
+import com.fitviet.app.ui.workout.WorkoutLabels
+import com.fitviet.app.ui.workout.WorkoutLaunch
+import com.fitviet.app.ui.workout.WorkoutLaunchMode
 import com.fitviet.app.ui.workout.WorkoutViewModel
 import com.fitviet.app.util.LocaleController
 import kotlinx.coroutines.CancellationException
@@ -246,16 +250,9 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     // Redesign Gate 2c — Today card's "Chi tiết" link reuses the Regenerate UI's
                     // own day-detail screen rather than a new monthly-plan-aware preview.
                     onPreviewToday = { dayId -> navController.navigate(FitVietDestination.MonthlyPlanDayDetail.createRoute(dayId)) },
-                    // W3 quick actions. Each prefers its dedicated route once another workstream
-                    // registers it, and falls back to the closest screen that exists today.
-                    // TODO(w3): `workout/empty` — a plan-less free session; until then the FAB's own entry.
-                    onQuickEmptyWorkout = {
-                        navController.navigateFirstAvailable("workout/empty", FitVietDestination.Workout.createRoute())
-                    },
-                    // TODO(w3): `workout/backdated` — log a past session; until then the workout calendar.
-                    onQuickBackdatedWorkout = {
-                        navController.navigateFirstAvailable("workout/backdated", FitVietDestination.WorkoutCalendar.route)
-                    },
+                    // W3 quick actions.
+                    onQuickEmptyWorkout = { navController.navigate(FitVietDestination.WorkoutEmpty.route) },
+                    onQuickBackdatedWorkout = { navController.navigate(FitVietDestination.WorkoutBackdated.route) },
                     // TODO(w3): `nutrition/quick-add` — the quick-add meal sheet; until then the Nutrition tab.
                     onQuickLogMeal = {
                         if (navController.hasRoute("nutrition/quick-add")) {
@@ -531,59 +528,23 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                 route = FitVietDestination.Workout.route,
                 arguments = listOf(
                     navArgument(FitVietDestination.Workout.ARG_MONTHLY_PLAN_DAY_ID) { type = NavType.LongType; defaultValue = -1L },
+                    navArgument(FitVietDestination.Workout.ARG_MODE) { type = NavType.StringType; nullable = true; defaultValue = null },
+                    navArgument(FitVietDestination.Workout.ARG_TEMPLATE_ID) { type = NavType.LongType; defaultValue = -1L },
                 ),
             ) { backStackEntry ->
                 val monthlyPlanDayId = backStackEntry.arguments?.getLong(FitVietDestination.Workout.ARG_MONTHLY_PLAN_DAY_ID)?.takeIf { it != -1L }
-                val viewModel: WorkoutViewModel = viewModel(
-                    factory = WorkoutViewModel.Factory(
-                        exerciseRepository = container.exerciseRepository,
-                        workoutRepository = container.workoutRepository,
-                        communityRepository = container.communityRepository,
-                        monthlyPlanRepository = container.monthlyPlanRepository,
-                        databaseReady = container.databaseReady,
-                        monthlyPlanDayId = monthlyPlanDayId,
-                        defaultRestSeconds = { container.profileRepository.getSettings().restSeconds },
-                        useAscendingSets = { container.profileRepository.getSettings().ascendingSets },
-                    ),
+                val workoutLaunch = WorkoutLaunch(
+                    mode = WorkoutLaunchMode.fromRouteArg(backStackEntry.arguments?.getString(FitVietDestination.Workout.ARG_MODE)),
+                    templateId = backStackEntry.arguments?.getLong(FitVietDestination.Workout.ARG_TEMPLATE_ID)?.takeIf { it != -1L },
                 )
-                WorkoutScreen(
-                    viewModel = viewModel,
-                    // A plain popBackStack(Home.route) rather than the navigate()+popUpTo+
-                    // launchSingleTop+restoreState dance used by BottomNavBar's tab switches:
-                    // Home is always already sitting lower in the back stack by the time a
-                    // session reaches SessionFinished (reached either directly from the FAB, or
-                    // via Programs' onGenerateFromProgram, which explicitly navigates through
-                    // Home on its way here — see that call site above), so this only needs to pop
-                    // back down to it, not re-navigate to a possibly-saved instance of it.
-                    // Confirmed via manual testing that the popUpTo/restoreState combo
-                    // silently failed to navigate here even though the identical pattern works
-                    // for BottomNavBar; a direct popBackStack is what the system Back button
-                    // already does successfully from this same screen.
-                    onFinishToHome = {
-                        val popped = navController.popBackStack(FitVietDestination.Home.route, inclusive = false)
-                        if (!popped) {
-                            // Home wasn't found in the back stack (shouldn't happen — it's the
-                            // graph's own start destination — but fall back rather than strand
-                            // the user on this screen).
-                            navController.navigate(FitVietDestination.Home.route) {
-                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        }
-                    },
-                    // Redesign Gate 1c — the no-arg entry point's "no active plan" outcome. Pops
-                    // this dead-end Workout screen off the back stack (there's no session to return
-                    // to), landing on Home. Redesign Gate 3c — used to push the (now-retired)
-                    // full-screen Quick Generate on top of Home automatically; the generate flow is
-                    // a per-screen sheet now (see GenerateSheet.kt's own doc on why there's no single
-                    // shared host to push into from here), so this deliberately stops at Home and
-                    // lets its own empty-state CTA be the affordance — one extra tap on a dead-end
-                    // error path, not a stranded user (Home's EmptyPlanCard is always right there).
-                    onNoPlan = {
-                        navController.popBackStack(FitVietDestination.Home.route, inclusive = false)
-                    },
-                )
+                WorkoutDestination(container, navController, monthlyPlanDayId, workoutLaunch)
+            }
+            // W3 quick actions from Home (P1-3).
+            composable(FitVietDestination.WorkoutEmpty.route) {
+                WorkoutDestination(container, navController, null, WorkoutLaunch(WorkoutLaunchMode.FREE))
+            }
+            composable(FitVietDestination.WorkoutBackdated.route) {
+                WorkoutDestination(container, navController, null, WorkoutLaunch(WorkoutLaunchMode.BACKDATED))
             }
             composable(FitVietDestination.Nutrition.route) {
                 val viewModel: NutritionViewModel = viewModel(
@@ -731,11 +692,6 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
 private fun NavHostController.hasRoute(route: String): Boolean =
     graph.findNode(route) != null
 
-/** Navigates to [preferred] when it exists in the graph, else to [fallback]. */
-private fun NavHostController.navigateFirstAvailable(preferred: String, fallback: String) {
-    navigate(if (hasRoute(preferred)) preferred else fallback)
-}
-
 /** Bottom-nav tab switch: one saved back stack per tab, rooted at the graph's start destination. */
 private fun NavHostController.navigateToTab(destination: FitVietDestination) {
     navigate(destination.route) {
@@ -766,4 +722,73 @@ private fun CoroutineScope.launchReportingErrors(
             messenger.showError(R.string.quick_generate_error, onRetry = { launchReportingErrors(messenger, tag, logMessage, block) })
         }
     }
+}
+
+/** The live workout screen, shared by the `workout?…` route and the W3 quick-action routes
+ * (`workout/empty`, `workout/backdated`). */
+@Composable
+private fun WorkoutDestination(
+    container: AppContainer,
+    navController: NavHostController,
+    monthlyPlanDayId: Long?,
+    workoutLaunch: WorkoutLaunch,
+) {
+    val workoutLabels = WorkoutLabels(
+        freeSession = stringResource(R.string.wp_free_session_label),
+        backdatedSession = stringResource(R.string.wp_backdated_session_label),
+    )
+    val viewModel: WorkoutViewModel = viewModel(
+        factory = WorkoutViewModel.Factory(
+            exerciseRepository = container.exerciseRepository,
+            workoutRepository = container.workoutRepository,
+            communityRepository = container.communityRepository,
+            monthlyPlanRepository = container.monthlyPlanRepository,
+            databaseReady = container.databaseReady,
+            monthlyPlanDayId = monthlyPlanDayId,
+            defaultRestSeconds = { container.profileRepository.getSettings().restSeconds },
+            useAscendingSets = { container.profileRepository.getSettings().ascendingSets },
+            restTimerAlarm = container.restTimerAlarm,
+            launch = workoutLaunch,
+            labels = workoutLabels,
+        ),
+    )
+    WorkoutScreen(
+        viewModel = viewModel,
+        workoutPreferences = container.workoutPreferences,
+        // A plain popBackStack(Home.route) rather than the navigate()+popUpTo+
+        // launchSingleTop+restoreState dance used by BottomNavBar's tab switches:
+        // Home is always already sitting lower in the back stack by the time a
+        // session reaches SessionFinished (reached either directly from the FAB, or
+        // via Programs' onGenerateFromProgram, which explicitly navigates through
+        // Home on its way here — see that call site above), so this only needs to pop
+        // back down to it, not re-navigate to a possibly-saved instance of it.
+        // Confirmed via manual testing that the popUpTo/restoreState combo
+        // silently failed to navigate here even though the identical pattern works
+        // for BottomNavBar; a direct popBackStack is what the system Back button
+        // already does successfully from this same screen.
+        onFinishToHome = {
+            val popped = navController.popBackStack(FitVietDestination.Home.route, inclusive = false)
+            if (!popped) {
+                // Home wasn't found in the back stack (shouldn't happen — it's the
+                // graph's own start destination — but fall back rather than strand
+                // the user on this screen).
+                navController.navigate(FitVietDestination.Home.route) {
+                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                    launchSingleTop = true
+                    restoreState = true
+                }
+            }
+        },
+        // Redesign Gate 1c — the no-arg entry point's "no active plan" outcome. Pops
+        // this dead-end Workout screen off the back stack (there's no session to return
+        // to), landing on Home. Redesign Gate 3c — used to push the (now-retired)
+        // full-screen Quick Generate on top of Home automatically; the generate flow is
+        // a per-screen sheet now (see GenerateSheet.kt's own doc on why there's no single
+        // shared host to push into from here), so this deliberately stops at Home and
+        // lets its own empty-state CTA be the affordance — one extra tap on a dead-end
+        // error path, not a stranded user (Home's EmptyPlanCard is always right there).
+        onNoPlan = {
+            navController.popBackStack(FitVietDestination.Home.route, inclusive = false)
+        },
+    )
 }

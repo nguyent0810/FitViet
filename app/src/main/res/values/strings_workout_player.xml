@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wave 3 workout player (P1-1..P1-4): set table, rest alarm, free/backdated sessions, templates,
+     warm-ups, plate calculator, supersets. English in values-en/strings_workout_player.xml. -->
+<resources>
+    <!-- Rest alarm notification (P1-2) -->
+    <string name="rest_channel_name">Nghỉ giữa set</string>
+    <string name="rest_channel_description">Báo khi hết giờ nghỉ giữa các set, kể cả khi bạn đang ở ngoài ứng dụng.</string>
+    <string name="rest_notification_title">Hết giờ nghỉ!</string>
+    <string name="rest_notification_text">Vào set tiếp theo nào.</string>
+    <string name="rest_notification_text_next">Vào set tiếp theo: %1$s</string>
+
+    <!-- Session titles stored with the session -->
+    <string name="wp_free_session_label">Buổi tập tự do</string>
+    <string name="wp_backdated_session_label">Buổi tập đã qua</string>
+
+    <!-- Header -->
+    <string name="wp_header_title">%1$s · %2$s</string>
+    <string name="wp_header_progress">Bài %1$d/%2$d · %3$d/%4$d set</string>
+    <string name="wp_header_empty">Chưa có bài nào — thêm bài để bắt đầu</string>
+    <string name="wp_open_exercise_list">Danh sách bài</string>
+
+    <!-- Set table -->
+    <string name="wp_col_set">SET</string>
+    <string name="wp_col_previous">LẦN TRƯỚC</string>
+    <string name="wp_previous_value">%1$s × %2$d</string>
+    <string name="wp_previous_inline">Lần trước: %1$s</string>
+    <string name="wp_suggestion_line">Lần trước %1$s × %2$d → hôm nay %3$s × %4$d</string>
+    <string name="wp_warmup_row_label">K%1$d</string>
+    <string name="wp_warmup_set">Set khởi động</string>
+    <string name="wp_current_set">Set đang tập</string>
+    <string name="wp_complete_warmup">Xong set khởi động ✓</string>
+    <string name="wp_complete_set_a11y">Xong set %1$s</string>
+    <string name="wp_done_row_a11y">Set %1$s, %2$s kg × %3$d, đã xong</string>
+    <string name="wp_edit_set_a11y">Sửa set</string>
+    <string name="wp_set_options_a11y">Tuỳ chọn set</string>
+    <string name="wp_add_set">Thêm set</string>
+    <string name="wp_remove_set">Xoá set</string>
+    <string name="wp_up_next">TIẾP THEO</string>
+    <string name="wp_notes_placeholder">Ghi chú buổi tập (cảm nhận, chỉnh ghế…)</string>
+    <string name="wp_add_short">Thêm</string>
+    <string name="wp_media_expand">Xem hình minh hoạ</string>
+    <string name="wp_media_collapse">Thu gọn hình minh hoạ</string>
+    <string name="wp_exercise_menu_a11y">Tuỳ chọn bài tập</string>
+    <string name="wp_replace_exercise">Đổi bài khác</string>
+    <string name="wp_add_exercise">Thêm bài tập</string>
+    <string name="wp_finish_session">Kết thúc buổi</string>
+    <string name="wp_exercise_added">Đã thêm %1$s</string>
+
+    <!-- Empty free / backdated session -->
+    <string name="wp_empty_free_title">Buổi tập trống</string>
+    <string name="wp_empty_backdated_title">Ghi lại buổi đã tập</string>
+    <string name="wp_empty_body">Thêm bài đầu tiên, rồi ghi từng set. Bạn có thể thêm, đổi thứ tự hoặc ghép superset bất cứ lúc nào.</string>
+
+    <!-- Warm-up (P1-4) -->
+    <plurals name="wp_warmup_suggestion_title">
+        <item quantity="other">Thêm %1$d set khởi động</item>
+    </plurals>
+
+    <!-- Rest bar -->
+    <string name="wp_rest_minus">−15</string>
+    <string name="wp_rest_plus">+15</string>
+    <string name="wp_rest_minus_a11y">Bớt 15 giây nghỉ</string>
+    <string name="wp_rest_plus_a11y">Thêm 15 giây nghỉ</string>
+    <string name="wp_rest_skip">Bỏ qua</string>
+    <string name="wp_rest_a11y">Còn %1$s nghỉ</string>
+    <string name="wp_rest_all_done">Đã xong các set của bài này</string>
+    <string name="wp_rest_hint_notifications">Thông báo đang tắt — bạn sẽ không được báo hết giờ nghỉ khi ở ngoài ứng dụng.</string>
+    <string name="wp_rest_hint_exact">Chưa cho phép báo thức chính xác — thông báo hết giờ nghỉ có thể đến trễ khi ở ngoài ứng dụng.</string>
+    <string name="wp_rest_hint_fix">Bật</string>
+
+    <!-- Exercise list sheet -->
+    <string name="wp_exercise_list_title">Các bài của buổi</string>
+    <string name="wp_exercise_list_meta">Đã xong %1$d/%2$d set · chạm để chuyển bài</string>
+    <string name="wp_exercise_list_row_meta">%1$d/%2$d set</string>
+    <string name="wp_jump_a11y">Chuyển tới bài này</string>
+    <string name="wp_move_up_a11y">Đưa lên</string>
+    <string name="wp_move_down_a11y">Đưa xuống</string>
+    <string name="wp_remove_exercise">Xoá bài</string>
+    <string name="wp_link_superset">Ghép superset với bài dưới</string>
+    <string name="wp_unlink_superset">Tách superset</string>
+
+    <!-- Exercise picker -->
+    <string name="wp_picker_search_hint">Tìm bài tập (gõ không dấu cũng được)</string>
+    <string name="wp_picker_all">Tất cả</string>
+    <string name="wp_picker_empty">Không tìm thấy bài nào</string>
+
+    <!-- Plate calculator (P1-4) -->
+    <string name="wp_plates_title">Bánh tạ</string>
+    <string name="wp_plates_open_a11y">Mở máy tính bánh tạ</string>
+    <string name="wp_plates_per_side">MỖI BÊN</string>
+    <string name="wp_plates_empty_bar">Chỉ đòn không</string>
+    <string name="wp_plates_not_exact">Không ghép đúng được — gần nhất là %1$s kg</string>
+    <string name="wp_plates_bar">Đòn tạ</string>
+    <string name="wp_plates_use">Dùng %1$s kg</string>
+    <plurals name="wp_plates_drawing_a11y">
+        <item quantity="other">Hình đòn tạ với %1$d bánh mỗi bên</item>
+    </plurals>
+
+    <!-- Edit set -->
+    <string name="wp_edit_set_title">Sửa set %1$d</string>
+    <string name="wp_edit_warmup_title">Sửa set khởi động %1$d</string>
+    <string name="wp_undo_set">Hoàn tác set này</string>
+    <string name="wp_save">Lưu</string>
+
+    <!-- Exit -->
+    <string name="wp_exit_title">Thoát buổi tập?</string>
+    <string name="wp_exit_finish">Kết thúc và lưu</string>
+    <string name="wp_exit_leave">Tạm rời, tập tiếp sau</string>
+    <string name="wp_exit_discard">Huỷ buổi tập</string>
+    <string name="wp_discard_confirm_title">Xoá buổi tập này?</string>
+    <string name="wp_discard_confirm_body">Mọi set đã ghi của buổi này sẽ bị xoá và không tính vào lịch sử, chuỗi ngày hay PR.</string>
+    <string name="wp_discard_confirm_yes">Xoá buổi tập</string>
+
+    <!-- Live PR -->
+    <string name="wp_live_pr_title">PR MỚI!</string>
+    <string name="wp_live_pr_body">%1$s · %2$s kg</string>
+
+    <!-- Start hub (P1-3) -->
+    <string name="wp_hub_title">Bắt đầu buổi tập</string>
+    <string name="wp_hub_meta">Tập theo cách của bạn — không cần kế hoạch.</string>
+    <string name="wp_hub_section_start">TẬP NGAY</string>
+    <string name="wp_hub_free_title">Buổi tập trống</string>
+    <string name="wp_hub_free_body">Bắt đầu ngay, thêm bài khi tập.</string>
+    <string name="wp_hub_backdated_title">Thêm buổi đã qua</string>
+    <string name="wp_hub_backdated_body">Quên ghi? Chọn ngày giờ rồi nhập lại các set.</string>
+    <string name="wp_hub_section_templates">MẪU ĐÃ LƯU</string>
+    <string name="wp_hub_templates_empty">Chưa có mẫu nào. Sau một buổi tập, chọn “Lưu thành mẫu” để tập lại nhanh lần sau.</string>
+    <plurals name="wp_hub_template_meta">
+        <item quantity="other">%1$d bài</item>
+    </plurals>
+    <string name="wp_hub_template_start">Bắt đầu từ mẫu này</string>
+    <string name="wp_hub_template_delete">Xoá mẫu</string>
+    <string name="wp_hub_template_delete_title">Xoá mẫu “%1$s”?</string>
+
+    <!-- Backdated picker -->
+    <string name="wp_backdated_title">Thêm buổi đã qua</string>
+    <string name="wp_backdated_yesterday">Hôm qua</string>
+    <string name="wp_backdated_two_days">2 ngày trước</string>
+    <string name="wp_backdated_today">Hôm nay</string>
+    <string name="wp_backdated_date">Ngày</string>
+    <string name="wp_backdated_time">Giờ bắt đầu</string>
+    <string name="wp_backdated_duration">Thời lượng</string>
+    <string name="wp_minutes_short">%1$d ph</string>
+    <string name="wp_backdated_future">Thời điểm này chưa tới — chọn giờ trong quá khứ.</string>
+    <string name="wp_backdated_start">Bắt đầu ghi</string>
+
+    <!-- Finished screen -->
+    <string name="wp_finished_prs">PR MỚI (%1$d)</string>
+    <string name="wp_finished_muscles">NHÓM CƠ ĐÃ TẬP</string>
+    <string name="wp_finished_notes">GHI CHÚ</string>
+    <string name="wp_save_template">Lưu thành mẫu</string>
+    <string name="wp_template_saved_short">Đã lưu mẫu ✓</string>
+    <string name="wp_save_template_title">Lưu thành mẫu</string>
+    <string name="wp_save_template_body">Lưu các bài và số set bạn vừa tập để lần sau bắt đầu chỉ với một chạm.</string>
+    <string name="wp_save_template_name">Tên mẫu</string>
+    <string name="wp_template_saved">Đã lưu mẫu “%1$s”</string>
+    <string name="wp_template_nothing_to_save">Buổi này chưa có set nào để lưu thành mẫu</string>
+</resources>

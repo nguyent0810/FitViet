@@ -172,4 +172,20 @@ interface SetLogDao {
     /** P1-12 — removes one logged set from the session (soft delete). */
     @Query("UPDATE set_logs SET deletedAt = :nowMillis, updatedAt = :nowMillis WHERE id = :id AND deletedAt IS NULL")
     suspend fun softDelete(id: Long, nowMillis: Long)
+    /** P1-1 "Lần trước" column — every completed set of this exercise from the most recent finished
+     * session that trained it, other than [excludeSessionId] (the running one), in set order. */
+    @Query(
+        """
+        SELECT s.* FROM set_logs s
+        WHERE s.exerciseId = :exerciseId AND s.isDone = 1 AND s.deletedAt IS NULL AND s.sessionId = (
+            SELECT w.id FROM workout_sessions w
+            INNER JOIN set_logs l ON l.sessionId = w.id
+            WHERE l.exerciseId = :exerciseId AND l.isDone = 1 AND l.deletedAt IS NULL
+                AND w.completedAt IS NOT NULL AND w.deletedAt IS NULL AND w.id != :excludeSessionId
+            ORDER BY w.startedAt DESC LIMIT 1
+        )
+        ORDER BY s.exerciseOrder, s.setIndex
+        """,
+    )
+    suspend fun getLastSessionSetsForExercise(exerciseId: Long, excludeSessionId: Long): List<SetLogEntity>
 }

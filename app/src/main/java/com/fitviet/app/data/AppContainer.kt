@@ -62,7 +62,11 @@ class AppContainer(
         settingsDao = database.settingsDao(),
     )
     val exerciseRepository = RoomExerciseRepository(database.exerciseDao())
-    val workoutRepository = RoomWorkoutRepository(database.workoutSessionDao(), database.setLogDao(), database.exerciseDao())
+    val workoutRepository = RoomWorkoutRepository(database.workoutSessionDao(), database.setLogDao(), database.exerciseDao(), database.workoutTemplateDao())
+    /** P1-4 bar weight for the plate calculator and warm-up ramp. */
+    val workoutPreferences = com.fitviet.app.data.preferences.WorkoutPreferences(context)
+    /** P1-2 background "rest is over" alarm. */
+    val restTimerAlarm: com.fitviet.app.reminders.RestTimerAlarm = com.fitviet.app.reminders.AlarmRestTimerAlarm(context)
     // Declared before dashboardRepository, which now takes it as a constructor dependency
     // (Gate 1c — DashboardRepository's Today-card resolution moved to MonthlyPlanRepository
     // .observeTodaySession, shared with WorkoutViewModel's single session entry point, so it no

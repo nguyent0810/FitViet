@@ -274,14 +274,7 @@
     <string name="workout_entry_reps_title">Enter reps</string>
     <string name="workout_entry_confirm">OK</string>
     <string name="workout_entry_cancel">Cancel</string>
-    <string name="workout_exit_confirm_title">Exit workout?</string>
-    <string name="workout_exit_confirm_body">Sets you\'ve finished are kept. Open today\'s workout again to continue from the next set.</string>
-    <string name="workout_exit_confirm_yes">Exit</string>
     <string name="workout_exit_confirm_cancel">Keep training</string>
-    <string name="workout_header_line">%1$s · Exercise %2$d/%3$d · %4$s</string>
-    <string name="workout_set_label">Set</string>
-    <string name="workout_set_progress_suffix">/%1$d · suggested %2$s kg × %3$d</string>
-    <string name="workout_set_done_row">Set %1$d · %2$s kg × %3$d reps</string>
     <string name="workout_stepper_kg_label">KG</string>
     <string name="workout_stepper_reps_label">REPS</string>
     <string name="workout_complete_set">Done set %1$d ✓</string>
@@ -316,7 +309,6 @@
     <string name="workout_session_finished_title">DONE!</string>
     <string name="workout_session_finished_subtitle_with_plan">Session %1$d/%2$d · %3$d-day streak</string>
     <string name="workout_session_finished_subtitle_streak_only">%1$d-day streak</string>
-    <string name="workout_session_finished_note">New PRs are saved to your diary</string>
     <string name="workout_back_to_home">Back to Today</string>
     <string name="workout_share_button">Share workout</string>
     <string name="workout_share_chooser_title">Share workout</string>

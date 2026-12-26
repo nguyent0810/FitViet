@@ -1,268 +1,797 @@
 package com.fitviet.app.ui.workout
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.ExerciseEntity
+import com.fitviet.app.domain.PlateCalculator
+import com.fitviet.app.domain.WarmupCalculator
+import com.fitviet.app.domain.WorkoutSessionSource
+import com.fitviet.app.ui.common.HrEmptyState
 import com.fitviet.app.ui.common.pressScale
+import com.fitviet.app.ui.common.rememberReducedMotion
 import com.fitviet.app.ui.exercise.ExerciseMediaBox
-import com.fitviet.app.ui.theme.HrBody
+import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
-import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
+import com.fitviet.app.ui.theme.HrType
+
+private val SetColumnWidth = 40.dp
+private val CheckColumnWidth = 48.dp
+private val RowMinHeight = 48.dp
+
+/** Callbacks the set-table player raises for things that open sheets owned by [WorkoutScreen]. */
+internal class PlayerActions(
+    val onOpenExerciseList: () -> Unit,
+    val onAddExercise: () -> Unit,
+    val onReplaceExercise: (blockIndex: Int) -> Unit,
+    val onOpenPlates: (weightKg: Double) -> Unit,
+    val onEditSet: (setIndex: Int) -> Unit,
+)
 
 /**
- * Redesign Gate 4a-ii — rebuilt against the mock's own "Buổi tập — log thẳng" block (design HTML,
- * see design_handoff_hit_and_run_redesign/README.md §4): one lime-outlined control card for the
- * CURRENT set only (no more a full list of upcoming/pending set rows), a progress-dot line, and
- * completed sets rendered as thin summary rows below. `WorkoutPhase.StraightBlockDone` — dead since
- * Gate 4a-i's ViewModel change, per that gate's own doc — and everything that only existed to
- * render it (the old `StraightBlockDoneContent` composable is removed here) are gone;
- * the legacy `PrimaryActionButton` this file used to also host is deleted as of Gate 4c —
- * `SupersetScreens.kt` was its last caller and now uses [HrPrimaryActionButton] below, same as
- * [SessionFinishedContent] since Gate 4b. `SummaryTile` itself is gone as of Redesign Gate 6a —
- * `CommunityScreen`'s `WorkoutSharePostCard` was its one remaining dependant outside Phase 4, and
- * that call site moved to `HrSummaryTile` when Gate 6a re-skinned the Community screen.
- * [exerciseLabelFor] is a plain string
- * helper with no tokens of its own — it stays because `WorkoutScreen.kt` (this gate's own,
- * already-re-skinned file) and `SupersetScreens.kt` both call it, not because of any deferred
- * re-skin.
+ * P1-1 — the set-table player for a straight block (plan §4.1): a compact exercise card with the
+ * "Lần trước → hôm nay" suggestion, a table of every set (previous session's value, kg, reps, ✓),
+ * the active row expanded with steppers, and one thumb-zone CTA. During a rest the table stays and
+ * a sticky rest bar replaces the CTA, so sets can still be edited while resting.
  */
 @Composable
-fun StraightLogContent(uiState: WorkoutUiState, viewModel: WorkoutViewModel) {
-    val block = (uiState.currentBlock as? WorkoutBlockPlan.Straight)?.plan ?: return
-    // "Recommended" always reflects this set's planned target, not the value being edited below —
-    // it stays a stable reference point while the user's own input can drift from it.
-    val plannedCurrent = block.plannedSets.getOrNull(uiState.currentSetIndex) ?: block.plannedSets.first()
-    val isLastSetOfExercise = uiState.currentSetIndex >= block.plannedSets.lastIndex
-    val isSessionFinalSet = isLastSetOfExercise && uiState.currentBlockIndex >= uiState.blocks.lastIndex
+internal fun SetTablePlayer(
+    uiState: WorkoutUiState,
+    viewModel: WorkoutViewModel,
+    barKg: Double,
+    actions: PlayerActions,
+    restHint: @Composable () -> Unit,
+) {
+    val block = uiState.currentStraight
+    if (block == null) {
+        EmptySessionContent(isBackdated = uiState.isBackdated, onAddExercise = actions.onAddExercise)
+        return
+    }
+    val view = LocalView.current
+    val logged = uiState.loggedSetsThisExercise
+    val previous = uiState.previousSets[block.exercise.id].orEmpty()
+    val previousWorking = previous.filter { !it.isWarmup }
+    val listState = rememberLazyListState()
+    val isResting = uiState.phase == WorkoutPhase.StraightRest
+    val nextBlockIndex = nextUnfinishedIndexFor(uiState)
 
     Column(modifier = Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = HrDimens.ScreenPaddingHorizontal, vertical = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(horizontal = HrDimens.ScreenPaddingHorizontal, vertical = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            ExerciseMediaWithLabel(exercise = block.exercise)
-
-            SetProgressRow(
-                currentSetIndex = uiState.currentSetIndex,
-                totalSets = block.plannedSets.size,
-                recommendedWeightKg = plannedCurrent.weightKg,
-                recommendedReps = plannedCurrent.reps,
-            )
-
-            CurrentSetControlCard(
-                weightKg = uiState.editableWeightKg,
-                reps = uiState.editableReps,
-                onAdjustWeight = viewModel::adjustEditableWeight,
-                onAdjustReps = viewModel::adjustEditableReps,
-                onSetWeight = viewModel::setEditableWeight,
-                onSetReps = viewModel::setEditableReps,
-            )
-
-            if (uiState.loggedSetsThisExercise.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    uiState.loggedSetsThisExercise.forEach { logged ->
-                        DoneSetRow(setNumber = logged.setIndex + 1, weightKg = logged.weightKg, reps = logged.reps)
-                    }
+            item(key = "exercise-${block.exerciseOrder}") {
+                ExerciseFocusCard(
+                    exercise = block.exercise,
+                    suggestion = suggestionLine(previousWorking, block),
+                    canReplace = logged.isEmpty(),
+                    onReplace = { actions.onReplaceExercise(uiState.currentBlockIndex) },
+                    onOpenList = actions.onOpenExerciseList,
+                )
+            }
+            val firstWorking = block.plannedSets.firstOrNull { !it.isWarmup }
+            val showWarmupChip = logged.isEmpty() && !block.hasWarmups && firstWorking != null &&
+                uiState.phase == WorkoutPhase.StraightLog &&
+                WarmupCalculator.shouldSuggest(block.exercise.movementType, block.exercise.equipment, uiState.editableWeightKg) &&
+                isFirstHeavyCompound(uiState)
+            if (showWarmupChip) {
+                item(key = "warmup") {
+                    WarmupSuggestion(
+                        workingKg = uiState.editableWeightKg,
+                        barKg = barKg,
+                        onAdd = { viewModel.addWarmupSets(barKg) },
+                    )
                 }
             }
+            item(key = "table-header") { SetTableHeader() }
+            var workingNumber = 0
+            val rowLabels = block.plannedSets.map { set -> if (set.isWarmup) null else ++workingNumber }
+            var warmupNumber = 0
+            val warmupLabels = block.plannedSets.map { set -> if (set.isWarmup) ++warmupNumber else null }
+            itemsIndexed(block.plannedSets, key = { index, _ -> "row-${block.exerciseOrder}-$index" }) { index, planned ->
+                val label = rowLabels[index]?.toString() ?: stringResource(R.string.wp_warmup_row_label, warmupLabels[index] ?: 1)
+                val previousForRow = if (planned.isWarmup) null else previousWorking.getOrNull((rowLabels[index] ?: 1) - 1)
+                val loggedSet = logged.getOrNull(index)
+                when {
+                    loggedSet != null -> DoneSetRow(
+                        label = label,
+                        isWarmup = loggedSet.isWarmup,
+                        previous = previousForRow,
+                        weightKg = loggedSet.weightKg,
+                        reps = loggedSet.reps,
+                        onClick = { actions.onEditSet(index) },
+                    )
+                    index == uiState.currentSetIndex -> ActiveSetRow(
+                        label = label,
+                        isWarmup = planned.isWarmup,
+                        previous = previousForRow,
+                        weightKg = uiState.editableWeightKg,
+                        reps = uiState.editableReps,
+                        showPlates = PlateCalculator.isPlateLoaded(block.exercise.equipment),
+                        canRemove = logged.isNotEmpty() || block.plannedSets.size > 1,
+                        onAdjustWeight = viewModel::adjustEditableWeight,
+                        onAdjustReps = viewModel::adjustEditableReps,
+                        onSetWeight = viewModel::setEditableWeight,
+                        onSetReps = viewModel::setEditableReps,
+                        onComplete = {
+                            performSetHaptic(view)
+                            viewModel.completeCurrentSet()
+                        },
+                        onOpenPlates = { actions.onOpenPlates(uiState.editableWeightKg) },
+                        onRemove = { viewModel.removeSet(index) },
+                    )
+                    else -> PendingSetRow(
+                        label = label,
+                        isWarmup = planned.isWarmup,
+                        previous = previousForRow,
+                        weightKg = planned.weightKg,
+                        reps = planned.reps,
+                        canRemove = logged.isNotEmpty() || block.plannedSets.size > 1,
+                        onRemove = { viewModel.removeSet(index) },
+                    )
+                }
+            }
+            item(key = "table-actions") {
+                TableActions(
+                    onAddSet = viewModel::addSet,
+                    showPlates = PlateCalculator.isPlateLoaded(block.exercise.equipment),
+                    onOpenPlates = { actions.onOpenPlates(uiState.editableWeightKg) },
+                )
+            }
+            if (nextBlockIndex != null) {
+                val nextBlock = uiState.blocks[nextBlockIndex]
+                item(key = "up-next") {
+                    UpNextRow(label = exerciseLabelFor(nextBlock), onClick = { viewModel.jumpToBlock(nextBlockIndex) })
+                }
+            }
+            item(key = "notes") { SessionNotesField(notes = uiState.notes, onNotesChange = viewModel::updateNotes) }
+            item(key = "bottom-space") { Spacer(modifier = Modifier.height(8.dp)) }
         }
-        Box(modifier = Modifier.padding(horizontal = HrDimens.ScreenPaddingHorizontal, vertical = 16.dp)) {
+
+        // Keep the active row in view as the user moves down the table (rows start after the
+        // exercise card, the optional warm-up chip and the header).
+        LaunchedEffect(uiState.currentBlockIndex, uiState.currentSetIndex) {
+            val total = listState.layoutInfo.totalItemsCount
+            if (uiState.currentSetIndex > 1 && total > 0) {
+                listState.animateScrollToItem((1 + uiState.currentSetIndex).coerceAtMost(total - 1))
+            }
+        }
+
+        Column(modifier = Modifier.padding(horizontal = HrDimens.ScreenPaddingHorizontal, vertical = 12.dp)) {
+            if (isResting) {
+                RestBar(
+                    secondsRemaining = uiState.restSecondsRemaining,
+                    totalSeconds = uiState.restTotalSeconds.coerceAtLeast(1),
+                    nextLabel = restNextLabel(uiState),
+                    onSubtract = viewModel::subtractRest,
+                    onAdd = viewModel::addRest,
+                    onSkip = viewModel::skipRest,
+                )
+                restHint()
+            } else {
+                PlayerCta(uiState = uiState, nextBlockIndex = nextBlockIndex, viewModel = viewModel, onAddExercise = actions.onAddExercise)
+            }
+        }
+    }
+}
+
+/** The bottom CTA for the non-rest state. */
+@Composable
+private fun PlayerCta(uiState: WorkoutUiState, nextBlockIndex: Int?, viewModel: WorkoutViewModel, onAddExercise: () -> Unit) {
+    val view = LocalView.current
+    val block = uiState.currentStraight ?: return
+    val planned = block.plannedSets.getOrNull(uiState.currentSetIndex)
+    if (planned != null) {
+        val workingNumber = block.plannedSets.take(uiState.currentSetIndex + 1).count { !it.isWarmup }
+        val isLastRow = uiState.currentSetIndex >= block.plannedSets.lastIndex
+        val isSessionFinal = isLastRow && nextBlockIndex == null && uiState.sessionSource == WorkoutSessionSource.PLAN
+        HrPrimaryActionButton(
+            text = when {
+                planned.isWarmup -> stringResource(R.string.wp_complete_warmup)
+                isSessionFinal -> stringResource(R.string.workout_complete_set_session_final)
+                isLastRow && nextBlockIndex != null -> stringResource(R.string.workout_complete_set_last_of_exercise, workingNumber)
+                else -> stringResource(R.string.workout_complete_set, workingNumber)
+            },
+            onClick = {
+                performSetHaptic(view)
+                viewModel.completeCurrentSet()
+            },
+        )
+    } else if (nextBlockIndex != null) {
+        HrPrimaryActionButton(
+            text = stringResource(R.string.workout_next_exercise, exerciseLabelFor(uiState.blocks[nextBlockIndex])),
+            onClick = viewModel::goToNextExercise,
+        )
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            HrSecondaryActionButton(
+                text = stringResource(R.string.wp_add_exercise),
+                icon = WorkoutIcons.Plus,
+                onClick = onAddExercise,
+                modifier = Modifier.weight(1f),
+            )
             HrPrimaryActionButton(
-                text = when {
-                    isSessionFinalSet -> stringResource(R.string.workout_complete_set_session_final)
-                    isLastSetOfExercise -> stringResource(R.string.workout_complete_set_last_of_exercise, uiState.currentSetIndex + 1)
-                    else -> stringResource(R.string.workout_complete_set, uiState.currentSetIndex + 1)
-                },
-                onClick = viewModel::completeCurrentSet,
+                text = stringResource(R.string.wp_finish_session),
+                onClick = viewModel::finishSessionNow,
+                modifier = Modifier.weight(1f),
             )
         }
     }
 }
 
-/** 150dp exercise photo with the Vietnamese/English name overlaid bottom-left on a semi-opaque
- * scrim, per the mock (rgba(10,12,6,0.8), byte-exact as [HrColors.BgDeep] at 0.8 alpha). Wraps
- * [ExerciseMediaBox] rather than modifying it — that composable is shared with
- * [WorkoutPreviewScreen] and the superset log surface (both migrated to Hr tokens as of Gates 4c/8b,
- * same as [ExerciseMediaBox] itself as of Gate 8e). No outer `.clip()` here — [ExerciseMediaBox]
- * already clips itself, and a looser radius on top of it would be a no-op. */
-@Composable
-private fun ExerciseMediaWithLabel(exercise: ExerciseEntity) {
-    Box(modifier = Modifier.fillMaxWidth().height(150.dp)) {
-        ExerciseMediaBox(exercise = exercise, height = 150.dp)
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(10.dp)
-                .clip(HrShapes.CardSmall)
-                .background(HrColors.BgDeep.copy(alpha = 0.8f))
-                .padding(horizontal = 10.dp, vertical = 6.dp),
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                Text(text = exercise.nameVi, fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = HrColors.TextHi)
-                Text(text = exercise.nameEn, fontFamily = HrBody, fontSize = 11.sp, color = HrColors.TextFaint)
-            }
-        }
+/** The first block whose exercise is a heavy compound gets the warm-up suggestion — later lifts
+ * are already warm. */
+private fun isFirstHeavyCompound(uiState: WorkoutUiState): Boolean {
+    val firstIndex = uiState.blocks.indexOfFirst { block ->
+        val plan = (block as? WorkoutBlockPlan.Straight)?.plan ?: return@indexOfFirst false
+        val weight = plan.plannedSets.firstOrNull { !it.isWarmup }?.weightKg ?: 0.0
+        WarmupCalculator.shouldSuggest(plan.exercise.movementType, plan.exercise.equipment, weight)
     }
+    return firstIndex == -1 || firstIndex == uiState.currentBlockIndex
 }
 
-/** "Set N/Total · gợi ý X kg × Y" plus a row of one progress dot per planned set — only the "N"
- * (the current set number) renders lime/bold, matching the mock's own per-span styling (everything
- * else on the line, including "Set" and the suffix, stays [HrColors.TextLow]); the dots are filled
- * lime for a done set (`index < currentSetIndex`), lime-outline for the current one
- * (`index == currentSetIndex`), dim-outline for anything still pending — both the number and the
- * dots derive from the single [currentSetIndex], matching the mock's own `s.si` (not two
- * independently-passed quantities that happen to agree today). */
-@Composable
-private fun SetProgressRow(currentSetIndex: Int, totalSets: Int, recommendedWeightKg: Double, recommendedReps: Int) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        Row(modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp)) {
-            Text(text = "${stringResource(R.string.workout_set_label)} ", fontFamily = HrBody, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = HrColors.TextLow)
-            Text(text = "${currentSetIndex + 1}", fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, color = HrColors.Accent)
-            Text(
-                text = stringResource(R.string.workout_set_progress_suffix, totalSets, formatSetWeight(recommendedWeightKg), recommendedReps),
-                fontFamily = HrBody,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 13.sp,
-                color = HrColors.TextLow,
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            repeat(totalSets) { index ->
-                val dotState = when {
-                    index < currentSetIndex -> SetDotState.DONE
-                    index == currentSetIndex -> SetDotState.CURRENT
-                    else -> SetDotState.PENDING
-                }
-                SetProgressDot(state = dotState)
-            }
-        }
+internal fun nextUnfinishedIndexFor(state: WorkoutUiState): Int? {
+    val size = state.blocks.size
+    for (step in 1 until size) {
+        val index = (state.currentBlockIndex + step) % size
+        if (!state.isBlockDone(state.blocks[index])) return index
     }
+    return null
 }
 
-private enum class SetDotState { DONE, CURRENT, PENDING }
-
+/** "Lần trước 60 × 8 → hôm nay 62,5 × 8" — null without history. */
 @Composable
-private fun SetProgressDot(state: SetDotState) {
-    Box(
-        modifier = Modifier
-            .size(10.dp)
-            .clip(CircleShape)
-            .background(if (state == SetDotState.DONE) HrColors.Accent else Color.Transparent)
-            .border(1.5.dp, if (state == SetDotState.CURRENT) HrColors.Accent else HrColors.BorderSoft, CircleShape),
+private fun suggestionLine(previousWorking: List<PlannedSet>, block: StraightBlockPlan): String? {
+    val last = previousWorking.maxByOrNull { it.weightKg } ?: return null
+    val today = block.plannedSets.firstOrNull { !it.isWarmup } ?: return null
+    return stringResource(
+        R.string.wp_suggestion_line,
+        formatSetWeight(last.weightKg),
+        last.reps,
+        formatSetWeight(today.weightKg),
+        today.reps,
     )
 }
 
-/** The mock's single control card — one lime-outlined card, two steppers (KG ±2.5, REPS ±1) for
- * the CURRENT set only. Everything about the other planned sets is now just [SetProgressRow]'s
- * dots and, once logged, [DoneSetRow] below — there is no longer a card per set.
- *
- * The steppers themselves live in [SetValueSteppers] (shared with the superset log row). Horizontal
- * padding is deliberately tight (10dp, was 18dp): on a 360dp-wide screen every dp here goes to the
- * number between the ± buttons, which is what used to get squeezed. */
 @Composable
-private fun CurrentSetControlCard(
-    weightKg: Double,
-    reps: Int,
-    onAdjustWeight: (Double) -> Unit,
-    onAdjustReps: (Int) -> Unit,
-    onSetWeight: (Double) -> Unit,
-    onSetReps: (Int) -> Unit,
+internal fun restNextLabel(uiState: WorkoutUiState): String {
+    val pendingBlock = uiState.pendingNextBlockIndex?.let { uiState.blocks.getOrNull(it) }
+    if (pendingBlock != null) {
+        return when (pendingBlock) {
+            is WorkoutBlockPlan.Straight -> {
+                val first = pendingBlock.plan.plannedSets.firstOrNull() ?: return pendingBlock.plan.exercise.nameVi
+                stringResource(R.string.workout_rest_next_exercise, pendingBlock.plan.exercise.nameVi, formatSetWeight(first.weightKg), first.reps)
+            }
+            is WorkoutBlockPlan.Superset -> stringResource(R.string.workout_next_exercise, exerciseLabelFor(pendingBlock))
+        }
+    }
+    val block = uiState.currentStraight ?: return ""
+    if (uiState.currentSetIndex >= block.plannedSets.size) return stringResource(R.string.wp_rest_all_done)
+    val workingNumber = block.plannedSets.take(uiState.currentSetIndex + 1).count { !it.isWarmup }
+    return stringResource(R.string.workout_rest_next, workingNumber, formatSetWeight(uiState.editableWeightKg), uiState.editableReps)
+}
+
+// ---- Exercise card ----
+
+@Composable
+private fun ExerciseFocusCard(
+    exercise: ExerciseEntity,
+    suggestion: String?,
+    canReplace: Boolean,
+    onReplace: () -> Unit,
+    onOpenList: () -> Unit,
 ) {
-    SetValueSteppers(
-        weightKg = weightKg,
-        reps = reps,
-        onAdjustWeight = onAdjustWeight,
-        onAdjustReps = onAdjustReps,
-        onSetWeight = onSetWeight,
-        onSetReps = onSetReps,
+    var expanded by rememberSaveable(exercise.id) { mutableStateOf(false) }
+    val expandLabel = stringResource(if (expanded) R.string.wp_media_collapse else R.string.wp_media_expand)
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(HrShapes.CardRegular)
-            .background(HrColors.SurfaceAccent)
-            .border(1.5.dp, HrColors.Accent, HrShapes.CardRegular)
-            .padding(horizontal = 10.dp, vertical = 16.dp),
-    )
+            .background(HrColors.Surface)
+            .border(1.dp, HrColors.Border, HrShapes.CardRegular),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(role = Role.Button, onClickLabel = expandLabel) { expanded = !expanded }
+                .padding(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AnimatedVisibility(visible = !expanded, enter = fadeIn(), exit = fadeOut()) {
+                Box(modifier = Modifier.size(56.dp).clip(HrShapes.CardSmall)) {
+                    ExerciseMediaBox(exercise = exercise, height = 56.dp)
+                }
+            }
+            Column(modifier = Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                Text(text = exercise.nameVi, style = HrType.titleM, color = HrColors.TextHi, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(text = exercise.nameEn, style = HrType.caption, color = HrColors.TextFaint, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (suggestion != null) {
+                    Text(
+                        text = suggestion,
+                        style = HrType.labelXS,
+                        color = HrColors.Accent,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
+            }
+            Icon(
+                imageVector = if (expanded) WorkoutIcons.ChevronUp else WorkoutIcons.ChevronDown,
+                contentDescription = null,
+                tint = HrColors.TextLow,
+                modifier = Modifier.size(20.dp),
+            )
+            ExerciseMenu(canReplace = canReplace, onReplace = onReplace, onOpenList = onOpenList)
+        }
+        AnimatedVisibility(visible = expanded, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+            Box(modifier = Modifier.padding(start = 10.dp, end = 10.dp, bottom = 10.dp)) {
+                ExerciseMediaBox(exercise = exercise, height = 180.dp)
+            }
+        }
+    }
 }
 
-/** A completed set's thin summary row, per the mock's own card chrome — a flat surface row with
- * the ✓ as its own lime glyph on the trailing edge, not baked into the (translatable) string. */
 @Composable
-private fun DoneSetRow(setNumber: Int, weightKg: Double, reps: Int) {
+private fun ExerciseMenu(canReplace: Boolean, onReplace: () -> Unit, onOpenList: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconTapTarget(icon = WorkoutIcons.More, description = stringResource(R.string.wp_exercise_menu_a11y), onClick = { open = true })
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = HrColors.SurfaceRaised) {
+            if (canReplace) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.wp_replace_exercise), style = HrType.labelM, color = HrColors.TextHi) },
+                    leadingIcon = { Icon(WorkoutIcons.Swap, contentDescription = null, tint = HrColors.Accent) },
+                    onClick = { open = false; onReplace() },
+                )
+            }
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.wp_open_exercise_list), style = HrType.labelM, color = HrColors.TextHi) },
+                leadingIcon = { Icon(WorkoutIcons.ListIcon, contentDescription = null, tint = HrColors.Accent) },
+                onClick = { open = false; onOpenList() },
+            )
+        }
+    }
+}
+
+@Composable
+private fun WarmupSuggestion(workingKg: Double, barKg: Double, onAdd: () -> Unit) {
+    val ramp = WarmupCalculator.ramp(workingKg, barKg)
+    if (ramp.isEmpty()) return
+    val summary = ramp.joinToString("  ·  ") { "${formatSetWeight(it.weightKg)}×${it.reps}" }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(HrShapes.CardSmall)
-            .background(HrColors.Surface)
-            .border(1.dp, HrColors.Border, HrShapes.CardSmall)
-            .padding(horizontal = 16.dp, vertical = 11.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+            .background(HrColors.SurfaceAccent)
+            .border(1.dp, HrColors.BorderAccentDim, HrShapes.CardSmall)
+            .clickable(role = Role.Button, onClick = onAdd)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = stringResource(R.string.workout_set_done_row, setNumber, formatSetWeight(weightKg), reps),
-            fontFamily = HrBody,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 13.sp,
-            color = HrColors.TextLow,
-        )
-        Text(text = "✓", fontFamily = HrBody, fontSize = 13.sp, color = HrColors.Accent)
+        Icon(WorkoutIcons.Flame, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(22.dp))
+        Column(modifier = Modifier.weight(1f).padding(horizontal = 10.dp)) {
+            Text(text = pluralStringResource(R.plurals.wp_warmup_suggestion_title, ramp.size, ramp.size), style = HrType.labelM, color = HrColors.TextHi)
+            Text(text = summary, style = HrType.bodyXS, color = HrColors.TextLow)
+        }
+        Text(text = stringResource(R.string.wp_add_short), style = HrType.labelS, color = HrColors.Accent)
     }
 }
 
-/** Hr-token CTA. 17sp, matching the established Hr CTA size
- * ([com.fitviet.app.ui.quickgenerate.GenerateSheet]'s own), not a new one-off. `internal`, not
- * `private` — both [SessionFinishedContent] (Gate 4b) and `SupersetScreens.kt` (Gate 4c) use this,
- * since both needed the same re-skin and there was no reason to duplicate the composable across
- * files in the same package. */
+// ---- Table ----
+
 @Composable
-internal fun HrPrimaryActionButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun SetTableHeader() {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp).clearAndSetSemantics { },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(R.string.wp_col_set), style = HrType.overline, color = HrColors.TextFaint, modifier = Modifier.width(SetColumnWidth))
+        Text(stringResource(R.string.wp_col_previous), style = HrType.overline, color = HrColors.TextFaint, modifier = Modifier.weight(1.3f))
+        Text(stringResource(R.string.workout_stepper_kg_label), style = HrType.overline, color = HrColors.TextFaint, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.workout_stepper_reps_label), style = HrType.overline, color = HrColors.TextFaint, textAlign = TextAlign.Center, modifier = Modifier.weight(0.9f))
+        Box(modifier = Modifier.width(CheckColumnWidth), contentAlignment = Alignment.Center) {
+            Icon(WorkoutIcons.Check, contentDescription = null, tint = HrColors.TextFaint, modifier = Modifier.size(14.dp))
+        }
+    }
+}
+
+@Composable
+private fun previousText(previous: PlannedSet?): String =
+    previous?.let { stringResource(R.string.wp_previous_value, formatSetWeight(it.weightKg), it.reps) } ?: "—"
+
+@Composable
+private fun DoneSetRow(label: String, isWarmup: Boolean, previous: PlannedSet?, weightKg: Double, reps: Int, onClick: () -> Unit) {
+    val reducedMotion = rememberReducedMotion()
+    var appeared by remember { mutableStateOf(reducedMotion) }
+    LaunchedEffect(Unit) { appeared = true }
+    val checkScale by animateFloatAsState(if (appeared) 1f else 0.6f, spring(dampingRatio = 0.45f, stiffness = 500f), label = "check")
+    val a11y = stringResource(R.string.wp_done_row_a11y, label, formatSetWeight(weightKg), reps)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = RowMinHeight)
+            .clip(HrShapes.CardSmall)
+            .background(HrColors.SurfaceAccent.copy(alpha = if (isWarmup) 0.5f else 1f))
+            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.wp_edit_set_a11y), onClick = onClick)
+            .semantics(mergeDescendants = true) { contentDescription = a11y }
+            .padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SetLabel(label = label, isWarmup = isWarmup, emphasized = false, modifier = Modifier.width(SetColumnWidth))
+        Text(previousText(previous), style = HrType.bodyS, color = HrColors.TextFaint, modifier = Modifier.weight(1.3f))
+        Text(formatSetWeight(weightKg), style = HrType.titleS.tabularNums(), color = HrColors.TextHi, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+        Text(reps.toString(), style = HrType.titleS.tabularNums(), color = HrColors.TextHi, textAlign = TextAlign.Center, modifier = Modifier.weight(0.9f))
+        Box(modifier = Modifier.width(CheckColumnWidth), contentAlignment = Alignment.Center) {
+            Box(
+                modifier = Modifier.size(30.dp).scale(checkScale).clip(CircleShape).background(HrColors.AccentFill),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(WorkoutIcons.Check, contentDescription = null, tint = HrColors.OnAccent, modifier = Modifier.size(18.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun PendingSetRow(
+    label: String,
+    isWarmup: Boolean,
+    previous: PlannedSet?,
+    weightKg: Double,
+    reps: Int,
+    canRemove: Boolean,
+    onRemove: () -> Unit,
+) {
+    var menuOpen by remember { mutableStateOf(false) }
+    Box {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = RowMinHeight)
+                .clip(HrShapes.CardSmall)
+                .border(1.dp, HrColors.BorderSoft, HrShapes.CardSmall)
+                .clickable(enabled = canRemove, role = Role.Button, onClickLabel = stringResource(R.string.wp_set_options_a11y)) { menuOpen = true }
+                .padding(horizontal = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SetLabel(label = label, isWarmup = isWarmup, emphasized = false, modifier = Modifier.width(SetColumnWidth))
+            Text(previousText(previous), style = HrType.bodyS, color = HrColors.TextFaint, modifier = Modifier.weight(1.3f))
+            Text(formatSetWeight(weightKg), style = HrType.bodyM.tabularNums(), color = HrColors.TextLow, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+            Text(reps.toString(), style = HrType.bodyM.tabularNums(), color = HrColors.TextLow, textAlign = TextAlign.Center, modifier = Modifier.weight(0.9f))
+            Box(modifier = Modifier.width(CheckColumnWidth), contentAlignment = Alignment.Center) {
+                Box(modifier = Modifier.size(26.dp).border(1.5.dp, HrColors.BorderSoft, CircleShape))
+            }
+        }
+        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = HrColors.SurfaceRaised) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.wp_remove_set), style = HrType.labelM, color = HrColors.Danger) },
+                leadingIcon = { Icon(WorkoutIcons.Trash, contentDescription = null, tint = HrColors.Danger) },
+                onClick = { menuOpen = false; onRemove() },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ActiveSetRow(
+    label: String,
+    isWarmup: Boolean,
+    previous: PlannedSet?,
+    weightKg: Double,
+    reps: Int,
+    showPlates: Boolean,
+    canRemove: Boolean,
+    onAdjustWeight: (Double) -> Unit,
+    onAdjustReps: (Int) -> Unit,
+    onSetWeight: (Double) -> Unit,
+    onSetReps: (Int) -> Unit,
+    onComplete: () -> Unit,
+    onOpenPlates: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    val border by animateColorAsState(HrColors.Accent, label = "activeBorder")
+    val completeLabel = stringResource(R.string.wp_complete_set_a11y, label)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(HrShapes.CardRegular)
+            .background(HrColors.SurfaceAccent)
+            .border(1.5.dp, border, HrShapes.CardRegular)
+            .padding(start = 10.dp, end = 6.dp, top = 6.dp, bottom = 12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SetLabel(label = label, isWarmup = isWarmup, emphasized = true, modifier = Modifier.width(SetColumnWidth))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = if (isWarmup) stringResource(R.string.wp_warmup_set) else stringResource(R.string.wp_current_set),
+                    style = HrType.labelS,
+                    color = HrColors.TextHi,
+                )
+                Text(
+                    text = stringResource(R.string.wp_previous_inline, previousText(previous)),
+                    style = HrType.caption,
+                    color = HrColors.TextLow,
+                )
+            }
+            if (showPlates) {
+                IconTapTarget(icon = WorkoutIcons.Plates, description = stringResource(R.string.wp_plates_open_a11y), onClick = onOpenPlates)
+            }
+            if (canRemove) {
+                IconTapTarget(icon = WorkoutIcons.Trash, description = stringResource(R.string.wp_remove_set), onClick = onRemove, tint = HrColors.TextLow)
+            }
+            // One tap completes the set with the values shown — same as the bottom CTA.
+            Box(
+                modifier = Modifier
+                    .size(Dimens.MinTouchTarget)
+                    .pressScale(onClick = onComplete)
+                    .semantics { role = Role.Button; contentDescription = completeLabel },
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    modifier = Modifier.size(36.dp).clip(CircleShape).border(2.dp, HrColors.Accent, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(WorkoutIcons.Check, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(20.dp))
+                }
+            }
+        }
+        SetValueSteppers(
+            weightKg = weightKg,
+            reps = reps,
+            onAdjustWeight = onAdjustWeight,
+            onAdjustReps = onAdjustReps,
+            onSetWeight = onSetWeight,
+            onSetReps = onSetReps,
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp, end = 4.dp),
+        )
+    }
+}
+
+@Composable
+private fun SetLabel(label: String, isWarmup: Boolean, emphasized: Boolean, modifier: Modifier = Modifier) {
+    Box(modifier = modifier, contentAlignment = Alignment.CenterStart) {
+        Box(
+            modifier = Modifier
+                .size(28.dp)
+                .clip(CircleShape)
+                .background(if (emphasized) HrColors.AccentFill else Color.Transparent)
+                .border(1.dp, if (emphasized) Color.Transparent else if (isWarmup) HrColors.BorderAccentDim else HrColors.BorderSoft, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = label,
+                style = HrType.labelXS,
+                color = when {
+                    emphasized -> HrColors.OnAccent
+                    isWarmup -> HrColors.Accent
+                    else -> HrColors.TextMid
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun TableActions(onAddSet: () -> Unit, showPlates: Boolean, onOpenPlates: () -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        SmallActionChip(text = stringResource(R.string.wp_add_set), icon = WorkoutIcons.Plus, onClick = onAddSet, modifier = Modifier.weight(1f))
+        if (showPlates) {
+            SmallActionChip(text = stringResource(R.string.wp_plates_title), icon = WorkoutIcons.Plates, onClick = onOpenPlates, modifier = Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun UpNextRow(label: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = RowMinHeight)
+            .clip(HrShapes.CardSmall)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(R.string.wp_up_next), style = HrType.overline, color = HrColors.TextFaint)
+        Text(
+            text = label,
+            style = HrType.labelM,
+            color = HrColors.TextMid,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f).padding(start = 8.dp),
+        )
+        Icon(WorkoutIcons.Skip, contentDescription = null, tint = HrColors.TextLow, modifier = Modifier.size(18.dp))
+    }
+}
+
+@Composable
+private fun SessionNotesField(notes: String, onNotesChange: (String) -> Unit) {
+    OutlinedTextField(
+        value = notes,
+        onValueChange = onNotesChange,
+        modifier = Modifier.fillMaxWidth(),
+        textStyle = HrType.bodyM.copy(color = HrColors.TextHi),
+        placeholder = { Text(stringResource(R.string.wp_notes_placeholder), style = HrType.bodyM, color = HrColors.TextFaint) },
+        leadingIcon = { Icon(WorkoutIcons.Note, contentDescription = null, tint = HrColors.TextLow) },
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+        maxLines = 4,
+        shape = HrShapes.CardSmall,
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = HrColors.Accent,
+            unfocusedBorderColor = HrColors.BorderSoft,
+            cursorColor = HrColors.Accent,
+            focusedContainerColor = HrColors.Surface,
+            unfocusedContainerColor = Color.Transparent,
+        ),
+    )
+}
+
+@Composable
+private fun EmptySessionContent(isBackdated: Boolean, onAddExercise: () -> Unit) {
+    Box(modifier = Modifier.fillMaxSize().padding(horizontal = HrDimens.ScreenPaddingHorizontal), contentAlignment = Alignment.Center) {
+        HrEmptyState(
+            title = stringResource(if (isBackdated) R.string.wp_empty_backdated_title else R.string.wp_empty_free_title),
+            body = stringResource(R.string.wp_empty_body),
+            icon = WorkoutIcons.Bolt,
+            actionLabel = stringResource(R.string.wp_add_exercise),
+            onAction = onAddExercise,
+        )
+    }
+}
+
+// ---- Shared small controls ----
+
+@Composable
+internal fun IconTapTarget(icon: ImageVector, description: String, onClick: () -> Unit, tint: Color = HrColors.Accent, enabled: Boolean = true) {
+    Box(
+        modifier = Modifier
+            .size(Dimens.MinTouchTarget)
+            .clip(CircleShape)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = null, tint = if (enabled) tint else HrColors.TextFaint, modifier = Modifier.size(22.dp))
+    }
+}
+
+@Composable
+internal fun SmallActionChip(text: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .heightIn(min = Dimens.MinTouchTarget)
+            .clip(HrShapes.ButtonSmall)
+            .border(1.dp, HrColors.Border, HrShapes.ButtonSmall)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        Icon(icon, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(18.dp))
+        Text(text = text, style = HrType.labelM, color = HrColors.TextHi, modifier = Modifier.padding(start = 6.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** Hr-token CTA, 56dp in the thumb zone. Shared by the finished and superset screens. */
+@Composable
+internal fun HrPrimaryActionButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .pressScale(onClick = onClick)
-            // pressScale's own clickable carries no role — announce this as a button.
+            .heightIn(min = HrDimens.CtaHeight)
+            .pressScale(enabled = enabled, onClick = onClick)
             .semantics { role = Role.Button }
             .clip(HrShapes.ButtonCta)
-            .background(HrColors.AccentFill)
-            .padding(vertical = HrDimens.CtaPaddingVertical),
+            .background(if (enabled) HrColors.AccentFill else HrColors.BarDim)
+            .padding(horizontal = 12.dp, vertical = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text = text, fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, color = HrColors.OnAccent)
+        Text(
+            text = text,
+            style = HrType.titleM,
+            color = if (enabled) HrColors.OnAccent else HrColors.TextLow,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/** Outlined secondary action matching [HrPrimaryActionButton]'s height. */
+@Composable
+internal fun HrSecondaryActionButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = HrDimens.CtaHeight)
+            .pressScale(onClick = onClick)
+            .semantics { role = Role.Button }
+            .clip(HrShapes.ButtonCta)
+            .border(Dimens.SelectedBorderWidth, HrColors.BorderAccentDim, HrShapes.ButtonCta)
+            .padding(horizontal = 12.dp, vertical = 14.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (icon != null) Icon(icon, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(20.dp).padding(end = 2.dp))
+        Text(text = text, style = HrType.button, color = HrColors.Accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
 internal fun exerciseLabelFor(block: WorkoutBlockPlan): String = when (block) {
     is WorkoutBlockPlan.Straight -> block.plan.exercise.nameVi
     is WorkoutBlockPlan.Superset -> "${block.plan.exerciseA.nameVi} + ${block.plan.exerciseB.nameVi}"
+}
+
+private fun androidx.compose.ui.text.TextStyle.tabularNums() = copy(fontFeatureSettings = "tnum")
+
+/** A short confirm tick on set completion (API 30+), a keyboard tap before that. */
+internal fun performSetHaptic(view: android.view.View) {
+    val constant = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+        android.view.HapticFeedbackConstants.CONFIRM
+    } else {
+        android.view.HapticFeedbackConstants.KEYBOARD_TAP
+    }
+    view.performHapticFeedback(constant)
 }

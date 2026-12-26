@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rest_channel_name">Rest between sets</string>
+    <string name="rest_channel_description">Tells you when your rest between sets is over, even when you are outside the app.</string>
+    <string name="rest_notification_title">Rest is over!</string>
+    <string name="rest_notification_text">Time for your next set.</string>
+    <string name="rest_notification_text_next">Next set: %1$s</string>
+
+    <string name="wp_free_session_label">Free workout</string>
+    <string name="wp_backdated_session_label">Past workout</string>
+
+    <string name="wp_header_title">%1$s · %2$s</string>
+    <string name="wp_header_progress">Exercise %1$d/%2$d · %3$d/%4$d sets</string>
+    <string name="wp_header_empty">No exercises yet — add one to start</string>
+    <string name="wp_open_exercise_list">Exercise list</string>
+
+    <string name="wp_col_set">SET</string>
+    <string name="wp_col_previous">PREVIOUS</string>
+    <string name="wp_previous_value">%1$s × %2$d</string>
+    <string name="wp_previous_inline">Last time: %1$s</string>
+    <string name="wp_suggestion_line">Last time %1$s × %2$d → today %3$s × %4$d</string>
+    <string name="wp_warmup_row_label">W%1$d</string>
+    <string name="wp_warmup_set">Warm-up set</string>
+    <string name="wp_current_set">Current set</string>
+    <string name="wp_complete_warmup">Warm-up done ✓</string>
+    <string name="wp_complete_set_a11y">Complete set %1$s</string>
+    <string name="wp_done_row_a11y">Set %1$s, %2$s kg × %3$d, done</string>
+    <string name="wp_edit_set_a11y">Edit set</string>
+    <string name="wp_set_options_a11y">Set options</string>
+    <string name="wp_add_set">Add set</string>
+    <string name="wp_remove_set">Remove set</string>
+    <string name="wp_up_next">UP NEXT</string>
+    <string name="wp_notes_placeholder">Workout notes (how it felt, seat settings…)</string>
+    <string name="wp_add_short">Add</string>
+    <string name="wp_media_expand">Show illustration</string>
+    <string name="wp_media_collapse">Hide illustration</string>
+    <string name="wp_exercise_menu_a11y">Exercise options</string>
+    <string name="wp_replace_exercise">Replace exercise</string>
+    <string name="wp_add_exercise">Add exercise</string>
+    <string name="wp_finish_session">Finish workout</string>
+    <string name="wp_exercise_added">Added %1$s</string>
+
+    <string name="wp_empty_free_title">Empty workout</string>
+    <string name="wp_empty_backdated_title">Log a past workout</string>
+    <string name="wp_empty_body">Add your first exercise, then log each set. You can add, reorder or superset exercises at any time.</string>
+
+    <plurals name="wp_warmup_suggestion_title">
+        <item quantity="one">Add %1$d warm-up set</item>
+        <item quantity="other">Add %1$d warm-up sets</item>
+    </plurals>
+
+    <string name="wp_rest_minus">−15</string>
+    <string name="wp_rest_plus">+15</string>
+    <string name="wp_rest_minus_a11y">15 seconds less rest</string>
+    <string name="wp_rest_plus_a11y">15 seconds more rest</string>
+    <string name="wp_rest_skip">Skip</string>
+    <string name="wp_rest_a11y">%1$s of rest left</string>
+    <string name="wp_rest_all_done">All sets of this exercise done</string>
+    <string name="wp_rest_hint_notifications">Notifications are off — you won\'t be told when rest ends while outside the app.</string>
+    <string name="wp_rest_hint_exact">Exact alarms aren\'t allowed — the rest-over alert may come late while you\'re outside the app.</string>
+    <string name="wp_rest_hint_fix">Turn on</string>
+
+    <string name="wp_exercise_list_title">Exercises in this workout</string>
+    <string name="wp_exercise_list_meta">%1$d/%2$d sets done · tap to switch</string>
+    <string name="wp_exercise_list_row_meta">%1$d/%2$d sets</string>
+    <string name="wp_jump_a11y">Go to this exercise</string>
+    <string name="wp_move_up_a11y">Move up</string>
+    <string name="wp_move_down_a11y">Move down</string>
+    <string name="wp_remove_exercise">Remove exercise</string>
+    <string name="wp_link_superset">Superset with the next exercise</string>
+    <string name="wp_unlink_superset">Split superset</string>
+
+    <string name="wp_picker_search_hint">Search exercises</string>
+    <string name="wp_picker_all">All</string>
+    <string name="wp_picker_empty">No exercises found</string>
+
+    <string name="wp_plates_title">Plates</string>
+    <string name="wp_plates_open_a11y">Open plate calculator</string>
+    <string name="wp_plates_per_side">PER SIDE</string>
+    <string name="wp_plates_empty_bar">Empty bar</string>
+    <string name="wp_plates_not_exact">Can\'t load exactly — closest is %1$s kg</string>
+    <string name="wp_plates_bar">Bar</string>
+    <string name="wp_plates_use">Use %1$s kg</string>
+    <plurals name="wp_plates_drawing_a11y">
+        <item quantity="one">Bar with %1$d plate per side</item>
+        <item quantity="other">Bar with %1$d plates per side</item>
+    </plurals>
+
+    <string name="wp_edit_set_title">Edit set %1$d</string>
+    <string name="wp_edit_warmup_title">Edit warm-up set %1$d</string>
+    <string name="wp_undo_set">Undo this set</string>
+    <string name="wp_save">Save</string>
+
+    <string name="wp_exit_title">Leave the workout?</string>
+    <string name="wp_exit_finish">Finish and save</string>
+    <string name="wp_exit_leave">Leave, continue later</string>
+    <string name="wp_exit_discard">Discard workout</string>
+    <string name="wp_discard_confirm_title">Delete this workout?</string>
+    <string name="wp_discard_confirm_body">Every set logged in this workout will be deleted and won\'t count toward history, streak or PRs.</string>
+    <string name="wp_discard_confirm_yes">Delete workout</string>
+
+    <string name="wp_live_pr_title">NEW PR!</string>
+    <string name="wp_live_pr_body">%1$s · %2$s kg</string>
+
+    <string name="wp_hub_title">Start a workout</string>
+    <string name="wp_hub_meta">Train your way — no plan needed.</string>
+    <string name="wp_hub_section_start">START NOW</string>
+    <string name="wp_hub_free_title">Empty workout</string>
+    <string name="wp_hub_free_body">Start now, add exercises as you go.</string>
+    <string name="wp_hub_backdated_title">Log a past workout</string>
+    <string name="wp_hub_backdated_body">Forgot to log? Pick the date and time, then enter your sets.</string>
+    <string name="wp_hub_section_templates">SAVED TEMPLATES</string>
+    <string name="wp_hub_templates_empty">No templates yet. After a workout, tap “Save as template” to repeat it in one tap.</string>
+    <plurals name="wp_hub_template_meta">
+        <item quantity="one">%1$d exercise</item>
+        <item quantity="other">%1$d exercises</item>
+    </plurals>
+    <string name="wp_hub_template_start">Start from this template</string>
+    <string name="wp_hub_template_delete">Delete template</string>
+    <string name="wp_hub_template_delete_title">Delete template “%1$s”?</string>
+
+    <string name="wp_backdated_title">Log a past workout</string>
+    <string name="wp_backdated_yesterday">Yesterday</string>
+    <string name="wp_backdated_two_days">2 days ago</string>
+    <string name="wp_backdated_today">Today</string>
+    <string name="wp_backdated_date">Date</string>
+    <string name="wp_backdated_time">Start time</string>
+    <string name="wp_backdated_duration">Duration</string>
+    <string name="wp_minutes_short">%1$d min</string>
+    <string name="wp_backdated_future">That time hasn\'t happened yet — pick a time in the past.</string>
+    <string name="wp_backdated_start">Start logging</string>
+
+    <string name="wp_finished_prs">NEW PRS (%1$d)</string>
+    <string name="wp_finished_muscles">MUSCLES WORKED</string>
+    <string name="wp_finished_notes">NOTES</string>
+    <string name="wp_save_template">Save as template</string>
+    <string name="wp_template_saved_short">Template saved ✓</string>
+    <string name="wp_save_template_title">Save as template</string>
+    <string name="wp_save_template_body">Save the exercises and sets you just did so next time you can start in one tap.</string>
+    <string name="wp_save_template_name">Template name</string>
+    <string name="wp_template_saved">Saved template “%1$s”</string>
+    <string name="wp_template_nothing_to_save">This workout has no sets to save as a template yet</string>
+</resources>

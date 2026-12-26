@@ -41,9 +41,9 @@ class MonthlyPlanDayWorkoutPlannerTest {
     }
 
     private class FakeWorkoutRepository(private val recommendedWeightKg: Double? = null) : WorkoutRepository {
-        override suspend fun startSession(dayLabel: String, startedAtMillis: Long, monthlyPlanDayId: Long?): Long = 1L
+        override suspend fun startSession(dayLabel: String, startedAtMillis: Long, monthlyPlanDayId: Long?, source: com.fitviet.app.domain.WorkoutSessionSource): Long = 1L
         override suspend fun logSet(sessionId: Long, set: LoggedSet) {}
-        override suspend fun completeSession(sessionId: Long, completedAtMillis: Long, totalVolumeKg: Double, durationSeconds: Int) {}
+        override suspend fun completeSession(sessionId: Long, completedAtMillis: Long, totalVolumeKg: Double, durationSeconds: Int, notes: String?) {}
         override suspend fun getRecommendedWeight(exerciseId: Long, reps: Int): Double? = recommendedWeightKg
         override suspend fun getCurrentStreakDays(today: LocalDate): Int = 0
         override fun observeHistoryForExercise(exerciseId: Long): Flow<List<ExerciseHistoryEntry>> = flowOf(emptyList())

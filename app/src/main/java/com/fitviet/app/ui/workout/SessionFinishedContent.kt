@@ -16,11 +16,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -43,6 +50,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fitviet.app.R
 import com.fitviet.app.domain.CaloriesCalculator
+import com.fitviet.app.domain.MuscleGroup
+import com.fitviet.app.ui.theme.HrType
+import com.fitviet.app.util.labelRes
 import com.fitviet.app.ui.common.HrAutoShrinkText
 import com.fitviet.app.ui.common.prBadgeLabel
 import com.fitviet.app.ui.common.pressScale
@@ -97,15 +107,16 @@ private data class ConfettiParticle(
  * share button opens the Android share sheet with a text summary of the session (it used to post to
  * the local-only Community feed, which is hidden until it has a real backend).
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SessionFinishedContent(uiState: WorkoutUiState, onBackToHome: () -> Unit) {
+fun SessionFinishedContent(uiState: WorkoutUiState, onBackToHome: () -> Unit, onSaveTemplate: (String) -> Unit = {}) {
     val reducedMotion = rememberReducedMotion()
     val haptics = LocalHapticFeedback.current
+    var showSaveTemplate by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        // HapticFeedbackType.Confirm isn't available in this project's Compose BOM (2024.12.01 /
-        // Compose UI 1.7.6 only exposes LongPress/TextHandleMove) — LongPress is the closest
-        // available "meaningful moment" feel.
+        // HapticFeedbackType.Confirm isn't available in this project's Compose BOM — LongPress is
+        // the closest available "meaningful moment" feel.
         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
     }
 
@@ -134,36 +145,40 @@ fun SessionFinishedContent(uiState: WorkoutUiState, onBackToHome: () -> Unit) {
 
     val t = countUp.value
     val kcalTotal = CaloriesCalculator.estimateKcal(uiState.sessionElapsedSeconds)
+    val muscles = trainedMuscles(uiState)
 
     Box(modifier = Modifier.fillMaxSize().background(HrColors.BgDeep)) {
-        // Confetti must stay a sibling of (not painted over by) the Column below — see this file's
-        // own review history: an earlier draft put the background on the Column instead, which
-        // silently hid every particle since the Column is the later, opaque sibling in this Box.
+        // Confetti must stay a sibling of (not painted over by) the Column below.
         if (!reducedMotion) {
             ConfettiOverlay(modifier = Modifier.fillMaxSize())
         }
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = HrDimens.ScreenPaddingHorizontal),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = HrDimens.ScreenPaddingHorizontal, vertical = 24.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
                 text = stringResource(R.string.workout_session_finished_title),
-                fontFamily = HrDisplay,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 58.sp,
+                style = HrType.displayXL,
                 color = HrColors.Accent,
                 textAlign = TextAlign.Center,
             )
             Text(
+                text = uiState.dayLabel,
+                style = HrType.titleM,
+                color = HrColors.TextHi,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+            Text(
                 text = sessionFinishedSubtitle(uiState),
-                fontFamily = HrBody,
-                fontSize = 15.sp,
+                style = HrType.bodyM,
                 color = HrColors.TextMid,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 6.dp),
+                modifier = Modifier.padding(top = 4.dp),
             )
             Row(modifier = Modifier.fillMaxWidth().padding(top = 20.dp).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 HrSummaryTile(
@@ -189,27 +204,107 @@ fun SessionFinishedContent(uiState: WorkoutUiState, onBackToHome: () -> Unit) {
                     modifier = Modifier.weight(1f).fillMaxHeight().scale(tileScales[3].value),
                 )
             }
-            Text(
-                text = stringResource(R.string.workout_session_finished_note),
-                fontFamily = HrBody,
-                fontSize = 12.sp,
-                color = HrColors.TextLow,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 16.dp),
-            )
+            if (uiState.sessionPrs.isNotEmpty()) {
+                FinishedSection(title = stringResource(R.string.wp_finished_prs, uiState.sessionPrs.size)) {
+                    uiState.sessionPrs.forEach { pr ->
+                        Row(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(WorkoutIcons.Trophy, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(18.dp))
+                            Text(pr.exerciseName, style = HrType.labelM, color = HrColors.TextHi, modifier = Modifier.weight(1f).padding(start = 8.dp))
+                            Text(stringResource(R.string.workout_weight_kg, formatSetWeight(pr.weightKg)), style = HrType.titleS, color = HrColors.Accent)
+                        }
+                    }
+                }
+            }
+            if (muscles.isNotEmpty()) {
+                FinishedSection(title = stringResource(R.string.wp_finished_muscles)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        muscles.forEach { muscle ->
+                            Text(
+                                text = stringResource(muscle.labelRes()),
+                                style = HrType.labelXS,
+                                color = HrColors.TextHi,
+                                modifier = Modifier
+                                    .clip(HrShapes.ButtonSmall)
+                                    .background(HrColors.Surface)
+                                    .border(1.dp, HrColors.Border, HrShapes.ButtonSmall)
+                                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                            )
+                        }
+                    }
+                }
+            }
+            if (uiState.notes.isNotBlank()) {
+                FinishedSection(title = stringResource(R.string.wp_finished_notes)) {
+                    Text(uiState.notes, style = HrType.bodyS, color = HrColors.TextMid)
+                }
+            }
             val context = LocalContext.current
             val shareText = sessionShareText(uiState)
             val chooserTitle = stringResource(R.string.workout_share_chooser_title)
-            ShareSessionButton(
-                onClick = { context.startActivity(shareTextIntent(shareText, chooserTitle)) },
-                modifier = Modifier.padding(top = 20.dp),
-            )
+            Row(modifier = Modifier.fillMaxWidth().padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ShareSessionButton(
+                    onClick = { context.startActivity(shareTextIntent(shareText, chooserTitle)) },
+                    modifier = Modifier.weight(1f),
+                )
+                val saved = uiState.savedTemplateName != null
+                SecondaryOutlineButton(
+                    text = stringResource(if (saved) R.string.wp_template_saved_short else R.string.wp_save_template),
+                    enabled = !saved,
+                    onClick = { showSaveTemplate = true },
+                    modifier = Modifier.weight(1f),
+                )
+            }
             HrPrimaryActionButton(
                 text = stringResource(R.string.workout_back_to_home),
                 onClick = onBackToHome,
                 modifier = Modifier.padding(top = 12.dp),
             )
         }
+    }
+    if (showSaveTemplate) {
+        SaveTemplateDialog(defaultName = uiState.dayLabel, onSave = onSaveTemplate, onDismiss = { showSaveTemplate = false })
+    }
+}
+
+/** Muscle groups the session actually worked (exercises with at least one working set). */
+private fun trainedMuscles(uiState: WorkoutUiState): List<MuscleGroup> =
+    uiState.blocks.flatMap { block ->
+        when (block) {
+            is WorkoutBlockPlan.Straight -> listOf(block.plan.exercise to block.plan.exerciseOrder)
+            is WorkoutBlockPlan.Superset -> listOf(block.plan.exerciseA to block.plan.orderA, block.plan.exerciseB to block.plan.orderB)
+        }
+    }
+        .filter { (_, order) -> uiState.loggedFor(order).any { !it.isWarmup } }
+        .mapNotNull { (exercise, _) -> MuscleGroup.entries.firstOrNull { it.name == exercise.muscleGroupCode } }
+        .distinct()
+
+@Composable
+private fun FinishedSection(title: String, content: @Composable () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 14.dp)
+            .clip(HrShapes.CardSmall)
+            .background(HrColors.Surface)
+            .border(1.dp, HrColors.Border, HrShapes.CardSmall)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+    ) {
+        Text(title, style = HrType.overline, color = HrColors.TextLow, modifier = Modifier.padding(bottom = 6.dp))
+        content()
+    }
+}
+
+@Composable
+private fun SecondaryOutlineButton(text: String, enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .pressScale(enabled = enabled, onClick = onClick)
+            .clip(HrShapes.ButtonCta)
+            .border(Dimens.SelectedBorderWidth, if (enabled) HrColors.BorderAccentDim else HrColors.Border, HrShapes.ButtonCta)
+            .padding(vertical = 14.dp, horizontal = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text = text, style = HrType.button, color = if (enabled) HrColors.Accent else HrColors.TextLow, textAlign = TextAlign.Center, maxLines = 1)
     }
 }
 
@@ -318,15 +413,15 @@ private fun ShareSessionButton(onClick: () -> Unit, modifier: Modifier = Modifie
             .semantics { role = Role.Button }
             .clip(HrShapes.ButtonCta)
             .border(Dimens.SelectedBorderWidth, HrColors.BorderAccentDim, HrShapes.ButtonCta)
-            .padding(vertical = 14.dp),
+            .padding(vertical = 14.dp, horizontal = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = stringResource(R.string.workout_share_button),
-            fontFamily = HrBody,
-            fontWeight = FontWeight.Bold,
-            fontSize = 16.sp,
+            style = HrType.button,
             color = HrColors.Accent,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
         )
     }
 }

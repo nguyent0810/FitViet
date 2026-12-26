@@ -3,8 +3,12 @@ package com.fitviet.app.data.repository
 import com.fitviet.app.data.local.dao.ExerciseDao
 import com.fitviet.app.data.local.dao.SetLogDao
 import com.fitviet.app.data.local.dao.WorkoutSessionDao
+import com.fitviet.app.data.local.dao.WorkoutTemplateDao
+import com.fitviet.app.data.local.entity.ExerciseEntity
 import com.fitviet.app.data.local.entity.SetLogEntity
 import com.fitviet.app.data.local.entity.WorkoutSessionEntity
+import com.fitviet.app.data.local.entity.WorkoutTemplateEntity
+import com.fitviet.app.data.local.entity.WorkoutTemplateExerciseEntity
 import com.fitviet.app.domain.DashboardStatsCalculator
 import com.fitviet.app.domain.ExerciseHistoryCalculator
 import com.fitviet.app.domain.ExerciseHistoryEntry
@@ -14,6 +18,7 @@ import com.fitviet.app.domain.PersonalRecordCalculator
 import com.fitviet.app.domain.SessionPersonalRecord
 import com.fitviet.app.domain.WorkoutSessionSource
 import com.fitviet.app.ui.workout.LoggedSet
+import com.fitviet.app.ui.workout.PlannedSet
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -39,15 +44,81 @@ data class ResumableWorkout(
     val setCount: Int,
 )
 
+/** P1-3 — a saved workout template as listed on the start screen. */
+data class WorkoutTemplateSummary(
+    val id: Long,
+    val name: String,
+    val exerciseCount: Int,
+    val lastUsedAt: Long?,
+)
+
+/** P1-3 — one exercise of a template, resolved to its [ExerciseEntity]. Adjacent rows sharing a
+ * non-null [supersetGroup] form a superset. */
+data class WorkoutTemplateItem(
+    val exercise: ExerciseEntity,
+    val targetSets: Int,
+    val targetRepsMin: Int,
+    val targetRepsMax: Int,
+    val targetWeightKg: Double?,
+    val supersetGroup: String? = null,
+)
+
+data class WorkoutTemplateDetail(val id: Long, val name: String, val items: List<WorkoutTemplateItem>)
+
+/** P1-3 — what "Lưu thành mẫu" stores for one exercise. */
+data class WorkoutTemplateDraftItem(
+    val exerciseId: Long,
+    val targetSets: Int,
+    val targetRepsMin: Int,
+    val targetRepsMax: Int,
+    val targetWeightKg: Double?,
+    val supersetGroup: String? = null,
+)
+
 interface WorkoutRepository {
     /** [monthlyPlanDayId], when non-null, is the authoritative "Hit & Run" (Gate 63+) regenerate-
-     * lock signal — see [com.fitviet.app.data.repository.MonthlyPlanRepository]'s lock rule. */
-    suspend fun startSession(dayLabel: String, startedAtMillis: Long, monthlyPlanDayId: Long? = null): Long
+     * lock signal — see [com.fitviet.app.data.repository.MonthlyPlanRepository]'s lock rule.
+     * [source] defaults to PLAN when a plan day is given and FREE otherwise (P1-3). */
+    suspend fun startSession(
+        dayLabel: String,
+        startedAtMillis: Long,
+        monthlyPlanDayId: Long? = null,
+        source: WorkoutSessionSource = if (monthlyPlanDayId == null) WorkoutSessionSource.FREE else WorkoutSessionSource.PLAN,
+    ): Long
 
     /** Persisted as each set completes rather than batched at the end, so a killed process doesn't lose logged sets. */
     suspend fun logSet(sessionId: Long, set: LoggedSet)
 
-    suspend fun completeSession(sessionId: Long, completedAtMillis: Long, totalVolumeKg: Double, durationSeconds: Int)
+    /** P1-1 — rewrites an already logged set (matched by exercise order and set index). */
+    suspend fun updateLoggedSet(sessionId: Long, set: LoggedSet) {}
+
+    /** P1-1 — removes an already logged set ("Hoàn tác"). */
+    suspend fun deleteLoggedSet(sessionId: Long, exerciseOrder: Int, setIndex: Int) {}
+
+    /** [notes] (P1-1) is the session note, stored when non-blank. */
+    suspend fun completeSession(sessionId: Long, completedAtMillis: Long, totalVolumeKg: Double, durationSeconds: Int, notes: String? = null)
+
+    /** "Huỷ buổi tập" — soft-deletes the session and its sets. */
+    suspend fun discardSession(sessionId: Long, nowMillis: Long) {}
+
+    /** P1-1 "Lần trước" — the sets of this exercise from its most recent finished session other
+     * than [excludeSessionId], in order (warm-ups flagged). Empty when never trained. */
+    suspend fun getPreviousSets(exerciseId: Long, excludeSessionId: Long? = null): List<PlannedSet> = emptyList()
+
+    /** Heaviest working set ever logged for this exercise outside [excludeSessionId], or null when
+     * there is no history (live PR detection). */
+    suspend fun getPersonalBestKg(exerciseId: Long, excludeSessionId: Long? = null): Double? = null
+
+    /** P1-3 templates. */
+    fun observeTemplates(): Flow<List<WorkoutTemplateSummary>> = flowOf(emptyList())
+
+    suspend fun getTemplate(templateId: Long): WorkoutTemplateDetail? = null
+
+    suspend fun saveTemplate(name: String, items: List<WorkoutTemplateDraftItem>, nowMillis: Long): Long = 0L
+
+    suspend fun markTemplateUsed(templateId: Long, nowMillis: Long) {}
+
+    suspend fun deleteTemplate(templateId: Long, nowMillis: Long) {}
 
     /** The weight to suggest for [reps] reps of this exercise, estimated by [LoadCalculator] from the
      * strongest completed set of any session, or null if it's never been logged. */
@@ -91,6 +162,9 @@ interface WorkoutRepository {
     companion object {
         /** An unfinished session older than this is no longer resumed but closed as ended early. */
         const val STALE_SESSION_MILLIS = 12L * 60 * 60 * 1000
+
+        /** "Exclude no session" for queries that take a session id to leave out. */
+        const val NO_SESSION = -1L
     }
 }
 
@@ -98,16 +172,98 @@ class RoomWorkoutRepository(
     private val workoutSessionDao: WorkoutSessionDao,
     private val setLogDao: SetLogDao,
     private val exerciseDao: ExerciseDao,
+    private val templateDao: WorkoutTemplateDao? = null,
 ) : WorkoutRepository {
-    override suspend fun startSession(dayLabel: String, startedAtMillis: Long, monthlyPlanDayId: Long?): Long =
+    override suspend fun startSession(dayLabel: String, startedAtMillis: Long, monthlyPlanDayId: Long?, source: WorkoutSessionSource): Long =
         workoutSessionDao.insert(
             WorkoutSessionEntity(
                 dayLabel = dayLabel,
                 startedAt = startedAtMillis,
                 monthlyPlanDayId = monthlyPlanDayId,
-                source = if (monthlyPlanDayId == null) WorkoutSessionSource.FREE.name else WorkoutSessionSource.PLAN.name,
+                source = source.name,
             ),
         )
+
+    override suspend fun updateLoggedSet(sessionId: Long, set: LoggedSet) {
+        val row = setLogDao.getAllForSession(sessionId)
+            .lastOrNull { it.exerciseOrder == set.exerciseOrder && it.setIndex == set.setIndex } ?: return
+        setLogDao.update(row.copy(weightKg = set.weightKg, reps = set.reps, isWarmup = set.isWarmup, exerciseId = set.exerciseId))
+    }
+
+    override suspend fun deleteLoggedSet(sessionId: Long, exerciseOrder: Int, setIndex: Int) {
+        val now = System.currentTimeMillis()
+        setLogDao.getAllForSession(sessionId)
+            .filter { it.exerciseOrder == exerciseOrder && it.setIndex == setIndex }
+            .forEach { setLogDao.softDelete(it.id, now) }
+    }
+
+    override suspend fun discardSession(sessionId: Long, nowMillis: Long) = workoutSessionDao.softDelete(sessionId, nowMillis)
+
+    override suspend fun getPreviousSets(exerciseId: Long, excludeSessionId: Long?): List<PlannedSet> =
+        setLogDao.getLastSessionSetsForExercise(exerciseId, excludeSessionId ?: WorkoutRepository.NO_SESSION)
+            .map { PlannedSet(it.weightKg, it.reps, it.isWarmup) }
+
+    override suspend fun getPersonalBestKg(exerciseId: Long, excludeSessionId: Long?): Double? =
+        setLogDao.getPersonalBestExcludingSession(exerciseId, excludeSessionId ?: WorkoutRepository.NO_SESSION)?.weightKg
+
+    override fun observeTemplates(): Flow<List<WorkoutTemplateSummary>> {
+        val dao = templateDao ?: return flowOf(emptyList())
+        return dao.observeAll().map { templates ->
+            templates.map { template ->
+                WorkoutTemplateSummary(
+                    id = template.id,
+                    name = template.name,
+                    exerciseCount = dao.getExercises(template.id).size,
+                    lastUsedAt = template.lastUsedAt,
+                )
+            }
+        }
+    }
+
+    override suspend fun getTemplate(templateId: Long): WorkoutTemplateDetail? {
+        val dao = templateDao ?: return null
+        val template = dao.getById(templateId) ?: return null
+        val items = dao.getExercises(templateId).mapNotNull { row ->
+            val exercise = exerciseDao.getById(row.exerciseId) ?: return@mapNotNull null
+            WorkoutTemplateItem(
+                exercise = exercise,
+                targetSets = row.targetSets,
+                targetRepsMin = row.targetRepsMin,
+                targetRepsMax = row.targetRepsMax,
+                targetWeightKg = row.targetWeightKg,
+                supersetGroup = row.supersetGroup,
+            )
+        }
+        return WorkoutTemplateDetail(template.id, template.name, items)
+    }
+
+    override suspend fun saveTemplate(name: String, items: List<WorkoutTemplateDraftItem>, nowMillis: Long): Long {
+        val dao = templateDao ?: return 0L
+        return dao.insertWithExercises(
+            WorkoutTemplateEntity(name = name, createdAt = nowMillis, updatedAt = nowMillis),
+            items.mapIndexed { index, item ->
+                WorkoutTemplateExerciseEntity(
+                    templateId = 0L,
+                    exerciseId = item.exerciseId,
+                    orderIndex = index,
+                    targetSets = item.targetSets,
+                    targetRepsMin = item.targetRepsMin,
+                    targetRepsMax = item.targetRepsMax,
+                    targetWeightKg = item.targetWeightKg,
+                    supersetGroup = item.supersetGroup,
+                    updatedAt = nowMillis,
+                )
+            },
+        )
+    }
+
+    override suspend fun markTemplateUsed(templateId: Long, nowMillis: Long) {
+        templateDao?.markUsed(templateId, nowMillis)
+    }
+
+    override suspend fun deleteTemplate(templateId: Long, nowMillis: Long) {
+        templateDao?.softDelete(templateId, nowMillis)
+    }
 
     override suspend fun getRecommendedWeight(exerciseId: Long, reps: Int): Double? =
         setLogDao.getStrongestSet(exerciseId)?.let { LoadCalculator.weightFor(it, reps) }
@@ -130,14 +286,20 @@ class RoomWorkoutRepository(
                 weightKg = set.weightKg,
                 reps = set.reps,
                 isDone = true,
+                isWarmup = set.isWarmup,
             ),
         )
     }
 
-    override suspend fun completeSession(sessionId: Long, completedAtMillis: Long, totalVolumeKg: Double, durationSeconds: Int) {
+    override suspend fun completeSession(sessionId: Long, completedAtMillis: Long, totalVolumeKg: Double, durationSeconds: Int, notes: String?) {
         val session = workoutSessionDao.getById(sessionId) ?: return
         workoutSessionDao.update(
-            session.copy(completedAt = completedAtMillis, totalVolumeKg = totalVolumeKg, durationSeconds = durationSeconds),
+            session.copy(
+                completedAt = completedAtMillis,
+                totalVolumeKg = totalVolumeKg,
+                durationSeconds = durationSeconds,
+                notes = notes?.trim()?.takeIf { it.isNotEmpty() } ?: session.notes,
+            ),
         )
     }
 
@@ -168,6 +330,7 @@ class RoomWorkoutRepository(
                 setIndex = log.setIndex,
                 weightKg = log.weightKg,
                 reps = log.reps,
+                isWarmup = log.isWarmup,
             )
         }
         return OpenWorkoutSession(sessionId = session.id, startedAtMillis = session.startedAt, sets = sets)

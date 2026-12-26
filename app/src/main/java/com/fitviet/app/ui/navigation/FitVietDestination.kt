@@ -17,11 +17,25 @@ sealed class FitVietDestination(val route: String) {
      * former optional arg (`programId`) — every program-triggered session now goes through
      * `MonthlyPlanRepository.generate()` instead (see `ProgramsViewModel.generateFromProgram`),
      * so there's no longer a program-day session this route can be asked to start directly. */
-    data object Workout : FitVietDestination("workout?monthlyPlanDayId={monthlyPlanDayId}") {
+    data object Workout : FitVietDestination("workout?monthlyPlanDayId={monthlyPlanDayId}&mode={mode}&templateId={templateId}") {
         const val ARG_MONTHLY_PLAN_DAY_ID = "monthlyPlanDayId"
-        fun createRoute(monthlyPlanDayId: Long? = null): String =
-            if (monthlyPlanDayId != null) "workout?monthlyPlanDayId=$monthlyPlanDayId" else "workout"
+        /** P1-3 — a [com.fitviet.app.ui.workout.WorkoutLaunchMode] name: "free" (empty session),
+         * "template" (with [ARG_TEMPLATE_ID]), "backdated" (log a past workout) or "hub". */
+        const val ARG_MODE = "mode"
+        const val ARG_TEMPLATE_ID = "templateId"
+        fun createRoute(monthlyPlanDayId: Long? = null, mode: String? = null, templateId: Long? = null): String {
+            val args = buildList {
+                if (monthlyPlanDayId != null) add("monthlyPlanDayId=$monthlyPlanDayId")
+                if (mode != null) add("mode=$mode")
+                if (templateId != null) add("templateId=$templateId")
+            }
+            return if (args.isEmpty()) "workout" else "workout?" + args.joinToString("&")
+        }
     }
+
+    /** P1-3 — Home quick actions: an empty free session / the "log a past workout" picker. */
+    data object WorkoutEmpty : FitVietDestination("workout/empty")
+    data object WorkoutBackdated : FitVietDestination("workout/backdated")
 
     /** The "Xem trước" (preview) screen for a sample program (Gate 24; redesign Gate 2b demoted
      * it to this one optional, read-only link — the Weekly Schedule screen it used to also be
