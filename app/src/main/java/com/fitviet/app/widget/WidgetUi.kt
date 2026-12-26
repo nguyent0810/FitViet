@@ -109,8 +109,9 @@ internal fun Glyph(@DrawableRes res: Int, color: GlanceColor, size: Dp, modifier
 @Composable
 internal fun Eyebrow(text: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Glyph(R.drawable.ic_launcher_monochrome, WColors.Accent, 20.dp)
-        Spacer(GlanceModifier.width(2.dp))
+        // The tight-cropped Folded F (the launcher layer is mostly safe-zone padding at this size).
+        Glyph(R.drawable.ic_brand_mark_mono, WColors.Accent, 14.dp)
+        Spacer(GlanceModifier.width(6.dp))
         Text(text, style = WType.eyebrow, maxLines = 1)
     }
 }

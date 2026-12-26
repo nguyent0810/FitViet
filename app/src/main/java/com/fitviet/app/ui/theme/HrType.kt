@@ -17,10 +17,10 @@ import androidx.compose.ui.unit.sp
  *
  * | Token        | Font             | Size / line (sp) | Use for                                         |
  * |--------------|------------------|------------------|-------------------------------------------------|
- * | displayXL    | Bricolage 800    | 56 / 60          | Countdown, the biggest in-workout numbers        |
- * | displayL     | Bricolage 800    | 48 / 54          | Celebration numbers (streak milestone)           |
- * | displayM     | Bricolage 800    | 36 / 40          | Hero stats (Today card, weekly volume)           |
- * | displayS     | Bricolage 800    | 30 / 34          | Secondary hero stats                             |
+ * | displayXL    | Bricolage 800    | 56 / 73          | Biggest display words (use numericXL for digits) |
+ * | displayL     | Bricolage 800    | 48 / 62          | Celebration headlines (streak milestone)         |
+ * | displayM     | Bricolage 800    | 36 / 47          | Hero titles (Today card, recap persona)          |
+ * | displayS     | Bricolage 800    | 30 / 39          | Secondary hero titles                            |
  * | headlineL    | Bricolage 800    | 26 / 32          | Screen titles on top-level tabs                  |
  * | headlineM    | Bricolage 800    | 22 / 28          | Screen titles on drill-in screens, profile name  |
  * | titleL       | Bricolage 800    | 20 / 26          | Card titles                                      |
@@ -39,7 +39,15 @@ import androidx.compose.ui.unit.sp
  * | overline     | Archivo 700      | 12 / 16, +1sp    | Upper-case section labels                        |
  *
  * Numeric variants ([numericXL] … [numericS]) are the display tiers with tabular figures, so digits do
- * not jitter while a timer or counter changes.
+ * not jitter while a timer or counter changes. They keep the tight display line box (56/60, 36/40):
+ * digits never carry diacritics, so big numbers stay compact.
+ *
+ * **Vietnamese in display tiers (r2-craft-rest).** Bricolage's capitals with stacked marks reach 1.054 em
+ * above the baseline ("Ẩ"), while its ascent is 0.93 em. The old 1.07× display line boxes let "Ễ", "Ẩ",
+ * "Ỗ" poke ~10sp above the box at 56sp and collide with the overline above. Display text tiers now use a
+ * 1.3× line height with [LineHeightStyle.Alignment.Bottom], so all of the extra room sits above the
+ * baseline (ascent + 0.37 em ≈ 1.03 em; the tallest mark overhangs by < 0.03 em), the descent is
+ * unchanged, and the space between a title and the text below it does not grow.
  *
  * Nothing goes below 12sp ([MinTextSize], raised from 11sp in W1-E so captions stay legible outdoors).
  * `FontSizeDebtTest` fails the build on a new literal `fontSize` under 12sp outside `ui/theme`. Line heights are generous enough for stacked Vietnamese diacritics
@@ -49,12 +57,15 @@ import androidx.compose.ui.unit.sp
 object HrType {
     private val NoTrim = LineHeightStyle(alignment = LineHeightStyle.Alignment.Center, trim = LineHeightStyle.Trim.None)
 
-    private fun display(size: TextUnit, line: TextUnit) = TextStyle(
+    /** Extra room goes above the baseline: that is where Vietnamese stacked marks live. */
+    private val RoomAbove = LineHeightStyle(alignment = LineHeightStyle.Alignment.Bottom, trim = LineHeightStyle.Trim.None)
+
+    private fun display(size: TextUnit, line: TextUnit, style: LineHeightStyle = NoTrim) = TextStyle(
         fontFamily = HrDisplay,
         fontWeight = FontWeight.ExtraBold,
         fontSize = size,
         lineHeight = line,
-        lineHeightStyle = NoTrim,
+        lineHeightStyle = style,
     )
 
     private fun body(size: TextUnit, line: TextUnit, weight: FontWeight = FontWeight.Normal) = TextStyle(
@@ -65,10 +76,14 @@ object HrType {
         lineHeightStyle = NoTrim,
     )
 
-    val displayXL = display(56.sp, 60.sp)
-    val displayL = display(48.sp, 54.sp)
-    val displayM = display(36.sp, 40.sp)
-    val displayS = display(30.sp, 34.sp)
+    val displayXL = display(56.sp, 73.sp, RoomAbove)
+    val displayL = display(48.sp, 62.sp, RoomAbove)
+    val displayM = display(36.sp, 47.sp, RoomAbove)
+    val displayS = display(30.sp, 39.sp, RoomAbove)
+
+    // Digits only: the original tight boxes (no marks to make room for).
+    private val numberXL = display(56.sp, 60.sp)
+    private val numberM = display(36.sp, 40.sp)
 
     val headlineL = display(26.sp, 32.sp)
     val headlineM = display(22.sp, 28.sp)
@@ -91,8 +106,8 @@ object HrType {
     val caption = body(12.sp, 16.sp)
     val overline = body(12.sp, 16.sp, FontWeight.Bold).copy(letterSpacing = 1.sp)
 
-    val numericXL = displayXL.tabular()
-    val numericL = displayM.tabular()
+    val numericXL = numberXL.tabular()
+    val numericL = numberM.tabular()
     val numericM = headlineL.tabular()
     val numericS = titleS.tabular()
 

@@ -64,6 +64,8 @@ import com.fitviet.app.domain.ProgramPresets
 import com.fitviet.app.domain.ProgramPreview
 import com.fitviet.app.domain.ProgramPreviewSession
 import com.fitviet.app.domain.ProgramPreviewWeek
+import com.fitviet.app.ui.common.SharedKeys
+import com.fitviet.app.ui.common.hrSharedBounds
 import com.fitviet.app.ui.common.HrBackChip
 import com.fitviet.app.ui.common.HrEmptyState
 import com.fitviet.app.ui.common.HrLoading
@@ -185,6 +187,7 @@ fun ProgramDetailScreen(
 private fun DetailHero(program: ProgramEntity, isActive: Boolean) {
     Column(
         modifier = Modifier
+            .hrSharedBounds(SharedKeys.programCard(program.id))
             .fillMaxWidth()
             .clip(HrShapes.CardHero)
             .background(Brush.linearGradient(listOf(HrColors.GradientCardStart, HrColors.GradientCardEnd), start = Offset(0f, 0f)))

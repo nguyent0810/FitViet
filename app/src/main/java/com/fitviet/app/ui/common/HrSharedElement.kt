@@ -5,6 +5,8 @@ import androidx.compose.animation.BoundsTransform
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
@@ -47,6 +49,28 @@ fun Modifier.hrSharedElement(key: Any): Modifier {
         this@hrSharedElement.sharedElement(
             sharedContentState = rememberSharedContentState(key),
             animatedVisibilityScope = animatedScope,
+            boundsTransform = SharedBoundsTransform,
+        )
+    }
+}
+
+/**
+ * Container transform: the element's bounds morph from one end to the other while the two contents
+ * cross-fade (the right tool when both ends look different, e.g. a program card growing into the
+ * program detail hero). Same no-op rules as [hrSharedElement].
+ */
+@OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
+fun Modifier.hrSharedBounds(key: Any): Modifier {
+    val sharedScope = LocalHrSharedTransitionScope.current ?: return this
+    val animatedScope = LocalHrNavAnimatedScope.current ?: return this
+    if (rememberReducedMotion()) return this
+    return with(sharedScope) {
+        this@hrSharedBounds.sharedBounds(
+            sharedContentState = rememberSharedContentState(key),
+            animatedVisibilityScope = animatedScope,
+            enter = fadeIn(Motion.Springs.EffectsDefault.spec<Float>()),
+            exit = fadeOut(Motion.Springs.EffectsDefault.spec<Float>()),
             boundsTransform = SharedBoundsTransform,
         )
     }

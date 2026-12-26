@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="r2cr_about_promise">Free · No ads · Your data stays on your phone</string>
+    <string name="r2cr_home_weight_saved">Weight saved: %1$s kg</string>
+    <string name="r2cr_home_measurements_saved">Measurements saved</string>
+    <string name="r2cr_home_weight_view">View</string>
+</resources>

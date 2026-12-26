@@ -2,6 +2,8 @@ package com.fitviet.app.ui.legal
 
 import android.content.Context
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,16 +20,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.content.pm.PackageInfoCompat
 import com.fitviet.app.R
-import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
-import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
+import com.fitviet.app.ui.theme.PillShape
+import com.fitviet.app.ui.theme.HrType
 
 @Composable
 fun AboutScreen(onBack: () -> Unit) {
@@ -49,25 +49,30 @@ fun AboutScreen(onBack: () -> Unit) {
                 Image(painter = painterResource(R.drawable.ic_launcher_background), contentDescription = null, modifier = Modifier.requiredSize(132.dp))
                 Image(painter = painterResource(R.drawable.ic_launcher_foreground), contentDescription = null, modifier = Modifier.requiredSize(132.dp))
             }
-            Text(
-                text = stringResource(R.string.app_name),
-                fontFamily = HrDisplay,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 26.sp,
-                color = HrColors.TextHi,
-            )
+            Text(text = stringResource(R.string.app_name), style = HrType.headlineL, color = HrColors.TextHi)
             Text(
                 text = stringResource(R.string.about_version, version.first, version.second),
-                fontFamily = HrBody,
-                fontSize = 13.sp,
+                style = HrType.bodyS,
                 color = HrColors.Accent,
             )
             Text(
                 text = stringResource(R.string.about_tagline),
-                fontFamily = HrBody,
-                fontSize = 14.sp,
+                style = HrType.bodyM,
                 color = HrColors.TextMid,
                 textAlign = TextAlign.Center,
+            )
+            // r2-craft-rest: the three promises, said once, quietly, where people look for "who made this".
+            Text(
+                text = stringResource(R.string.r2cr_about_promise),
+                style = HrType.labelS,
+                color = HrColors.Accent,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .padding(top = 6.dp)
+                    .clip(PillShape)
+                    .background(HrColors.SurfaceAccent)
+                    .border(1.dp, HrColors.BorderAccentDim, PillShape)
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
             )
         }
         LegalCard { LegalBodyText(text = stringResource(R.string.about_body)) }

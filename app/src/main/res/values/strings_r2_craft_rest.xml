@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- r2-craft-rest (W3-C craft sweep: Home, Progress, Programs, Profile, Settings, Help, Skills,
+     Achievements/Recap, Onboarding, Reminders and friends). -->
+<resources>
+    <string name="r2cr_about_promise">Miễn phí · Không quảng cáo · Dữ liệu ở trên máy bạn</string>
+    <string name="r2cr_home_weight_saved">Đã lưu cân nặng: %1$s kg</string>
+    <string name="r2cr_home_measurements_saved">Đã lưu số đo</string>
+    <string name="r2cr_home_weight_view">Xem</string>
+</resources>

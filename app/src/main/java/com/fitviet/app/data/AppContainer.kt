@@ -174,6 +174,8 @@ class AppContainer(
             { goalPreferences.weightGain = false },
             { highlightsPreferences.reset() },
             { skillsPreferences.reset() },
+            // r2-craft-rest: smart-reminder state (daily cap, "Để sau" suggestion) is user state too.
+            { com.fitviet.app.reminders.ReminderPreferences.get(context).reset() },
         ),
     )
     /** Health-notice acknowledgement (SharedPreferences, not Room; survives "Reset app"). */

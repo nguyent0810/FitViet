@@ -47,6 +47,7 @@ import com.fitviet.app.domain.achievements.AchievementItem
 import com.fitviet.app.ui.common.LocalHrMessenger
 import com.fitviet.app.ui.common.pressScale
 import com.fitviet.app.ui.common.rememberReducedMotion
+import com.fitviet.app.ui.common.FitVietBrandFooter
 import com.fitviet.app.ui.recap.share.HighlightImageSharer
 import com.fitviet.app.ui.recap.share.OffscreenShareCard
 import com.fitviet.app.ui.recap.share.rememberShareCardCapture
@@ -224,6 +225,6 @@ internal fun BadgeShareCard(item: AchievementItem) {
             Text(text = stringResource(R.string.w2b_unlocked_on, formatBadgeDate(day, locale)), style = HrType.labelM, color = HrColors.Accent)
         }
         Spacer(Modifier.weight(1f))
-        Text(text = stringResource(R.string.w2c_brand_footer), style = HrType.labelS, color = HrColors.TextLow)
+        FitVietBrandFooter(color = HrColors.TextLow)
     }
 }
