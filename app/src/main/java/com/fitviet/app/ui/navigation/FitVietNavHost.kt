@@ -543,7 +543,7 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
             }
             composable(FitVietDestination.Nutrition.route) {
                 val viewModel: NutritionViewModel = viewModel(
-                    factory = NutritionViewModel.Factory(container.nutritionRepository),
+                    factory = NutritionViewModel.Factory(container.nutritionRepository, container.profileRepository),
                 )
                 NutritionScreen(
                     viewModel = viewModel,

@@ -1,6 +1,7 @@
 package com.fitviet.app.data
 
 import android.content.Context
+import android.util.Log
 import com.fitviet.app.data.backup.BackupManager
 import com.fitviet.app.data.legal.LegalPreferences
 import com.fitviet.app.data.local.FitVietDatabase
@@ -75,7 +76,7 @@ class AppContainer(context: Context) {
         workoutSessionDao = database.workoutSessionDao(),
         setLogDao = database.setLogDao(),
     )
-    val nutritionRepository = NutritionRepository(database.mealDao())
+    val nutritionRepository = NutritionRepository(database.mealDao(), database.settingsDao())
     val profileRepository = ProfileRepository(
         settingsDao = database.settingsDao(),
         measurementDao = database.measurementDao(),
@@ -123,8 +124,16 @@ class AppContainer(context: Context) {
     val languageIsEnglish: Flow<Boolean> = database.settingsDao().observe().map { it?.languageIsEnglish ?: false }
 
     /** Seeding runs once on first launch; callers that read seed content (e.g. the workout flow's
-     * exercise catalog) must await this first so they don't race an empty, not-yet-seeded table. */
-    val databaseReady: Deferred<Unit> = applicationScope.async { DatabaseSeeder(database).seedIfEmpty() }
+     * exercise catalog) must await this first so they don't race an empty, not-yet-seeded table.
+     *
+     * P0-2 — also closes workout sessions abandoned for more than 12 hours (as ended early) and
+     * deletes empty open sessions, before any screen can start or resume one. */
+    val databaseReady: Deferred<Unit> = applicationScope.async {
+        DatabaseSeeder(database).seedIfEmpty()
+        // Housekeeping only: a failure here must not block every screen that awaits this.
+        runCatching { workoutRepository.closeStaleSessions(System.currentTimeMillis()) }
+            .onFailure { Log.w("AppContainer", "Closing stale workout sessions failed", it) }
+    }
 
     // Workout reminders: re-arm every alarm once per process start. The system drops alarms on
     // force-stop (and some OEM task killers do the same) without any broadcast the app could react

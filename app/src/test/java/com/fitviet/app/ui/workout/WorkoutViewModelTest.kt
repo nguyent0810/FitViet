@@ -16,6 +16,7 @@ import com.fitviet.app.data.repository.CommunityRepository
 import com.fitviet.app.data.repository.ExerciseRepository
 import com.fitviet.app.data.repository.MonthlyPlanRepository
 import com.fitviet.app.data.repository.MonthlyPlanUserChoices
+import com.fitviet.app.data.repository.OpenWorkoutSession
 import com.fitviet.app.data.repository.RegenerateResult
 import com.fitviet.app.data.repository.WorkoutRepository
 import com.fitviet.app.domain.ExerciseDifficulty
@@ -89,8 +90,17 @@ class WorkoutViewModelTest {
         override suspend fun getById(id: Long): ExerciseEntity? = exercises.firstOrNull { it.id == id }
     }
 
+    /** Keeps session rows and their sets in memory, enough for the resume (P0-1) and lazy-creation
+     * (P0-2) rules: [findOpenSession] mirrors the Room query (unfinished, has sets, not stale). */
     private class FakeWorkoutRepository : WorkoutRepository {
+        class SessionRow(val id: Long, val monthlyPlanDayId: Long?, val startedAtMillis: Long) {
+            var completed = false
+            var endedEarly = false
+            val sets = mutableListOf<LoggedSet>()
+        }
+
         var nextSessionId = 1L
+        val sessions = mutableListOf<SessionRow>()
         val loggedSets = mutableListOf<LoggedSet>()
         var completedSessionId: Long? = null
         var completedVolumeKg: Double? = null
@@ -98,20 +108,53 @@ class WorkoutViewModelTest {
         var startedMonthlyPlanDayId: Long? = null
         var logSetGate: CompletableDeferred<Unit>? = null
 
+        val sessionCount: Int get() = sessions.size
+
         override suspend fun startSession(dayLabel: String, startedAtMillis: Long, monthlyPlanDayId: Long?): Long {
             startedMonthlyPlanDayId = monthlyPlanDayId
-            return nextSessionId++
+            val id = nextSessionId++
+            sessions += SessionRow(id, monthlyPlanDayId, startedAtMillis)
+            return id
         }
 
         override suspend fun logSet(sessionId: Long, set: LoggedSet) {
             logSetGate?.await()
             loggedSets += set
+            sessions.firstOrNull { it.id == sessionId }?.sets?.add(set)
         }
 
         override suspend fun completeSession(sessionId: Long, completedAtMillis: Long, totalVolumeKg: Double, durationSeconds: Int) {
             completedSessionId = sessionId
             completedVolumeKg = totalVolumeKg
             completedDurationSeconds = durationSeconds
+            sessions.firstOrNull { it.id == sessionId }?.completed = true
+        }
+
+        override suspend fun findOpenSession(monthlyPlanDayId: Long, nowMillis: Long): OpenWorkoutSession? {
+            val open = sessions
+                .filter { it.monthlyPlanDayId == monthlyPlanDayId && !it.completed && it.sets.isNotEmpty() }
+                .maxByOrNull { it.startedAtMillis } ?: return null
+            if (open.startedAtMillis < nowMillis - WorkoutRepository.STALE_SESSION_MILLIS) {
+                closeStaleSessions(nowMillis)
+                return null
+            }
+            return OpenWorkoutSession(open.id, open.startedAtMillis, open.sets.sortedWith(compareBy({ it.exerciseOrder }, { it.setIndex })))
+        }
+
+        override suspend fun endSessionEarly(sessionId: Long) {
+            sessions.firstOrNull { it.id == sessionId && !it.completed }?.let {
+                it.completed = true
+                it.endedEarly = true
+            }
+        }
+
+        override suspend fun closeStaleSessions(nowMillis: Long) {
+            sessions.filter { !it.completed && it.sets.isNotEmpty() && it.startedAtMillis < nowMillis - WorkoutRepository.STALE_SESSION_MILLIS }
+                .forEach {
+                    it.completed = true
+                    it.endedEarly = true
+                }
+            sessions.removeAll { !it.completed && it.sets.isEmpty() }
         }
 
         // No test needs a real "personal best" signal — a fixed null keeps every program-day test
@@ -304,9 +347,11 @@ class WorkoutViewModelTest {
         todayCard = TodayMonthlyPlanCard.Training(dayId = DEMO_DAY_ID, sessionType = "Đẩy", exerciseCount = 4, estimatedDurationMinutes = 30),
     )
 
-    private inner class Harness {
+    private inner class Harness(
+        val workoutRepository: FakeWorkoutRepository = FakeWorkoutRepository(),
+        val wallClockMillis: () -> Long = { WALL_CLOCK_START_MILLIS },
+    ) {
         val clock = FakeClock()
-        val workoutRepository = FakeWorkoutRepository()
         val communityPostDao = FakeCommunityPostDao()
         val monthlyPlanRepository = demoMonthlyPlanRepository()
         val viewModel = WorkoutViewModel(
@@ -316,6 +361,7 @@ class WorkoutViewModelTest {
             monthlyPlanRepository = monthlyPlanRepository,
             databaseReady = CompletableDeferred(Unit),
             elapsedRealtimeMillis = clock::now,
+            currentTimeMillis = wallClockMillis,
         )
 
         init {
@@ -407,7 +453,10 @@ class WorkoutViewModelTest {
         assertEquals(WorkoutPhase.StraightLog, state.phase)
         assertEquals("Đẩy", state.dayLabel)
         assertEquals(3, state.blocks.size) // bench, shoulder, superset(cable fly + lateral raise)
-        assertEquals(1L, h.workoutRepository.nextSessionId - 1) // a real session row was started
+        assertEquals(0, h.workoutRepository.sessionCount) // P0-2: no row until a set is logged
+        h.viewModel.completeCurrentSet()
+        testDispatcher.scheduler.runCurrent()
+        assertEquals(1, h.workoutRepository.sessionCount) // the first set created the session row
         assertEquals(DEMO_DAY_ID, h.workoutRepository.startedMonthlyPlanDayId) // carrying the regenerate-lock FK
         h.finish()
     }
@@ -902,7 +951,12 @@ class WorkoutViewModelTest {
         assertEquals(WorkoutPhase.StraightLog, state.phase)
         assertEquals(0, state.currentBlockIndex)
         assertEquals(0, state.currentSetIndex)
-        assertEquals(2L, h.workoutRepository.nextSessionId - 1) // a fresh session row was started
+        // The interrupted session was closed as ended early; the fresh one gets its row on its first set.
+        assertTrue(h.workoutRepository.sessions.single().endedEarly)
+        h.tick()
+        h.viewModel.completeCurrentSet()
+        testDispatcher.scheduler.runCurrent()
+        assertEquals(2, h.workoutRepository.sessionCount)
         h.finish()
     }
 
@@ -1241,7 +1295,10 @@ class WorkoutViewModelTest {
         assertEquals(SeedExerciseNames.BENCH_PRESS, block.exercise.nameVi)
         assertEquals(3, block.plannedSets.size)
         assertEquals(9, block.plannedSets.first().reps) // midpoint of 8-10
-        assertEquals(1L, workoutRepository.nextSessionId - 1) // a real session row was started
+        assertEquals(0, workoutRepository.sessionCount) // P0-2: no row until a set is logged
+        vm.completeCurrentSet()
+        testDispatcher.scheduler.runCurrent()
+        assertEquals(1, workoutRepository.sessionCount)
         assertEquals(7L, workoutRepository.startedMonthlyPlanDayId) // carrying the regenerate-lock FK
         vm.cancelTickerToAvoidRunTestHang()
     }
@@ -1461,7 +1518,127 @@ class WorkoutViewModelTest {
         h.viewModel.advanceToNextBlock()
         testDispatcher.scheduler.runCurrent()
     }
+
+    // ---- P0-1 / P0-2: resume after process death, no junk sessions ----
+
+    /** Logs one straight set and skips the rest that follows it. */
+    private fun logStraightSetAndSkipRest(h: Harness) {
+        h.viewModel.completeCurrentSet()
+        testDispatcher.scheduler.runCurrent()
+        h.tick()
+        h.viewModel.skipRest()
+        testDispatcher.scheduler.runCurrent()
+        h.tick()
+    }
+
+    @Test
+    fun `killed after 3 sets, reopening resumes at set 4 of the same session`() = runTest(testDispatcher) {
+        val first = Harness()
+        logStraightSetAndSkipRest(first)
+        logStraightSetAndSkipRest(first)
+        first.viewModel.adjustEditableWeight(2.5) // the third set is done heavier than planned
+        logStraightSetAndSkipRest(first)
+        assertEquals(3, first.workoutRepository.loggedSets.size)
+        first.finish() // process death: the ViewModel and its in-memory state are gone
+
+        val second = Harness(workoutRepository = first.workoutRepository)
+        val state = second.viewModel.uiState.value
+        assertEquals(WorkoutPhase.StraightLog, state.phase)
+        assertEquals(0, state.currentBlockIndex)
+        assertEquals(3, state.currentSetIndex) // set 4 of 4
+        assertEquals(3, state.loggedSetsThisExercise.size)
+        assertEquals(3, state.sessionTotalSets)
+        assertEquals(40.0 * 8 * 2 + 42.5 * 8, state.sessionTotalVolumeKg, 0.001)
+        assertEquals(42.5, state.editableWeightKg, 0.0) // the heavier weight still carries over
+        assertEquals(8, state.editableReps)
+
+        second.viewModel.completeCurrentSet()
+        testDispatcher.scheduler.runCurrent()
+        assertEquals(1, second.workoutRepository.sessionCount) // still one session
+        assertEquals(4, second.workoutRepository.sessions.single().sets.size)
+        assertEquals(3, second.workoutRepository.loggedSets.last().setIndex)
+        second.finish()
+    }
+
+    @Test
+    fun `killed halfway through a superset round, reopening resumes on exercise B of that round`() = runTest(testDispatcher) {
+        val first = Harness()
+        advanceToSupersetBlock(first)
+        first.viewModel.supersetNext() // exercise A of round 1 logged
+        testDispatcher.scheduler.runCurrent()
+        first.finish()
+
+        val second = Harness(workoutRepository = first.workoutRepository)
+        val state = second.viewModel.uiState.value
+        assertEquals(WorkoutPhase.SupersetWork, state.phase)
+        assertEquals(2, state.currentBlockIndex)
+        assertEquals(1, state.supersetRound)
+        assertEquals(1, state.supersetSub)
+        assertEquals(8.0, state.editableWeightKg, 0.0) // lateral raise's planned weight
+        assertEquals(15, state.editableReps)
+        assertEquals(8, state.sessionTotalSets) // 4 bench + 3 shoulder + 1 cable fly
+        assertEquals(1, second.workoutRepository.sessionCount)
+        second.finish()
+    }
+
+    @Test
+    fun `a resumed session counts the time since it started`() = runTest(testDispatcher) {
+        val first = Harness()
+        logStraightSetAndSkipRest(first)
+        first.finish()
+
+        val second = Harness(workoutRepository = first.workoutRepository, wallClockMillis = { WALL_CLOCK_START_MILLIS + 10 * 60_000L })
+        assertTrue(second.viewModel.uiState.value.sessionElapsedSeconds >= 600)
+        second.finish()
+    }
+
+    @Test
+    fun `a session left open for more than 12 hours is closed as ended early, not resumed`() = runTest(testDispatcher) {
+        val first = Harness()
+        logStraightSetAndSkipRest(first)
+        first.finish()
+
+        val second = Harness(
+            workoutRepository = first.workoutRepository,
+            wallClockMillis = { WALL_CLOCK_START_MILLIS + WorkoutRepository.STALE_SESSION_MILLIS + 60_000L },
+        )
+        val state = second.viewModel.uiState.value
+        assertEquals(0, state.currentSetIndex)
+        assertEquals(0, state.sessionTotalSets)
+        assertTrue(second.workoutRepository.sessions.single().endedEarly)
+        second.finish()
+    }
+
+    @Test
+    fun `opening the workout and leaving five times creates no session row`() = runTest(testDispatcher) {
+        val workoutRepository = FakeWorkoutRepository()
+        repeat(5) {
+            val h = Harness(workoutRepository = workoutRepository)
+            assertEquals(WorkoutPhase.StraightLog, h.viewModel.uiState.value.phase)
+            h.finish()
+        }
+        assertEquals(0, workoutRepository.sessionCount)
+    }
+
+    @Test
+    fun `sets logged in quick succession all land in the one lazily created session`() = runTest(testDispatcher) {
+        val h = Harness()
+        // Two sets queued before the coroutine that inserts the session row has run.
+        h.viewModel.completeCurrentSet()
+        h.clock.advance()
+        h.viewModel.skipRest()
+        h.clock.advance()
+        h.viewModel.completeCurrentSet()
+        testDispatcher.scheduler.runCurrent()
+
+        assertEquals(1, h.workoutRepository.sessionCount)
+        assertEquals(2, h.workoutRepository.sessions.single().sets.size)
+        h.finish()
+    }
 }
+
+/** Wall-clock "now" the harness ViewModels see unless a test overrides it (P0-1 staleness). */
+private const val WALL_CLOCK_START_MILLIS = 1_800_000_000_000L
 
 /**
  * Phase 1 checkpoint review (HIGH 1) — pre-existing, not introduced by the Gate 1c rewrite, but it

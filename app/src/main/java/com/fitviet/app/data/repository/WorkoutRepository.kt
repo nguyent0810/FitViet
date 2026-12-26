@@ -18,7 +18,25 @@ import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+
+/** P0-1 — an unfinished session with logged sets, as needed to resume it. [sets] are in logging
+ * order (exercise order, then set index). */
+data class OpenWorkoutSession(
+    val sessionId: Long,
+    val startedAtMillis: Long,
+    val sets: List<LoggedSet>,
+)
+
+/** P0-1 — what Dashboard's "Tiếp tục buổi tập" card shows. */
+data class ResumableWorkout(
+    val sessionId: Long,
+    val monthlyPlanDayId: Long,
+    val dayLabel: String,
+    val startedAtMillis: Long,
+    val setCount: Int,
+)
 
 interface WorkoutRepository {
     /** [monthlyPlanDayId], when non-null, is the authoritative "Hit & Run" (Gate 63+) regenerate-
@@ -52,6 +70,27 @@ interface WorkoutRepository {
      * and the heaviest lift is the one worth leading with. Null when nothing in this session beat
      * its own prior best. */
     suspend fun findSessionPersonalRecord(sessionId: Long): SessionPersonalRecord?
+
+    /** P0-1 — the unfinished session for [monthlyPlanDayId] that has logged sets and started less
+     * than [STALE_SESSION_MILLIS] before [nowMillis], or null. A stale one found here is closed
+     * (see [closeStaleSessions]) instead of returned. */
+    suspend fun findOpenSession(monthlyPlanDayId: Long, nowMillis: Long): OpenWorkoutSession? = null
+
+    /** P0-2 — closes an unfinished session as ended early (the user restarted the day). */
+    suspend fun endSessionEarly(sessionId: Long) {}
+
+    /** P0-2 — run once at start-up: closes sessions with sets left open for more than
+     * [STALE_SESSION_MILLIS] as ended early, and deletes open sessions that have no sets. */
+    suspend fun closeStaleSessions(nowMillis: Long) {}
+
+    /** P0-1 — the session Dashboard offers to resume, if any (same freshness rule as
+     * [findOpenSession], evaluated against [nowMillis] when subscribed). */
+    fun observeResumableSession(nowMillis: Long): Flow<ResumableWorkout?> = flowOf(null)
+
+    companion object {
+        /** An unfinished session older than this is no longer resumed but closed as ended early. */
+        const val STALE_SESSION_MILLIS = 12L * 60 * 60 * 1000
+    }
 }
 
 class RoomWorkoutRepository(
@@ -107,6 +146,44 @@ class RoomWorkoutRepository(
             ExerciseHistoryCalculator.bestSetPerDate(points)
         }
     }
+
+    override suspend fun findOpenSession(monthlyPlanDayId: Long, nowMillis: Long): OpenWorkoutSession? {
+        val session = workoutSessionDao.findOpenSessionForMonthlyPlanDay(monthlyPlanDayId) ?: return null
+        if (session.startedAt < nowMillis - WorkoutRepository.STALE_SESSION_MILLIS) {
+            closeStaleSessions(nowMillis)
+            return null
+        }
+        val sets = setLogDao.getAllForSession(session.id).map { log ->
+            LoggedSet(
+                exerciseId = log.exerciseId,
+                exerciseOrder = log.exerciseOrder,
+                setIndex = log.setIndex,
+                weightKg = log.weightKg,
+                reps = log.reps,
+            )
+        }
+        return OpenWorkoutSession(sessionId = session.id, startedAtMillis = session.startedAt, sets = sets)
+    }
+
+    override suspend fun endSessionEarly(sessionId: Long) = workoutSessionDao.endSessionEarly(sessionId)
+
+    override suspend fun closeStaleSessions(nowMillis: Long) {
+        workoutSessionDao.closeStaleSessions(nowMillis - WorkoutRepository.STALE_SESSION_MILLIS)
+        workoutSessionDao.deleteEmptyOpenSessions()
+    }
+
+    override fun observeResumableSession(nowMillis: Long): Flow<ResumableWorkout?> =
+        workoutSessionDao.observeResumableSession(nowMillis - WorkoutRepository.STALE_SESSION_MILLIS).map { row ->
+            row?.let {
+                ResumableWorkout(
+                    sessionId = it.sessionId,
+                    monthlyPlanDayId = it.monthlyPlanDayId,
+                    dayLabel = it.dayLabel,
+                    startedAtMillis = it.startedAt,
+                    setCount = it.setCount,
+                )
+            }
+        }
 
     override suspend fun findSessionPersonalRecord(sessionId: Long): SessionPersonalRecord? {
         val sessionMaxByExercise = setLogDao.getSetsForSessionOnce(sessionId)

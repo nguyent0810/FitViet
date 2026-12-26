@@ -69,6 +69,10 @@ interface SetLogDao {
     @Query("SELECT * FROM set_logs WHERE sessionId = :sessionId AND isDone = 1")
     suspend fun getSetsForSessionOnce(sessionId: Long): List<SetLogEntity>
 
+    /** P0-1 — every set of one session in logging order, for rebuilding a resumed session. */
+    @Query("SELECT * FROM set_logs WHERE sessionId = :sessionId ORDER BY exerciseOrder, setIndex, id")
+    suspend fun getAllForSession(sessionId: Long): List<SetLogEntity>
+
     /** Exercises actually performed on a session linked to this monthly-plan day. */
     @Query(
         """

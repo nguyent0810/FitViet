@@ -3,12 +3,18 @@ package com.fitviet.app.domain
 import com.fitviet.app.data.local.entity.MealEntity
 import kotlin.math.roundToInt
 
-/** Daily goals from the 1g spec (README's `NutritionDay.goals`). */
-object NutritionGoals {
-    const val KCAL = 2200
-    const val PROTEIN_G = 140
-    const val CARB_G = 250
-    const val FAT_G = 70
+/** A day's kcal/macro targets. Personalised ones come from [NutritionTargetsCalculator.targetsFor]
+ * and are stored in Settings; [DEFAULT] (the 1g spec's 2200/140/250/70) is only the fallback while
+ * the user has not filled in a body profile. */
+data class NutritionTargets(
+    val kcal: Int,
+    val proteinG: Int,
+    val carbG: Int,
+    val fatG: Int,
+) {
+    companion object {
+        val DEFAULT = NutritionTargets(kcal = 2200, proteinG = 140, carbG = 250, fatG = 70)
+    }
 }
 
 data class NutritionTotals(
@@ -17,14 +23,16 @@ data class NutritionTotals(
     val carbG: Int = 0,
     val fatG: Int = 0,
 ) {
-    val kcalPercent: Int get() = percentOf(kcal, NutritionGoals.KCAL)
-    val proteinPercent: Int get() = percentOf(proteinG, NutritionGoals.PROTEIN_G)
-    val carbPercent: Int get() = percentOf(carbG, NutritionGoals.CARB_G)
-    val fatPercent: Int get() = percentOf(fatG, NutritionGoals.FAT_G)
+    fun kcalPercent(targets: NutritionTargets): Int = percentOf(kcal, targets.kcal)
+    fun proteinPercent(targets: NutritionTargets): Int = percentOf(proteinG, targets.proteinG)
+    fun carbPercent(targets: NutritionTargets): Int = percentOf(carbG, targets.carbG)
+    fun fatPercent(targets: NutritionTargets): Int = percentOf(fatG, targets.fatG)
 }
 
-// Rounds rather than truncates, matching the prototype's `Math.round(...)`.
-private fun percentOf(value: Int, goal: Int): Int = (value * 100.0 / goal).roundToInt().coerceIn(0, 100)
+// Rounds rather than truncates, matching the prototype's `Math.round(...)`. A zero target (a carb
+// target can floor at 0 on a very low-kcal profile) reads as "goal met" rather than dividing by 0.
+private fun percentOf(value: Int, goal: Int): Int =
+    if (goal <= 0) 100 else (value * 100.0 / goal).roundToInt().coerceIn(0, 100)
 
 /** Pure sum of a day's logged meals — the 1g kcal ring + macro bars. */
 object NutritionCalculator {

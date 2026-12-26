@@ -169,6 +169,8 @@ import com.fitviet.app.data.local.entity.WorkoutSessionEntity
     // the user's chosen rest time between sets.
     // v25 (MIGRATION_24_25): new nullable `community_posts.createdAtMillis` column.
     // v26 (MIGRATION_25_26): new `settings.ascendingSets` column.
+    // v27 (MIGRATION_26_27): `workout_sessions.endedEarly`, the body profile + nutrition target
+    // columns on `settings`, and removal of empty open sessions.
     version = FitVietDatabase.SCHEMA_VERSION,
     exportSchema = true,
 )
@@ -207,7 +209,7 @@ abstract class FitVietDatabase : RoomDatabase() {
         /** The single source of truth for the schema version — used by the `@Database` annotation
          * above and by [com.fitviet.app.data.backup.BackupManager] to reject backups written by a
          * newer app. Bumping it requires a new `Migration` (see the policy comment above). */
-        const val SCHEMA_VERSION = 26
+        const val SCHEMA_VERSION = 27
 
         /** The oldest version a real [Migration] chain exists from. Anything older is rebuilt
          * destructively; a backup older than this is refused rather than silently wiped. */
@@ -248,6 +250,35 @@ abstract class FitVietDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE settings ADD COLUMN ascendingSets INTEGER NOT NULL DEFAULT 0")
             }
         }
+
+        /** Deletes open sessions with no logged set. Before v27 a session row was inserted the moment
+         * the workout screen opened, so every open-and-leave left one of these behind. Shared by
+         * [MIGRATION_26_27] and the start-up cleanup in `RoomWorkoutRepository.closeStaleSessions`. */
+        const val DELETE_EMPTY_OPEN_SESSIONS_SQL =
+            "DELETE FROM workout_sessions WHERE completedAt IS NULL " +
+                "AND NOT EXISTS (SELECT 1 FROM set_logs l WHERE l.sessionId = workout_sessions.id)"
+
+        /** v26 -> v27: `workout_sessions.endedEarly` (sessions closed automatically, P0-2), the body
+         * profile and computed nutrition targets on `settings` (P0-4), and a one-off cleanup of the
+         * empty sessions older builds left behind. SQL defaults match the entity defaults. */
+        val MIGRATION_26_27: Migration = object : Migration(26, 27) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE workout_sessions ADD COLUMN endedEarly INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE settings ADD COLUMN bodySex TEXT")
+                db.execSQL("ALTER TABLE settings ADD COLUMN birthYear INTEGER")
+                db.execSQL("ALTER TABLE settings ADD COLUMN heightCm REAL")
+                db.execSQL("ALTER TABLE settings ADD COLUMN activityLevel TEXT")
+                db.execSQL("ALTER TABLE settings ADD COLUMN targetKcal INTEGER")
+                db.execSQL("ALTER TABLE settings ADD COLUMN targetProteinG INTEGER")
+                db.execSQL("ALTER TABLE settings ADD COLUMN targetCarbG INTEGER")
+                db.execSQL("ALTER TABLE settings ADD COLUMN targetFatG INTEGER")
+                db.execSQL("ALTER TABLE settings ADD COLUMN bodyProfilePrompted INTEGER NOT NULL DEFAULT 0")
+                db.execSQL(DELETE_EMPTY_OPEN_SESSIONS_SQL)
+            }
+        }
+
+        /** Every real migration, in order — used by [build] and by the migration test. */
+        val ALL_MIGRATIONS: Array<Migration> get() = arrayOf(MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27)
 
         @Volatile private var instance: FitVietDatabase? = null
 
@@ -299,7 +330,7 @@ abstract class FitVietDatabase : RoomDatabase() {
 
         private fun build(appContext: Context): FitVietDatabase =
             Room.databaseBuilder(appContext, FitVietDatabase::class.java, DATABASE_NAME)
-                .addMigrations(MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26)
+                .addMigrations(*ALL_MIGRATIONS)
                 // Pre-v23 databases only ever existed on pre-release builds: rebuild + reseed.
                 .fallbackToDestructiveMigrationFrom(*(1 until OLDEST_MIGRATABLE_VERSION).toList().toIntArray())
                 // No downgrade fallback: a database from a newer app version is never wiped. The app

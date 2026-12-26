@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import com.fitviet.app.data.repository.NutritionRepository
 import com.fitviet.app.data.repository.RecipeDetail
 import com.fitviet.app.data.repository.RecipeRepository
-import com.fitviet.app.domain.NutritionGoals
 import com.fitviet.app.domain.NutritionTotals
 import com.fitviet.app.domain.RecipeNutritionCalculator
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -71,11 +70,11 @@ class RecipeDetailViewModel(
         val detail: RecipeDetail?,
         val servings: Int,
         val variantCode: String,
-        val kcalToday: Int,
+        val kcalRemainingToday: Int,
     )
 
     private val stage1 = combine(detailFlow, servingsFlow, variantFlow, nutritionRepository.observe()) { detail, servings, variantCode, nutritionData ->
-        Stage1(detail, servings, variantCode, nutritionData.totals.kcal)
+        Stage1(detail, servings, variantCode, (nutritionData.targets.kcal - nutritionData.totals.kcal).coerceAtLeast(0))
     }
 
     val uiState: StateFlow<RecipeDetailUiState> = stage1.combine(isAdding) { stage, adding ->
@@ -86,7 +85,7 @@ class RecipeDetailViewModel(
             selectedVariantCode = stage.variantCode,
             totals = stage.detail?.let { recomputeTotals(it, stage.servings.toDouble(), stage.variantCode) }
                 ?: NutritionTotals(kcal = 0, proteinG = 0, carbG = 0, fatG = 0),
-            kcalRemainingToday = (NutritionGoals.KCAL - stage.kcalToday).coerceAtLeast(0),
+            kcalRemainingToday = stage.kcalRemainingToday,
             isAdding = adding,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecipeDetailUiState())

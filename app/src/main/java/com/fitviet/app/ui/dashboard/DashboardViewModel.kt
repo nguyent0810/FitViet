@@ -6,10 +6,12 @@ import androidx.lifecycle.viewModelScope
 import com.fitviet.app.data.local.entity.MonthlyPlanDayEntity
 import com.fitviet.app.data.repository.DashboardRepository
 import com.fitviet.app.data.repository.MonthlyPlanRepository
+import com.fitviet.app.data.repository.ResumableWorkout
 import com.fitviet.app.domain.DashboardStats
 import com.fitviet.app.domain.DashboardStatsCalculator
 import com.fitviet.app.domain.DayVolume
 import com.fitviet.app.domain.MuscleGroupWorkload
+import com.fitviet.app.domain.NutritionTargets
 import com.fitviet.app.domain.Recommendation
 import com.fitviet.app.domain.StatsRange
 import com.fitviet.app.domain.StreakMilestones
@@ -27,7 +29,10 @@ import kotlinx.coroutines.launch
 data class DashboardUiState(
     val stats: DashboardStats = DashboardStats(0, 0, 0.0, emptyList()),
     val kcalToday: Int = 0,
-    val kcalGoal: Int = 2200,
+    /** P0-4 — personalised from the body profile once there is one (see [DashboardData.kcalGoal]). */
+    val kcalGoal: Int = NutritionTargets.DEFAULT.kcal,
+    /** P0-1 — an interrupted workout to offer resuming in place of the Today card, or null. */
+    val resumableWorkout: ResumableWorkout? = null,
     val recommendation: Recommendation? = null,
     /** Feature #7 (Gate 43) — the series [selectedRange] currently produces, and which bar within
      * it is highlighted. Defaults to the series' most recent bar whenever the user hasn't
@@ -104,6 +109,8 @@ class DashboardViewModel(
         DashboardUiState(
             stats = data.stats,
             kcalToday = data.kcalToday,
+            kcalGoal = data.kcalGoal,
+            resumableWorkout = data.resumableWorkout,
             recommendation = data.recommendation,
             selectedRange = range,
             rangeSeries = series,
@@ -169,6 +176,12 @@ class DashboardViewModel(
      * closes the overlay. Reads [uiState]'s already-collected value rather than re-observing stats,
      * matching this ViewModel's existing "no reactive continuation" style for one-shot dismiss
      * actions (see [pushMissedDayToToday]/[skipMissedDay] above). */
+    /** P0-1 — the resume card's "Kết thúc buổi này". */
+    fun endResumableWorkout() {
+        val workout = uiState.value.resumableWorkout ?: return
+        viewModelScope.launch { repository.endInterruptedSession(workout.sessionId) }
+    }
+
     fun dismissStreakMilestone() {
         val streakDays = uiState.value.stats.streakDays
         viewModelScope.launch { repository.celebrateStreakMilestone(streakDays) }
