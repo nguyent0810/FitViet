@@ -130,12 +130,9 @@ class WorkoutImporter(
     /** Null when the file is over [MAX_BYTES]: no workout export is that big, and reading it would
      * risk running out of memory. */
     private fun readText(uri: Uri): String? {
-        val input = context.contentResolver.openInputStream(uri) ?: throw IOException("Provider returned no input stream")
-        input.use { stream ->
-            val bytes = stream.readNBytesCompat(MAX_BYTES + 1)
-            if (bytes.size > MAX_BYTES) return null
-            return String(bytes, Charsets.UTF_8)
-        }
+        val bytes = context.contentResolver.openInputStream(uri)?.use { it.readNBytesCompat(MAX_BYTES + 1) }
+            ?: throw IOException("Provider returned no input stream")
+        return if (bytes.size > MAX_BYTES) null else String(bytes, Charsets.UTF_8)
     }
 
     private fun java.io.InputStream.readNBytesCompat(limit: Int): ByteArray {
