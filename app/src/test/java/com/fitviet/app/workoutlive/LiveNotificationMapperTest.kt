@@ -16,10 +16,10 @@ class LiveNotificationMapperTest {
         warmupLine = "Khởi động %1\$d/%2\$d · %3\$s",
         roundLine = "Vòng %1\$d/%2\$d · %3\$s",
         load = "%1\$s kg × %2\$d",
-        loadBodyweight = "%1\$d lần",
+        loadBodyweight = { "$it lần" },
         restNext = "Tiếp theo: %1\$s · %2\$s",
         restNothingNext = "Sau đó: thêm bài hoặc kết thúc buổi",
-        setsDone = "Đã xong %1\$d/%2\$d set",
+        setsDone = "Set đã xong: %1\$d/%2\$d",
         emptySession = "Thêm bài để bắt đầu",
         chipSet = "Set %1\$d/%2\$d",
         chipRound = "Vòng %1\$d/%2\$d",
@@ -28,7 +28,7 @@ class LiveNotificationMapperTest {
         locale = Locale.ENGLISH,
         resting = "Resting",
         warmupLine = "Warm-up %1\$d/%2\$d · %3\$s",
-        loadBodyweight = "%1\$d reps",
+        loadBodyweight = { if (it == 1) "1 rep" else "$it reps" },
         restNext = "Next: %1\$s · %2\$s",
     )
 
@@ -103,6 +103,8 @@ class LiveNotificationMapperTest {
     fun `a bodyweight set shows reps only`() {
         val pullUp = LiveSetInfo("Hít xà", "Pull-up", 1, 3, weightKg = 0.0, reps = 10)
         assertEquals("Set 1/3 · 10 lần", map(working(pullUp)).text)
+        assertEquals("Set 1/3 · 10 reps", map(working(pullUp), en, english = true).text)
+        assertEquals("Set 1/3 · 1 rep", map(working(pullUp.copy(reps = 1)), en, english = true).text)
     }
 
     @Test
@@ -123,7 +125,7 @@ class LiveNotificationMapperTest {
     fun `nothing to log shows progress, an empty session invites adding an exercise`() {
         val done = map(working(current = null, done = 14, total = 14))
         assertEquals("Thân trên A", done.title)
-        assertEquals("Đã xong 14/14 set", done.text)
+        assertEquals("Set đã xong: 14/14", done.text)
         assertEquals("Thêm bài để bắt đầu", map(working(current = null, done = 0, total = 0)).text)
         assertNull(done.shortCriticalText)
     }
@@ -194,6 +196,15 @@ class LiveNotificationMapperTest {
         assertEquals(LivePresentation(useProgressStyle = true, requestPromoted = true), LivePresentation.of(36, canPostPromoted = true))
         assertEquals(LivePresentation(useProgressStyle = true, requestPromoted = false), LivePresentation.of(36, canPostPromoted = false))
         assertEquals(LivePresentation(useProgressStyle = true, requestPromoted = true), LivePresentation.of(37, canPostPromoted = true))
+    }
+
+    @Test
+    fun `the session title is shown the way the app names it`() {
+        val upper = working(bench).copy(sessionTitle = "Upper A")
+        val content = LiveNotificationMapper.map(upper, vi, false, nowElapsed, nowWall) { if (it == "Upper A") "Thân trên A" else it }
+        assertEquals("Thân trên A", content.subText)
+        val empty = LiveNotificationMapper.map(working(null).copy(sessionTitle = "Upper A"), vi, false, nowElapsed, nowWall) { "Thân trên A" }
+        assertEquals("Thân trên A", empty.title)
     }
 
     @Test

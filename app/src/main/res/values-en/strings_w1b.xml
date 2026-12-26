@@ -4,17 +4,20 @@
     <string name="w1b_live_channel_name">Workout in progress</string>
     <string name="w1b_live_channel_description">Your current exercise and rest timer, kept in the notification shade while you train. No sound, no vibration.</string>
     <string name="w1b_live_resting">Resting</string>
-    <string name="w1b_live_set_line">Set %1$d/%2$d · %3$s</string>
-    <string name="w1b_live_warmup_line">Warm-up %1$d/%2$d · %3$s</string>
-    <string name="w1b_live_round_line">Round %1$d/%2$d · %3$s</string>
-    <string name="w1b_live_load">%1$s kg × %2$d</string>
-    <string name="w1b_live_load_bodyweight">%1$d reps</string>
+    <string name="w1b_live_set_line">Set\u00A0%1$d/%2$d · %3$s</string>
+    <string name="w1b_live_warmup_line">Warm-up\u00A0%1$d/%2$d · %3$s</string>
+    <string name="w1b_live_round_line">Round\u00A0%1$d/%2$d · %3$s</string>
+    <string name="w1b_live_load">%1$s\u00A0kg\u00A0×\u00A0%2$d</string>
+    <plurals name="w1b_live_load_bodyweight">
+        <item quantity="one">%1$d\u00A0rep</item>
+        <item quantity="other">%1$d\u00A0reps</item>
+    </plurals>
     <string name="w1b_live_rest_next">Next: %1$s · %2$s</string>
     <string name="w1b_live_rest_nothing_next">Then: add an exercise or finish</string>
-    <string name="w1b_live_sets_done">%1$d/%2$d sets done</string>
+    <string name="w1b_live_sets_done">Sets done: %1$d/%2$d</string>
     <string name="w1b_live_empty_session">Add an exercise to start</string>
-    <string name="w1b_live_chip_set">Set %1$d/%2$d</string>
-    <string name="w1b_live_chip_round">Round %1$d/%2$d</string>
+    <string name="w1b_live_chip_set">Set\u00A0%1$d/%2$d</string>
+    <string name="w1b_live_chip_round">Round\u00A0%1$d/%2$d</string>
     <string name="w1b_live_action_add">+15 sec</string>
     <string name="w1b_live_action_skip">Skip</string>
 </resources>

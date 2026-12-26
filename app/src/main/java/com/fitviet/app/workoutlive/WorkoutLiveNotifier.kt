@@ -17,6 +17,7 @@ import androidx.core.content.ContextCompat
 import com.fitviet.app.FitVietApp
 import com.fitviet.app.MainActivity
 import com.fitviet.app.R
+import com.fitviet.app.util.sessionLabelText
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -35,8 +36,11 @@ import kotlinx.coroutines.sync.withLock
  * - No foreground service: the notification is posted on events (set logged, rest started or
  *   moved, rest over, session ended) and the system chronometer does the counting, so it keeps
  *   counting after the process is killed.
- * - Low-importance channel, silent, only alerts once. The loud "hết giờ nghỉ" alert stays the job
- *   of [com.fitviet.app.reminders.RestTimerNotifier] on its own channel.
+ * - Its own channel at default importance but with no sound and no vibration, and every post is
+ *   silent and only alerts once. Default rather than low importance on purpose: a low channel
+ *   lands in the collapsed "Silent" section where the set and the actions are hidden (checked on
+ *   Android 12, `docs/ui/r2-live/`). The loud "hết giờ nghỉ" alert stays the job of
+ *   [com.fitviet.app.reminders.RestTimerNotifier] on its own channel.
  * - Android 16 (API 36)+: platform ProgressStyle and a request to be promoted to a Live Update
  *   (status-bar chip, top of the shade, lock screen) when the user still allows promoted
  *   notifications for the app. Older versions get the standard template with a progress bar.
@@ -140,6 +144,7 @@ class WorkoutLiveNotifier private constructor(context: Context) : WorkoutLiveSin
             english = english,
             nowElapsedMillis = SystemClock.elapsedRealtime(),
             nowWallMillis = System.currentTimeMillis(),
+            sessionTitle = { strings.resources.sessionLabelText(it) },
         )
         val presentation = LivePresentation.of(Build.VERSION.SDK_INT, runCatching { manager.canPostPromotedNotifications() }.getOrDefault(false))
         val notification = build(strings, content, presentation)
@@ -160,7 +165,7 @@ class WorkoutLiveNotifier private constructor(context: Context) : WorkoutLiveSin
             .setContentText(content.text)
             .setSubText(content.subText)
             .setCategory(NotificationCompat.CATEGORY_WORKOUT)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -239,7 +244,7 @@ class WorkoutLiveNotifier private constructor(context: Context) : WorkoutLiveSin
             runCatching {
                 if (strings == null && manager.getNotificationChannel(CHANNEL_ID) != null) return
                 val texts = strings ?: context
-                val channel = NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_LOW)
+                val channel = NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
                     .setName(texts.getString(R.string.w1b_live_channel_name))
                     .setDescription(texts.getString(R.string.w1b_live_channel_description))
                     .setVibrationEnabled(false)

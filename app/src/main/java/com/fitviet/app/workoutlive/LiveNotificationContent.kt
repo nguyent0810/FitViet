@@ -37,12 +37,12 @@ data class LiveTexts(
     val roundLine: String,
     /** %1$s kg × %2$d */
     val load: String,
-    /** %1$d reps, for a 0 kg (bodyweight) set */
-    val loadBodyweight: String,
+    /** "12 lần" for a 0 kg (bodyweight) set (a plural in English). */
+    val loadBodyweight: (Int) -> String,
     /** %1$s (exercise) · %2$s (set line) */
     val restNext: String,
     val restNothingNext: String,
-    /** %1$d/%2$d sets done */
+    /** Sets done: %1$d/%2$d */
     val setsDone: String,
     val emptySession: String,
     /** %1$d/%2$d */
@@ -57,7 +57,7 @@ data class LiveTexts(
             warmupLine = context.getString(R.string.w1b_live_warmup_line),
             roundLine = context.getString(R.string.w1b_live_round_line),
             load = context.getString(R.string.w1b_live_load),
-            loadBodyweight = context.getString(R.string.w1b_live_load_bodyweight),
+            loadBodyweight = { reps -> context.resources.getQuantityString(R.plurals.w1b_live_load_bodyweight, reps, reps) },
             restNext = context.getString(R.string.w1b_live_rest_next),
             restNothingNext = context.getString(R.string.w1b_live_rest_nothing_next),
             setsDone = context.getString(R.string.w1b_live_sets_done),
@@ -88,7 +88,17 @@ data class LivePresentation(
 /** W1-B — [WorkoutLiveState] → [LiveNotificationContent]. */
 object LiveNotificationMapper {
 
-    fun map(state: WorkoutLiveState, texts: LiveTexts, english: Boolean, nowElapsedMillis: Long, nowWallMillis: Long): LiveNotificationContent {
+    /** [sessionTitle] turns the stored session label ("Upper A") into the one the app shows
+     * ("Thân trên A"); see `util/SessionLabelText.kt`. */
+    fun map(
+        state: WorkoutLiveState,
+        texts: LiveTexts,
+        english: Boolean,
+        nowElapsedMillis: Long,
+        nowWallMillis: Long,
+        sessionTitle: (String) -> String = { it },
+    ): LiveNotificationContent {
+        val title = sessionTitle(state.sessionTitle)
         // A rest that already ran out (nobody published since, e.g. the process was killed) reads
         // as the set that follows it, never as a chronometer counting into negative time.
         val shown = if (state is WorkoutLiveState.Resting && state.restEndsAtElapsedMillis <= nowElapsedMillis) state.afterRest() else state
@@ -100,7 +110,7 @@ object LiveNotificationMapper {
             is WorkoutLiveState.Resting -> LiveNotificationContent(
                 title = texts.resting,
                 text = shown.next?.let { texts.restNext.format(texts.locale, name(it, english), setLine(it, texts)) } ?: texts.restNothingNext,
-                subText = state.sessionTitle,
+                subText = title,
                 chronometerBaseWallMillis = toWall(shown.restEndsAtElapsedMillis),
                 chronometerCountDown = true,
                 shortCriticalText = null,
@@ -113,13 +123,13 @@ object LiveNotificationMapper {
             is WorkoutLiveState.Working -> {
                 val current = shown.current
                 LiveNotificationContent(
-                    title = current?.let { name(it, english) } ?: state.sessionTitle,
+                    title = current?.let { name(it, english) } ?: title,
                     text = when {
                         current != null -> setLine(current, texts)
                         state.totalSets == 0 -> texts.emptySession
                         else -> texts.setsDone.format(texts.locale, progress, progressMax)
                     },
-                    subText = state.sessionTitle,
+                    subText = title,
                     chronometerBaseWallMillis = toWall(state.sessionStartElapsedMillis),
                     chronometerCountDown = false,
                     shortCriticalText = current?.takeUnless { it.isWarmup }?.let {
@@ -140,7 +150,7 @@ object LiveNotificationMapper {
         val load = if (set.weightKg > 0.0) {
             texts.load.format(texts.locale, formatKg(set.weightKg, texts.locale), set.reps)
         } else {
-            texts.loadBodyweight.format(texts.locale, set.reps)
+            texts.loadBodyweight(set.reps)
         }
         val template = when {
             set.isSupersetRound -> texts.roundLine
