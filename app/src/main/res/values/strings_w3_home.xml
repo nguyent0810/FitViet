@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W3: Onboarding, Home and exercise library/detail redesign. Kept in its own file so parallel
+     workstreams editing strings.xml do not conflict. -->
+<resources>
+    <string name="w3_common_back">Quay lại</string>
+    <string name="w3_common_edit">Sửa</string>
+    <!-- %1$s: a weight number, e.g. "62,5" -->
+    <string name="w3_kg_value">%1$s kg</string>
+
+    <!-- Onboarding -->
+    <string name="w3_onboarding_step_of">Bước %1$d trên %2$d</string>
+    <string name="w3_onboarding_next">Tiếp tục</string>
+    <string name="w3_onboarding_goal_title">Mục tiêu của bạn là gì?</string>
+    <string name="w3_onboarding_value_prop">Trả lời 3 câu, app lên lịch 4 tuần và bạn tập luôn hôm nay.</string>
+    <string name="w3_onboarding_goal_bulk_body">Tăng khối cơ, tăng tạ đều mỗi tuần</string>
+    <string name="w3_onboarding_goal_cut_body">Đốt mỡ, giữ cơ, săn chắc hơn</string>
+    <string name="w3_onboarding_goal_maintain_body">Khỏe hơn, dẻo dai, giữ vóc dáng</string>
+    <string name="w3_onboarding_value_1">Lịch tập tự động, tự tăng tạ theo buổi trước</string>
+    <string name="w3_onboarding_value_2">Thư viện bài tập có hướng dẫn, món Việt có sẵn calo</string>
+    <string name="w3_onboarding_value_3">Miễn phí, không cần tài khoản</string>
+    <string name="w3_onboarding_where_title">Bạn tập ở đâu?</string>
+    <string name="w3_onboarding_where_subtitle">App chỉ chọn bài phù hợp dụng cụ bạn có.</string>
+    <string name="w3_onboarding_gym_body">Đủ máy, tạ đòn, tạ đơn, cáp</string>
+    <string name="w3_onboarding_home_body">Tạ đơn, dây kháng lực hoặc không dụng cụ</string>
+    <string name="w3_onboarding_days_title">MẤY BUỔI MỖI TUẦN?</string>
+    <!-- %1$d: days per week -->
+    <string name="w3_onboarding_days_cd">%1$d buổi mỗi tuần</string>
+    <!-- %1$s: split name, e.g. "Upper / Lower" -->
+    <string name="w3_onboarding_days_hint">Kiểu chia buổi: %1$s · khoảng 45–60 phút mỗi buổi</string>
+    <string name="w3_onboarding_level_title">Bạn đã tập bao lâu?</string>
+    <string name="w3_onboarding_level_subtitle">Để chọn mức tạ và số bài vừa sức ngay từ buổi đầu.</string>
+    <string name="w3_onboarding_level_label">TRÌNH ĐỘ</string>
+    <string name="w3_onboarding_level_beginner_body">Mới tập hoặc dưới 6 tháng</string>
+    <string name="w3_onboarding_level_intermediate_body">Tập đều từ 6 tháng đến 2 năm</string>
+    <string name="w3_onboarding_level_advanced_body">Trên 2 năm, đã quen các bài chính</string>
+    <string name="w3_onboarding_summary_kicker">KẾ HOẠCH CỦA BẠN</string>
+    <string name="w3_onboarding_summary_title">Sẵn sàng rồi!</string>
+    <!-- %1$s: the user's name -->
+    <string name="w3_onboarding_summary_title_named">Sẵn sàng rồi, %1$s!</string>
+    <!-- %1$d: days per week -->
+    <string name="w3_onboarding_summary_meta">%1$d buổi/tuần · 4 tuần · tuần 4 giảm tải</string>
+    <string name="w3_onboarding_body_title">Hồ sơ cơ thể (không bắt buộc)</string>
+    <string name="w3_onboarding_body_body">Thêm chiều cao, cân nặng để tính calo mỗi ngày cho riêng bạn</string>
+    <!-- %1$d: daily kcal target -->
+    <string name="w3_onboarding_body_done">Mục tiêu %1$d kcal mỗi ngày</string>
+    <string name="w3_onboarding_body_add">Thêm</string>
+    <string name="w3_onboarding_body_remove">Bỏ hồ sơ cơ thể</string>
+    <string name="w3_onboarding_submit_later">Tạo plan, tập sau</string>
+
+    <!-- Home -->
+    <string name="w3_home_greeting_morning">Chào buổi sáng</string>
+    <string name="w3_home_greeting_noon">Chào buổi trưa</string>
+    <string name="w3_home_greeting_afternoon">Chào buổi chiều</string>
+    <string name="w3_home_greeting_evening">Chào buổi tối</string>
+    <string name="w3_home_greeting_night">Khuya rồi, nghỉ ngơi nhé</string>
+    <string name="w3_home_greeting_morning_named">Chào buổi sáng, %1$s</string>
+    <string name="w3_home_greeting_noon_named">Chào buổi trưa, %1$s</string>
+    <string name="w3_home_greeting_afternoon_named">Chào buổi chiều, %1$s</string>
+    <string name="w3_home_greeting_evening_named">Chào buổi tối, %1$s</string>
+    <string name="w3_home_greeting_night_named">Khuya rồi, %1$s</string>
+    <string name="w3_home_see_progress">Tiến độ</string>
+    <string name="w3_home_ring_unit">buổi</string>
+    <!-- %1$d done, %2$d target -->
+    <string name="w3_home_ring_cd">Đã tập %1$d trên %2$d buổi mục tiêu trong 7 ngày qua</string>
+    <plurals name="w3_home_ring_remaining">
+        <item quantity="other">Còn %1$d buổi để đạt mục tiêu tuần</item>
+    </plurals>
+    <string name="w3_home_ring_done">Đạt mục tiêu tuần!</string>
+    <!-- %1$d: sessions beyond the target -->
+    <string name="w3_home_ring_done_extra">Đạt mục tiêu tuần, thêm %1$d buổi!</string>
+    <plurals name="w3_home_ring_no_target">
+        <item quantity="other">%1$d buổi trong 7 ngày qua</item>
+    </plurals>
+    <string name="w3_home_quick_empty">Buổi tập trống</string>
+    <string name="w3_home_quick_backdated">Thêm buổi đã qua</string>
+    <string name="w3_home_quick_meal">Ghi bữa ăn</string>
+    <string name="w3_home_quick_weight">Cập nhật cân nặng</string>
+    <string name="w3_home_nutrition_title">Dinh dưỡng hôm nay</string>
+    <!-- %1$d eaten, %2$d goal (kcal) -->
+    <string name="w3_home_nutrition_eaten">%1$d / %2$d kcal</string>
+    <string name="w3_home_nutrition_left">kcal còn lại</string>
+    <string name="w3_home_nutrition_over">kcal vượt mục tiêu</string>
+    <!-- %1$s: "Hôm nay" / "Ngày mai" / weekday, %2$s: time "07:00" -->
+    <string name="w3_home_reminder_next">Nhắc tập: %1$s, %2$s</string>
+    <string name="w3_home_reminder_none">Đặt lịch nhắc tập</string>
+    <string name="w3_home_today">Hôm nay</string>
+    <string name="w3_home_tomorrow">Ngày mai</string>
+
+    <!-- Exercise library -->
+    <string name="w3_library_search_hint">Tìm bài tập, không cần gõ dấu</string>
+    <string name="w3_library_search_cd">Tìm bài tập</string>
+    <string name="w3_library_search_clear_cd">Xoá tìm kiếm</string>
+    <string name="w3_library_filters">Bộ lọc</string>
+    <!-- %1$d: number of active filter groups -->
+    <string name="w3_library_filters_active">Bộ lọc · %1$d</string>
+    <string name="w3_library_all">Tất cả</string>
+    <string name="w3_library_clear">Xoá lọc</string>
+    <plurals name="w3_library_result_count">
+        <item quantity="other">%1$d bài tập</item>
+    </plurals>
+    <plurals name="w3_library_show_results">
+        <item quantity="other">Xem %1$d bài</item>
+    </plurals>
+    <string name="w3_library_no_results">Không tìm thấy bài tập</string>
+    <string name="w3_library_no_results_body">Thử từ khoá khác hoặc bỏ bớt bộ lọc.</string>
+    <string name="w3_filter_muscle_group">Nhóm cơ</string>
+    <string name="w3_filter_equipment">Dụng cụ</string>
+    <string name="w3_filter_difficulty">Độ khó</string>
+    <string name="w3_filter_sort">Sắp xếp</string>
+    <string name="w3_sort_recommended">Gợi ý</string>
+    <string name="w3_sort_name">Tên A–Z</string>
+    <string name="w3_sort_difficulty_asc">Dễ → khó</string>
+    <string name="w3_sort_difficulty_desc">Khó → dễ</string>
+    <string name="w3_equipment_bodyweight">Không dụng cụ</string>
+    <string name="w3_equipment_dumbbell">Tạ đơn / tạ ấm</string>
+    <string name="w3_equipment_barbell">Tạ đòn / EZ</string>
+    <string name="w3_equipment_machine">Máy</string>
+    <string name="w3_equipment_cable">Cáp</string>
+    <string name="w3_equipment_band">Dây kháng lực</string>
+    <string name="w3_equipment_other">Khác</string>
+
+    <!-- Exercise detail -->
+    <string name="w3_exercise_not_found">Không tìm thấy bài tập này</string>
+    <!-- %1$s: exercise name -->
+    <string name="w3_exercise_placeholder_cd">%1$s, chưa có hình minh hoạ</string>
+    <string name="w3_frame_loop">Chuyển động</string>
+    <string name="w3_frame_start">Bắt đầu</string>
+    <string name="w3_frame_end">Kết thúc</string>
+    <string name="w3_exercise_mistakes_title">Lưu ý &amp; lỗi thường gặp</string>
+    <string name="w3_exercise_no_steps">Bài này chưa có hướng dẫn chi tiết.</string>
+    <!-- %1$d: step number -->
+    <string name="w3_exercise_step_cd">Bước %1$d</string>
+    <string name="w3_exercise_progress_empty_title">Chưa có lịch sử</string>
+    <string name="w3_exercise_pr_e1rm">1RM ước tính (PR)</string>
+    <string name="w3_exercise_pr_heaviest">Nặng nhất</string>
+    <string name="w3_exercise_pr_reps">Reps nhiều nhất</string>
+    <string name="w3_exercise_sessions">Buổi đã tập</string>
+    <string name="w3_exercise_chart_e1rm">1RM ước tính</string>
+    <string name="w3_exercise_chart_reps">Số reps</string>
+    <!-- %1$s chart title, %2$s first value, %3$s last value, %4$d number of sessions -->
+    <string name="w3_exercise_chart_cd">Biểu đồ %1$s: từ %2$s lên %3$s qua %4$d buổi</string>
+    <string name="w3_exercise_recent_title">Các buổi gần đây</string>
+    <string name="w3_exercise_pr_badge">PR</string>
+    <string name="w3_exercise_alternatives_title">Bài thay thế</string>
+    <string name="w3_exercise_alternatives_body">Cùng nhóm cơ, khi máy bận hoặc muốn đổi dụng cụ.</string>
+</resources>

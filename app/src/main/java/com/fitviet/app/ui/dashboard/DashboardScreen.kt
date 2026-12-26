@@ -84,23 +84,24 @@ import com.fitviet.app.util.longLabelRes
 import com.fitviet.app.util.shortLabelRes
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
+import com.fitviet.app.domain.KcalSummary
+import com.fitviet.app.domain.WeeklyRing
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /**
- * Redesign Gate 2c — full visual rebuild against mock variant "2a" (the one marked "ĐÃ CHỌN ✓" in
- * the design HTML's own side-by-side comparison, spec taken from that file's *interactive*
- * prototype block, not the simplified static comparison block — the two disagree in a few places,
- * e.g. the Today card's meta line, and the prototype's real template bindings are authoritative).
- * First real Dashboard consumer of [HrColors]/[HrDisplay]/[HrBody]/[HrShapes]/[HrDimens] — same
- * per-screen migration pattern Gate 2a's onboarding started.
- *
- * The mock drops the old `RecommendationCard`/`MuscleBalanceCard`/`NutritionCard` widgets entirely
- * — confirmed against the design HTML's own "TODAY" block, which has no equivalent element for any
- * of the three. `showRecommendationCard`/`showMuscleBalanceCard`/`showNutritionCard` (and their
- * Settings toggles) are left wired in the data layer but unrendered here rather than deleted in
- * this gate — Settings' own toggle rows are a separate screen's cleanup (README §18 still lists
- * them as a "MÀN HÔM NAY" group), out of scope for "rebuild DashboardScreen."
+ * Home (W3, plan §4.3). Hierarchy, top to bottom:
+ *  1. greeting by time of day + avatar (initials / person glyph);
+ *  2. the hero: "Tiếp tục buổi tập" when a session is open, else today's session card (or the
+ *     "create a plan" card) — unchanged behaviour;
+ *  3. "Tuần này": weekly ring (sessions vs target days), streak / PR / volume and the 7 day circles;
+ *  4. quick actions (empty workout, past workout, log a meal, update weight);
+ *  5. at most two secondary cards: nutrition (kcal left vs personal target, hidden by the Settings
+ *     toggle) and the next reminder.
+ * The per-week volume chart left Home for the Progress tab; the Settings toggles for the retired
+ * recommendation/muscle-balance cards stay wired in the data layer but unrendered (as before).
+ * Card composables live in HomeCards.kt.
  */
 @Composable
 fun DashboardScreen(
@@ -143,11 +144,20 @@ fun DashboardScreen(
     // preview screen from scratch (that screen is program-day-only post-Gate-2b). Only ever called
     // with a real dayId (the link is hidden otherwise).
     onPreviewToday: (dayId: Long) -> Unit,
+    // W3 — Home quick actions and small cards. The nav host routes each to the closest existing
+    // screen until the dedicated flows (`workout/empty`, `workout/backdated`, `nutrition/quick-add`)
+    // exist; see the TODOs there.
+    onQuickEmptyWorkout: () -> Unit = {},
+    onQuickBackdatedWorkout: () -> Unit = {},
+    onQuickLogMeal: () -> Unit = {},
+    onQuickUpdateWeight: () -> Unit = {},
+    onOpenNutrition: () -> Unit = {},
+    onOpenReminders: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     // Not `remember`ed: recomputed each recomposition (including the ones the repository's
-    // midnight tick triggers) so the greeting date doesn't freeze at whatever day this opened on.
-    val today = LocalDate.now()
+    // midnight tick and the reminder clock trigger) so the greeting doesn't freeze.
+    val now = LocalDateTime.now()
 
     // Redesign Gate 3c — local to this screen, not hoisted into DashboardViewModel: it's pure UI
     // state (which sheet is showing), the same "screen owns its own dialog visibility" pattern
@@ -166,7 +176,7 @@ fun DashboardScreen(
             .padding(horizontal = HrDimens.ScreenPaddingHorizontal, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(HrDimens.CardGapVertical),
     ) {
-        GreetingHeader(today = today, displayName = uiState.displayName, avatarId = uiState.avatarId, onAvatarClick = onOpenProfile)
+        HomeHeader(now = now, displayName = uiState.displayName, avatarId = uiState.avatarId, onAvatarClick = onOpenProfile)
 
         val monthlyPlanCard = uiState.todayMonthlyPlanCard
         val resumable = uiState.resumableWorkout
@@ -200,23 +210,30 @@ fun DashboardScreen(
             EmptyPlanCard(onClick = openGenerateSheet)
         }
 
-        StatTilesRow(
+        WeeklyProgressCard(
+            ring = WeeklyRing.of(done = uiState.sessionsRolling7Day, target = uiState.weeklySessionTarget),
             streakDays = uiState.stats.streakDays,
-            sessionsThisWeek = uiState.sessionsRolling7Day,
-            weeklySessionTarget = uiState.weeklySessionTarget,
-            volumeThisWeekKg = uiState.volumeRolling7DayKg,
-            prCountThisWeek = uiState.prCountThisWeek,
+            prCount = uiState.prCountThisWeek,
+            volumeKg = uiState.volumeRolling7DayKg,
+            cells = uiState.weekDayCells,
+            todayCard = monthlyPlanCard,
+            onOpenProgress = onOpenDiary,
         )
 
-        WeekCard(cells = uiState.weekDayCells, todayCard = monthlyPlanCard)
-
-        VolumeCard(
-            range = uiState.selectedRange,
-            series = uiState.rangeSeries,
-            onSelectRange = viewModel::selectRange,
+        QuickActionsRow(
+            actions = listOf(
+                QuickAction(HomeIcons.Play, R.string.w3_home_quick_empty, onQuickEmptyWorkout),
+                QuickAction(HomeIcons.CalendarPast, R.string.w3_home_quick_backdated, onQuickBackdatedWorkout),
+                QuickAction(HomeIcons.Bowl, R.string.w3_home_quick_meal, onQuickLogMeal),
+                QuickAction(HomeIcons.Scale, R.string.w3_home_quick_weight, onQuickUpdateWeight),
+            ),
         )
 
-        FullDiaryLinkRow(onClick = onOpenDiary)
+        // At most two secondary cards (plan §4.3); the volume chart moved to the Progress tab.
+        if (uiState.showNutritionCard) {
+            NutritionMiniCard(summary = KcalSummary.of(uiState.kcalToday, uiState.kcalGoal), onClick = onOpenNutrition)
+        }
+        ReminderRow(upcoming = uiState.upcomingReminder, today = now.toLocalDate(), onClick = onOpenReminders)
     }
 
     // "Hit & Run" (Gate 63+) adaptive scheduling — see DashboardViewModel's `missedDay` doc for
@@ -266,65 +283,6 @@ fun DashboardScreen(
     }
 }
 
-@Composable
-private fun GreetingHeader(today: LocalDate, displayName: String, avatarId: Int, onAvatarClick: () -> Unit) {
-    // A blank name is a real state, not an error: nothing forces the user to enter one, so greet
-    // neutrally ("Chào bạn") rather than rendering a dangling "Chào ".
-    val name = displayName.trim()
-    val greeting = if (name.isEmpty()) {
-        stringResource(R.string.dashboard_greeting_generic)
-    } else {
-        stringResource(R.string.dashboard_greeting, name)
-    }
-    val profileLabel = stringResource(R.string.dashboard_profile_cd)
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // weight(1f): the text column gets exactly what's left after the fixed-size avatar, so a
-        // long name shrinks/ellipsizes inside its own space instead of running under the avatar.
-        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(
-                text = stringResource(
-                    R.string.dashboard_date_line,
-                    stringResource(today.dayOfWeek.longLabelRes()),
-                    today.dayOfMonth,
-                    today.monthValue,
-                ),
-                style = HrType.bodyS,
-                color = HrColors.TextLow,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            HrAutoShrinkText(
-                text = greeting,
-                maxFontSize = 30.sp,
-                minFontSize = 22.sp,
-                fontFamily = HrDisplay,
-                fontWeight = FontWeight.ExtraBold,
-                letterSpacing = (-0.5).sp,
-                color = HrColors.TextHi,
-            )
-        }
-        // The avatar is the only way into Profile from this screen, so it's a real button: clipped
-        // to the avatar's own shape (bounded ripple), labelled, with the monogram letter itself
-        // hidden from the screen reader ("Hồ sơ, nút" — not "T, Hồ sơ").
-        MonogramAvatar(
-            initial = avatarInitial(name),
-            avatarId = avatarId,
-            size = 48.dp,
-            style = TextStyle(fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp),
-            modifier = Modifier
-                .clip(AvatarStyle.fromId(avatarId).shape)
-                // Order matters: clearAndSetSemantics sits *inside* clickable, so it replaces the
-                // descendants' semantics (the monogram Text) while clickable's own role/onClick,
-                // applied by the outer modifier, are kept.
-                .clickable(role = Role.Button, onClick = onAvatarClick)
-                .clearAndSetSemantics { contentDescription = profileLabel },
-        )
-    }
-}
-
 /** P0-1 — "Tiếp tục buổi tập": same hero shell as [TodayCard], for a session that has logged
  * sets but was never finished (the app was closed or killed mid-workout). */
 @Composable
@@ -344,15 +302,12 @@ private fun ResumeWorkoutCard(workout: ResumableWorkout, onResume: () -> Unit, o
     ) {
         Text(
             text = stringResource(R.string.dashboard_resume_label),
-            style = HrType.caption,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 1.5.sp,
+            style = HrType.overline,
             color = HrColors.Accent,
         )
         Text(
             text = workout.dayLabel,
-            style = HrType.displayM,
-            lineHeight = 38.sp,
+            style = HrType.displayS,
             color = HrColors.TextHi,
             modifier = Modifier.padding(top = 2.dp),
         )
@@ -442,9 +397,7 @@ private fun TodayCard(
             } else {
                 stringResource(R.string.dashboard_hero_label)
             },
-            style = HrType.caption,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 1.5.sp,
+            style = HrType.overline,
             color = HrColors.Accent,
         )
         when (card) {
@@ -452,7 +405,6 @@ private fun TodayCard(
                 Text(
                     text = card.sessionType,
                     style = HrType.displayM,
-                    letterSpacing = (-0.5).sp,
                     color = HrColors.TextHi,
                     modifier = Modifier.padding(top = 2.dp),
                 )
@@ -548,7 +500,6 @@ private fun TodayCardStatusText(@StringRes titleRes: Int, @StringRes metaRes: In
     Text(
         text = stringResource(titleRes),
         style = HrType.displayS,
-        lineHeight = 32.sp,
         color = HrColors.TextHi,
         modifier = Modifier.padding(top = 2.dp),
     )
@@ -577,7 +528,6 @@ private fun EmptyPlanCard(onClick: () -> Unit) {
         Text(
             text = stringResource(R.string.dashboard_generate_cta_title),
             style = HrType.headlineL,
-            lineHeight = 30.sp,
             color = HrColors.TextHi,
             textAlign = TextAlign.Center,
         )
@@ -649,351 +599,3 @@ private fun MissedDayDialog(missedDay: MonthlyPlanDayEntity, onPushToday: () -> 
     )
 }
 
-@Composable
-private fun StatTilesRow(streakDays: Int, sessionsThisWeek: Int, weeklySessionTarget: Int?, volumeThisWeekKg: Double, prCountThisWeek: Int) {
-    // height(IntrinsicSize.Min) + fillMaxHeight() on each tile: the row is as tall as its tallest
-    // tile and every tile stretches to that, so one label wrapping to a second line (a longer
-    // translation, a larger font scale) can no longer leave the four tiles at ragged heights.
-    Row(
-        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        val tileModifier = Modifier.weight(1f).fillMaxHeight()
-        StatTile(value = streakDays.toString(), label = stringResource(R.string.dashboard_stat_streak), modifier = tileModifier, accentValue = true)
-        StatTile(
-            value = if (weeklySessionTarget != null) "$sessionsThisWeek/$weeklySessionTarget" else sessionsThisWeek.toString(),
-            label = stringResource(R.string.dashboard_stat_sessions_this_week),
-            modifier = tileModifier,
-        )
-        StatTile(value = formatCompactKg(volumeThisWeekKg), label = stringResource(R.string.dashboard_stat_volume_this_week), modifier = tileModifier)
-        StatTile(value = prCountThisWeek.toString(), label = stringResource(R.string.dashboard_stat_pr), modifier = tileModifier)
-    }
-}
-
-@Composable
-private fun StatTile(value: String, label: String, modifier: Modifier = Modifier, accentValue: Boolean = false) {
-    Column(
-        modifier = modifier
-            .clip(HrShapes.CardSmall)
-            .background(HrColors.Surface)
-            .border(1.dp, HrColors.Border, HrShapes.CardSmall)
-            // Read as one unit ("3, Chuỗi ngày") rather than two unrelated fragments.
-            .semantics(mergeDescendants = true) { }
-            .padding(horizontal = 6.dp, vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        // Top, not Center: when one label wraps to two lines (font scale 1.3) the values of all four
-        // tiles stay on one baseline instead of the wrapped tile's value jumping up.
-        verticalArrangement = Arrangement.Top,
-    ) {
-        Text(
-            text = value,
-            style = HrType.titleL,
-            color = if (accentValue) HrColors.Accent else HrColors.TextHi,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = label,
-            style = HrType.caption,
-            color = HrColors.TextLow,
-            textAlign = TextAlign.Center,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 2.dp),
-        )
-    }
-}
-
-/** Redesign Gate 2c — the "Tuần này" card. [com.fitviet.app.domain.WeekDayCellCalculator]'s own
- * doc covers the trailing-7-day window; this composable only maps states to the mock's exact
- * colors/glyphs. The subtitle line (mock's `{{ weekDetail }}`, HTML line 79) is always shown, not
- * just on completion — the mock's own JS (`s.todayDone ? '...' : 'Hôm nay: ... — chưa tập'`)
- * branches on completion, it doesn't omit the line otherwise. [todayCard] supplies the real
- * today session type (for [TodayMonthlyPlanCard.Training]/[TodayMonthlyPlanCard.Unavailable])
- * rather than the mock's hardcoded "Lưng & Tay" placeholder; [TodayMonthlyPlanCard.RestDay]/
- * [TodayMonthlyPlanCard.PlanFinished]/[TodayMonthlyPlanCard.NoPlan] have no session type to name,
- * so they fall back to a generic "chưa tập" line rather than wrongly claiming today's a rest day
- * when there might be no plan at all. */
-@Composable
-private fun WeekCard(cells: List<WeekDayCell>, todayCard: TodayMonthlyPlanCard) {
-    val todayCell = cells.lastOrNull()
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(HrShapes.CardRegular)
-            .background(HrColors.Surface)
-            .border(1.dp, HrColors.Border, HrShapes.CardRegular)
-            .padding(16.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(R.string.dashboard_week_card_title),
-                style = HrType.labelM,
-                fontWeight = FontWeight.Bold,
-                color = HrColors.TextHi,
-                maxLines = 1,
-            )
-            // The detail line names today's session, whose length the app doesn't control (a long
-            // split name, an imported program) — it takes the leftover width, right-aligned, and
-            // ellipsizes rather than squeezing the card title into a wrap.
-            val subtitle = when (todayCell?.state) {
-                WeekDayCellState.TODAY_DONE -> stringResource(R.string.dashboard_week_detail_done)
-                WeekDayCellState.TODAY_PENDING -> {
-                    val sessionType = when (todayCard) {
-                        is TodayMonthlyPlanCard.Training -> todayCard.sessionType
-                        is TodayMonthlyPlanCard.Unavailable -> todayCard.sessionType
-                        else -> null
-                    }
-                    if (sessionType != null) {
-                        stringResource(R.string.dashboard_week_detail_pending, sessionType)
-                    } else {
-                        stringResource(R.string.dashboard_week_detail_no_session)
-                    }
-                }
-                else -> null
-            }
-            if (subtitle != null) {
-                Text(
-                    text = subtitle,
-                    style = HrType.bodyXS,
-                    color = HrColors.TextLow,
-                    textAlign = TextAlign.End,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f).padding(start = 12.dp),
-                )
-            }
-        }
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            cells.forEach { cell ->
-                WeekDayCircle(cell = cell, modifier = Modifier.weight(1f))
-            }
-        }
-    }
-}
-
-private data class WeekDayCircleStyle(val bg: Color?, val border: Color, val glyphColor: Color, val glyph: String)
-
-@Composable
-private fun WeekDayCircle(cell: WeekDayCell, modifier: Modifier = Modifier) {
-    val isToday = cell.state == WeekDayCellState.TODAY_DONE || cell.state == WeekDayCellState.TODAY_PENDING
-    val labelColor = if (isToday) HrColors.Accent else HrColors.TextFaint
-    val style = when (cell.state) {
-        WeekDayCellState.TODAY_DONE -> WeekDayCircleStyle(HrColors.AccentFill, HrColors.AccentFill, HrColors.OnAccent, "✓")
-        WeekDayCellState.TODAY_PENDING -> WeekDayCircleStyle(null, HrColors.Accent, HrColors.Accent, "·")
-        WeekDayCellState.DONE -> WeekDayCircleStyle(null, HrColors.BorderAccentDim, HrColors.Accent, "✓")
-        WeekDayCellState.EMPTY -> WeekDayCircleStyle(null, HrColors.Border, HrColors.TextFaint, "–")
-    }
-    // "T2" + "✓"/"·"/"–" is meaningless read aloud; announce the full day name and its state.
-    val dayName = stringResource(cell.date.dayOfWeek.longLabelRes())
-    val description = stringResource(
-        when (cell.state) {
-            WeekDayCellState.TODAY_DONE, WeekDayCellState.DONE -> R.string.dashboard_week_day_done_cd
-            WeekDayCellState.TODAY_PENDING -> R.string.dashboard_week_day_pending_cd
-            WeekDayCellState.EMPTY -> R.string.dashboard_week_day_empty_cd
-        },
-        dayName,
-    )
-    Column(
-        modifier = modifier.clearAndSetSemantics { contentDescription = description },
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            text = stringResource(cell.date.dayOfWeek.shortLabelRes()),
-            style = HrType.caption,
-            fontWeight = FontWeight.Bold,
-            color = labelColor,
-            maxLines = 1,
-            softWrap = false,
-            modifier = Modifier.padding(bottom = 6.dp),
-        )
-        // Up to 38dp, but never wider than the cell: seven cells + gaps leave only ~35dp each at
-        // 360dp (and ~30dp at 320dp), where a fixed size(38.dp) was squeezed to a 35×38 oval.
-        // aspectRatio(1f) keeps it a true circle at whatever width it gets.
-        Box(
-            modifier = Modifier
-                .widthIn(max = 38.dp)
-                .fillMaxWidth()
-                .aspectRatio(1f)
-                .clip(CircleShape)
-                .background(style.bg ?: Color.Transparent)
-                .border(1.5.dp, style.border, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(text = style.glyph, style = HrType.labelM, fontWeight = FontWeight.Bold, color = style.glyphColor)
-        }
-    }
-}
-
-/** Redesign Gate 2c — "Khối lượng" card. Only 2 pills (Tuần/4 tuần), down from the pre-redesign
- * card's 3 (week/month/all) — the mock's own volume card has exactly 2, and "all" isn't part of
- * this screen's spec (Diary keeps its own full range picker; this card's job is just a Dashboard
- * glance). Reuses [StatsRange.WEEK]/[StatsRange.MONTH] for the underlying series rather than
- * introducing a parallel enum — [StatsRange.ALL] is simply never selectable from here. Bars are
- * non-interactive (the mock's own `bars` never bind an `onClick`) — the pre-redesign card's
- * tap-a-bar-to-preview-its-value interaction is dropped along with the header text it used to
- * update; `DashboardViewModel.selectDay`/`explicitDayIndex` are left wired but now unused by any
- * caller, same "not this gate's cleanup" deferral as the widget-toggle fields above. */
-@Composable
-private fun VolumeCard(
-    range: StatsRange,
-    series: List<DayVolume>,
-    onSelectRange: (StatsRange) -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(HrShapes.CardRegular)
-            .background(HrColors.Surface)
-            .border(1.dp, HrColors.Border, HrShapes.CardRegular)
-            .padding(16.dp),
-    ) {
-        // Bottom padding 7dp (was 14dp): the pills below are now 44dp-tall touch targets around
-        // the same ~30dp visual pill, so the row itself is ~14dp taller and gives the gap back.
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 7.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(R.string.dashboard_weekly_volume_title),
-                style = HrType.labelM,
-                fontWeight = FontWeight.Bold,
-                color = HrColors.TextHi,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f).padding(end = 8.dp),
-            )
-            Row(modifier = Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                HrSelectableChip(
-                    label = stringResource(R.string.dashboard_volume_pill_week),
-                    selected = range == StatsRange.WEEK,
-                    onClick = { onSelectRange(StatsRange.WEEK) },
-                    horizontalPadding = 13.dp,
-                    verticalPadding = 6.dp,
-                    idleTextColor = HrColors.TextLow,
-                )
-                HrSelectableChip(
-                    label = stringResource(R.string.dashboard_volume_pill_month),
-                    selected = range == StatsRange.MONTH,
-                    onClick = { onSelectRange(StatsRange.MONTH) },
-                    horizontalPadding = 13.dp,
-                    verticalPadding = 6.dp,
-                    idleTextColor = HrColors.TextLow,
-                )
-            }
-        }
-        val maxVolume = series.maxOfOrNull { it.volumeKg }?.takeIf { it > 0 } ?: 1.0
-        val hasAnyVolume = series.any { it.volumeKg > 0.0 }
-        Box(modifier = Modifier.fillMaxWidth().height(84.dp)) {
-            Row(
-                modifier = Modifier.fillMaxSize(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.Bottom,
-            ) {
-                series.forEachIndexed { index, entry ->
-                    val isLast = index == series.lastIndex
-                    val hasVolume = entry.volumeKg > 0.0
-                    val barDescription = stringResource(
-                        R.string.dashboard_volume_bar_cd,
-                        barAccessibleLabel(range, entry),
-                        formatVi(entry.volumeKg),
-                    )
-                    // A day/week with no training is a flat 3dp baseline tick, not a short bar:
-                    // the old 8%-height stub (~7dp, and lime for the current bucket) read as "a
-                    // little volume" — or, with nothing logged at all, as a broken chart.
-                    val barShape = Modifier
-                        .weight(1f)
-                        .then(
-                            if (hasVolume) {
-                                Modifier.fillMaxHeight((entry.volumeKg / maxVolume).toFloat().coerceIn(0.15f, 1f))
-                            } else {
-                                Modifier.height(3.dp)
-                            },
-                        )
-                    Box(
-                        modifier = barShape
-                            .clip(RoundedCornerShape(if (hasVolume) 5.dp else 2.dp))
-                            .background(if (isLast && hasVolume) HrColors.Accent else HrColors.BarDim)
-                            .semantics { contentDescription = barDescription },
-                    )
-                }
-            }
-            if (!hasAnyVolume) {
-                Text(
-                    text = stringResource(R.string.dashboard_volume_empty),
-                    style = HrType.bodyXS,
-                    color = HrColors.TextLow,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.align(Alignment.Center).padding(horizontal = 12.dp),
-                )
-            }
-        }
-        // Visual axis labels only — each bar above already announces its own bucket + value.
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 6.dp).clearAndSetSemantics { },
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            series.forEachIndexed { index, entry ->
-                val isLast = index == series.lastIndex
-                Text(
-                    text = barLabel(range, entry),
-                    style = HrType.caption,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (isLast) HrColors.Accent else HrColors.TextFaint,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Visible,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-    }
-}
-
-/** Spoken form of [barLabel]: the full day name for WEEK (not "T2"), the same week label for MONTH. */
-@Composable
-private fun barAccessibleLabel(range: StatsRange, entry: DayVolume): String = if (range == StatsRange.WEEK) {
-    stringResource(entry.date.dayOfWeek.longLabelRes())
-} else {
-    stringResource(R.string.diary_week_label, entry.date.isoWeekNumber())
-}
-
-/** [range]'s bucket label: per-day for WEEK, per-week-number for MONTH — same convention as
- * Diary's own week-bucket chart. */
-@Composable
-private fun barLabel(range: StatsRange, entry: DayVolume): String = if (range == StatsRange.WEEK) {
-    stringResource(entry.date.dayOfWeek.shortLabelRes())
-} else {
-    stringResource(R.string.diary_week_label, entry.date.isoWeekNumber())
-}
-
-/** Redesign Gate 2c — the bottom "Nhật ký đầy đủ & số đo cơ thể" row. See [DashboardScreen]'s own
- * `onOpenDiary` doc for why this routes to Diary rather than the mock's literal `openProfile`
- * binding — Profile doesn't have an onward Diary link yet. */
-@Composable
-private fun FullDiaryLinkRow(onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(HrShapes.CardRegular)
-            .background(HrColors.Surface)
-            .border(1.dp, HrColors.Border, HrShapes.CardRegular)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 15.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // weight(1f) so a wrapped label (narrow screen / large font) can't push the chevron out.
-        Text(
-            text = stringResource(R.string.dashboard_full_diary_link),
-            style = HrType.labelM,
-            color = HrColors.TextMid,
-            modifier = Modifier.weight(1f).padding(end = 10.dp),
-        )
-        Text(text = "›", style = HrType.bodyL, color = HrColors.TextFaint, modifier = Modifier.clearAndSetSemantics { })
-    }
-}

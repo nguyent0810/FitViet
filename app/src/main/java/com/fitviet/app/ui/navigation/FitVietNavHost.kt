@@ -156,30 +156,34 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
             ) {
             composable(FitVietDestination.Onboarding.route) {
                 val viewModel: OnboardingViewModel = viewModel(
-                    factory = OnboardingViewModel.Factory(container.onboardingRepository, container.monthlyPlanRepository),
+                    factory = OnboardingViewModel.Factory(container.onboardingRepository, container.monthlyPlanRepository, container.profileRepository),
                 )
                 val coroutineScope = rememberCoroutineScope()
                 // P0-8: the health notice must be acknowledged once before the first plan is made.
                 val disclaimerAcknowledged by container.legalPreferences.disclaimerAcknowledged.collectAsStateWithLifecycle()
                 var showDisclaimer by rememberSaveable { mutableStateOf(false) }
-                // "Tạo plan & vào tập →" — await the write+generate before navigating (popUpTo
-                // below clears this screen's own ViewModel, which would cancel an in-flight
-                // write), then land straight in the live workout session for today, the exact
-                // same no-arg entry point the bottom-nav FAB uses — Gate 1d-i's today-anchored
-                // offsets guarantee the plan just generated always has a trainable day today.
+                // W3 — the summary step offers "train now" or "create the plan, train later".
+                var startNow by rememberSaveable { mutableStateOf(true) }
+                // Await the write+generate before navigating (popUpTo below clears this screen's own
+                // ViewModel, which would cancel an in-flight write). "Train now" then lands in the
+                // live session for today (the same no-arg entry point the bottom-nav FAB uses);
+                // "later" stays on Home, whose Today card has the session ready.
                 val submitOnboarding: () -> Unit = {
                     coroutineScope.launchReportingErrors(messenger, "Onboarding", "submit() failed") {
                         if (viewModel.submit()) {
                             navController.navigate(FitVietDestination.Home.route) {
                                 popUpTo(FitVietDestination.Onboarding.route) { inclusive = true }
                             }
-                            navController.navigate(FitVietDestination.Workout.createRoute())
+                            if (startNow) navController.navigate(FitVietDestination.Workout.createRoute())
                         }
                     }
                 }
                 OnboardingScreen(
                     viewModel = viewModel,
-                    onSubmit = { if (disclaimerAcknowledged) submitOnboarding() else showDisclaimer = true },
+                    onSubmit = { now ->
+                        startNow = now
+                        if (disclaimerAcknowledged) submitOnboarding() else showDisclaimer = true
+                    },
                 )
                 if (showDisclaimer) {
                     MedicalDisclaimerDialog(
@@ -194,7 +198,7 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
             }
             composable(FitVietDestination.Home.route) {
                 val viewModel: DashboardViewModel = viewModel(
-                    factory = DashboardViewModel.Factory(container.dashboardRepository, container.monthlyPlanRepository),
+                    factory = DashboardViewModel.Factory(container.dashboardRepository, container.monthlyPlanRepository, container.remindersRepository),
                 )
                 // Redesign Gate 3c — GenerateSheet's own state holder, scoped to this route (see
                 // GenerateSheet.kt's own doc for why it's hosted per-screen rather than behind a
@@ -235,6 +239,28 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     // Redesign Gate 2c — Today card's "Chi tiết" link reuses the Regenerate UI's
                     // own day-detail screen rather than a new monthly-plan-aware preview.
                     onPreviewToday = { dayId -> navController.navigate(FitVietDestination.MonthlyPlanDayDetail.createRoute(dayId)) },
+                    // W3 quick actions. Each prefers its dedicated route once another workstream
+                    // registers it, and falls back to the closest screen that exists today.
+                    // TODO(w3): `workout/empty` — a plan-less free session; until then the FAB's own entry.
+                    onQuickEmptyWorkout = {
+                        navController.navigateFirstAvailable("workout/empty", FitVietDestination.Workout.createRoute())
+                    },
+                    // TODO(w3): `workout/backdated` — log a past session; until then the workout calendar.
+                    onQuickBackdatedWorkout = {
+                        navController.navigateFirstAvailable("workout/backdated", FitVietDestination.WorkoutCalendar.route)
+                    },
+                    // TODO(w3): `nutrition/quick-add` — the quick-add meal sheet; until then the Nutrition tab.
+                    onQuickLogMeal = {
+                        if (navController.hasRoute("nutrition/quick-add")) {
+                            navController.navigate("nutrition/quick-add")
+                        } else {
+                            navController.navigateToTab(FitVietDestination.Nutrition)
+                        }
+                    },
+                    // Weight lives with the body measurements on Profile.
+                    onQuickUpdateWeight = { navController.navigate(FitVietDestination.Profile.route) },
+                    onOpenNutrition = { navController.navigateToTab(FitVietDestination.Nutrition) },
+                    onOpenReminders = { navController.navigate(FitVietDestination.Reminders.route) },
                 )
             }
             composable(FitVietDestination.MonthlyPlanDetail.route) {
@@ -418,7 +444,12 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                         container.monthlyPlanRepository,
                     ),
                 )
-                ExerciseDetailScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+                ExerciseDetailScreen(
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() },
+                    // W3 — "Bài thay thế": open the swap's own detail on top of this one.
+                    onOpenExercise = { id -> navController.navigate(FitVietDestination.ExerciseDetail.createRoute(id)) },
+                )
             }
             composable(
                 route = FitVietDestination.WorkoutPreview.route,
@@ -585,6 +616,9 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     onFoodCategoryClick = { category ->
                         navController.navigate(FitVietDestination.HandbookFoodCategory.createRoute(category))
                     },
+                    onExerciseClick = { exercise ->
+                        navController.navigate(FitVietDestination.ExerciseDetail.createRoute(exercise.id))
+                    },
                 )
             }
             composable(
@@ -624,6 +658,16 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
             }
         }
     }
+}
+
+/** W3 — true when [route] is registered in the graph (lets Home's quick actions adopt a route the
+ * moment another workstream adds it, without a code change here). */
+private fun NavHostController.hasRoute(route: String): Boolean =
+    graph.findNode(route) != null
+
+/** Navigates to [preferred] when it exists in the graph, else to [fallback]. */
+private fun NavHostController.navigateFirstAvailable(preferred: String, fallback: String) {
+    navigate(if (hasRoute(preferred)) preferred else fallback)
 }
 
 /** Bottom-nav tab switch: one saved back stack per tab, rooted at the graph's start destination. */

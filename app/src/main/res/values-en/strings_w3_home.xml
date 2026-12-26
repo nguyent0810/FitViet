@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W3: Onboarding, Home and exercise library/detail redesign. -->
+<resources>
+    <string name="w3_common_back">Back</string>
+    <string name="w3_common_edit">Edit</string>
+    <string name="w3_kg_value">%1$s kg</string>
+
+    <!-- Onboarding -->
+    <string name="w3_onboarding_step_of">Step %1$d of %2$d</string>
+    <string name="w3_onboarding_next">Continue</string>
+    <string name="w3_onboarding_goal_title">What is your goal?</string>
+    <string name="w3_onboarding_value_prop">Answer 3 questions, get a 4-week plan and train today.</string>
+    <string name="w3_onboarding_goal_bulk_body">Build muscle, add weight every week</string>
+    <string name="w3_onboarding_goal_cut_body">Lose fat, keep muscle, get leaner</string>
+    <string name="w3_onboarding_goal_maintain_body">Feel fitter, move better, stay in shape</string>
+    <string name="w3_onboarding_value_1">An automatic plan that raises weights from your last session</string>
+    <string name="w3_onboarding_value_2">Guided exercise library and Vietnamese dishes with calories</string>
+    <string name="w3_onboarding_value_3">Free, no account needed</string>
+    <string name="w3_onboarding_where_title">Where do you train?</string>
+    <string name="w3_onboarding_where_subtitle">The app only picks exercises for the equipment you have.</string>
+    <string name="w3_onboarding_gym_body">Machines, barbells, dumbbells, cables</string>
+    <string name="w3_onboarding_home_body">Dumbbells, bands or no equipment</string>
+    <string name="w3_onboarding_days_title">HOW MANY DAYS A WEEK?</string>
+    <string name="w3_onboarding_days_cd">%1$d days a week</string>
+    <string name="w3_onboarding_days_hint">Split: %1$s · about 45–60 minutes per session</string>
+    <string name="w3_onboarding_level_title">How long have you trained?</string>
+    <string name="w3_onboarding_level_subtitle">So weights and volume fit you from the first session.</string>
+    <string name="w3_onboarding_level_label">LEVEL</string>
+    <string name="w3_onboarding_level_beginner_body">New, or less than 6 months</string>
+    <string name="w3_onboarding_level_intermediate_body">Regularly for 6 months to 2 years</string>
+    <string name="w3_onboarding_level_advanced_body">Over 2 years, comfortable with the main lifts</string>
+    <string name="w3_onboarding_summary_kicker">YOUR PLAN</string>
+    <string name="w3_onboarding_summary_title">You\'re all set!</string>
+    <string name="w3_onboarding_summary_title_named">You\'re all set, %1$s!</string>
+    <string name="w3_onboarding_summary_meta">%1$d days/week · 4 weeks · deload in week 4</string>
+    <string name="w3_onboarding_body_title">Body profile (optional)</string>
+    <string name="w3_onboarding_body_body">Add height and weight for daily calories made for you</string>
+    <string name="w3_onboarding_body_done">Target %1$d kcal a day</string>
+    <string name="w3_onboarding_body_add">Add</string>
+    <string name="w3_onboarding_body_remove">Remove body profile</string>
+    <string name="w3_onboarding_submit_later">Create plan, train later</string>
+
+    <!-- Home -->
+    <string name="w3_home_greeting_morning">Good morning</string>
+    <string name="w3_home_greeting_noon">Good day</string>
+    <string name="w3_home_greeting_afternoon">Good afternoon</string>
+    <string name="w3_home_greeting_evening">Good evening</string>
+    <string name="w3_home_greeting_night">It\'s late, get some rest</string>
+    <string name="w3_home_greeting_morning_named">Good morning, %1$s</string>
+    <string name="w3_home_greeting_noon_named">Good day, %1$s</string>
+    <string name="w3_home_greeting_afternoon_named">Good afternoon, %1$s</string>
+    <string name="w3_home_greeting_evening_named">Good evening, %1$s</string>
+    <string name="w3_home_greeting_night_named">It\'s late, %1$s</string>
+    <string name="w3_home_see_progress">Progress</string>
+    <string name="w3_home_ring_unit">sessions</string>
+    <string name="w3_home_ring_cd">%1$d of %2$d target sessions done in the last 7 days</string>
+    <plurals name="w3_home_ring_remaining">
+        <item quantity="one">%1$d more session to hit your weekly goal</item>
+        <item quantity="other">%1$d more sessions to hit your weekly goal</item>
+    </plurals>
+    <string name="w3_home_ring_done">Weekly goal reached!</string>
+    <string name="w3_home_ring_done_extra">Weekly goal reached, plus %1$d!</string>
+    <plurals name="w3_home_ring_no_target">
+        <item quantity="one">%1$d session in the last 7 days</item>
+        <item quantity="other">%1$d sessions in the last 7 days</item>
+    </plurals>
+    <string name="w3_home_quick_empty">Empty workout</string>
+    <string name="w3_home_quick_backdated">Log past workout</string>
+    <string name="w3_home_quick_meal">Log a meal</string>
+    <string name="w3_home_quick_weight">Update weight</string>
+    <string name="w3_home_nutrition_title">Nutrition today</string>
+    <string name="w3_home_nutrition_eaten">%1$d / %2$d kcal</string>
+    <string name="w3_home_nutrition_left">kcal left</string>
+    <string name="w3_home_nutrition_over">kcal over target</string>
+    <string name="w3_home_reminder_next">Reminder: %1$s, %2$s</string>
+    <string name="w3_home_reminder_none">Set a workout reminder</string>
+    <string name="w3_home_today">Today</string>
+    <string name="w3_home_tomorrow">Tomorrow</string>
+
+    <!-- Exercise library -->
+    <string name="w3_library_search_hint">Search exercises</string>
+    <string name="w3_library_search_cd">Search exercises</string>
+    <string name="w3_library_search_clear_cd">Clear search</string>
+    <string name="w3_library_filters">Filters</string>
+    <string name="w3_library_filters_active">Filters · %1$d</string>
+    <string name="w3_library_all">All</string>
+    <string name="w3_library_clear">Clear filters</string>
+    <plurals name="w3_library_result_count">
+        <item quantity="one">%1$d exercise</item>
+        <item quantity="other">%1$d exercises</item>
+    </plurals>
+    <plurals name="w3_library_show_results">
+        <item quantity="one">Show %1$d exercise</item>
+        <item quantity="other">Show %1$d exercises</item>
+    </plurals>
+    <string name="w3_library_no_results">No exercises found</string>
+    <string name="w3_library_no_results_body">Try another word or remove some filters.</string>
+    <string name="w3_filter_muscle_group">Muscle group</string>
+    <string name="w3_filter_equipment">Equipment</string>
+    <string name="w3_filter_difficulty">Difficulty</string>
+    <string name="w3_filter_sort">Sort</string>
+    <string name="w3_sort_recommended">Recommended</string>
+    <string name="w3_sort_name">Name A–Z</string>
+    <string name="w3_sort_difficulty_asc">Easy → hard</string>
+    <string name="w3_sort_difficulty_desc">Hard → easy</string>
+    <string name="w3_equipment_bodyweight">Bodyweight</string>
+    <string name="w3_equipment_dumbbell">Dumbbell / kettlebell</string>
+    <string name="w3_equipment_barbell">Barbell / EZ bar</string>
+    <string name="w3_equipment_machine">Machine</string>
+    <string name="w3_equipment_cable">Cable</string>
+    <string name="w3_equipment_band">Band</string>
+    <string name="w3_equipment_other">Other</string>
+
+    <!-- Exercise detail -->
+    <string name="w3_exercise_not_found">Exercise not found</string>
+    <string name="w3_exercise_placeholder_cd">%1$s, no illustration yet</string>
+    <string name="w3_frame_loop">Motion</string>
+    <string name="w3_frame_start">Start</string>
+    <string name="w3_frame_end">End</string>
+    <string name="w3_exercise_mistakes_title">Cues &amp; common mistakes</string>
+    <string name="w3_exercise_no_steps">No detailed instructions for this exercise yet.</string>
+    <string name="w3_exercise_step_cd">Step %1$d</string>
+    <string name="w3_exercise_progress_empty_title">No history yet</string>
+    <string name="w3_exercise_pr_e1rm">Estimated 1RM (PR)</string>
+    <string name="w3_exercise_pr_heaviest">Heaviest</string>
+    <string name="w3_exercise_pr_reps">Most reps</string>
+    <string name="w3_exercise_sessions">Sessions</string>
+    <string name="w3_exercise_chart_e1rm">Estimated 1RM</string>
+    <string name="w3_exercise_chart_reps">Reps</string>
+    <string name="w3_exercise_chart_cd">%1$s chart: from %2$s to %3$s over %4$d sessions</string>
+    <string name="w3_exercise_recent_title">Recent sessions</string>
+    <string name="w3_exercise_pr_badge">PR</string>
+    <string name="w3_exercise_alternatives_title">Alternatives</string>
+    <string name="w3_exercise_alternatives_body">Same muscle group, for when a machine is taken or you want other equipment.</string>
+</resources>
