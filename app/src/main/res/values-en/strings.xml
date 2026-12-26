@@ -710,7 +710,7 @@
     <!-- Content credits (route "credits") and exercise media placeholder -->
     <string name="exercise_media_no_illustration">No illustration yet</string>
     <string name="credits_title">Content credits</string>
-    <string name="credits_intro">FitViet uses openly licensed illustrations and fonts. Tap an item to open its source page.</string>
+    <string name="credits_intro">FitViet uses openly licensed illustrations, nutrition data and fonts. Tap an item to open its source page.</string>
     <string name="credits_section_exercise_media">Exercise illustrations</string>
     <string name="credits_modified_note">All images were modified: cropped, resized, placed on a white background and converted to WebP. The adapted images keep their original licence.</string>
     <string name="credits_placeholder_note">Exercises without a suitably licensed image show a placeholder.</string>
@@ -721,4 +721,6 @@
     <string name="credits_by_author">By %1$s · Source: %2$s</string>
     <string name="credits_file_modified">%1$s (modified)</string>
     <string name="credits_section_fonts">Fonts</string>
+    <string name="credits_section_food_data">Nutrition data</string>
+    <string name="credits_food_data_body">Nutrient values for foods and dishes are computed from U.S. Department of Agriculture, Agricultural Research Service, FoodData Central (SR Legacy), in the public domain (CC0). Dish recipes and portions were written by FitViet; USDA does not endorse this app.</string>
 </resources>

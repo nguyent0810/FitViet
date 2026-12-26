@@ -1,5 +1,6 @@
 package com.fitviet.app.data.local.seed
 
+import android.util.Log
 import androidx.room.withTransaction
 import com.fitviet.app.data.local.FitVietDatabase
 import com.fitviet.app.data.local.entity.MealPlanTemplateEntity
@@ -23,11 +24,22 @@ import com.fitviet.app.domain.RecipeInstructionsCodec
  * an earlier app version (e.g. before Gate 4 added the superset exercises) would otherwise never
  * receive exercises added later, since [seedIfEmpty] only checks whether programs exist.
  */
-class DatabaseSeeder(private val database: FitVietDatabase) {
+class DatabaseSeeder(
+    private val database: FitVietDatabase,
+    /** Returns the bundled food dataset JSON ([BundledFood.ASSET_PATH]), or null when unavailable. */
+    private val bundledFoodsJson: () -> String? = { null },
+) {
 
     suspend fun seedIfEmpty() {
+        // Read and parse outside the transaction; a broken or missing asset must never block startup,
+        // the built-in [SeedData.foods] list still seeds the foods the seed recipes need.
+        val bundledFoods = runCatching { bundledFoodsJson()?.let(BundledFood::parseAll) }
+            .onFailure { Log.w("DatabaseSeeder", "Bundled food dataset could not be read", it) }
+            .getOrNull()
+            .orEmpty()
         database.withTransaction {
             seedMissingExercises()
+            seedBundledFoods(bundledFoods)
             seedMissingFoods()
 
             // Catalog content only. A fresh install starts with NO personal history: no logged
@@ -47,6 +59,15 @@ class DatabaseSeeder(private val database: FitVietDatabase) {
         val existingNames = database.exerciseDao().getAllOnce().filterNot { it.isCustom }.map { it.nameVi }.toSet()
         val missing = SeedData.exercises.filter { it.nameVi !in existingNames }
         if (missing.isNotEmpty()) database.exerciseDao().insertAll(missing)
+    }
+
+    /** P1-6 — inserts new dataset foods and refreshes the values of existing seed rows with the same
+     * name, see [BundledFoodMerge]. Idempotent: a second run plans no writes. */
+    private suspend fun seedBundledFoods(bundled: List<BundledFood>) {
+        if (bundled.isEmpty()) return
+        val plan = BundledFoodMerge.plan(database.foodDao().getAllOnce(), bundled)
+        if (plan.inserts.isNotEmpty()) database.foodDao().insertAll(plan.inserts)
+        if (plan.updates.isNotEmpty()) database.foodDao().updateAll(plan.updates)
     }
 
     /** Same by-name backfill as [seedMissingExercises] — NOT a coarse "count() > 0" check

@@ -3716,7 +3716,12 @@ object SeedData {
 
     /** Handbook's (Gate 25) food reference — a simple static list (name, category, macros per
      * 100g), not tied to meal logging. Values are standard, widely-published nutrition figures
-     * (USDA-type reference ranges), not sourced from any single proprietary database. */
+     * (USDA-type reference ranges), not sourced from any single proprietary database.
+     *
+     * P1-6: every name here also exists in the bundled dataset (`assets/foods/vn_foods.json`,
+     * USDA FoodData Central values), which [DatabaseSeeder] applies first and which refreshes these
+     * rows in place on existing installs. This list stays as the fallback when the asset can't be
+     * read, and as the name catalogue [recipes] resolve against. */
     val foods = listOf(
         FoodEntity(
             nameVi = "Ức gà", nameEn = "Chicken breast", category = "Thịt",
