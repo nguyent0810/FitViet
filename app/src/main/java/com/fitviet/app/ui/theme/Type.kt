@@ -12,41 +12,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
 import com.fitviet.app.R
 
-// Be Vietnam Pro: general UI text, full Vietnamese glyph support.
-val BeVietnamPro = FontFamily(
-    Font(R.font.be_vietnam_pro_regular, FontWeight.Normal),
-    Font(R.font.be_vietnam_pro_medium, FontWeight.Medium),
-    Font(R.font.be_vietnam_pro_semibold, FontWeight.SemiBold),
-    Font(R.font.be_vietnam_pro_bold, FontWeight.Bold),
-    Font(R.font.be_vietnam_pro_extrabold, FontWeight.ExtraBold),
-)
-
-// Anton: display numerals — timers, PR values, big headers.
-val Anton = FontFamily(
-    Font(R.font.anton_regular, FontWeight.Normal),
-)
-
-// Display style for Anton numerals; size is set per-usage (26–96sp range in spec).
-val DisplayNumeral = TextStyle(fontFamily = Anton, fontWeight = FontWeight.Normal)
-
-val FitVietTypography = Typography(
-    displayLarge = TextStyle(fontFamily = BeVietnamPro, fontWeight = FontWeight.ExtraBold, fontSize = 28.sp, lineHeight = 34.sp),
-    headlineLarge = TextStyle(fontFamily = BeVietnamPro, fontWeight = FontWeight.ExtraBold, fontSize = 26.sp, lineHeight = 31.sp),
-    headlineMedium = TextStyle(fontFamily = BeVietnamPro, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, lineHeight = 28.sp),
-    headlineSmall = TextStyle(fontFamily = BeVietnamPro, fontWeight = FontWeight.Bold, fontSize = 19.sp, lineHeight = 24.sp),
-    titleMedium = TextStyle(fontFamily = BeVietnamPro, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 20.sp),
-    titleSmall = TextStyle(fontFamily = BeVietnamPro, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 19.sp),
-    bodyLarge = TextStyle(fontFamily = BeVietnamPro, fontWeight = FontWeight.Normal, fontSize = 15.sp, lineHeight = 22.sp),
-    bodyMedium = TextStyle(fontFamily = BeVietnamPro, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp),
-    bodySmall = TextStyle(fontFamily = BeVietnamPro, fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 18.sp),
-    labelLarge = TextStyle(fontFamily = BeVietnamPro, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 18.sp),
-    labelMedium = TextStyle(fontFamily = BeVietnamPro, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp),
-    labelSmall = TextStyle(fontFamily = BeVietnamPro, fontWeight = FontWeight.Medium, fontSize = 9.sp, lineHeight = 12.sp),
-)
-
-/** "Hit & Run" redesign (Gate 1a) — new type families, added alongside [BeVietnamPro]/[Anton]/
- * [FitVietTypography] above rather than replacing them; each screen swaps to these in its own
- * redesign gate, old families are deleted only once nothing references them.
+/** "Hit & Run" redesign (Gate 1a) type families, the app's only fonts since P1-13.
  *
  * Both are bundled as their upstream *variable* fonts (Google Fonts' `google/fonts` repo no
  * longer distributes static instances for either family) rather than a single pinned static
@@ -75,4 +41,27 @@ val HrBody = FontFamily(
     Font(R.font.archivo_variable, weight = FontWeight.Normal, variationSettings = FontVariation.Settings(FontVariation.weight(400))),
     Font(R.font.archivo_variable, weight = FontWeight.SemiBold, variationSettings = FontVariation.Settings(FontVariation.weight(600))),
     Font(R.font.archivo_variable, weight = FontWeight.Bold, variationSettings = FontVariation.Settings(FontVariation.weight(700))),
+)
+
+/**
+ * Material typography for the Material components that do not style their own text (AlertDialog,
+ * bottom sheets, text fields). P1-13 font cleanup: it used Be Vietnam Pro, and Anton was the old
+ * display numeral face; both were removed with their font files once every screen had moved to
+ * [HrDisplay]/[HrBody] (HrType). Sizes are unchanged; weights map onto the Archivo instances
+ * [HrBody] bundles (400, 600, 700): ExtraBold became Bold and Medium became SemiBold.
+ * Declared after [HrBody]: top-level properties initialise in file order.
+ */
+val FitVietTypography = Typography(
+    displayLarge = TextStyle(fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 34.sp),
+    headlineLarge = TextStyle(fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 26.sp, lineHeight = 31.sp),
+    headlineMedium = TextStyle(fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 22.sp, lineHeight = 28.sp),
+    headlineSmall = TextStyle(fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 19.sp, lineHeight = 24.sp),
+    titleMedium = TextStyle(fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 20.sp),
+    titleSmall = TextStyle(fontFamily = HrBody, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 19.sp),
+    bodyLarge = TextStyle(fontFamily = HrBody, fontWeight = FontWeight.Normal, fontSize = 15.sp, lineHeight = 22.sp),
+    bodyMedium = TextStyle(fontFamily = HrBody, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp),
+    bodySmall = TextStyle(fontFamily = HrBody, fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 18.sp),
+    labelLarge = TextStyle(fontFamily = HrBody, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 18.sp),
+    labelMedium = TextStyle(fontFamily = HrBody, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, lineHeight = 16.sp),
+    labelSmall = TextStyle(fontFamily = HrBody, fontWeight = FontWeight.SemiBold, fontSize = 9.sp, lineHeight = 12.sp),
 )

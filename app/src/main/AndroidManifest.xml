@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Workout reminders (com.fitviet.app.reminders). POST_NOTIFICATIONS is a runtime permission
          on Android 13+ (requested from the Reminders screen) and is ignored on older versions.
@@ -38,10 +39,12 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.FitViet">
 
+        <!-- Theme.FitViet.Starting.Dark: P1-13 splash screen; MainActivity installs it and then
+             switches to Theme.FitViet (postSplashScreenTheme). -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:theme="@style/Theme.FitViet"
+            android:theme="@style/Theme.FitViet.Starting.Dark"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -71,6 +74,22 @@
                 <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
             </intent-filter>
         </activity-alias>
+
+        <!-- P1-15 crash reports (ACRA). CrashReportActivity is the consent dialog ACRA opens after a
+             crash, in ACRA's own :acra process like the library's stock dialog it replaces (removed
+             below). No internet permission anywhere: a report leaves the phone only as an email the
+             user sends. -->
+        <activity
+            android:name=".crash.CrashReportActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:finishOnTaskLaunch="true"
+            android:launchMode="singleInstance"
+            android:process=":acra"
+            android:theme="@style/Theme.FitViet.CrashReport" />
+        <activity
+            android:name="org.acra.dialog.CrashReportDialog"
+            tools:node="remove" />
 
         <!-- Target of the per-reminder AlarmManager PendingIntent. Not exported and no
              intent-filter: only this app's own explicit PendingIntent can reach it. -->

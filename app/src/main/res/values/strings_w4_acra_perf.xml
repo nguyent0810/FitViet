@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- P1-15 crash reports. OWNER MUST SET: the mailbox crash reports are emailed to (see PROGRESS.md).
+         ".invalid" is a reserved domain that can never receive mail, so a forgotten placeholder
+         is obvious and nothing is sent to a stranger. -->
+    <string name="crash_report_email" translatable="false">crash-reports@fitviet.invalid</string>
+
+    <string name="crash_dialog_title">FitViet vừa gặp lỗi</string>
+    <string name="crash_dialog_text">Ứng dụng đã dừng đột ngột. Bạn có muốn gửi báo cáo lỗi qua email để chúng tôi sửa không?\n\nBáo cáo chỉ gồm thông tin kỹ thuật: phiên bản ứng dụng, mẫu máy, phiên bản Android và vị trí lỗi trong mã. Không có dữ liệu tập luyện, ăn uống, số đo hay ảnh. Bạn sẽ xem toàn bộ nội dung trong ứng dụng email trước khi quyết định gửi.</string>
+    <string name="crash_dialog_comment_prompt">Bạn đang làm gì khi lỗi xảy ra? (không bắt buộc)</string>
+    <string name="crash_dialog_send">Gửi qua email</string>
+    <string name="crash_dialog_dont_send">Không gửi</string>
+    <string name="crash_dialog_no_email_app">Máy này chưa có ứng dụng email nên chưa gửi được báo cáo. Báo cáo sẽ được xóa khi bạn đóng.</string>
+    <string name="crash_dialog_close">Đóng</string>
+    <!-- Mail subject and body are resolved when the app starts, possibly in the system language
+         rather than the one chosen in the app, so they are bilingual. -->
+    <string name="crash_mail_subject" translatable="false">FitViet – báo cáo lỗi / crash report</string>
+    <string name="crash_mail_body" translatable="false">Cảm ơn bạn đã giúp FitViet tốt hơn. Bạn có thể xóa bất kỳ dòng nào bên dưới trước khi gửi.\nThank you for helping improve FitViet. Feel free to delete any line below before sending.\n\n</string>
+
+    <string name="settings_section_privacy">QUYỀN RIÊNG TƯ</string>
+    <string name="settings_crash_reports_row">Gửi báo cáo lỗi</string>
+    <string name="settings_crash_reports_on">Khi ứng dụng gặp lỗi, hỏi bạn có muốn gửi báo cáo qua email</string>
+    <string name="settings_crash_reports_off">Tắt: không bao giờ hỏi, không lưu báo cáo</string>
+    <string name="settings_crash_reports_hint">Báo cáo chỉ được gửi khi bạn tự bấm gửi trong ứng dụng email. FitViet không có quyền truy cập Internet.</string>
+
+    <string name="privacy_crash_heading">Báo cáo lỗi</string>
+    <string name="privacy_crash_body">Khi FitViet bị dừng đột ngột, ứng dụng hỏi bạn có muốn gửi báo cáo lỗi không. Nếu bạn đồng ý, báo cáo được mở trong ứng dụng email của bạn dưới dạng văn bản để bạn đọc, sửa hoặc xóa trước khi gửi; chỉ khi bạn bấm gửi thì email mới đi. Nếu bạn chọn "Không gửi", báo cáo bị xóa.\n\nBáo cáo gồm: phiên bản ứng dụng, hãng và mẫu máy, phiên bản Android, dung lượng bộ nhớ, ngôn ngữ và cấu hình màn hình, thời điểm mở ứng dụng và lúc lỗi, vị trí lỗi trong mã, và ghi chú nếu bạn viết. Báo cáo không chứa dữ liệu tập luyện, ăn uống, số đo, ảnh, cài đặt hay mã định danh thiết bị.\n\nTắt trong Cài đặt › Quyền riêng tư › Gửi báo cáo lỗi để không bao giờ được hỏi.</string>
+</resources>
