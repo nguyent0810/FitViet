@@ -26,6 +26,8 @@ name: "05 Nutrition quick-add, portion, delete and undo, Home shortcut"
 - tapOn: "Xoá khỏi nhật ký"
 - assertVisible: "Đã xoá Phở bò tái"
 - assertNotVisible: "Phở bò tái, .* Chạm để sửa"
+# Let the snackbar finish sliding in, or the tap can land where the button was.
+- waitForAnimationToEnd
 - tapOn: "HOÀN TÁC"
 - assertVisible: "Phở bò tái, .* Chạm để sửa"
 - scrollUntilVisible:

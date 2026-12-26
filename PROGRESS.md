@@ -3446,8 +3446,14 @@ Versions checked against Google Maven / Maven Central metadata and the AGP 9.5 r
 - **Preview = saved**: `BodyProfileForm.weightGain` (filled by `ProfileRepository.getBodyProfileForm`, and by
   onboarding from its goal) + `previewTargets()`; the sheet's BULK chip reads "Tăng cân" when the flag is on.
   `NutritionLibraryViewModel`'s fallback `defaultKcalTarget` passes the flag (new factory arg).
-- **Home "Ghi bữa ăn"** → `NutritionQuickAddRequest.request()` + tab switch; the Nutrition screen consumes it
-  once, selects today and opens the quick-add sheet. The unused `hasRoute` helper in the nav host was removed.
+- **"Ghi bữa ăn" everywhere** → route `nutrition/quick-add` (`NutritionQuickAddRequest.ROUTE`, registered with
+  one line in the nav host): it sets a one-shot request and switches to the Nutrition tab; the screen consumes
+  it once, selects today and opens the quick-add sheet. Used by Home, `ShortcutLinks` (LOG_MEAL) and
+  `WidgetLinks` (nutrition). The unused `hasRoute` helper in the nav host was removed.
+- **Shots** (MuMu, seeded week): `docs/ui/r2-nutrition/` dark (surplus mode) and light (normal mode): ring +
+  prompt card, week card, bowl-size picker, copy-day picker, Home shortcut sheet, app-shortcut deep link.
+- **Maestro note**: on the shared emulator the 05 undo step failed when tapped mid-slide; with adb taps undo
+  works (logged `ActionPerformed` → restore). 05 now waits for the animation before tapping HOÀN TÁC.
 - **Not changed**: user foods without accents in old screenshots were typed via `adb input` (no accents
   possible), not a seed issue; the seed has 11 accent-free names, all correct Vietnamese ("Cam", "Nho", "Bia").
 - Strings: `res/values*/strings_w2j.xml`. Tests: `NutritionWeekTest`, `PortionSizeTest` (incl. "pho bo" over
