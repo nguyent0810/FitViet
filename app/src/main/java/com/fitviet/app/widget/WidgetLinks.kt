@@ -85,7 +85,7 @@ internal object WidgetLinks {
             startRoute == FitVietDestination.Onboarding.route -> null
             target == TARGET_WORKOUT && dayId != null -> FitVietDestination.Workout.createRoute(monthlyPlanDayId = dayId)
             target == TARGET_PLAN_DAY && dayId != null -> FitVietDestination.MonthlyPlanDayDetail.createRoute(dayId)
-            target == TARGET_NUTRITION -> FitVietDestination.Nutrition.route
+            target == TARGET_NUTRITION -> com.fitviet.app.ui.nutrition.NutritionQuickAddRequest.ROUTE
             else -> null
         }
         if (route == null) {

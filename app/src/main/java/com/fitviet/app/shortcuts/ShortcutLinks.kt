@@ -62,7 +62,7 @@ object ShortcutLinks {
         target == QuickTarget.TODAY -> FitVietDestination.Workout.createRoute()
         target == QuickTarget.PLAN_DAY && dayId != null -> FitVietDestination.Workout.createRoute(monthlyPlanDayId = dayId)
         target == QuickTarget.EMPTY_WORKOUT -> FitVietDestination.WorkoutEmpty.route
-        target == QuickTarget.LOG_MEAL -> FitVietDestination.Nutrition.route
+        target == QuickTarget.LOG_MEAL -> com.fitviet.app.ui.nutrition.NutritionQuickAddRequest.ROUTE
         target == QuickTarget.LOG_WEIGHT -> FitVietDestination.ProfileMeasure.route
         else -> null
     }
