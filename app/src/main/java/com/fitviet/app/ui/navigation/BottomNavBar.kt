@@ -266,7 +266,7 @@ private val RailWidth = 88.dp
 /**
  * W3-I — the same destinations as [BottomNavBar] as a side rail, for windows 600 dp and wider
  * (tablets, open foldables, phones in landscape). The "TẬP" action leads at the top, the four tabs
- * follow, centred in the remaining height. Same test tags and semantics as the bottom bar, so
+ * follow right under it (Material rail layout). Same test tags and semantics as the bottom bar, so
  * automation and TalkBack behave the same in both layouts.
  */
 @Composable
@@ -292,7 +292,7 @@ fun NavRail(
             Spacer(modifier = Modifier.height(32.dp))
             Column(
                 modifier = Modifier.weight(1f).selectableGroup(),
-                verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+                verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Top),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 (NAV_ITEMS_LEFT + NAV_ITEMS_RIGHT).forEach { item ->
