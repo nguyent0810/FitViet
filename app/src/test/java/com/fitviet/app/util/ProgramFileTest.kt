@@ -18,8 +18,8 @@ class ProgramFileTest {
 
     @Test
     fun `file name keeps the title but drops characters file systems reject`() {
-        assertEquals("Tăng cơ toàn thân 8 tuần.json", programFileName("Tăng cơ toàn thân 8 tuần"))
-        assertEquals("Ngực Vai A.json", programFileName("Ngực/Vai\\ \n\"A\"?"))
-        assertEquals("FitViet.json", programFileName(" /// "))
+        assertEquals("Tăng cơ toàn thân 8 tuần.fitviet.json", programFileName("Tăng cơ toàn thân 8 tuần"))
+        assertEquals("Ngực Vai A.fitviet.json", programFileName("Ngực/Vai\\ \n\"A\"?"))
+        assertEquals("FitViet.fitviet.json", programFileName(" /// "))
     }
 }
