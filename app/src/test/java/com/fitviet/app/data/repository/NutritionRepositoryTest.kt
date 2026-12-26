@@ -86,6 +86,7 @@ private class FakeFoodDao : FoodDao {
     override suspend fun update(food: FoodEntity) {
         rows.value = rows.value.map { if (it.id == food.id) food else it }
     }
+    override suspend fun updateAll(foods: List<FoodEntity>) = foods.forEach { update(it) }
     override suspend fun softDeleteUserFood(id: Long, nowMillis: Long) {
         rows.value = rows.value.map { if (it.id == id && it.source != "SEED" && it.deletedAt == null) it.copy(deletedAt = nowMillis) else it }
     }
