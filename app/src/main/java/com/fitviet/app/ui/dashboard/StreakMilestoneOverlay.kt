@@ -1,5 +1,8 @@
 package com.fitviet.app.ui.dashboard
 
+import com.fitviet.app.ui.common.rememberHrHaptics
+import com.fitviet.app.ui.common.rememberHrSounds
+import com.fitviet.app.ui.common.celebrate
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -25,8 +28,6 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -76,10 +77,12 @@ fun StreakMilestoneOverlay(streakWeeks: Int, milestone: Int, onDismiss: () -> Un
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
         val reducedMotion = rememberReducedMotion()
-        val haptics = LocalHapticFeedback.current
+        val haptics = rememberHrHaptics()
+        val sounds = rememberHrSounds()
 
         LaunchedEffect(milestone) {
-            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            // W2-F — a real milestone: celebrate haptic, plus the sound if the user enabled sounds.
+            celebrate(haptics, sounds)
         }
 
         val badgeScale = remember(milestone) { Animatable(0f) }

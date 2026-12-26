@@ -1,0 +1,58 @@
+package com.fitviet.app.ui.common
+
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.BoundsTransform
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import com.fitviet.app.ui.theme.Motion
+
+/**
+ * W2-E — shared-element transitions with one line per screen.
+ *
+ * The nav graph provides the [SharedTransitionScope] (once, around the NavHost) and, for each
+ * destination that takes part, its [AnimatedVisibilityScope] via [ProvideNavAnimatedScope]. A screen
+ * then only adds `Modifier.hrSharedElement(SharedKeys.exerciseMedia(id))` to the element on both
+ * ends. With no scope (previews, a two-pane layout, a screen reached some other way) or under
+ * reduced motion the modifier does nothing, so it is always safe to add.
+ */
+@OptIn(ExperimentalSharedTransitionApi::class)
+val LocalHrSharedTransitionScope = compositionLocalOf<SharedTransitionScope?> { null }
+
+val LocalHrNavAnimatedScope = compositionLocalOf<AnimatedVisibilityScope?> { null }
+
+/** Stable keys: both ends of a transition must build the same key. */
+object SharedKeys {
+    fun exerciseMedia(exerciseId: Long): String = "exercise-media-$exerciseId"
+    fun programCard(programId: Long): String = "program-card-$programId"
+}
+
+@Composable
+fun ProvideNavAnimatedScope(scope: AnimatedVisibilityScope?, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalHrNavAnimatedScope provides scope, content = content)
+}
+
+@OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
+fun Modifier.hrSharedElement(key: Any): Modifier {
+    val sharedScope = LocalHrSharedTransitionScope.current ?: return this
+    val animatedScope = LocalHrNavAnimatedScope.current ?: return this
+    if (rememberReducedMotion()) return this
+    return with(sharedScope) {
+        this@hrSharedElement.sharedElement(
+            sharedContentState = rememberSharedContentState(key),
+            animatedVisibilityScope = animatedScope,
+            boundsTransform = SharedBoundsTransform,
+        )
+    }
+}
+
+@OptIn(ExperimentalSharedTransitionApi::class)
+private val SharedBoundsTransform = BoundsTransform { _, _ ->
+    Motion.Springs.SpatialDefault.spec(Rect.VisibilityThreshold)
+}

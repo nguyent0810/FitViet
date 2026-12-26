@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "generated": "2026-12-27",
+ "files": [
+  {
+   "file": "res/raw/fv_sfx_celebrate.wav",
+   "use": "Celebration: personal record, streak milestone, badge unlocked",
+   "author": "FitViet (own work)",
+   "license": "Own work (FitViet)",
+   "method": "Synthesized additive bell tones (C6-E6-G6-C7 arpeggio), 22.05 kHz mono 16-bit, no samples used"
+  },
+  {
+   "file": "res/raw/fv_sfx_complete.wav",
+   "use": "Workout finished",
+   "author": "FitViet (own work)",
+   "license": "Own work (FitViet)",
+   "method": "Synthesized additive bell tones (G5-C6), 22.05 kHz mono 16-bit, no samples used"
+  }
+ ]
+}

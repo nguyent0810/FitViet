@@ -1,7 +1,7 @@
 package com.fitviet.app.ui.common
 
+import com.fitviet.app.ui.theme.Motion
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -25,7 +25,7 @@ fun Modifier.entranceFade(riseBy: Dp = 12.dp): Modifier {
 
     val progress = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
-        progress.animateTo(1f, tween(durationMillis = 360))
+        progress.animateTo(1f, Motion.tweenOrSnap(Motion.Duration.Medium4, Motion.Easing.EmphasizedDecelerate))
     }
     return this.graphicsLayer {
         alpha = progress.value

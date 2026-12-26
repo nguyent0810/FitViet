@@ -1,5 +1,8 @@
 package com.fitviet.app.ui.common.musclemap
 
+import com.fitviet.app.ui.theme.Motion
+import com.fitviet.app.feedback.HapticEvent
+import com.fitviet.app.ui.common.rememberHrHaptics
 import android.graphics.Region
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -23,9 +26,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -66,13 +67,13 @@ fun MuscleBodyMap(
     val reducedMotion = rememberReducedMotion()
     val animated = MuscleRegion.entries.associateWith { region ->
         val target = ramp[(levels[region] ?: 0).coerceIn(0, 4)]
-        val color by animateColorAsState(target, animationSpec = tween(if (reducedMotion) 0 else 450), label = "muscle_$region")
+        val color by animateColorAsState(target, animationSpec = Motion.tweenOrSnap(Motion.Duration.Long1, reduced = reducedMotion), label = "muscle_$region")
         color
     }
     val body = ramp[0]
     val gap = HrColors.Surface
     val outline = HrColors.TextHi
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHrHaptics()
     val hitRegions = remember { HitRegions() }
 
     Column(modifier = modifier.fillMaxWidth()) {
@@ -94,7 +95,7 @@ fun MuscleBodyMap(
                                 val side = if (fx < BodyPathData.WIDTH + FIGURE_GAP / 2) BodySide.FRONT else BodySide.BACK
                                 val localX = if (side == BodySide.FRONT) fx else fx - BodyPathData.WIDTH - FIGURE_GAP
                                 val hit = hitRegions.hit(side, localX, fy)
-                                if (hit != null) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                if (hit != null) haptics.perform(HapticEvent.Segment)
                                 onSelect(hit)
                             }
                         }

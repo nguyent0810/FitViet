@@ -1,5 +1,7 @@
 package com.fitviet.app.ui.exercise
 
+import com.fitviet.app.ui.common.SharedKeys
+import com.fitviet.app.ui.common.hrSharedElement
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -398,7 +400,8 @@ fun ExerciseLibraryRow(exercise: ExerciseEntity, onClick: () -> Unit, modifier: 
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ExerciseThumbnail(exercise = exercise, size = 64.dp)
+        // W2-E — the thumbnail grows into the detail screen's media (shared element).
+        ExerciseThumbnail(exercise = exercise, size = 64.dp, modifier = Modifier.hrSharedElement(SharedKeys.exerciseMedia(exercise.id)))
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(text = exercise.nameVi, style = HrType.labelL, color = HrColors.TextHi, maxLines = 2, overflow = TextOverflow.Ellipsis)
             val meta = listOfNotNull(group?.let { stringResource(it.labelRes()) }, exercise.equipment.takeIf { it.isNotBlank() }).joinToString(" · ")

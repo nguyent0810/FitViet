@@ -3579,3 +3579,39 @@ Screenshots (MuMu, dark/light): `docs/ui/r2-help/`.
 - **Not done**: AboutScreen "miễn phí, không quảng cáo, dữ liệu trên máy" line (plan item, outside this task's owned
   files; the help footer and the privacy article say it). The "Thử ngay" highlight links in the changelog were not
   tapped on device (article links were). Font scale 2.0 not checked on device (shared emulator setting).
+## W2-E / W2-F / W3-I: motion, haptics and sound, large screens (round 2, 2026-12-27)
+
+- **Motion tokens** (`ui/theme/Motion.kt`): Material 3 duration scale (`Motion.Duration.*`), emphasized/standard
+  easings (`Motion.Easing.*`), Material 3 Expressive springs (`Motion.Springs.Spatial*/Effects*/Expressive*`),
+  `tweenOrSnap`/`springOrSnap` (instant under reduced motion). Old `SpringSnappy/Gentle/Bouncy` kept.
+  Literal durations in ui/common, Home and Progress moved to tokens.
+- **Navigation** (`ui/navigation/NavMotion.kt`, pure + unit-tested): tab↔tab fade-through (90 ms out / 210 ms in,
+  scale 0.94), drill-in/back shared-axis X (8% slide + fade, spatial spring; this pop half is what the system
+  predictive-back gesture scrubs with targetSdk 36), full-screen tasks (workout routes, recap stories) rise 10%
+  from the bottom and sink on exit; everything is a cut when the animator scale is 0. BackHandlers in
+  onboarding and the workout screen are unchanged; M3 sheets keep their own predictive back.
+- **Shared elements** (`ui/common/HrSharedElement.kt`): `Modifier.hrSharedElement(SharedKeys.x(id))`, a no-op
+  without scope or under reduced motion. Applied: exercise library thumbnail → exercise detail media, and
+  alternative thumbnails → their detail. A destination opts in with `ProvideNavAnimatedScope(this) { … }`.
+  Not applied yet: program card → program detail (ui/programs owner: one modifier on `ProgramCard`, one on
+  the detail hero, and `ProvideNavAnimatedScope` around both routes).
+- **Haptics** (`feedback/HrHaptics.kt`, `HapticEvent`, `HapticMapping`): Confirm, Reject, Tick, Segment,
+  ToggleOn/Off, LongPress, Celebrate. Android 14+ constants (SEGMENT_TICK, SEGMENT_FREQUENT_TICK,
+  TOGGLE_ON/OFF), Android 11+ (CONFIRM/REJECT, Celebrate = 3 rising clicks + thud composition), classic
+  fallbacks down to API 26. Played through `View.performHapticFeedback` (respects the system touch-feedback
+  switch) and gated by Settings › Phản hồi › Rung (on by default). Compose: `rememberHrHaptics()`.
+  Applied: bottom nav (tick on tab change, confirm on TẬP), chips, error snackbars (Reject), charts/heat
+  calendar/muscle map scrubbing (Segment), Home streak sheet and milestone (Celebrate), progress photos,
+  Settings. Not yet in `ui/workout/` (owned by W2-G at the time): replace its `HapticFeedbackType.LongPress`
+  with `HapticEvent.Confirm` (set done) / `Celebrate` (PR) / `Tick` (± steppers).
+- **Sounds** (`feedback/SoundPlayer.kt`): SoundPool on the sonification stream, two synthesized sounds
+  (`res/raw/fv_sfx_celebrate.wav` 40 KB, `fv_sfx_complete.wav` 35 KB, credits in `assets/credits/sounds.json`).
+  Off by default; never plays in silent/vibrate ringer mode. Wired to the streak milestone; the workout screen
+  should call `SoundPlayer.get(ctx).play(SoundEvent.Celebrate/Complete)` for PR and finish.
+- **Large screens** (`ui/navigation/WindowLayout.kt`, computed in `MainActivity` from `LocalWindowInfo`):
+  < 600 dp bottom bar; ≥ 600 dp `NavRail` (TẬP on top, same test tags), content capped at 600 dp and centred;
+  ≥ 840 dp wide and ≥ 480 dp tall the exercise library shows list + detail side by side (narrowing the window
+  with an exercise open pushes the normal detail screen). Workout state survives a window resize mid-rest
+  (sets kept, rest timer continues) — checked on MuMu with `wm size 1600x2560`.
+- **Not measured**: `dumpsys gfxinfo` jank numbers for tab switch / detail open — the shared emulator was in
+  constant use by other agents; measure in W3-D's performance pass.
