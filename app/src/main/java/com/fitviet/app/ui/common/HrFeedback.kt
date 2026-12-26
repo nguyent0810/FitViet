@@ -44,6 +44,7 @@ import com.fitviet.app.ui.theme.HrPalettes
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.HrType
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** How a message should look: neutral/success messages use the brand pill, errors get an alert mark. */
@@ -104,6 +105,16 @@ class HrMessenger internal constructor(
         showText(text, kind, actionLabel?.let(context::getString), onAction)
     }
 
+    /**
+     * W3-B — "Đã xoá … · HOÀN TÁC" for a destructive action. Stays [UNDO_MILLIS] (longer than the 10 s
+     * `SnackbarDuration.Long` ceiling): taking something back is the one action you must not miss, and
+     * reaching the button can take a while (one hand, TalkBack, a slow phone).
+     */
+    fun showUndo(@StringRes message: Int, vararg formatArgs: Any, onUndo: () -> Unit) {
+        val text = if (formatArgs.isEmpty()) context.getString(message) else context.getString(message, *formatArgs)
+        showText(text, HrMessageKind.Info, context.getString(com.fitviet.app.R.string.food_log_undo), onUndo, holdMillis = UNDO_MILLIS)
+    }
+
     /** Shows an error with an optional retry action. Pass [onRetry] whenever retrying makes sense. */
     fun showError(@StringRes message: Int, onRetry: (() -> Unit)? = null) {
         show(
@@ -114,17 +125,32 @@ class HrMessenger internal constructor(
         )
     }
 
-    private fun showText(text: String, kind: HrMessageKind, actionLabel: String?, onAction: (() -> Unit)?) {
+    private fun showText(text: String, kind: HrMessageKind, actionLabel: String?, onAction: (() -> Unit)?, holdMillis: Long? = null) {
         scope.launch {
             hostState.currentSnackbarData?.dismiss()
             val duration = when {
+                holdMillis != null -> SnackbarDuration.Indefinite
                 actionLabel != null -> SnackbarDuration.Long
                 kind == HrMessageKind.Error -> SnackbarDuration.Long
                 else -> SnackbarDuration.Short
             }
-            val result = hostState.showSnackbar(HrSnackbarVisuals(text, actionLabel, duration, kind))
+            val visuals = HrSnackbarVisuals(text, actionLabel, duration, kind)
+            // An "indefinite" message with its own timer: dismissed after holdMillis unless replaced first.
+            val timer = holdMillis?.let { millis ->
+                launch {
+                    delay(millis)
+                    hostState.currentSnackbarData?.takeIf { it.visuals === visuals }?.dismiss()
+                }
+            }
+            val result = hostState.showSnackbar(visuals)
+            timer?.cancel()
             if (result == SnackbarResult.ActionPerformed) onAction?.invoke()
         }
+    }
+
+    companion object {
+        /** How long an undo offer stays on screen. */
+        const val UNDO_MILLIS = 15_000L
     }
 }
 

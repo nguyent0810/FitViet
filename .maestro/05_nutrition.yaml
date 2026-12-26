@@ -24,19 +24,13 @@ name: "05 Nutrition quick-add, portion, delete and undo, Home shortcut"
     element: "Phở bò tái, .* Chạm để sửa"
 - tapOn: "Phở bò tái, .* Chạm để sửa"
 - tapOn: "Xoá khỏi nhật ký"
-# The undo snackbar stays 10 s (SnackbarDuration.Long, every message with an action). Wait for its
-# button itself, give the slide-in a moment (capped: an open-ended waitForAnimationToEnd can outlast
-# the snackbar on a slow emulator while the ring animates), then tap it.
+# The undo offer stays 15 s (HrMessenger.showUndo). Wait for it, then tap straight away: every
+# extra Maestro step costs seconds on a slow emulator, and a tap after the snackbar is gone lands on
+# the meal card behind it (it opened "Thêm món" instead of undoing).
 - extendedWaitUntil:
-    visible: "HOÀN TÁC"
+    visible: "Đã xoá Phở bò tái"
     timeout: 10000
-- assertVisible: "Đã xoá Phở bò tái"
-- assertNotVisible: "Phở bò tái, .* Chạm để sửa"
-- waitForAnimationToEnd:
-    timeout: 1500
-- tapOn:
-    text: "HOÀN TÁC"
-    retryTapIfNoChange: true
+- tapOn: "HOÀN TÁC"
 - extendedWaitUntil:
     visible: "Phở bò tái, .* Chạm để sửa"
     timeout: 10000

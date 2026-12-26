@@ -3644,8 +3644,11 @@ Screenshots (MuMu, dark/light): `docs/ui/r2-help/`.
   "Dữ liệu món Việt có sẵn trong máy · dùng được khi không có mạng"; English titles Weekly menu / Dishes & menus.
 - **Debug** `NutritionGalleryActivity` renders the real nutrition screens with `--es screen day|quickadd|library|recipe|plan|calendar
   --es theme light --ef fontScale 2.0 --es tab plan --ez seed true --ez plan true`, no device-wide setting touched.
-- **Maestro 05**: waits for the "HOÀN TÁC" button (10 s `SnackbarDuration.Long`, every message with an action) and caps
-  the animation wait at 1.5 s instead of an open-ended `waitForAnimationToEnd`.
+- **Undo that can't be missed**: `HrMessenger.showUndo(...)` keeps a destructive-undo offer 15 s (Indefinite + own
+  timer; `SnackbarDuration.Long` caps at 10 s), used for "Đã xoá …". Root cause of the flaky Maestro 05: on the slow
+  shared emulator the extra steps (assert, assertNotVisible, waitForAnimationToEnd, screenshot) outlasted the 10 s
+  snackbar, so the tap landed on the "Bữa trưa +" card behind it and opened "Thêm món". 05 now waits for the snackbar
+  text and taps immediately: **3/3 passed on MuMu** (Maestro 2.14.0, real `com.fitviet.app` debug build).
 - **Shots** `docs/ui/r2-craft-nutrition/` (before = master + gallery, after = this branch; dark + light, font 1.3/2.0).
 - Strings: `res/values*/strings_w3b.xml`; nutrition-only values edited in place in `strings.xml`, `strings_food_log.xml`,
   `strings_w2j.xml`, `strings_session_nutrition.xml` (unused keys removed from the owned files).

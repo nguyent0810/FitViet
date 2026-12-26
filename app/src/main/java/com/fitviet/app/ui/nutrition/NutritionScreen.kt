@@ -151,12 +151,9 @@ fun NutritionScreen(
                         onAction = { viewModel.undoLog(event.mealId) },
                     )
                 }
-                is NutritionEvent.Deleted -> messenger.show(
-                    R.string.food_log_deleted,
-                    event.meal.nameVi,
-                    actionLabel = R.string.food_log_undo,
-                    onAction = { viewModel.restoreMeal(event.meal) },
-                )
+                is NutritionEvent.Deleted -> messenger.showUndo(R.string.food_log_deleted, event.meal.nameVi) {
+                    viewModel.restoreMeal(event.meal)
+                }
                 is NutritionEvent.Repeated -> {
                     quickAddSlot = null
                     messenger.showPlural(
