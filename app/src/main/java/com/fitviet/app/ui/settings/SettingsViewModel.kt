@@ -106,11 +106,8 @@ class SettingsViewModel(
     private val _lastBackupAt = MutableStateFlow(dataExportManager.preferences.lastBackupAt)
     val lastBackupAt: StateFlow<Long?> = _lastBackupAt.asStateFlow()
 
-    init {
-        refreshBackupReminder()
-    }
-
-    private fun refreshBackupReminder() {
+    /** Called when Settings resumes: a workout finished or imported since may make a reminder due. */
+    fun refreshBackupReminder() {
         viewModelScope.launch { _backupReminder.value = dataExportManager.backupReminder() }
     }
 

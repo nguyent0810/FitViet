@@ -4,7 +4,7 @@
     <string name="data_backup_value_last">Last %1$s ›</string>
     <string name="data_backup_value_busy">Saving…</string>
     <string name="data_restore_value_busy">Checking…</string>
-    <string name="data_export_csv_row">Export spreadsheet (CSV)</string>
+    <string name="data_export_csv_row">Export to CSV</string>
     <string name="data_export_csv_value">Excel, Sheets ›</string>
     <string name="data_export_csv_busy">Exporting…</string>
     <string name="data_export_csv_success">Spreadsheet exported. Workouts: %1$d, measurements: %2$d, meals: %3$d</string>

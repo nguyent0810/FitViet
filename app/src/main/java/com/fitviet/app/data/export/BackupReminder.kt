@@ -80,12 +80,13 @@ class DataPreferences(private val store: DataPreferencesStore) {
 
 /** Reads the two numbers [BackupReminderPolicy] needs. Off the main thread. */
 class BackupStatusSource(private val database: FitVietDatabase) {
-    /** (finished sessions created or edited after [sinceMillis], the earliest of those times).
-     * `updatedAt`, not `completedAt`: a workout logged or imported today for a past date is still
-     * data the last backup does not have. */
+    /** (finished sessions created or edited after [sinceMillis], the earliest completion time among
+     * them). Counted by `updatedAt`: a workout logged or imported today for a past date is still data
+     * the last backup does not have. The earliest `completedAt` dates the never-backed-up case: how
+     * long this history has existed without a copy. */
     fun sessionsSince(sinceMillis: Long): Pair<Int, Long?> =
         database.query(
-            "SELECT COUNT(*), MIN(updatedAt) FROM workout_sessions WHERE completedAt IS NOT NULL AND deletedAt IS NULL AND updatedAt > ?",
+            "SELECT COUNT(*), MIN(completedAt) FROM workout_sessions WHERE completedAt IS NOT NULL AND deletedAt IS NULL AND updatedAt > ?",
             arrayOf<Any?>(sinceMillis),
         ).use { c ->
             if (!c.moveToFirst()) 0 to null else c.getInt(0) to (if (c.isNull(1)) null else c.getLong(1))
