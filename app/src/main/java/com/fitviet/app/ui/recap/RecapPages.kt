@@ -50,6 +50,7 @@ import com.fitviet.app.domain.recap.RecapKind
 import com.fitviet.app.domain.recap.VolumeComparisons
 import com.fitviet.app.domain.recap.VolumeThing
 import com.fitviet.app.ui.achievements.BadgeGlyphs
+import com.fitviet.app.ui.common.FitVietBrandFooter
 import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrShapes
@@ -108,12 +109,7 @@ internal fun RecapPage(kind: RecapPageKind, recap: Recap, revealProgress: Float,
             }
             if (forShare || kind == RecapPageKind.SUMMARY) {
                 Spacer(Modifier.weight(1f))
-                Text(
-                    text = stringResource(R.string.w2c_brand_footer),
-                    style = HrType.labelS,
-                    color = inkSoft,
-                    modifier = Modifier.reveal(p, 6),
-                )
+                FitVietBrandFooter(color = inkSoft, modifier = Modifier.reveal(p, 6))
             }
         }
     }

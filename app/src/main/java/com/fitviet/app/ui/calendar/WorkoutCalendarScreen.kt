@@ -17,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -26,14 +27,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.WorkoutSessionEntity
@@ -41,11 +44,10 @@ import com.fitviet.app.domain.ActivityHeatmap
 import com.fitviet.app.domain.CalendarDayCell
 import com.fitviet.app.ui.common.HrBackChip
 import com.fitviet.app.ui.common.charts.HeatCalendar
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
-import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
-import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.util.formatVi
@@ -77,7 +79,7 @@ fun WorkoutCalendarScreen(viewModel: WorkoutCalendarViewModel, onBack: () -> Uni
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             HrBackChip(onClick = onBack)
-            Text(text = stringResource(R.string.calendar_title), fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, color = HrColors.TextHi)
+            Text(text = stringResource(R.string.calendar_title), style = HrType.headlineM, color = HrColors.TextHi)
         }
         MonthNavigator(month = uiState.month, onPrevious = viewModel::previousMonth, onNext = viewModel::nextMonth)
         WeekdayHeader()
@@ -88,9 +90,7 @@ fun WorkoutCalendarScreen(viewModel: WorkoutCalendarViewModel, onBack: () -> Uni
         if (uiState.days.isNotEmpty() && uiState.days.none { it.isCurrentMonth && it.hasCompletedSession }) {
             Text(
                 text = stringResource(R.string.calendar_month_empty),
-                fontFamily = HrBody,
-                fontSize = 13.sp,
-                lineHeight = 19.sp,
+                style = HrType.bodyS,
                 color = HrColors.TextLow,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
@@ -105,17 +105,18 @@ fun WorkoutCalendarScreen(viewModel: WorkoutCalendarViewModel, onBack: () -> Uni
 }
 
 @Composable
-private fun SquareIconButton(symbol: String, onClick: () -> Unit) {
+private fun SquareIconButton(icon: ImageVector, label: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .size(Dimens.MinTouchTarget)
             .clip(HrShapes.CardSmall)
             .background(HrColors.Surface)
             .border(1.dp, HrColors.Border, HrShapes.CardSmall)
-            .clickable(onClick = onClick),
+            .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
+            .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Text(text = symbol, fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = HrColors.TextLow)
+        Icon(imageVector = icon, contentDescription = null, tint = HrColors.TextMid, modifier = Modifier.size(22.dp))
     }
 }
 
@@ -126,15 +127,13 @@ private fun MonthNavigator(month: YearMonth, onPrevious: () -> Unit, onNext: () 
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SquareIconButton(symbol = "‹", onClick = onPrevious)
+        SquareIconButton(icon = FitVietIcons.ChevronLeft, label = stringResource(R.string.r2cr_calendar_prev_month), onClick = onPrevious)
         Text(
             text = stringResource(R.string.calendar_month_year, stringResource(month.month.labelRes()), month.year),
-            fontFamily = HrBody,
-            fontWeight = FontWeight.Bold,
-            fontSize = 16.sp,
+            style = HrType.button,
             color = HrColors.TextHi,
         )
-        SquareIconButton(symbol = "›", onClick = onNext)
+        SquareIconButton(icon = FitVietIcons.ChevronRight, label = stringResource(R.string.r2cr_calendar_next_month), onClick = onNext)
     }
 }
 
@@ -144,9 +143,7 @@ private fun WeekdayHeader() {
         MONDAY_FIRST_WEEK.forEach { day ->
             Text(
                 text = stringResource(day.shortLabelRes()),
-                fontFamily = HrBody,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 11.sp,
+                style = HrType.labelXS,
                 color = HrColors.TextFaint,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f),
@@ -174,11 +171,16 @@ private fun RowScope.DayCell(cell: CalendarDayCell, onSelect: (LocalDate) -> Uni
     // Not `remember`ed — see DiaryScreen's DayStrip for why "today" must be recomputed each
     // recomposition rather than frozen at whatever date the screen first opened on.
     val isToday = cell.date == LocalDate.now()
+    val trained = stringResource(R.string.r2cr_calendar_day_trained)
     Column(
         modifier = Modifier
             .weight(1f)
             .heightIn(min = Dimens.MinTouchTarget)
-            .clickable(enabled = cell.isCurrentMonth) { onSelect(cell.date) },
+            .clickable(enabled = cell.isCurrentMonth, role = Role.Button) { onSelect(cell.date) }
+            // r2-craft-rest: TalkBack hears "26, có buổi tập, nút" instead of a bare "26".
+            .semantics(mergeDescendants = true) {
+                if (cell.hasCompletedSession) stateDescription = trained
+            },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -196,8 +198,7 @@ private fun RowScope.DayCell(cell: CalendarDayCell, onSelect: (LocalDate) -> Uni
         ) {
             Text(
                 text = cell.date.dayOfMonth.toString(),
-                fontFamily = HrBody,
-                fontSize = 14.sp,
+                style = HrType.bodyM,
                 color = when {
                     !cell.isCurrentMonth -> HrColors.TextFaint
                     cell.hasCompletedSession -> HrColors.Accent
@@ -220,13 +221,11 @@ private fun DaySessionsSheet(date: LocalDate, sessions: List<WorkoutSessionEntit
         ) {
             Text(
                 text = "${stringResource(date.dayOfWeek.shortLabelRes())} · ${date.dayOfMonth}/${date.monthValue}/${date.year}",
-                fontFamily = HrBody,
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
+                style = HrType.button,
                 color = HrColors.TextHi,
             )
             if (sessions.isEmpty()) {
-                Text(text = stringResource(R.string.calendar_no_sessions), fontFamily = HrBody, fontSize = 13.sp, color = HrColors.TextLow)
+                Text(text = stringResource(R.string.calendar_no_sessions), style = HrType.bodyS, color = HrColors.TextLow)
             } else {
                 // A day's session count is unbounded (full history) — bound with a max height +
                 // its own scroll so a rare heavy day can't push entries past the sheet's bottom.
@@ -244,15 +243,14 @@ private fun DaySessionsSheet(date: LocalDate, sessions: List<WorkoutSessionEntit
                                 .padding(horizontal = 12.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
-                            Text(text = sessionLabelText(session.dayLabel), fontFamily = HrBody, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = HrColors.TextHi)
+                            Text(text = sessionLabelText(session.dayLabel), style = HrType.labelL, color = HrColors.TextHi)
                             Text(
                                 text = stringResource(
                                     R.string.diary_recent_meta,
                                     (session.durationSeconds / 60).toString(),
                                     formatVi(session.totalVolumeKg),
                                 ),
-                                fontFamily = HrBody,
-                                fontSize = 13.sp,
+                                style = HrType.bodyS,
                                 color = HrColors.TextLow,
                             )
                         }

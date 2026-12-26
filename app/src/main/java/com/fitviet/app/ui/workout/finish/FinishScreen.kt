@@ -1,5 +1,6 @@
 package com.fitviet.app.ui.workout.finish
 
+import com.fitviet.app.ui.common.overlineCase
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -49,9 +50,11 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import com.fitviet.app.feedback.HapticEvent
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
+import com.fitviet.app.ui.common.rememberHrHaptics
+import com.fitviet.app.ui.common.rememberHrSounds
+import com.fitviet.app.ui.workout.WorkoutFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -73,6 +76,7 @@ import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.HrType
+import com.fitviet.app.ui.theme.Motion
 import com.fitviet.app.ui.workout.PlannedSet
 import com.fitviet.app.ui.workout.formatSetWeight
 import com.fitviet.app.util.formatMinutesSeconds
@@ -125,12 +129,22 @@ fun SessionFinishedScreen(
     newBadges: @Composable () -> Unit = {},
 ) {
     val reducedMotion = rememberReducedMotion()
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHrHaptics()
+    val sounds = rememberHrSounds()
     val week = extras.week
     val variant = finishVariant(extras.isFirstSession, week, summary.prs.size)
     val celebrate = extras.loaded && finishCelebrates(week, summary.prs.size)
 
-    LaunchedEffect(Unit) { haptics.performHapticFeedback(HapticFeedbackType.Confirm) }
+    // W3-A — the finish moment: a confirm haptic and (sounds on, phone not silent) the "complete"
+    // sound, once per screen — not again after a rotation or coming back from the share sheet.
+    var finishFeedbackPlayed by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!finishFeedbackPlayed) {
+            finishFeedbackPlayed = true
+            haptics.perform(WorkoutFeedback.finishHaptic)
+            sounds.play(WorkoutFeedback.finishSound)
+        }
+    }
 
     val countUp = remember { Animatable(if (reducedMotion) 1f else 0f) }
     LaunchedEffect(reducedMotion) {
@@ -206,7 +220,7 @@ fun SessionFinishedScreen(
             BottomActions(
                 templateSaved = summary.savedTemplateName != null,
                 onShare = {
-                    haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+                    haptics.perform(HapticEvent.Tick)
                     onShare()
                 },
                 onSaveTemplate = onSaveTemplate,
@@ -225,7 +239,7 @@ private fun Reveal(step: Int, reducedMotion: Boolean, content: @Composable () ->
             progress.snapTo(1f)
         } else {
             delay(step * STEP_MS)
-            progress.animateTo(1f, tween(360, easing = FastOutSlowInEasing))
+            progress.animateTo(1f, tween(Motion.Duration.Medium4, easing = Motion.Easing.EmphasizedDecelerate))
         }
     }
     val riseBy = with(LocalDensity.current) { 16.dp.toPx() }
@@ -607,7 +621,7 @@ private fun FinishCard(
             .padding(horizontal = 16.dp, vertical = 14.dp),
     ) {
         if (title != null) {
-            Text(title.uppercase(), style = HrType.overline, color = if (accent) HrColors.Accent else HrColors.TextLow, modifier = Modifier.padding(bottom = 8.dp).semantics { heading() })
+            Text(title.overlineCase(), style = HrType.overline, color = if (accent) HrColors.Accent else HrColors.TextLow, modifier = Modifier.padding(bottom = 8.dp).semantics { heading() })
         }
         content()
     }

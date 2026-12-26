@@ -1,5 +1,6 @@
 package com.fitviet.app.ui.workout
 
+import com.fitviet.app.ui.common.overlineCase
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -12,6 +13,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -48,7 +51,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -62,7 +64,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.ExerciseEntity
+import com.fitviet.app.domain.DoubleProgression
 import com.fitviet.app.domain.PlateCalculator
+import com.fitviet.app.domain.RowLabel
+import com.fitviet.app.domain.SetRows
+import com.fitviet.app.domain.SetType
+import com.fitviet.app.feedback.HapticEvent
+import com.fitviet.app.ui.common.HrMessageKind
+import com.fitviet.app.ui.common.rememberHrHaptics
+import com.fitviet.app.ui.common.LocalHrMessenger
 import com.fitviet.app.domain.WarmupCalculator
 import com.fitviet.app.domain.WorkoutSessionSource
 import com.fitviet.app.ui.common.HrEmptyState
@@ -89,6 +99,8 @@ internal class PlayerActions(
     val onReplaceExercise: (blockIndex: Int) -> Unit,
     val onOpenPlates: (weightKg: Double) -> Unit,
     val onEditSet: (setIndex: Int) -> Unit,
+    /** W2-G — the set's sheet (type, RPE, note), opened from its badge. */
+    val onOpenSet: (setIndex: Int) -> Unit = {},
 )
 
 /**
@@ -104,16 +116,18 @@ internal fun SetTablePlayer(
     barKg: Double,
     actions: PlayerActions,
     restHint: @Composable () -> Unit,
+    rpeEnabled: Boolean = false,
 ) {
     val block = uiState.currentStraight
     if (block == null) {
         EmptySessionContent(isBackdated = uiState.isBackdated, onAddExercise = actions.onAddExercise)
         return
     }
-    val view = LocalView.current
     val logged = uiState.loggedSetsThisExercise
     val previous = uiState.previousSets[block.exercise.id].orEmpty()
-    val previousWorking = previous.filter { !it.isWarmup }
+    val previousWorking = previous.filter { it.type.countsTowardRecords }
+    val messenger = LocalHrMessenger.current
+    val haptics = rememberHrHaptics()
     val listState = rememberLazyListState()
     val isResting = uiState.phase == WorkoutPhase.StraightRest
     val nextBlockIndex = nextUnfinishedIndexFor(uiState)
@@ -126,12 +140,21 @@ internal fun SetTablePlayer(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             item(key = "exercise-${block.exerciseOrder}") {
+                val progression = progressionFor(previous, block, logged.size)
                 ExerciseFocusCard(
                     exercise = block.exercise,
                     suggestion = suggestionLine(previousWorking, block),
                     canReplace = logged.isEmpty(),
                     onReplace = { actions.onReplaceExercise(uiState.currentBlockIndex) },
                     onOpenList = actions.onOpenExerciseList,
+                    progression = progression,
+                    onApplyProgression = progression?.let { hint ->
+                        {
+                            haptics.perform(HapticEvent.Confirm)
+                            viewModel.applyProgression(hint.suggestedKg)
+                            messenger.show(R.string.w2g_progression_applied, formatSetWeight(hint.suggestedKg), kind = HrMessageKind.Success)
+                        }
+                    },
                 )
             }
             val firstWorking = block.plannedSets.firstOrNull { !it.isWarmup }
@@ -149,14 +172,13 @@ internal fun SetTablePlayer(
                 }
             }
             item(key = "table-header") { SetTableHeader() }
-            var workingNumber = 0
-            val rowLabels = block.plannedSets.map { set -> if (set.isWarmup) null else ++workingNumber }
-            var warmupNumber = 0
-            val warmupLabels = block.plannedSets.map { set -> if (set.isWarmup) ++warmupNumber else null }
+            val rowTypes = block.plannedSets.mapIndexed { i, row -> logged.getOrNull(i)?.type ?: row.type }
+            val rowLabels = SetRows.labels(rowTypes)
             itemsIndexed(block.plannedSets, key = { index, _ -> "row-${block.exerciseOrder}-$index" }) { index, planned ->
-                val label = rowLabels[index]?.toString() ?: stringResource(R.string.wp_warmup_row_label, warmupLabels[index] ?: 1)
-                val previousForRow = if (planned.isWarmup) null else previousWorking.getOrNull((rowLabels[index] ?: 1) - 1)
+                val label = rowLabels[index]
+                val previousForRow = SetRows.matchPrevious(rowTypes, index, previous) { it.type }
                 val loggedSet = logged.getOrNull(index)
+                val openSet = { actions.onOpenSet(index) }
                 when {
                     loggedSet != null -> DoneSetRow(
                         label = label,
@@ -164,12 +186,21 @@ internal fun SetTablePlayer(
                         previous = previousForRow,
                         weightKg = loggedSet.weightKg,
                         reps = loggedSet.reps,
+                        rpe = loggedSet.rpe,
+                        hasNote = !loggedSet.note.isNullOrBlank(),
                         onClick = { actions.onEditSet(index) },
+                        onOpenSet = openSet,
+                        index = index,
                         modifier = Modifier.testTag(TestTags.doneSetRow(index)),
                     )
                     index == uiState.currentSetIndex -> ActiveSetRow(
                         label = label,
                         isWarmup = planned.isWarmup,
+                        onOpenSet = openSet,
+                        index = index,
+                        rpeEnabled = rpeEnabled && !planned.isWarmup,
+                        rpe = uiState.editableRpe,
+                        onRpeChange = viewModel::setEditableRpe,
                         previous = previousForRow,
                         weightKg = uiState.editableWeightKg,
                         reps = uiState.editableReps,
@@ -180,7 +211,7 @@ internal fun SetTablePlayer(
                         onSetWeight = viewModel::setEditableWeight,
                         onSetReps = viewModel::setEditableReps,
                         onComplete = {
-                            performSetHaptic(view)
+                            haptics.perform(WorkoutFeedback.setDone)
                             viewModel.completeCurrentSet()
                         },
                         onOpenPlates = { actions.onOpenPlates(uiState.editableWeightKg) },
@@ -189,6 +220,8 @@ internal fun SetTablePlayer(
                     else -> PendingSetRow(
                         label = label,
                         isWarmup = planned.isWarmup,
+                        onOpenSet = openSet,
+                        index = index,
                         previous = previousForRow,
                         weightKg = planned.weightKg,
                         reps = planned.reps,
@@ -198,10 +231,20 @@ internal fun SetTablePlayer(
                 }
             }
             item(key = "table-actions") {
+                val lastLogged = logged.lastOrNull()
                 TableActions(
                     onAddSet = viewModel::addSet,
                     showPlates = PlateCalculator.isPlateLoaded(block.exercise.equipment),
                     onOpenPlates = { actions.onOpenPlates(uiState.editableWeightKg) },
+                    // A drop continues the set just done: offered right after a working or drop set.
+                    onAddDrop = if (lastLogged != null && !lastLogged.isWarmup) {
+                        {
+                            haptics.perform(HapticEvent.Confirm)
+                            viewModel.addDropSet()
+                        }
+                    } else {
+                        null
+                    },
                 )
             }
             if (nextBlockIndex != null) {
@@ -232,6 +275,12 @@ internal fun SetTablePlayer(
                     onSubtract = viewModel::subtractRest,
                     onAdd = viewModel::addRest,
                     onSkip = viewModel::skipRest,
+                    onDropSet = logged.lastOrNull()?.takeIf { !it.isWarmup }?.let {
+                        {
+                            haptics.perform(HapticEvent.Confirm)
+                            viewModel.addDropSet()
+                        }
+                    },
                 )
                 restHint()
             } else {
@@ -244,22 +293,23 @@ internal fun SetTablePlayer(
 /** The bottom CTA for the non-rest state. */
 @Composable
 private fun PlayerCta(uiState: WorkoutUiState, nextBlockIndex: Int?, viewModel: WorkoutViewModel, onAddExercise: () -> Unit) {
-    val view = LocalView.current
+    val haptics = rememberHrHaptics()
     val block = uiState.currentStraight ?: return
     val planned = block.plannedSets.getOrNull(uiState.currentSetIndex)
     if (planned != null) {
-        val workingNumber = block.plannedSets.take(uiState.currentSetIndex + 1).count { !it.isWarmup }
+        val workingNumber = workingNumberAt(block, uiState.currentSetIndex)
         val isLastRow = uiState.currentSetIndex >= block.plannedSets.lastIndex
         val isSessionFinal = isLastRow && nextBlockIndex == null && uiState.sessionSource == WorkoutSessionSource.PLAN
         HrPrimaryActionButton(
             text = when {
                 planned.isWarmup -> stringResource(R.string.wp_complete_warmup)
+                planned.type == SetType.DROP -> stringResource(R.string.w2g_complete_drop)
                 isSessionFinal -> stringResource(R.string.workout_complete_set_session_final)
                 isLastRow && nextBlockIndex != null -> stringResource(R.string.workout_complete_set_last_of_exercise, workingNumber)
                 else -> stringResource(R.string.workout_complete_set, workingNumber)
             },
             onClick = {
-                performSetHaptic(view)
+                haptics.perform(WorkoutFeedback.setDone)
                 viewModel.completeCurrentSet()
             },
             modifier = Modifier.testTag(TestTags.WORKOUT_PRIMARY),
@@ -307,6 +357,26 @@ internal fun nextUnfinishedIndexFor(state: WorkoutUiState): Int? {
     return null
 }
 
+/** The working-set number row [index] shows (a drop shows its top set's). */
+private fun workingNumberAt(block: StraightBlockPlan, index: Int): Int =
+    when (val label = SetRows.labels(block.plannedSets.map { it.type }).getOrNull(index)) {
+        is RowLabel.Working -> label.number
+        is RowLabel.Drop -> label.parentNumber
+        is RowLabel.Warmup, null -> block.plannedSets.take(index + 1).count { it.type.isNumberedWorkingSet }.coerceAtLeast(1)
+    }
+
+/**
+ * W2-G — the double-progression hint for [block]: last session hit the top of the rep range on
+ * every working set and today's next working row is not already heavier. Null otherwise, and once
+ * a working set was logged today (the moment to decide is before starting).
+ */
+private fun progressionFor(previous: List<PlannedSet>, block: StraightBlockPlan, loggedCount: Int): DoubleProgression.Suggestion? {
+    if (loggedCount > 0 && block.plannedSets.take(loggedCount).any { it.type.countsTowardRecords }) return null
+    val hint = DoubleProgression.suggest(previous.map { Triple(it.weightKg, it.reps, it.type) }, block.repsMax) ?: return null
+    val today = block.plannedSets.drop(loggedCount).firstOrNull { it.type.countsTowardRecords } ?: return null
+    return hint.takeIf { today.weightKg < it.suggestedKg }
+}
+
 /** "Lần trước 60 × 8 → hôm nay 62,5 × 8" — null without history. */
 @Composable
 private fun suggestionLine(previousWorking: List<PlannedSet>, block: StraightBlockPlan): String? {
@@ -335,7 +405,7 @@ internal fun restNextLabel(uiState: WorkoutUiState): String {
     }
     val block = uiState.currentStraight ?: return ""
     if (uiState.currentSetIndex >= block.plannedSets.size) return stringResource(R.string.wp_rest_all_done)
-    val workingNumber = block.plannedSets.take(uiState.currentSetIndex + 1).count { !it.isWarmup }
+    val workingNumber = workingNumberAt(block, uiState.currentSetIndex)
     return stringResource(R.string.workout_rest_next, workingNumber, formatSetWeight(uiState.editableWeightKg), uiState.editableReps)
 }
 
@@ -348,6 +418,8 @@ private fun ExerciseFocusCard(
     canReplace: Boolean,
     onReplace: () -> Unit,
     onOpenList: () -> Unit,
+    progression: DoubleProgression.Suggestion? = null,
+    onApplyProgression: (() -> Unit)? = null,
 ) {
     var expanded by rememberSaveable(exercise.id) { mutableStateOf(false) }
     val expandLabel = stringResource(if (expanded) R.string.wp_media_collapse else R.string.wp_media_expand)
@@ -393,6 +465,55 @@ private fun ExerciseFocusCard(
         AnimatedVisibility(visible = expanded, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
             Box(modifier = Modifier.padding(start = 10.dp, end = 10.dp, bottom = 10.dp)) {
                 ExerciseMediaBox(exercise = exercise, height = 180.dp)
+            }
+        }
+        AnimatedVisibility(
+            visible = progression != null && onApplyProgression != null,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut(),
+        ) {
+            val hint = progression ?: return@AnimatedVisibility
+            ProgressionHint(hint = hint, onApply = { onApplyProgression?.invoke() })
+        }
+    }
+}
+
+/** "Lần trước đủ 10 rep mọi set. Lên 62,5 kg?" with a one-tap "Lên tạ". */
+@Composable
+private fun ProgressionHint(hint: DoubleProgression.Suggestion, onApply: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 10.dp, end = 10.dp, bottom = 10.dp)
+            .clip(HrShapes.CardSmall)
+            .background(HrColors.SurfaceAccent)
+            .border(1.dp, HrColors.BorderAccentDim, HrShapes.CardSmall)
+            .padding(start = 12.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(FitVietIcons.ScaleUp, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(20.dp))
+        Text(
+            text = pluralStringResource(R.plurals.w2g_progression_line, hint.repsMax, hint.repsMax, formatSetWeight(hint.suggestedKg)),
+            style = HrType.bodyS,
+            color = HrColors.TextHi,
+            modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
+        )
+        Box(
+            modifier = Modifier
+                .heightIn(min = Dimens.MinTouchTarget)
+                .clip(HrShapes.ButtonSmall)
+                .pressScale(onClick = onApply)
+                .testTag(TestTags.PROGRESSION_APPLY)
+                .padding(horizontal = 4.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                modifier = Modifier
+                    .clip(HrShapes.ButtonSmall)
+                    .background(HrColors.AccentFill)
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+            ) {
+                Text(stringResource(R.string.w2g_progression_apply), style = HrType.labelS, color = HrColors.OnAccent)
             }
         }
     }
@@ -452,10 +573,10 @@ private fun SetTableHeader() {
         modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp).clearAndSetSemantics { },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(stringResource(R.string.wp_col_set), style = HrType.overline, color = HrColors.TextFaint, modifier = Modifier.width(SetColumnWidth))
-        Text(stringResource(R.string.wp_col_previous), style = HrType.overline, color = HrColors.TextFaint, modifier = Modifier.weight(1.3f))
-        Text(stringResource(R.string.workout_stepper_kg_label), style = HrType.overline, color = HrColors.TextFaint, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
-        Text(stringResource(R.string.workout_stepper_reps_label), style = HrType.overline, color = HrColors.TextFaint, textAlign = TextAlign.Center, modifier = Modifier.weight(0.9f))
+        Text(stringResource(R.string.wp_col_set).overlineCase(), style = HrType.overline, color = HrColors.TextFaint, modifier = Modifier.width(SetColumnWidth))
+        Text(stringResource(R.string.wp_col_previous).overlineCase(), style = HrType.overline, color = HrColors.TextFaint, modifier = Modifier.weight(1.3f))
+        Text(stringResource(R.string.workout_stepper_kg_label).overlineCase(), style = HrType.overline, color = HrColors.TextFaint, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.workout_stepper_reps_label).overlineCase(), style = HrType.overline, color = HrColors.TextFaint, textAlign = TextAlign.Center, modifier = Modifier.weight(0.9f))
         Box(modifier = Modifier.width(CheckColumnWidth), contentAlignment = Alignment.Center) {
             Icon(FitVietIcons.Check, contentDescription = null, tint = HrColors.TextFaint, modifier = Modifier.size(14.dp))
         }
@@ -468,19 +589,26 @@ private fun previousText(previous: PlannedSet?): String =
 
 @Composable
 private fun DoneSetRow(
-    label: String,
+    label: RowLabel,
     isWarmup: Boolean,
     previous: PlannedSet?,
     weightKg: Double,
     reps: Int,
+    rpe: Double?,
+    hasNote: Boolean,
     onClick: () -> Unit,
+    onOpenSet: () -> Unit,
+    index: Int,
     modifier: Modifier = Modifier,
 ) {
     val reducedMotion = rememberReducedMotion()
     var appeared by remember { mutableStateOf(reducedMotion) }
     LaunchedEffect(Unit) { appeared = true }
     val checkScale by animateFloatAsState(if (appeared) 1f else 0.6f, spring(dampingRatio = 0.45f, stiffness = 500f), label = "check")
-    val a11y = stringResource(R.string.wp_done_row_a11y, label, formatSetWeight(weightKg), reps)
+    val spoken = spokenLabel(label)
+    val rpeSpoken = rpe?.let { stringResource(R.string.w2g_rpe_chip_a11y, formatSetWeight(it)) }
+    val noteSpoken = if (hasNote) stringResource(R.string.w2g_has_note_a11y) else null
+    val a11y = listOfNotNull(stringResource(R.string.wp_done_row_a11y, spoken, formatSetWeight(weightKg), reps), rpeSpoken, noteSpoken).joinToString(", ")
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -488,14 +616,17 @@ private fun DoneSetRow(
             .clip(HrShapes.CardSmall)
             .background(HrColors.SurfaceAccent.copy(alpha = if (isWarmup) 0.5f else 1f))
             .clickable(role = Role.Button, onClickLabel = stringResource(R.string.wp_edit_set_a11y), onClick = onClick)
-            .semantics(mergeDescendants = true) { contentDescription = a11y }
+            .semantics { contentDescription = a11y }
             .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SetLabel(label = label, isWarmup = isWarmup, emphasized = false, modifier = Modifier.width(SetColumnWidth))
-        Text(previousText(previous), style = HrType.bodyS, color = HrColors.TextFaint, modifier = Modifier.weight(1.3f))
-        Text(formatSetWeight(weightKg), style = HrType.titleS.tabularNums(), color = HrColors.TextHi, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
-        Text(reps.toString(), style = HrType.titleS.tabularNums(), color = HrColors.TextHi, textAlign = TextAlign.Center, modifier = Modifier.weight(0.9f))
+        SetBadge(label = label, emphasized = false, onClick = onOpenSet, index = index, modifier = Modifier.width(SetColumnWidth))
+        Text(previousText(previous), style = HrType.bodyS, color = HrColors.TextFaint, modifier = Modifier.weight(1.3f).clearAndSetSemantics { })
+        Text(formatSetWeight(weightKg), style = HrType.titleS.tabularNums(), color = HrColors.TextHi, textAlign = TextAlign.Center, modifier = Modifier.weight(1f).clearAndSetSemantics { })
+        Column(modifier = Modifier.weight(0.9f).clearAndSetSemantics { }, horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(reps.toString(), style = HrType.titleS.tabularNums(), color = HrColors.TextHi, textAlign = TextAlign.Center)
+            SetExtrasLine(rpe = rpe, hasNote = hasNote)
+        }
         Box(modifier = Modifier.width(CheckColumnWidth), contentAlignment = Alignment.Center) {
             Box(
                 modifier = Modifier.size(30.dp).scale(checkScale).clip(CircleShape).background(HrColors.AccentFill),
@@ -509,8 +640,10 @@ private fun DoneSetRow(
 
 @Composable
 private fun PendingSetRow(
-    label: String,
+    label: RowLabel,
     isWarmup: Boolean,
+    onOpenSet: () -> Unit,
+    index: Int,
     previous: PlannedSet?,
     weightKg: Double,
     reps: Int,
@@ -529,7 +662,7 @@ private fun PendingSetRow(
                 .padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            SetLabel(label = label, isWarmup = isWarmup, emphasized = false, modifier = Modifier.width(SetColumnWidth))
+            SetBadge(label = label, emphasized = false, onClick = onOpenSet, index = index, modifier = Modifier.width(SetColumnWidth))
             Text(previousText(previous), style = HrType.bodyS, color = HrColors.TextFaint, modifier = Modifier.weight(1.3f))
             Text(formatSetWeight(weightKg), style = HrType.bodyM.tabularNums(), color = HrColors.TextLow, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
             Text(reps.toString(), style = HrType.bodyM.tabularNums(), color = HrColors.TextLow, textAlign = TextAlign.Center, modifier = Modifier.weight(0.9f))
@@ -549,8 +682,13 @@ private fun PendingSetRow(
 
 @Composable
 private fun ActiveSetRow(
-    label: String,
+    label: RowLabel,
     isWarmup: Boolean,
+    onOpenSet: () -> Unit,
+    index: Int,
+    rpeEnabled: Boolean,
+    rpe: Double?,
+    onRpeChange: (Double?) -> Unit,
     previous: PlannedSet?,
     weightKg: Double,
     reps: Int,
@@ -565,7 +703,7 @@ private fun ActiveSetRow(
     onRemove: () -> Unit,
 ) {
     val border by animateColorAsState(HrColors.Accent, label = "activeBorder")
-    val completeLabel = stringResource(R.string.wp_complete_set_a11y, label)
+    val completeLabel = stringResource(R.string.wp_complete_set_a11y, spokenLabel(label))
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -575,10 +713,15 @@ private fun ActiveSetRow(
             .padding(start = 10.dp, end = 6.dp, top = 6.dp, bottom = 12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SetLabel(label = label, isWarmup = isWarmup, emphasized = true, modifier = Modifier.width(SetColumnWidth))
+            SetBadge(label = label, emphasized = true, onClick = onOpenSet, index = index, modifier = Modifier.width(SetColumnWidth))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = if (isWarmup) stringResource(R.string.wp_warmup_set) else stringResource(R.string.wp_current_set),
+                    text = when {
+                        isWarmup -> stringResource(R.string.wp_warmup_set)
+                        label is RowLabel.Drop -> stringResource(R.string.w2g_type_drop)
+                        label is RowLabel.Working && label.toFailure -> stringResource(R.string.w2g_type_failure)
+                        else -> stringResource(R.string.wp_current_set)
+                    },
                     style = HrType.labelS,
                     color = HrColors.TextHi,
                 )
@@ -619,39 +762,36 @@ private fun ActiveSetRow(
             onSetReps = onSetReps,
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp, end = 4.dp),
         )
-    }
-}
-
-@Composable
-private fun SetLabel(label: String, isWarmup: Boolean, emphasized: Boolean, modifier: Modifier = Modifier) {
-    Box(modifier = modifier, contentAlignment = Alignment.CenterStart) {
-        Box(
-            modifier = Modifier
-                .size(28.dp)
-                .clip(CircleShape)
-                .background(if (emphasized) HrColors.AccentFill else Color.Transparent)
-                .border(1.dp, if (emphasized) Color.Transparent else if (isWarmup) HrColors.BorderAccentDim else HrColors.BorderSoft, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = label,
-                style = HrType.labelXS,
-                color = when {
-                    emphasized -> HrColors.OnAccent
-                    isWarmup -> HrColors.Accent
-                    else -> HrColors.TextMid
-                },
-            )
+        AnimatedVisibility(visible = rpeEnabled, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+            Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.w2g_rpe_short).overlineCase(), style = HrType.overline, color = HrColors.TextLow, modifier = Modifier.width(SetColumnWidth))
+                RpeStrip(selected = rpe, onSelect = onRpeChange, modifier = Modifier.weight(1f))
+            }
         }
     }
 }
 
+/** "+ Thêm set", "Drop set" (after a working set) and "Bánh tạ", sized to their labels and
+ * wrapping to a second line rather than truncating (large font, narrow screens). */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TableActions(onAddSet: () -> Unit, showPlates: Boolean, onOpenPlates: () -> Unit) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        SmallActionChip(text = stringResource(R.string.wp_add_set), icon = FitVietIcons.Plus, onClick = onAddSet, modifier = Modifier.weight(1f))
+private fun TableActions(onAddSet: () -> Unit, showPlates: Boolean, onOpenPlates: () -> Unit, onAddDrop: (() -> Unit)? = null) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        SmallActionChip(text = stringResource(R.string.wp_add_set), icon = FitVietIcons.Plus, onClick = onAddSet)
+        if (onAddDrop != null) {
+            SmallActionChip(
+                text = stringResource(R.string.w2g_add_drop),
+                icon = FitVietIcons.ArrowDown,
+                onClick = onAddDrop,
+                modifier = Modifier.testTag(TestTags.WORKOUT_ADD_DROP),
+            )
+        }
         if (showPlates) {
-            SmallActionChip(text = stringResource(R.string.wp_plates_title), icon = FitVietIcons.Plate, onClick = onOpenPlates, modifier = Modifier.weight(1f))
+            SmallActionChip(text = stringResource(R.string.wp_plates_title), icon = FitVietIcons.Plate, onClick = onOpenPlates)
         }
     }
 }
@@ -667,7 +807,7 @@ private fun UpNextRow(label: String, onClick: () -> Unit) {
             .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(stringResource(R.string.wp_up_next), style = HrType.overline, color = HrColors.TextFaint)
+        Text(stringResource(R.string.wp_up_next).overlineCase(), style = HrType.overline, color = HrColors.TextFaint)
         Text(
             text = label,
             style = HrType.labelM,
@@ -806,13 +946,3 @@ internal fun exerciseLabelFor(block: WorkoutBlockPlan): String = when (block) {
 }
 
 private fun androidx.compose.ui.text.TextStyle.tabularNums() = copy(fontFeatureSettings = "tnum")
-
-/** A short confirm tick on set completion (API 30+), a keyboard tap before that. */
-internal fun performSetHaptic(view: android.view.View) {
-    val constant = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
-        android.view.HapticFeedbackConstants.CONFIRM
-    } else {
-        android.view.HapticFeedbackConstants.KEYBOARD_TAP
-    }
-    view.performHapticFeedback(constant)
-}

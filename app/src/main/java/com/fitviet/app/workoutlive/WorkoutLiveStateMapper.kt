@@ -1,5 +1,8 @@
 package com.fitviet.app.workoutlive
 
+import com.fitviet.app.domain.RowLabel
+import com.fitviet.app.domain.SetRows
+import com.fitviet.app.domain.SetType
 import com.fitviet.app.ui.workout.PlannedSet
 import com.fitviet.app.ui.workout.StraightBlockPlan
 import com.fitviet.app.ui.workout.SupersetBlockPlan
@@ -87,20 +90,25 @@ object WorkoutLiveStateMapper {
     }
 
     /** Warm-ups and working sets are numbered separately ("Khởi động 1/2", then "Set 1/3"), like
-     * the set table reads. */
+     * the set table reads; a drop set (W2-G) names the working set it continues. */
     private fun straightSet(plan: StraightBlockPlan, index: Int, weightKg: Double, reps: Int): LiveSetInfo {
         val rows: List<PlannedSet> = plan.plannedSets
         val row = rows[index]
-        val sameKind = rows.filter { it.isWarmup == row.isWarmup }
-        val number = rows.take(index + 1).count { it.isWarmup == row.isWarmup }
+        val label = SetRows.labels(rows.map { it.type })[index]
+        val (number, count) = when (label) {
+            is RowLabel.Warmup -> label.number to rows.count { it.isWarmup }
+            is RowLabel.Working -> label.number to rows.count { it.type.isNumberedWorkingSet }
+            is RowLabel.Drop -> label.parentNumber to rows.count { it.type.isNumberedWorkingSet }
+        }
         return LiveSetInfo(
             exerciseNameVi = plan.exercise.nameVi,
             exerciseNameEn = plan.exercise.nameEn,
             setNumber = number,
-            setCount = sameKind.size,
+            setCount = count,
             weightKg = weightKg,
             reps = reps,
             isWarmup = row.isWarmup,
+            isDrop = row.type == SetType.DROP,
         )
     }
 

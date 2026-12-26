@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.fitviet.app.R
+import com.fitviet.app.ui.common.overlineCase
 import com.fitviet.app.domain.CoachInsight
 import com.fitviet.app.ui.common.pressScale
 import com.fitviet.app.ui.icons.FitVietIcons
@@ -122,7 +123,7 @@ internal fun CoachCard(insight: CoachInsight, onAction: (CoachAction) -> Unit, o
             }
             Spacer(Modifier.width(8.dp))
             Text(
-                text = stringResource(R.string.w1c_coach_title),
+                text = stringResource(R.string.w1c_coach_title).overlineCase(),
                 style = HrType.overline,
                 color = HrColors.Accent,
                 modifier = Modifier.weight(1f).semantics { heading() },

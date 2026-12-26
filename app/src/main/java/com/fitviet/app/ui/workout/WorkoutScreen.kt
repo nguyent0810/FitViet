@@ -1,5 +1,6 @@
 package com.fitviet.app.ui.workout
 
+import com.fitviet.app.ui.common.overlineCase
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.BackHandler
@@ -7,7 +8,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -39,9 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -50,7 +48,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -58,13 +55,18 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
 import com.fitviet.app.data.preferences.WorkoutPreferences
 import com.fitviet.app.domain.PlateCalculator
+import com.fitviet.app.domain.RowLabel
+import com.fitviet.app.domain.SetRows
 import com.fitviet.app.domain.WorkoutSessionSource
 import com.fitviet.app.reminders.AlarmReminderScheduler
 import com.fitviet.app.reminders.canPostRestNotifications
-import com.fitviet.app.ui.common.LoadingSkeleton
+import com.fitviet.app.ui.common.HrLoading
 import com.fitviet.app.ui.common.LocalHrMessenger
 import com.fitviet.app.ui.common.HrMessageKind
 import com.fitviet.app.ui.common.rememberReducedMotion
+import com.fitviet.app.ui.common.rememberHrHaptics
+import com.fitviet.app.ui.common.rememberHrSounds
+import com.fitviet.app.ui.theme.Motion
 import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
@@ -108,6 +110,11 @@ fun WorkoutScreen(
     var plateWeight by remember { mutableStateOf<Double?>(null) }
     var editSetIndex by remember { mutableStateOf<Int?>(null) }
     var barKg by remember { mutableDoubleStateOf(workoutPreferences?.barWeightKg ?: PlateCalculator.DEFAULT_BAR_KG) }
+    // W2-G — the user's own bars and plates, RPE on/off, and the set sheet behind a badge.
+    var customBars by remember { mutableStateOf(workoutPreferences?.customBarsKg.orEmpty()) }
+    var availablePlates by remember { mutableStateOf(workoutPreferences?.availablePlatesKg ?: PlateCalculator.STANDARD_PLATES_KG) }
+    var rpeEnabled by remember { mutableStateOf(workoutPreferences?.rpeEnabled ?: false) }
+    var openSetIndex by remember { mutableStateOf<Int?>(null) }
 
     val isInSession = !uiState.isLoading && uiState.phase.isInSession
     val isTerminalScreen = !uiState.isLoading &&
@@ -182,13 +189,14 @@ fun WorkoutScreen(
             },
             onOpenPlates = { weight -> plateWeight = weight },
             onEditSet = { index -> editSetIndex = index },
+            onOpenSet = { index -> openSetIndex = index },
         )
     }
 
     Box(modifier = Modifier.fillMaxSize().background(HrColors.Bg)) {
         Column(modifier = Modifier.fillMaxSize()) {
             if (uiState.isLoading) {
-                LoadingSkeleton(modifier = Modifier.padding(horizontal = Dimens.ScreenPaddingHorizontal, vertical = 16.dp))
+                HrLoading(modifier = Modifier.padding(horizontal = Dimens.ScreenPaddingHorizontal, vertical = 16.dp))
                 return@Column
             }
 
@@ -210,27 +218,13 @@ fun WorkoutScreen(
                     onStartBackdated = viewModel::startBackdatedSession,
                 )
                 WorkoutPhase.AwaitingPlanGeneration -> {
-                    LoadingSkeleton(modifier = Modifier.padding(horizontal = Dimens.ScreenPaddingHorizontal, vertical = 16.dp))
+                    HrLoading(modifier = Modifier.padding(horizontal = Dimens.ScreenPaddingHorizontal, vertical = 16.dp))
                     LaunchedEffect(Unit) { onNoPlan() }
                 }
                 WorkoutPhase.StraightLog, WorkoutPhase.StraightRest ->
-                    SetTablePlayer(uiState = uiState, viewModel = viewModel, barKg = barKg, actions = actions, restHint = restHint)
-                WorkoutPhase.SupersetWork -> SupersetWorkContent(uiState = uiState, viewModel = viewModel)
-                WorkoutPhase.SupersetRest -> {
-                    val supersetBlock = (uiState.currentBlock as? WorkoutBlockPlan.Superset)?.plan
-                    val roundFraction = supersetBlock?.let {
-                        stringResource(R.string.superset_round_fraction, (uiState.supersetRound + 1).coerceAtMost(it.totalRounds), it.totalRounds)
-                    } ?: ""
-                    val nextLabel = supersetBlock?.let { stringResource(R.string.superset_rest_next_round, roundFraction, it.exerciseA.nameVi) } ?: ""
-                    RestContent(
-                        title = stringResource(R.string.superset_rest_title, uiState.supersetRound.coerceAtMost(supersetBlock?.totalRounds ?: 1)).uppercase(),
-                        secondsRemaining = uiState.supersetRestSecondsRemaining,
-                        nextLabel = nextLabel,
-                        onAddRest = viewModel::addSupersetRest,
-                        onSkipRest = viewModel::skipSupersetRest,
-                        countdownFontSize = 80.sp,
-                    )
-                }
+                    SetTablePlayer(uiState = uiState, viewModel = viewModel, barKg = barKg, actions = actions, restHint = restHint, rpeEnabled = rpeEnabled)
+                WorkoutPhase.SupersetWork, WorkoutPhase.SupersetRest ->
+                    SupersetWorkContent(uiState = uiState, viewModel = viewModel, restHint = restHint)
                 WorkoutPhase.SupersetBlockDone -> SupersetBlockDoneContent(uiState = uiState, viewModel = viewModel)
                 WorkoutPhase.SessionFinished -> SessionFinishedContent(
                     uiState = uiState,
@@ -254,10 +248,6 @@ fun WorkoutScreen(
             onShown = viewModel::consumeLivePr,
             modifier = Modifier.align(Alignment.TopCenter).padding(top = 4.dp, start = 16.dp, end = 16.dp),
         )
-    }
-
-    if (uiState.isTechniquePickerOpen) {
-        TechniquePickerSheet(selected = uiState.selectedTechnique, onSelect = viewModel::selectTechnique, onDismiss = viewModel::closeTechniquePicker)
     }
 
     if (showExerciseList && uiState.phase.isInSession) {
@@ -302,9 +292,19 @@ fun WorkoutScreen(
         PlateCalculatorSheet(
             initialWeightKg = weight,
             barKg = barKg,
+            customBars = customBars,
+            plates = availablePlates,
             onBarChange = { kg ->
                 barKg = kg
                 workoutPreferences?.barWeightKg = kg
+            },
+            onCustomBarsChange = { bars ->
+                customBars = bars
+                workoutPreferences?.customBarsKg = bars
+            },
+            onPlatesChange = { selected ->
+                availablePlates = selected
+                workoutPreferences?.availablePlatesKg = selected
             },
             onUseWeight = viewModel::setEditableWeight,
             onDismiss = { plateWeight = null },
@@ -317,13 +317,41 @@ fun WorkoutScreen(
             LaunchedEffect(index) { editSetIndex = null }
         } else {
             EditSetDialog(
-                title = stringResource(if (set.isWarmup) R.string.wp_edit_warmup_title else R.string.wp_edit_set_title, editLabelNumber(uiState, index)),
+                title = editTitle(rowLabelAt(uiState, index)),
                 weightKg = set.weightKg,
                 reps = set.reps,
                 canUndo = index == uiState.loggedSetsThisExercise.lastIndex,
                 onSave = { weight, reps -> viewModel.editLoggedSet(index, weight, reps) },
                 onUndo = viewModel::undoLastSet,
                 onDismiss = { editSetIndex = null },
+            )
+        }
+    }
+
+    openSetIndex?.let { index ->
+        val block = uiState.currentStraight
+        val row = block?.plannedSets?.getOrNull(index)
+        if (block == null || row == null || !uiState.phase.isInSession) {
+            LaunchedEffect(index) { openSetIndex = null }
+        } else {
+            val logged = uiState.loggedSetsThisExercise.getOrNull(index)
+            val types = block.plannedSets.mapIndexed { i, planned -> uiState.loggedSetsThisExercise.getOrNull(i)?.type ?: planned.type }
+            SetDetailsSheet(
+                title = rowTitle(SetRows.labels(types)[index]),
+                type = types[index],
+                canBeDrop = SetRows.canBeDrop(types, index),
+                isLogged = logged != null,
+                rpeEnabled = rpeEnabled,
+                rpe = logged?.rpe,
+                note = logged?.note,
+                onTypeChange = { type -> viewModel.setRowType(index, type) },
+                onRpeEnabledChange = { enabled ->
+                    rpeEnabled = enabled
+                    workoutPreferences?.rpeEnabled = enabled
+                    if (!enabled) viewModel.setEditableRpe(null)
+                },
+                onSaveDetails = { rpe, note -> viewModel.updateLoggedSetDetails(index, rpe, note) },
+                onDismiss = { openSetIndex = null },
             )
         }
     }
@@ -350,11 +378,20 @@ fun WorkoutScreen(
     }
 }
 
-/** Working-set number (or warm-up number) of row [index] of the current block, for titles. */
-private fun editLabelNumber(uiState: WorkoutUiState, index: Int): Int {
-    val rows = uiState.currentStraight?.plannedSets ?: return index + 1
-    val isWarmup = rows.getOrNull(index)?.isWarmup == true
-    return rows.take(index + 1).count { it.isWarmup == isWarmup }
+/** "Sửa set 2", "Sửa set khởi động 1", "Sửa drop set sau set 2". */
+@Composable
+private fun editTitle(label: RowLabel): String = when (label) {
+    is RowLabel.Working -> stringResource(R.string.wp_edit_set_title, label.number)
+    is RowLabel.Warmup -> stringResource(R.string.wp_edit_warmup_title, label.number)
+    is RowLabel.Drop -> stringResource(R.string.w2g_edit_drop_title, label.parentNumber)
+}
+
+/** Row [index] of the current straight block as the table labels it (set 2, warm-up 1, drop…). */
+private fun rowLabelAt(uiState: WorkoutUiState, index: Int): RowLabel {
+    val block = uiState.currentStraight ?: return RowLabel.Working(index + 1)
+    val logged = uiState.loggedSetsThisExercise
+    val types = block.plannedSets.mapIndexed { i, row -> logged.getOrNull(i)?.type ?: row.type }
+    return SetRows.labels(types).getOrNull(index) ?: RowLabel.Working(index + 1)
 }
 
 /**
@@ -366,7 +403,11 @@ private fun WorkoutHeader(uiState: WorkoutUiState, onOpenList: () -> Unit, onExi
     val reducedMotion = rememberReducedMotion()
     val total = uiState.totalSetRows
     val progress = if (total == 0) 0f else uiState.doneSetRows.toFloat() / total
-    val animatedProgress by animateFloatAsState(progress, if (reducedMotion) tween(0) else tween(500), label = "sessionProgress")
+    val animatedProgress by animateFloatAsState(
+        progress,
+        Motion.tweenOrSnap(Motion.Duration.Long2, Motion.Easing.EmphasizedDecelerate, reduced = reducedMotion),
+        label = "sessionProgress",
+    )
     val timeText = uiState.backdatedStartMillis?.let { start ->
         Instant.ofEpochMilli(start).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("dd/MM · HH:mm"))
     } ?: formatMinutesSeconds(uiState.sessionElapsedSeconds)
@@ -439,13 +480,17 @@ private fun WorkoutHeader(uiState: WorkoutUiState, onOpenList: () -> Unit, onExi
 /** P1-1 — the quick, celebratory PR moment: a lime banner that pops in, buzzes, and leaves. */
 @Composable
 private fun LivePrBanner(pr: LivePr?, onShown: (Int) -> Unit, modifier: Modifier = Modifier) {
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHrHaptics()
+    val sounds = rememberHrSounds()
     val reducedMotion = rememberReducedMotion()
     var shown by remember { mutableStateOf<LivePr?>(null) }
     LaunchedEffect(pr?.id) {
         if (pr != null) {
             shown = pr
-            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            // W3-A — a record is the one in-session moment that earns the celebrate haptic and,
+            // when the user turned sounds on (and the phone rings), the celebrate sound.
+            haptics.perform(WorkoutFeedback.livePrHaptic)
+            sounds.play(WorkoutFeedback.livePrSound)
             delay(LIVE_PR_VISIBLE_MILLIS)
             onShown(pr.id)
         }
@@ -453,8 +498,19 @@ private fun LivePrBanner(pr: LivePr?, onShown: (Int) -> Unit, modifier: Modifier
     AnimatedVisibility(
         visible = pr != null,
         modifier = modifier,
-        enter = if (reducedMotion) fadeIn() else slideInVertically { -it } + scaleIn(initialScale = 0.8f) + fadeIn(),
-        exit = if (reducedMotion) fadeOut() else slideOutVertically { -it } + fadeOut(),
+        enter = if (reducedMotion) {
+            fadeIn(Motion.tweenOrSnap(Motion.Duration.Short4))
+        } else {
+            slideInVertically(Motion.offsetSpring(Motion.Springs.SpatialDefault)) { -it } +
+                scaleIn(Motion.Springs.ExpressiveFast.spec(), initialScale = 0.8f) +
+                fadeIn(Motion.Springs.EffectsDefault.spec())
+        },
+        exit = if (reducedMotion) {
+            fadeOut(Motion.tweenOrSnap(Motion.Duration.Short4))
+        } else {
+            slideOutVertically(Motion.tweenOrSnap(Motion.Duration.Medium1, Motion.Easing.EmphasizedAccelerate)) { -it } +
+                fadeOut(Motion.tweenOrSnap(Motion.Duration.Medium1))
+        },
     ) {
         val current = shown ?: return@AnimatedVisibility
         Row(
@@ -467,7 +523,7 @@ private fun LivePrBanner(pr: LivePr?, onShown: (Int) -> Unit, modifier: Modifier
         ) {
             Icon(FitVietIcons.Trophy, contentDescription = null, tint = HrColors.OnAccent, modifier = Modifier.size(26.dp))
             Column(modifier = Modifier.padding(start = 12.dp)) {
-                Text(stringResource(R.string.wp_live_pr_title), style = HrType.overline, color = HrColors.OnAccent)
+                Text(stringResource(R.string.wp_live_pr_title).overlineCase(), style = HrType.overline, color = HrColors.OnAccent)
                 Text(
                     stringResource(R.string.wp_live_pr_body, current.exerciseName, formatSetWeight(current.weightKg)),
                     style = HrType.titleS,

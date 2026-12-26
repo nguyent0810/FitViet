@@ -45,6 +45,8 @@ import com.fitviet.app.R
 import com.fitviet.app.data.export.BackupReminder
 import com.fitviet.app.data.export.ExportLabels
 import com.fitviet.app.domain.MealSlot
+import com.fitviet.app.domain.SetType
+import com.fitviet.app.ui.workout.nameRes
 import com.fitviet.app.ui.common.SettingsRow
 import com.fitviet.app.ui.common.rememberReducedMotion
 import com.fitviet.app.ui.icons.FitVietIcons
@@ -103,6 +105,7 @@ internal fun DataSection(
                 },
                 valueColor = if (operation == DataOperation.Backup) HrColors.Accent else HrColors.TextLow,
                 onClick = onBackup.takeUnless { isBusy },
+                chevron = !isBusy,
             )
             SettingsRow(
                 label = stringResource(R.string.settings_restore_row),
@@ -111,6 +114,7 @@ internal fun DataSection(
                 ),
                 valueColor = if (operation == DataOperation.Restore) HrColors.Accent else HrColors.TextLow,
                 onClick = onRestore.takeUnless { isBusy },
+                chevron = !isBusy,
             )
             SettingsRow(
                 label = stringResource(R.string.data_export_csv_row),
@@ -119,6 +123,7 @@ internal fun DataSection(
                 ),
                 valueColor = if (operation == DataOperation.CsvExport) HrColors.Accent else HrColors.TextLow,
                 onClick = onExportCsv.takeUnless { isBusy },
+                chevron = !isBusy,
                 showDivider = onImport != null,
             )
             if (onImport != null) {
@@ -126,6 +131,7 @@ internal fun DataSection(
                     label = stringResource(R.string.import_row),
                     value = stringResource(R.string.import_row_value),
                     onClick = onImport.takeUnless { isBusy },
+                    chevron = !isBusy,
                     showDivider = false,
                 )
             }
@@ -299,7 +305,9 @@ internal fun rememberExportLabels(): ExportLabels {
         MealSlot.DINNER to stringResource(R.string.food_log_slot_dinner),
         MealSlot.SNACK to stringResource(R.string.food_log_slot_snack),
     )
-    return remember(locale, workoutHeaders, slots) {
+    // W2-G: the CSV's set-type column.
+    val setTypes = SetType.entries.associateWith { stringResource(it.nameRes()) }
+    return remember(locale, workoutHeaders, slots, setTypes) {
         ExportLabels(
             workoutsFileName = workoutsFile,
             measurementsFileName = measurementsFile,
@@ -311,6 +319,7 @@ internal fun rememberExportLabels(): ExportLabels {
             no = no,
             decimalSeparator = DecimalFormatSymbols.getInstance(locale).decimalSeparator,
             mealSlotLabels = slots,
+            setTypeLabels = setTypes,
         )
     }
 }

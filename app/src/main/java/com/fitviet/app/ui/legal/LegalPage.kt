@@ -20,12 +20,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.fitviet.app.ui.common.HrBackChip
 import com.fitviet.app.ui.theme.Dimens
-import com.fitviet.app.ui.theme.HrBody
+import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.ui.theme.HrColors
-import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
 
 /** Shared frame of the Legal & About pages: back chip + title, then a scrolling column. Same
@@ -44,9 +42,7 @@ internal fun LegalPage(title: String, onBack: () -> Unit, content: @Composable C
             HrBackChip(onClick = onBack)
             Text(
                 text = title,
-                fontFamily = HrDisplay,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 22.sp,
+                style = HrType.headlineM,
                 color = HrColors.TextHi,
                 modifier = Modifier.semantics { heading() },
             )
@@ -61,9 +57,8 @@ internal fun LegalSection(heading: String, body: String) {
     LegalCard {
         Text(
             text = heading,
-            fontFamily = HrBody,
+            style = HrType.labelL,
             fontWeight = FontWeight.Bold,
-            fontSize = 15.sp,
             color = HrColors.TextHi,
             modifier = Modifier.semantics { heading() },
         )
@@ -75,9 +70,7 @@ internal fun LegalSection(heading: String, body: String) {
 internal fun LegalBodyText(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        fontFamily = HrBody,
-        fontSize = 14.sp,
-        lineHeight = 21.sp,
+        style = HrType.bodyM,
         color = HrColors.TextMid,
         modifier = modifier,
     )
@@ -99,5 +92,5 @@ internal fun LegalCard(content: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 internal fun LegalCaption(text: String) {
-    Text(text = text, fontFamily = HrBody, fontSize = 12.sp, color = HrColors.TextFaint)
+    Text(text = text, style = HrType.bodyXS, color = HrColors.TextFaint)
 }

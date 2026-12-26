@@ -2,13 +2,19 @@ package com.fitviet.app.ui.legal
 
 import android.content.Context
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -18,17 +24,19 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.content.pm.PackageInfoCompat
 import com.fitviet.app.R
-import com.fitviet.app.ui.theme.HrBody
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.HrColors
-import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
+import com.fitviet.app.ui.theme.PillShape
+import com.fitviet.app.ui.theme.HrType
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AboutScreen(onBack: () -> Unit) {
     val context = LocalContext.current
@@ -49,26 +57,43 @@ fun AboutScreen(onBack: () -> Unit) {
                 Image(painter = painterResource(R.drawable.ic_launcher_background), contentDescription = null, modifier = Modifier.requiredSize(132.dp))
                 Image(painter = painterResource(R.drawable.ic_launcher_foreground), contentDescription = null, modifier = Modifier.requiredSize(132.dp))
             }
-            Text(
-                text = stringResource(R.string.app_name),
-                fontFamily = HrDisplay,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 26.sp,
-                color = HrColors.TextHi,
-            )
+            Text(text = stringResource(R.string.app_name), style = HrType.headlineL, color = HrColors.TextHi)
             Text(
                 text = stringResource(R.string.about_version, version.first, version.second),
-                fontFamily = HrBody,
-                fontSize = 13.sp,
+                style = HrType.bodyS,
                 color = HrColors.Accent,
             )
             Text(
                 text = stringResource(R.string.about_tagline),
-                fontFamily = HrBody,
-                fontSize = 14.sp,
+                style = HrType.bodyM,
                 color = HrColors.TextMid,
                 textAlign = TextAlign.Center,
             )
+            // r2-craft-rest: the three promises, said once, quietly, where people look for "who made
+            // this". Three chips that wrap as whole phrases; TalkBack reads them as one line.
+            val promise = stringResource(R.string.r2cr_about_promise)
+            FlowRow(
+                modifier = Modifier
+                    .padding(top = 8.dp)
+                    .clearAndSetSemantics { contentDescription = promise },
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                listOf(R.string.r2cr_about_promise_free, R.string.r2cr_about_promise_no_ads, R.string.r2cr_about_promise_data).forEach { res ->
+                    Row(
+                        modifier = Modifier
+                            .clip(PillShape)
+                            .background(HrColors.SurfaceAccent)
+                            .border(1.dp, HrColors.BorderAccentDim, PillShape)
+                            .padding(start = 10.dp, end = 14.dp, top = 7.dp, bottom = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Icon(imageVector = FitVietIcons.Check, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(16.dp))
+                        Text(text = stringResource(res), style = HrType.labelS, color = HrColors.TextHi)
+                    }
+                }
+            }
         }
         LegalCard { LegalBodyText(text = stringResource(R.string.about_body)) }
         LegalCaption(text = stringResource(R.string.about_offline_note))

@@ -7,7 +7,7 @@
     <string name="settings_sounds_row">Celebration sounds</string>
     <string name="settings_sounds_on">On. Silent when the phone is on silent or vibrate</string>
     <string name="settings_sounds_off">Off</string>
-    <string name="settings_feedback_hint">Haptics also follow your phone\'s \"Touch feedback\" setting. Sounds play when you reach a weekly streak milestone.</string>
+    <string name="settings_feedback_hint">Haptics also follow your phone\'s \"Touch feedback\" setting. Sounds play when you set a record mid-workout, when you finish a workout and when you reach a weekly streak milestone.</string>
     <string name="nav_rail_cd">Main navigation</string>
     <string name="two_pane_pick_exercise">Pick an exercise to see its details</string>
 </resources>

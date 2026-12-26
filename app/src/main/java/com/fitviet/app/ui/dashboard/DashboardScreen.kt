@@ -51,12 +51,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.MonthlyPlanDayEntity
@@ -78,10 +75,8 @@ import com.fitviet.app.ui.profile.avatarInitial
 import com.fitviet.app.ui.quickgenerate.GenerateSheet
 import com.fitviet.app.ui.quickgenerate.QuickGenerateViewModel
 import com.fitviet.app.ui.theme.Dimens
-import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
-import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.ui.theme.PillShape
@@ -100,6 +95,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import com.fitviet.app.ui.common.TestTags
 import androidx.compose.ui.platform.testTag
+import com.fitviet.app.ui.common.HrTextLink
 
 /**
  * Home (W3, plan §4.3). Hierarchy, top to bottom:
@@ -562,20 +558,7 @@ private fun TodayCard(
 
 @Composable
 private fun TodayCardLink(text: String, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .heightIn(min = Dimens.MinTouchTarget)
-            .clip(HrShapes.ButtonSmall)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 10.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = text,
-            style = HrType.labelS,
-            color = HrColors.TextLow,
-        )
-    }
+    HrTextLink(text = text, onClick = onClick, color = HrColors.TextLow, horizontalPadding = 10.dp)
 }
 
 @Composable

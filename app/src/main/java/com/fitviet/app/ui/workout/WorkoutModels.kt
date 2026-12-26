@@ -1,10 +1,17 @@
 package com.fitviet.app.ui.workout
 
 import com.fitviet.app.data.local.entity.ExerciseEntity
+import com.fitviet.app.domain.SetType
 import com.fitviet.app.util.formatOneDecimal
 
-/** [isWarmup] (P1-4): a warm-up row — logged and shown, never counted in volume or PRs. */
-data class PlannedSet(val weightKg: Double, val reps: Int, val isWarmup: Boolean = false)
+/** One row of an exercise's set table. [type] (W2-G) says how it counts — see [SetType]. */
+data class PlannedSet(val weightKg: Double, val reps: Int, val type: SetType = SetType.NORMAL) {
+    /** P1-4 shorthand kept for callers that only know warm-up vs working. */
+    constructor(weightKg: Double, reps: Int, isWarmup: Boolean) : this(weightKg, reps, if (isWarmup) SetType.WARMUP else SetType.NORMAL)
+
+    /** A warm-up row — logged and shown, never counted in volume or PRs. */
+    val isWarmup: Boolean get() = type.isWarmup
+}
 
 /** A straight-set block: one exercise, sets performed one after another with rest in between. */
 data class StraightBlockPlan(
@@ -16,8 +23,11 @@ data class StraightBlockPlan(
      * [WorkoutViewModel] when the session is built (planners leave the -1 default), and kept when
      * exercises are reordered so logged sets keep pointing at the right exercise. */
     val exerciseOrder: Int = -1,
+    /** W2-G — top of the planned rep range, for the "đủ rep trần" progression hint; null when unknown. */
+    val repsMax: Int? = null,
 ) {
-    val workingSetCount: Int get() = plannedSets.count { !it.isWarmup }
+    /** Numbered working sets (drops belong to their top set, warm-ups don't count). */
+    val workingSetCount: Int get() = plannedSets.count { it.type.isNumberedWorkingSet }
     val hasWarmups: Boolean get() = plannedSets.any { it.isWarmup }
 }
 
@@ -61,11 +71,29 @@ data class LoggedSet(
     val setIndex: Int,
     val weightKg: Double,
     val reps: Int,
-    val isWarmup: Boolean = false,
+    val type: SetType = SetType.NORMAL,
+    /** W2-G — optional effort rating, 6.0–10.0 in half steps. */
+    val rpe: Double? = null,
+    /** W2-G — optional note for this one set. */
+    val note: String? = null,
 ) {
-    /** Volume this set adds: warm-ups never count (P1-4). */
-    val volumeKg: Double get() = if (isWarmup) 0.0 else weightKg * reps
+    constructor(exerciseId: Long, exerciseOrder: Int, setIndex: Int, weightKg: Double, reps: Int, isWarmup: Boolean) :
+        this(exerciseId, exerciseOrder, setIndex, weightKg, reps, if (isWarmup) SetType.WARMUP else SetType.NORMAL)
+
+    val isWarmup: Boolean get() = type.isWarmup
+
+    /** Volume this set adds: warm-ups never count (P1-4); drop sets do. */
+    val volumeKg: Double get() = if (type.countsTowardVolume) weightKg * reps else 0.0
+
+    /** The same row as the plan/table sees it. */
+    fun asPlanned(): PlannedSet = PlannedSet(weightKg, reps, type)
 }
+
+/** RPE choices offered in the player: 6 to 10 in half steps. */
+val RPE_VALUES: List<Double> = (12..20).map { it / 2.0 }
+
+/** Longest per-set note kept. */
+const val MAX_SET_NOTE_LENGTH = 200
 
 /**
  * Weight shown on the live-session screens. One decimal is exactly what
@@ -76,16 +104,6 @@ data class LoggedSet(
  * have to load a Compose UI file to do that.
  */
 internal fun formatSetWeight(kg: Double): String = formatOneDecimal(kg)
-
-/** Set-technique options shown in the picker sheet (2c) — README §2c. */
-enum class SetTechnique { STRAIGHT, SUPERSET, DROP_SET, PYRAMID, REST_PAUSE }
-
-/**
- * Straight and Superset are the two techniques with a distinct, implemented execution flow —
- * they're what determine [WorkoutBlockPlan]'s two variants. Drop set / Pyramid / Rest-pause are
- * selectable in the picker (matching the design) but the spec doesn't define distinct set-by-set
- * mechanics for them beyond the picker itself, so selecting one is informational only for now.
- */
 
 /** Redesign Gate 1c's reason for [WorkoutPhase.NoSessionToday] — reuses the exact same "nothing to
  * train today" outcomes Dashboard's [com.fitviet.app.domain.TodayMonthlyPlanCard] already

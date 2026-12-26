@@ -77,7 +77,7 @@
     <string name="programs_generate_cta_title">Auto-generate a monthly plan</string>
     <string name="programs_generate_cta_body">No need to pick exercises yourself — Hit &amp; Run schedules the whole month for you</string>
     <string name="programs_generate_cta_button">Generate now</string>
-    <string name="dashboard_view_monthly_plan">View monthly plan ›</string>
+    <string name="dashboard_view_monthly_plan">View monthly plan</string>
 
     <!-- "Hit & Run" (Gate 63+) — Regenerate UI -->
     <string name="monthly_plan_detail_title">Monthly plan</string>
@@ -235,10 +235,10 @@
     <string name="programs_plan_sessions_completed">%1$d/%2$d sessions done</string>
     <string name="programs_today_label_with_day">TODAY · DAY %1$d</string>
     <string name="programs_today_label">TODAY</string>
-    <string name="programs_today_cta">GO ›</string>
+    <string name="programs_today_cta">GO</string>
     <string name="programs_upcoming_day_label">%1$s · DAY %2$d</string>
     <string name="programs_upcoming_hint">Tap a day to see details</string>
-    <string name="programs_view_full_month">View full month ›</string>
+    <string name="programs_view_full_month">View full month</string>
     <string name="programs_library_title">Exercise library</string>
     <string name="programs_library_subtitle">Browse by muscle group, technique</string>
     <string name="split_custom_title">Custom</string>
@@ -406,7 +406,7 @@
     <!-- 1f Diary & stats -->
     <string name="diary_title">Training diary</string>
     <string name="progress_title">Progress</string>
-    <string name="progress_open_measurements">Body measurements ›</string>
+    <string name="progress_open_measurements">Body measurements</string>
     <string name="diary_hint_trained">%1$s · %2$s — trained · %3$s, %4$s kg</string>
     <string name="diary_hint_rest">%1$s · Rest day</string>
     <string name="diary_hint_today_pending">%1$s · Today — not trained yet</string>
@@ -441,7 +441,7 @@
     <string name="diary_movement_type_compound">Compound</string>
     <string name="diary_movement_type_isolation">Isolation</string>
     <string name="diary_movement_type_sets">%1$d sets</string>
-    <string name="diary_open_weekly_recap">Weekly recap ›</string>
+    <string name="diary_open_weekly_recap">Weekly recap</string>
 
     <!-- Weekly Recap (Gate D3) -->
     <string name="weekly_recap_title">Weekly Recap</string>
@@ -667,9 +667,9 @@
     <string name="settings_set_style_ascending">Ascending</string>
     <string name="settings_set_style_ascending_desc">Each set is heavier with fewer reps, e.g. 50 × 15, 55 × 11, 60 × 8, 65 × 5. Light weights may repeat some sets.</string>
     <string name="settings_section_data">DATA</string>
-    <string name="settings_backup_value">Save to file ›</string>
+    <string name="settings_backup_value">Save to file</string>
     <string name="settings_restore_row">Restore from backup</string>
-    <string name="settings_restore_value">Choose file ›</string>
+    <string name="settings_restore_value">Choose file</string>
     <string name="settings_data_hint">A backup is a single file holding all of your data. Keep it somewhere safe, such as Google Drive, to move to another phone or in case you lose this one.</string>
     <string name="settings_restore_confirm_title">Restore data?</string>
     <string name="settings_restore_confirm_body">All data currently on this device will be replaced with the data in the backup. This can\'t be undone. The app will restart.</string>
@@ -703,7 +703,7 @@
     <string name="reminders_next_tomorrow">Next: tomorrow %1$s</string>
     <string name="reminders_next_weekday">Next: %1$s %2$s</string>
     <string name="reminders_no_days_hint">Pick at least one day to get reminders.</string>
-    <string name="settings_reminders_value">%1$d reminders ›</string>
+    <string name="settings_reminders_value">%1$d reminders</string>
     <string name="settings_profile_row">Profile &amp; avatar</string>
     <string name="settings_reset_button">Reset app</string>
     <string name="settings_reset_confirm_title">Reset the app?</string>

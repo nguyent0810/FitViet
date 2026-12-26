@@ -79,6 +79,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
+import com.fitviet.app.ui.common.overlineCase
 import com.fitviet.app.domain.BodyProfileForm
 import com.fitviet.app.domain.EquipmentProfiles
 import com.fitviet.app.domain.ExerciseDifficulty
@@ -103,6 +104,7 @@ import kotlin.math.absoluteValue
 import java.time.LocalDate
 import com.fitviet.app.ui.common.TestTags
 import androidx.compose.ui.platform.testTag
+import com.fitviet.app.ui.common.HrChevron
 
 private val DAYS_PER_WEEK_OPTIONS = 2..5
 private const val STEP_COUNT = OnboardingViewModel.LAST_STEP + 1
@@ -467,10 +469,10 @@ private fun SummaryRow(@StringRes label: Int, value: String, onEdit: () -> Unit)
             .clickable(role = Role.Button, onClickLabel = editLabel, onClick = onEdit),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = stringResource(label), style = HrType.overline, color = HrColors.TextLow, modifier = Modifier.weight(1f))
+        Text(text = stringResource(label).overlineCase(), style = HrType.overline, color = HrColors.TextLow, modifier = Modifier.weight(1f))
         Text(text = value, style = HrType.labelM, color = HrColors.TextHi)
         Spacer(Modifier.width(8.dp))
-        Text(text = "›", style = HrType.bodyL, color = HrColors.TextFaint, modifier = Modifier.clearAndSetSemantics { })
+        HrChevron(color = HrColors.TextFaint)
     }
 }
 
@@ -489,7 +491,7 @@ private fun ValuePoints() {
 
 @Composable
 private fun SectionLabel(@StringRes res: Int) {
-    Text(text = stringResource(res), style = HrType.overline, color = HrColors.TextLow, modifier = Modifier.semantics { heading() })
+    Text(text = stringResource(res).overlineCase(), style = HrType.overline, color = HrColors.TextLow, modifier = Modifier.semantics { heading() })
 }
 
 @Composable

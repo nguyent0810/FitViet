@@ -75,6 +75,7 @@ import com.fitviet.app.domain.TrendBucket
 import com.fitviet.app.domain.TrendBucketSize
 import com.fitviet.app.domain.WeekSummary
 import com.fitviet.app.ui.common.HrEmptyState
+import com.fitviet.app.ui.common.HrTextLink
 import com.fitviet.app.ui.share.RecordShareSheet
 import com.fitviet.app.ui.share.SharePr
 import com.fitviet.app.ui.share.ShareIcons
@@ -263,16 +264,7 @@ internal fun CardTitle(text: String, modifier: Modifier = Modifier, trailing: @C
 
 @Composable
 private fun TextLink(text: String, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .heightIn(min = Dimens.MinTouchTarget)
-            .clip(HrShapes.ButtonSmall)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 8.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(text = text, style = HrType.labelS, color = HrColors.Accent, maxLines = 1)
-    }
+    HrTextLink(text = text, onClick = onClick)
 }
 
 @Composable
@@ -297,7 +289,8 @@ private fun ProgressHeader(onOpenCalendar: () -> Unit) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.progress_title),
-                style = HrType.headlineM,
+                // Same size as the Programs and Nutrition tab titles (r2-craft-rest consistency pass).
+                style = HrType.displayS,
                 color = HrColors.TextHi,
                 modifier = Modifier.semantics { heading() },
             )

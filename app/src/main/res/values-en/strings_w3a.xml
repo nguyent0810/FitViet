@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="w3a_superset_planned_line">%1$s · %2$s</string>
+    <string name="w3a_superset_second_line">+ %1$s</string>
+    <string name="w3a_exercise_row_more_a11y">More actions for %1$s</string>
+    <string name="w3a_picker_row_meta">%1$s · %2$s</string>
+    <string name="w3a_open_howto">See how to do it</string>
+
+    <string name="w3a_chart_change_up_kg">+%1$s kg</string>
+    <string name="w3a_chart_change_down_kg">−%1$s kg</string>
+    <plurals name="w3a_chart_change_up_reps">
+        <item quantity="one">+%1$d rep</item>
+        <item quantity="other">+%1$d reps</item>
+    </plurals>
+    <plurals name="w3a_chart_change_down_reps">
+        <item quantity="one">−%1$d rep</item>
+        <item quantity="other">−%1$d reps</item>
+    </plurals>
+    <string name="w3a_chart_change_flat">No change</string>
+    <plurals name="w3a_chart_pr_reps">
+        <item quantity="one">PR %1$d rep</item>
+        <item quantity="other">PR %1$d reps</item>
+    </plurals>
+    <string name="w3a_history_date">%2$d/%1$d/%3$d</string>
+    <string name="w3a_history_load">%1$s kg × %2$s</string>
+
+    <string name="w3a_import_choice_arrow">→ %1$s</string>
+    <string name="w3a_import_long_press_hint">Tip: long-press an exercise to skip it, long-press again to bring it back.</string>
+    <string name="w3a_import_row_choose">pick a library exercise</string>
+    <string name="w3a_import_row_skip">skip this exercise</string>
+    <string name="w3a_import_row_unskip">import this exercise again</string>
+    <string name="w3a_import_skipped">\"%1$s\" will be skipped</string>
+    <string name="w3a_import_unskipped">\"%1$s\" will be imported</string>
+    <string name="w3a_custom_edit">Edit</string>
+    <string name="w3a_custom_edit_a11y">Edit this custom exercise</string>
+    <string name="w3a_custom_badge">Your exercise</string>
+    <string name="w3a_custom_edit_title">Edit custom exercise</string>
+    <string name="w3a_custom_save_changes">Save changes</string>
+    <string name="w3a_custom_delete">Delete this exercise</string>
+    <string name="w3a_custom_delete_title">Delete \"%1$s\"?</string>
+    <string name="w3a_custom_delete_body">It disappears from the library and won\'t be suggested for new sessions. Workouts you already logged keep its name and numbers.</string>
+    <string name="w3a_custom_delete_confirm">Delete</string>
+    <string name="w3a_custom_deleted">Deleted \"%1$s\"</string>
+    <string name="w3a_custom_delete_failed">Couldn\'t delete the exercise. Please try again.</string>
+</resources>

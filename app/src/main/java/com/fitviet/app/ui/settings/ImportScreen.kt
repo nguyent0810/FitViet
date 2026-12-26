@@ -46,9 +46,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import com.fitviet.app.feedback.HapticEvent
+import com.fitviet.app.ui.common.rememberHrHaptics
+import com.fitviet.app.ui.theme.Motion
+import com.fitviet.app.data.importer.ImportPlanner
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -61,6 +66,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.os.ConfigurationCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
+import com.fitviet.app.ui.common.overlineCase
 import com.fitviet.app.data.importer.ExerciseChoice
 import com.fitviet.app.data.importer.ExerciseMatch
 import com.fitviet.app.data.importer.ImportReviewItem
@@ -89,8 +95,9 @@ fun ImportScreen(viewModel: ImportViewModel, onBack: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val importFailed by viewModel.importFailed.collectAsStateWithLifecycle()
     val messenger = LocalHrMessenger.current
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHrHaptics()
     val defaultTitle = stringResource(R.string.import_default_title)
+    val reducedMotionScreen = rememberReducedMotion()
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) viewModel.onFilePicked(uri)
@@ -111,7 +118,12 @@ fun ImportScreen(viewModel: ImportViewModel, onBack: () -> Unit) {
         }
     }
     LaunchedEffect(state is ImportUiState.Done) {
-        if (state is ImportUiState.Done) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        // W3-A — finishing an import is a "done, saved" moment (Confirm); a file that can't be read
+        // is refused (Reject). LongPress is kept for what it means: the long-press shortcut below.
+        if (state is ImportUiState.Done) haptics.perform(HapticEvent.Confirm)
+    }
+    LaunchedEffect(state is ImportUiState.Failed) {
+        if (state is ImportUiState.Failed) haptics.perform(HapticEvent.Reject)
     }
 
     Column(modifier = Modifier.fillMaxSize().background(HrColors.Bg)) {
@@ -121,12 +133,15 @@ fun ImportScreen(viewModel: ImportViewModel, onBack: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             HrBackChip(onClick = onBack)
-            Text(text = stringResource(R.string.import_title), style = HrType.headlineM, color = HrColors.TextHi)
+            Text(text = stringResource(R.string.import_title), style = HrType.headlineM, color = HrColors.TextHi, modifier = Modifier.semantics { heading() })
         }
         AnimatedContent(
             targetState = state,
             contentKey = { it::class },
-            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            transitionSpec = {
+                fadeIn(Motion.tweenOrSnap(Motion.Duration.FadeThroughIn, delayMillis = Motion.Duration.FadeThroughOut, reduced = reducedMotionScreen)) togetherWith
+                    fadeOut(Motion.tweenOrSnap(Motion.Duration.FadeThroughOut, reduced = reducedMotionScreen))
+            },
             modifier = Modifier.weight(1f),
             label = "import-step",
         ) { current ->
@@ -137,7 +152,15 @@ fun ImportScreen(viewModel: ImportViewModel, onBack: () -> Unit) {
                 is ImportUiState.Review -> ReviewStep(
                     review = current,
                     onUnit = viewModel::setUnit,
-                    onChoice = viewModel::setChoice,
+                    onChoice = { name, choice ->
+                        haptics.perform(HapticEvent.Tick)
+                        viewModel.setChoice(name, choice)
+                    },
+                    onToggleSkip = { name, choice ->
+                        haptics.perform(HapticEvent.LongPress)
+                        viewModel.setChoice(name, choice)
+                        messenger.show(if (choice == ExerciseChoice.Skip) R.string.w3a_import_skipped else R.string.w3a_import_unskipped, name)
+                    },
                     onImport = { viewModel.import(defaultTitle) },
                 )
                 is ImportUiState.Done -> DoneStep(current, onDone = onBack)
@@ -242,7 +265,12 @@ private fun ReadingStep() {
     ) {
         CircularProgressIndicator(color = HrColors.Accent, strokeWidth = 3.dp, modifier = Modifier.size(40.dp))
         Spacer(Modifier.size(16.dp))
-        Text(text = stringResource(R.string.import_reading), style = HrType.bodyM, color = HrColors.TextMid)
+        Text(
+            text = stringResource(R.string.import_reading),
+            style = HrType.bodyM,
+            color = HrColors.TextMid,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
     }
 }
 
@@ -268,6 +296,7 @@ private fun ReviewStep(
     onUnit: (WeightUnit) -> Unit,
     onChoice: (String, ExerciseChoice) -> Unit,
     onImport: () -> Unit,
+    onToggleSkip: (String, ExerciseChoice) -> Unit = onChoice,
 ) {
     val preview = review.preview
     val toReview = preview.items.filter { it.needsReview }
@@ -291,6 +320,7 @@ private fun ReviewStep(
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 8.dp)) {
                         Label(stringResource(R.string.import_section_review, toReview.size))
                         Text(text = stringResource(R.string.import_review_hint), style = HrType.bodyXS, color = HrColors.TextLow)
+                        Text(text = stringResource(R.string.w3a_import_long_press_hint), style = HrType.caption, color = HrColors.TextFaint)
                     }
                 }
                 items(toReview, key = { "r-" + it.name }) { item ->
@@ -300,6 +330,7 @@ private fun ReviewStep(
                         libraryById,
                         enabled = !review.importing,
                         modifier = if (reducedMotion) Modifier else Modifier.animateItem(),
+                        onLongClick = { onToggleSkip(item.name, quickToggleChoice(review.choices[item.name], item.match)) },
                     ) { pickerFor = item.name }
                 }
             }
@@ -329,6 +360,7 @@ private fun ReviewStep(
                         libraryById,
                         enabled = !review.importing,
                         modifier = if (reducedMotion) Modifier else Modifier.animateItem(),
+                        onLongClick = { onToggleSkip(item.name, quickToggleChoice(review.choices[item.name], item.match)) },
                     ) { pickerFor = item.name }
                 }
             }
@@ -366,7 +398,7 @@ private fun ReviewStep(
 
 @Composable
 private fun Label(text: String, modifier: Modifier = Modifier) {
-    Text(text = text, style = HrType.overline, color = HrColors.TextFaint, modifier = modifier.semantics { heading() })
+    Text(text = text.overlineCase(), style = HrType.overline, color = HrColors.TextFaint, modifier = modifier.semantics { heading() })
 }
 
 @Composable
@@ -481,6 +513,7 @@ private fun ItemRow(
     libraryById: Map<Long, LibraryExercise>,
     enabled: Boolean,
     modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
     val choiceText: String
@@ -501,7 +534,16 @@ private fun ItemRow(
             .clip(HrShapes.CardSmall)
             .background(HrColors.Surface)
             .border(1.dp, HrColors.Border, HrShapes.CardSmall)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .combinedClickable(
+                enabled = enabled,
+                role = Role.Button,
+                onClickLabel = stringResource(R.string.w3a_import_row_choose),
+                onLongClickLabel = stringResource(
+                    if (choice == ExerciseChoice.Skip) R.string.w3a_import_row_unskip else R.string.w3a_import_row_skip,
+                ),
+                onLongClick = onLongClick,
+                onClick = onClick,
+            )
             .heightIn(min = 64.dp)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -520,7 +562,7 @@ private fun ItemRow(
                 Text(text = stringResource(R.string.import_choice_suggested), style = HrType.caption, color = HrColors.Accent)
             }
             Text(
-                text = "→ $choiceText",
+                text = stringResource(R.string.w3a_import_choice_arrow, choiceText),
                 style = HrType.bodyS,
                 color = choiceColor,
                 textAlign = TextAlign.End,
@@ -622,7 +664,7 @@ private fun PickerSearchField(query: String, onQueryChange: (String) -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 52.dp)
+            .heightIn(min = Dimens.MinTouchTarget + 4.dp)
             .clip(HrShapes.CardSmall)
             .background(HrColors.SurfaceInput)
             .border(1.dp, if (query.isNotEmpty()) HrColors.BorderAccentDim else HrColors.Border, HrShapes.CardSmall)
@@ -717,3 +759,10 @@ private fun SecondaryButton(label: String, onClick: () -> Unit) {
 }
 
 private const val MAX_RESULTS = 60
+
+/**
+ * W3-A — the long-press shortcut on an import row: skip this exercise, or (if it is already
+ * skipped) put back what the importer would have chosen on its own.
+ */
+internal fun quickToggleChoice(current: ExerciseChoice?, match: ExerciseMatch): ExerciseChoice =
+    if (current == ExerciseChoice.Skip) ImportPlanner.defaultChoice(match) else ExerciseChoice.Skip

@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,13 +51,17 @@ fun SettingsRow(
     valueColor: Color = HrColors.TextLow,
     valueBold: Boolean = false,
     showDivider: Boolean = true,
+    chevron: Boolean = false,
 ) {
+    // r2-craft-rest: a value still ending in the old "›" glyph gets the drawn chevron instead.
+    val glyph = value.trimEnd().endsWith('›')
     SettingsRowLayout(
         label = label,
-        value = value,
+        value = if (glyph) value.trimEnd().removeSuffix("›").trimEnd() else value,
         valueColor = valueColor,
         valueBold = valueBold,
         showDivider = showDivider,
+        chevron = chevron || glyph,
         // A tappable row merges its texts through clickable; a static one merges them explicitly, so
         // TalkBack reads "label, value" as one item either way.
         interaction = if (onClick != null) {
@@ -73,6 +79,7 @@ private fun SettingsRowLayout(
     valueColor: Color,
     valueBold: Boolean,
     showDivider: Boolean,
+    chevron: Boolean,
     interaction: Modifier,
 ) {
     Column {
@@ -101,6 +108,10 @@ private fun SettingsRowLayout(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.widthIn(max = 180.dp),
             )
+            if (chevron) {
+                Spacer(Modifier.width(4.dp))
+                HrChevron(color = valueColor)
+            }
         }
         if (showDivider) {
             Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(HrColors.Border))

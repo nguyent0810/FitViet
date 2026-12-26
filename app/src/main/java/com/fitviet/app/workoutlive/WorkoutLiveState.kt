@@ -73,6 +73,8 @@ data class LiveSetInfo(
     val weightKg: Double,
     val reps: Int,
     val isWarmup: Boolean = false,
+    /** W2-G — a drop set; [setNumber] is then the working set it continues. */
+    val isDrop: Boolean = false,
     /** A superset round counts rounds, not sets. */
     val isSupersetRound: Boolean = false,
 )

@@ -20,12 +20,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.FoodEntity
 import com.fitviet.app.ui.common.HrBackChip
 import com.fitviet.app.ui.theme.HrBody
+import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
 import com.fitviet.app.ui.theme.HrDisplay
@@ -52,13 +52,12 @@ fun HandbookFoodCategoryScreen(viewModel: HandbookFoodCategoryViewModel, onBack:
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             BackRow(onBack = onBack)
-            Text(text = uiState.category, fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, color = HrColors.TextHi)
+            Text(text = uiState.category, style = HrType.headlineM, color = HrColors.TextHi)
         }
         if (uiState.foods.isEmpty()) {
             Text(
                 text = stringResource(R.string.handbook_foods_empty),
-                fontFamily = HrBody,
-                fontSize = 14.sp,
+                style = HrType.bodyM,
                 color = HrColors.TextLow,
                 modifier = Modifier.padding(horizontal = HrDimens.ScreenPaddingHorizontal).padding(top = 24.dp),
             )
@@ -78,7 +77,7 @@ fun HandbookFoodCategoryScreen(viewModel: HandbookFoodCategoryViewModel, onBack:
 private fun BackRow(onBack: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         HrBackChip(onClick = onBack)
-        Text(text = stringResource(R.string.handbook_title), fontFamily = HrBody, fontSize = 13.sp, color = HrColors.TextLow)
+        Text(text = stringResource(R.string.handbook_title), style = HrType.bodyS, color = HrColors.TextLow)
     }
 }
 
@@ -95,18 +94,17 @@ private fun FoodRow(food: FoodEntity) {
     ) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Column {
-                Text(text = food.nameVi, fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = HrColors.TextHi)
-                Text(text = food.nameEn, fontFamily = HrBody, fontSize = 11.sp, color = HrColors.TextFaint)
+                Text(text = food.nameVi, style = HrType.labelL, fontWeight = FontWeight.Bold, color = HrColors.TextHi)
+                Text(text = food.nameEn, style = HrType.bodyXS, color = HrColors.TextFaint)
             }
             Text(
                 text = stringResource(R.string.handbook_food_kcal, food.kcalPer100g),
-                fontFamily = HrBody,
+                style = HrType.bodyM,
                 fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
                 color = HrColors.Accent,
             )
         }
-        Text(text = food.descriptionVi, fontFamily = HrBody, fontSize = 12.sp, color = HrColors.TextFaint)
+        Text(text = food.descriptionVi, style = HrType.bodyXS, color = HrColors.TextFaint)
         Text(
             text = stringResource(
                 R.string.handbook_food_macros,
@@ -114,8 +112,7 @@ private fun FoodRow(food: FoodEntity) {
                 formatOneDecimal(food.carbG),
                 formatOneDecimal(food.fatG),
             ),
-            fontFamily = HrBody,
-            fontSize = 12.sp,
+            style = HrType.bodyXS,
             color = HrColors.TextLow,
         )
     }

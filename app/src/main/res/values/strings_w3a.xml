@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W3-A craft sweep: workout player, exercise library/detail, CSV import. -->
+<resources>
+    <!-- Superset rows -->
+    <string name="w3a_superset_planned_line">%1$s · %2$s</string>
+    <string name="w3a_superset_second_line">+ %1$s</string>
+    <string name="w3a_exercise_row_more_a11y">Thao tác khác cho %1$s</string>
+    <string name="w3a_picker_row_meta">%1$s · %2$s</string>
+    <string name="w3a_open_howto">Xem cách tập</string>
+
+    <!-- Exercise detail: progress chart and history -->
+    <string name="w3a_chart_change_up_kg">+%1$s kg</string>
+    <string name="w3a_chart_change_down_kg">−%1$s kg</string>
+    <plurals name="w3a_chart_change_up_reps">
+        <item quantity="other">+%1$d rep</item>
+    </plurals>
+    <plurals name="w3a_chart_change_down_reps">
+        <item quantity="other">−%1$d rep</item>
+    </plurals>
+    <string name="w3a_chart_change_flat">Giữ nguyên</string>
+    <plurals name="w3a_chart_pr_reps">
+        <item quantity="other">PR %1$d rep</item>
+    </plurals>
+    <string name="w3a_history_date">%1$d/%2$d/%3$d</string>
+    <string name="w3a_history_load">%1$s kg × %2$s</string>
+
+    <!-- CSV import -->
+    <string name="w3a_import_choice_arrow">→ %1$s</string>
+    <string name="w3a_import_long_press_hint">Mẹo: giữ lâu một bài để bỏ qua nhanh, giữ lần nữa để nhập lại.</string>
+    <string name="w3a_import_row_choose">chọn bài trong thư viện</string>
+    <string name="w3a_import_row_skip">bỏ qua bài này</string>
+    <string name="w3a_import_row_unskip">nhập lại bài này</string>
+    <string name="w3a_import_skipped">Sẽ bỏ qua \"%1$s\"</string>
+    <string name="w3a_import_unskipped">Sẽ nhập lại \"%1$s\"</string>
+    <!-- Custom exercise: edit and delete -->
+    <string name="w3a_custom_edit">Sửa</string>
+    <string name="w3a_custom_edit_a11y">Sửa bài tập riêng này</string>
+    <string name="w3a_custom_badge">Bài của bạn</string>
+    <string name="w3a_custom_edit_title">Sửa bài tập riêng</string>
+    <string name="w3a_custom_save_changes">Lưu thay đổi</string>
+    <string name="w3a_custom_delete">Xoá bài tập này</string>
+    <string name="w3a_custom_delete_title">Xoá \"%1$s\"?</string>
+    <string name="w3a_custom_delete_body">Bài sẽ biến khỏi thư viện và không gợi ý cho buổi mới nữa. Các buổi đã tập vẫn giữ nguyên tên và số liệu của bài.</string>
+    <string name="w3a_custom_delete_confirm">Xoá</string>
+    <string name="w3a_custom_deleted">Đã xoá \"%1$s\"</string>
+    <string name="w3a_custom_delete_failed">Chưa xoá được bài tập. Thử lại nhé.</string>
+</resources>

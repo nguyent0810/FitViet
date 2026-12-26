@@ -108,6 +108,7 @@ object ImportPlanner {
                         reps = set.reps,
                         isDone = true,
                         isWarmup = set.isWarmup,
+                        setType = if (set.isWarmup) "WARMUP" else "NORMAL",
                         uuid = setUuid(uuid, exerciseIndex, setIndex),
                         updatedAt = nowMillis,
                     )

@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -25,7 +26,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fitviet.app.R
+import com.fitviet.app.ui.common.overlineCase
 import com.fitviet.app.domain.TodayMonthlyPlanCard
+import com.fitviet.app.ui.common.HrChevron
 import com.fitviet.app.ui.common.pressScale
 import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
@@ -87,7 +90,8 @@ internal fun PlanProgressCard(plan: ActivePlanUi, onRegenerateClick: () -> Unit)
                     stringResource(splitTemplateLabelRes(plan.splitTemplate)),
                     plan.progress.currentWeekNumber ?: 1,
                     plan.totalWeeks,
-                ),
+                // The split name comes in sentence case; an overline is all caps (r2-craft-rest).
+                ).uppercase(LocalConfiguration.current.locales[0]),
                 style = HrType.overline,
                 color = HrColors.Accent,
                 modifier = Modifier.weight(1f).padding(end = 8.dp),
@@ -193,13 +197,16 @@ internal fun PlanTodayCard(card: TodayMonthlyPlanCard, dayOfPlan: Int?, onStart:
                     .padding(horizontal = 18.dp, vertical = 12.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    text = stringResource(R.string.programs_today_cta),
-                    style = HrType.labelM.copy(fontWeight = FontWeight.Bold),
-                    color = HrColors.OnAccent,
-                    maxLines = 1,
-                    softWrap = false,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = stringResource(R.string.programs_today_cta),
+                        style = HrType.labelM.copy(fontWeight = FontWeight.Bold),
+                        color = HrColors.OnAccent,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                    HrChevron(color = HrColors.OnAccent)
+                }
             }
         }
     }
@@ -219,7 +226,7 @@ internal fun UpcomingDayRow(day: UpcomingDayUi, onClick: () -> Unit) {
     ) {
         Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
             Text(
-                text = stringResource(R.string.programs_upcoming_day_label, stringResource(day.dayOfWeek.shortLabelRes()), day.dayOfPlan),
+                text = stringResource(R.string.programs_upcoming_day_label, stringResource(day.dayOfWeek.shortLabelRes()), day.dayOfPlan).overlineCase(),
                 style = HrType.overline,
                 color = HrColors.TextFaint,
             )

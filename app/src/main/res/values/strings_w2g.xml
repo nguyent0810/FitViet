@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W2-G: set types, RPE, per-set notes, drop sets, progression hint, bars and plates. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="w2g_type_normal">Set thường</string>
+    <string name="w2g_type_warmup">Khởi động</string>
+    <string name="w2g_type_drop">Drop set</string>
+    <string name="w2g_type_failure">Tới ngưỡng</string>
+    <string name="w2g_type_normal_desc">Tính vào khối lượng và kỷ lục.</string>
+    <string name="w2g_type_warmup_desc">Làm nóng, không tính vào khối lượng hay kỷ lục.</string>
+    <string name="w2g_type_drop_desc">Giảm tạ ngay sau set trước, không nghỉ. Tính khối lượng, không tính kỷ lục.</string>
+    <string name="w2g_type_failure_desc">Tập tới khi không thêm được rep nào. Tính như set thường.</string>
+    <string name="w2g_type_drop_unavailable">Cần một set trước đó để giảm tạ.</string>
+    <!-- Short letters in the set badge. -->
+    <string name="w2g_badge_drop">D</string>
+
+    <!-- Sheet opened by tapping a set's number. -->
+    <string name="w2g_sheet_title_working">Set %1$d</string>
+    <string name="w2g_sheet_title_warmup">Khởi động %1$d</string>
+    <string name="w2g_sheet_title_drop">Drop set sau set %1$d</string>
+    <string name="w2g_edit_drop_title">Sửa drop set sau set %1$d</string>
+    <string name="w2g_sheet_type_section">LOẠI SET</string>
+    <string name="w2g_sheet_done">Xong</string>
+    <string name="w2g_change_type_a11y">Đổi loại set</string>
+
+    <!-- Spoken row labels (TalkBack). -->
+    <string name="w2g_spoken_warmup">khởi động %1$d</string>
+    <string name="w2g_spoken_working">%1$d</string>
+    <string name="w2g_spoken_failure">%1$d, tới ngưỡng</string>
+    <string name="w2g_spoken_drop">drop set sau set %1$d</string>
+    <string name="w2g_has_note_a11y">có ghi chú</string>
+
+    <!-- RPE: rate of perceived exertion, 6 to 10. -->
+    <string name="w2g_rpe_section">RPE · MỨC GẮNG SỨC</string>
+    <string name="w2g_rpe_short">RPE</string>
+    <string name="w2g_rpe_value">@%1$s</string>
+    <string name="w2g_rpe_rir">RPE %1$s · còn khoảng %2$s rep</string>
+    <string name="w2g_rpe_rir_max">RPE 10 · hết sức, không thêm được rep nào</string>
+    <string name="w2g_rpe_none">Chưa chọn. Chạm một mức nếu muốn ghi.</string>
+    <string name="w2g_rpe_chip_a11y">RPE %1$s</string>
+    <string name="w2g_rpe_toggle">Ghi RPE cho từng set</string>
+    <string name="w2g_rpe_toggle_desc">Chấm độ nặng 6–10 ngay lúc tập. Tắt thì bảng set gọn hơn.</string>
+
+    <!-- Per-set note. -->
+    <string name="w2g_note_label">GHI CHÚ CHO SET NÀY</string>
+    <string name="w2g_note_placeholder">VD: đổi tay cầm, hơi mỏi vai</string>
+
+    <!-- Drop set action under the table. -->
+    <string name="w2g_add_drop">Drop set</string>
+
+    <string name="w2g_complete_drop">Xong drop set</string>
+
+    <!-- Double progression hint on the exercise card. %1$d top reps, %2$s suggested kg. -->
+    <plurals name="w2g_progression_line">
+        <item quantity="other">Lần trước đủ %1$d rep mọi set. Lên %2$s kg?</item>
+    </plurals>
+    <string name="w2g_progression_apply">Lên tạ</string>
+    <string name="w2g_progression_applied">Đã đặt %1$s kg cho các set còn lại</string>
+
+    <!-- Plate calculator: bars and plates. -->
+    <string name="w2g_bar_other">Đòn khác</string>
+    <string name="w2g_bar_add_title">Thêm đòn tạ</string>
+    <string name="w2g_bar_add_body">Nhập cân nặng đòn, VD máy Smith 7 kg, đòn lục giác 25 kg.</string>
+    <string name="w2g_bar_add_label">Cân nặng đòn (kg)</string>
+    <string name="w2g_bar_add_invalid">Từ 0 đến 50 kg</string>
+    <string name="w2g_bar_remove_a11y">Xoá đòn %1$s kg</string>
+    <string name="w2g_plates_available">BÁNH CÓ SẴN Ở PHÒNG TẬP</string>
+    <string name="w2g_plates_need_one">Giữ lại ít nhất một loại bánh.</string>
+
+    <!-- Superset rest (now the sticky rest bar). %1$s round fraction, %2$s exercise. -->
+    <string name="w2g_superset_rest_heading">Đang nghỉ trước vòng %1$s</string>
+
+    <!-- Live notification. -->
+    <string name="w2g_live_drop_line" tools:ignore="StringFormatCount">Drop set sau set\u00A0%1$d · %3$s</string>
+</resources>

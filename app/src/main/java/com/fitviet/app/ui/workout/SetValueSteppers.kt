@@ -1,5 +1,6 @@
 package com.fitviet.app.ui.workout
 
+import com.fitviet.app.ui.common.overlineCase
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -35,10 +36,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fitviet.app.R
 import com.fitviet.app.ui.theme.Dimens
-import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
+import com.fitviet.app.ui.theme.HrType
+import com.fitviet.app.ui.common.rememberHrHaptics
 
 private const val WEIGHT_STEP_KG = 2.5
 private const val REPS_STEP = 1
@@ -83,17 +85,27 @@ internal fun SetValueSteppers(
     modifier: Modifier = Modifier,
 ) {
     var editing by remember { mutableStateOf<SetValueField?>(null) }
+    // W3-A — a step ticks; a step past 0 kg / 1 rep / the ceiling is refused with a Reject buzz.
+    val haptics = rememberHrHaptics()
+    val stepWeight: (Double) -> Unit = { delta ->
+        haptics.perform(WorkoutFeedback.weightStep(weightKg, delta))
+        onAdjustWeight(delta)
+    }
+    val stepReps: (Int) -> Unit = { delta ->
+        haptics.perform(WorkoutFeedback.repsStep(reps, delta))
+        onAdjustReps(delta)
+    }
 
     BoxWithConstraints(modifier = modifier) {
         if (maxWidth < SideBySideMinWidth) {
             Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                WeightStepper(weightKg = weightKg, onAdjustWeight = onAdjustWeight, onEdit = { editing = SetValueField.WEIGHT }, modifier = Modifier.fillMaxWidth())
-                RepsStepper(reps = reps, onAdjustReps = onAdjustReps, onEdit = { editing = SetValueField.REPS }, modifier = Modifier.fillMaxWidth())
+                WeightStepper(weightKg = weightKg, onAdjustWeight = stepWeight, onEdit = { editing = SetValueField.WEIGHT }, modifier = Modifier.fillMaxWidth())
+                RepsStepper(reps = reps, onAdjustReps = stepReps, onEdit = { editing = SetValueField.REPS }, modifier = Modifier.fillMaxWidth())
             }
         } else {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(StepperPairGap)) {
-                WeightStepper(weightKg = weightKg, onAdjustWeight = onAdjustWeight, onEdit = { editing = SetValueField.WEIGHT }, modifier = Modifier.weight(1f))
-                RepsStepper(reps = reps, onAdjustReps = onAdjustReps, onEdit = { editing = SetValueField.REPS }, modifier = Modifier.weight(1f))
+                WeightStepper(weightKg = weightKg, onAdjustWeight = stepWeight, onEdit = { editing = SetValueField.WEIGHT }, modifier = Modifier.weight(1f))
+                RepsStepper(reps = reps, onAdjustReps = stepReps, onEdit = { editing = SetValueField.REPS }, modifier = Modifier.weight(1f))
             }
         }
     }
@@ -152,11 +164,8 @@ private fun HrStepper(
 ) {
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
-            text = label,
-            fontFamily = HrBody,
-            fontWeight = FontWeight.Bold,
-            fontSize = 11.sp,
-            letterSpacing = 1.sp,
+            text = label.overlineCase(),
+            style = HrType.overline,
             color = HrColors.TextLow,
             // The value well below already announces "<value> <label>".
             modifier = Modifier.clearAndSetSemantics { },
@@ -236,9 +245,7 @@ private fun HrStepperButton(symbol: String, description: String, onClick: () -> 
     ) {
         Text(
             text = symbol,
-            fontFamily = HrDisplay,
-            fontWeight = FontWeight.ExtraBold,
-            fontSize = 18.sp,
+            style = HrType.titleM,
             color = HrColors.Accent,
             modifier = Modifier.clearAndSetSemantics { },
         )

@@ -34,8 +34,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
@@ -43,10 +41,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.fitviet.app.R
+import com.fitviet.app.feedback.HapticEvent
 import com.fitviet.app.domain.achievements.AchievementItem
+import com.fitviet.app.ui.common.rememberHrHaptics
 import com.fitviet.app.ui.common.LocalHrMessenger
 import com.fitviet.app.ui.common.pressScale
 import com.fitviet.app.ui.common.rememberReducedMotion
+import com.fitviet.app.ui.common.FitVietBrandFooter
 import com.fitviet.app.ui.recap.share.HighlightImageSharer
 import com.fitviet.app.ui.recap.share.OffscreenShareCard
 import com.fitviet.app.ui.recap.share.rememberShareCardCapture
@@ -72,7 +73,7 @@ internal fun AchievementDetailSheet(item: AchievementItem, sharer: HighlightImag
     @Suppress("DEPRECATION")
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val reducedMotion = rememberReducedMotion()
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHrHaptics()
     val messenger = LocalHrMessenger.current
     val scope = rememberCoroutineScope()
     val capture = rememberShareCardCapture()
@@ -83,7 +84,7 @@ internal fun AchievementDetailSheet(item: AchievementItem, sharer: HighlightImag
     val scale = remember(item.achievement.id) { Animatable(if (reducedMotion) 1f else 0.6f) }
     val sheen = remember(item.achievement.id) { Animatable(0f) }
     LaunchedEffect(item.achievement.id) {
-        if (item.isUnlocked) haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+        if (item.isUnlocked) haptics.perform(HapticEvent.Confirm)
         if (!reducedMotion) {
             launch { scale.animateTo(1f, Motion.SpringBouncy) }
             if (item.isUnlocked) sheen.animateTo(1f, tween(durationMillis = 1100, delayMillis = 250, easing = FastOutSlowInEasing))
@@ -224,6 +225,6 @@ internal fun BadgeShareCard(item: AchievementItem) {
             Text(text = stringResource(R.string.w2b_unlocked_on, formatBadgeDate(day, locale)), style = HrType.labelM, color = HrColors.Accent)
         }
         Spacer(Modifier.weight(1f))
-        Text(text = stringResource(R.string.w2c_brand_footer), style = HrType.labelS, color = HrColors.TextLow)
+        FitVietBrandFooter(color = HrColors.TextLow)
     }
 }

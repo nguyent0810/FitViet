@@ -3615,6 +3615,181 @@ Screenshots (MuMu, dark/light): `docs/ui/r2-help/`.
   (sets kept, rest timer continues) — checked on MuMu with `wm size 1600x2560`.
 - **Not measured**: `dumpsys gfxinfo` jank numbers for tab switch / detail open — the shared emulator was in
   constant use by other agents; measure in W3-D's performance pass.
+
+## W2-G: chiều sâu ghi set (`r2-set-depth`, schema v29)
+
+- **Schema v29** (`MIGRATION_28_29`, the only bump of round 2): `set_logs.setType TEXT NOT NULL DEFAULT 'NORMAL'`
+  (backfilled `WARMUP` from `isWarmup`), `set_logs.rpe REAL`, `set_logs.note TEXT`. `isWarmup` stays and is
+  written in step on every insert/update, so every pre-v29 SQL filter is unchanged. The backfill drops the
+  `set_logs` updatedAt trigger first (re-created on open), so migrating is not an "edit". Read rows through
+  `SetType.fromStored(setType, isWarmup)` (isWarmup wins). Exported `app/schemas/.../29.json`; JVM tests in
+  `FitVietMigrationTest` (28→29 shape, backfill + updatedAt untouched, 26→27→28→29 data, drop-set SQL rules).
+  A v28 backup restores through the same migration (BackupManager accepts any version ≥ 23).
+- **`domain/SetType`**: WARMUP / NORMAL / DROP / FAILURE. Volume: all but warm-ups. Records and e1RM: NORMAL
+  and FAILURE only (`SetLogSql.RECORD_SET` = `COUNTED_SET AND setType != 'DROP'`, used by personal bests,
+  strongest set, PR-excluding-session, the post-session PR check and the exercise "Tiến bộ" history). The
+  set breakdown (muscle volume, weekly charts) keeps drops. A drop's parent is positional (the closest
+  working row before it, `SetRows.parentIndex`), never a stored id; a drop with no working set before it is
+  impossible (`SetRows.canBeDrop`, `normalized`), so "drops never count toward PRs, their top set does".
+  `SetRows.labels` numbers warm-ups (K1…) and working sets (1…, FAILURE shares the numbering) apart and names
+  drops after their top set; `matchPrevious` matches the "Lần trước" column by label, not by position.
+- **Player** (`ui/workout`): tap a set's badge → `SetDetailsSheet` (kind as four radio cards — drop disabled
+  with the reason when nothing comes before it; for a logged set RPE and a note; the "Ghi RPE" switch lives
+  here, off by default, `WorkoutPreferences.rpeEnabled`). "+ Drop set" under the table (after a working or
+  drop set): inserts a row 20 % lighter (down to 2.5 kg), same reps, ends the rest, becomes the current set.
+  No rest before a drop; the rest starts after the last drop. With RPE on, the active row shows an RPE 6–10
+  strip (half steps), logged with the set; done rows show "@8" and a note marker. Failure sets keep their
+  number with a red ring + dot; drops show "D" with a hook to their top set. Live PR skips drops/warm-ups.
+- **Removed fake feature**: `SetTechnique` and `TechniquePickerSheet` (drop set / pyramid / rest-pause that did
+  nothing) and the superset screen's "Kỹ thuật set" button. The old strings `technique_*`, `superset_technique_*`
+  are now unused (left in `strings.xml`, not this item's file).
+- **Superset rest** uses the sticky `RestBar` (−15 / +15 / Bỏ qua) under the pair instead of the full-screen
+  countdown; `RestContent.kt` was deleted (no other caller).
+- **Double progression** (`domain/DoubleProgression`): every NORMAL/FAILURE set of last session at the top of
+  the range (`StraightBlockPlan.repsMax`, from the plan/template rep range or the exercise's suggested max) →
+  a hint on the exercise card "Lần trước đủ 10 rep mọi set. Lên 62,5 kg?" with "Lên tạ"
+  (`WorkoutViewModel.applyProgression`). Only before the first working set; bodyweight work gets none.
+- **Plates**: `PlateCalculator.load` is now an exact search (fewest plates for the heaviest load ≤ target,
+  heaviest-first on ties), so odd plate sets work; bars 20/15/10 kg + user bars ("Đòn khác", 0–50 kg, e.g.
+  Smith 7 kg) and the gym's plate set (incl. 0.5 kg) in `WorkoutPreferences` (`custom_bars_kg`,
+  `available_plates_kg`).
+- **Templates** saved from a session keep working sets only (drops left out). Resume after process death puts
+  logged drops back at their positions (`reconcileRows`).
+- **Live notification**: a drop reads "Drop set sau set 2 · 47,5 kg × 8", no status chip; `LiveSetInfo.isDrop`
+  (stored in `WorkoutLiveStore`).
+- **CSV**: three columns appended to `buoi_tap.csv`: Loại set, RPE, Ghi chú set (`ExportLabels.setTypeLabels`,
+  passed from `DataSection`). Older sheets keep their columns.
+- **Hot/shared files touched**: `ui/common/TestTags.kt` (+8 tags), `ui/settings/DataSection.kt` (+3 lines for the
+  CSV labels), `data/export/*` and `res/values*/strings_w1d.xml` (3 header items), `data/importer/ImportPlanner.kt`
+  (writes setType for imported warm-ups), `data/repository/WorkoutRepository.kt` (maps the new columns).
+- **Drop set entry points**: the rest bar after a working set ("Drop set", the moment it is decided) and a chip
+  under the table (table actions now wrap instead of truncating).
+- **Verified on MuMu** (temporary `.w2g` package, uninstalled after): Maestro 02 and 03 pass; screenshots
+  dark/light in `docs/ui/r2-set-depth/` (type sheet, active row with RPE, drop set active, logged-set sheet
+  with RPE + note, table with failure/drop rows, superset rest bar, plate sheet with a 7 kg bar and no 5 kg
+  plates). The plate shots predate one cosmetic change (the "Đòn tạ" label is now upper case like the others).
+- **Not done**: opening the workout screen straight from the live notification after process death (needs a
+  navigation/back-stack restore in MainActivity/NavHost, outside this item); splitting `WorkoutViewModel.kt`
+  (the new rules live in `domain/SetType` and `DoubleProgression` instead of growing the VM further).
+
+## W3-C: craft sweep "phần còn lại" (round 2, 2026-12-27, `r2-craft-rest`)
+
+Scope: every package except `ui/workout`, `ui/exercise`, `ui/nutrition`. No schema change. New strings in
+`res/values/strings_r2_craft_rest.xml` (+ `values-en`).
+
+- **Vietnamese marks in display tiers** (`ui/theme/HrType.kt`): Bricolage capitals with stacked marks reach
+  1.054 em above the baseline ("Ẩ"); its ascent is 0.93 em, and the old 1.07× display boxes let "Ễ Ẩ Ỗ" rise
+  ~10 sp into the line above at 56 sp. `displayXL/L/M/S` now use a 1.3× line height (73/62/47/39) with
+  `LineHeightStyle.Alignment.Bottom` + `Trim.None`: all extra room sits above the baseline, the descent and the
+  gap to the text below are unchanged. `numericXL`/`numericL` keep the tight 56/60 and 36/40 boxes (digits have
+  no marks), so big numbers look exactly as before. Tested in `HrTypeTest`; checked in the debug
+  `TypeTestRoomActivity` at font scale 1.0/1.3/2.0 (in-app `fontScale` extra). `HrAutoShrinkText` takes an
+  optional `style` whose line height shrinks with the size (Programs title uses `HrType.displayS`).
+- **Brand mark**: `docs/brand/generate_launcher_icon.py` now also writes `res/drawable/ic_brand_mark.xml` (the
+  Folded F in its lime gradients) and `ic_brand_mark_mono.xml` (one colour), cropped to the 52-unit square
+  around the mark (`python docs/brand/generate_launcher_icon.py --vectors-only` rewrites the vectors without
+  playwright). `ui/common/FitVietMark.kt`: `FitVietMark`, `FitVietBrandTile` (mark on the launcher background,
+  adaptive-icon proportions) and `FitVietBrandFooter`. Used by the workout share card footer (was a bolt
+  icon), the badge and recap share images (were text only) and the widget eyebrow (was the 108-unit launcher
+  layer at 20 dp, i.e. a ~9 dp F).
+- **Program card → detail**: `Modifier.hrSharedBounds(key)` (container transform: bounds morph, contents
+  cross-fade; no-op without scope / under reduced motion) next to `hrSharedElement`. On `ProgramCard` and the
+  detail `DetailHero` with `SharedKeys.programCard(id)`; `ProvideNavAnimatedScope` around the Programs route
+  (NavHost) and ProgramDetail (`ui/programs/ProgramRoutes.kt`).
+- **Home weight check-in** (`ui/dashboard/HomeWeightCheckIn.kt`): the quick action opens the check-in sheet on
+  Home; saving stays on Home with a success snackbar "Đã lưu cân nặng: 68,5 kg" + "Xem" (opens Profile) and a
+  Confirm haptic. `ProfileViewModel.saveMeasurement(values, onSaved)`. The `profile/measure` route stays for
+  the "Ghi cân nặng" app shortcut and help links.
+- **Reset**: "Đặt lại ứng dụng" also clears `reminder_smart` (`ReminderPreferences.reset()`, wired in
+  `AppContainer.preferenceResets`).
+- **About**: the promise line "Miễn phí · Không quảng cáo · Dữ liệu ở trên máy bạn" as a quiet accent pill under
+  the tagline; literal sizes moved to HrType.
+- **Chevrons**: `ui/common/HrTextLink.kt` (`HrTextLink`, `HrChevron`). `SettingsRow(chevron = true)` draws
+  `FitVietIcons.ChevronRight`; a value still ending in "›" is stripped and gets the drawn chevron (covers
+  packages not swept yet). The " ›" suffixes are gone from the swept strings and code (Home "Xem lịch tháng",
+  Progress links, Programs "Xem cả tháng"/"TẬP", Settings/Data/Legal/Help rows, onboarding summary rows,
+  What's new, calendar month buttons, the before/after handle). Breadcrumbs inside prose ("Cài đặt › Dữ liệu")
+  stay.
+- **Before/after compare**: step buttons under the photo (‹ / "Trước 50% · Sau 50%" resets to the middle / ›),
+  tenths with snapping (`ui/diary/CompareSplit.kt`, unit-tested), Tick haptic, labels for TalkBack.
+- **Font debt** paid in calendar, credits, handbook, profile, quickgenerate and community (entries removed
+  from `docs/qa/font-debt.txt`); literal sizes in those files and About/Legal/DatabaseNewer moved to HrType.
+- **Copy**: Vietnamese-first split descriptions in the generate sheet ("Buổi đẩy, buổi kéo, buổi chân…",
+  "Thân trên và thân dưới xen kẽ…", English names only as a secondary hint); legacy program title strings
+  aligned. Progress tab title now matches the Programs/Nutrition title size; screen titles carry `heading()`;
+  calendar days announce "có buổi tập"; month buttons have labels.
+- **Haptics**: Health Connect enable, help feedback launch and badge detail use `HrHaptics` (no more
+  `LocalHapticFeedback` in the swept packages).
+- **Tests**: `HrTypeTest` (+2), `CompareSplitTest`, `ui/HardcodedVietnameseTest` (no Vietnamese string literal
+  outside comments in the swept packages, except listed data keys), instrumented `ui/CraftSemanticsTest`
+  (every clickable in SettingsRow/HrTextLink/About/ProgramCard has a label and a ≥ 48 dp touch target).
+- Maestro 06 now expects the Home snackbar instead of landing on Profile; 07 matches the row values without "›".
+- Screenshots: `docs/ui/r2-craft-rest/` (before_*/after_*; type room at font scale 1.0/1.3/2.0, Home, Programs,
+  Progress, Profile, Settings, About, program detail, Home weight check-in, both themes for the after set).
+  Not run here (shared emulator busy with another agent's Maestro runs): `CraftSemanticsTest` on device and
+  Maestro 01/03/04/06/07.
+
+## W3-A: craft sweep "tập và bài tập" (round 2, 2026-12-27, `r2-craft-workout`)
+
+Scope: `ui/workout/**`, `ui/exercise/**`, the CSV import screen (`ui/settings/ImportScreen.kt`), plus small additive
+touches (nav route, live-notification intent, Settings hint string).
+
+- **Haptics/sound in the player (W2-F semantics)**: `performSetHaptic` and every `LocalHapticFeedback` in scope are
+  gone. Rules live in `ui/workout/WorkoutFeedback.kt` (pure, unit-tested) with the shared `SetValueLimits`
+  (0–999,5 kg, 1–999 rep; the VM and the edit dialog use them): **Confirm** on every logged set (straight,
+  warm-up, drop, each superset half, the edit dialog's save), **Celebrate** + celebrate sound on the live PR
+  banner, **Tick** on kg/rep steppers, rest ±15 s, plate ±, reorder; **Reject** on a step past 0 kg / 1 rep / the
+  ceiling, a dropped keystroke or "Done" on an invalid direct entry, a refused custom-exercise save, a failed
+  add-to-today. The finish screen plays Confirm + the **complete** sound once (`rememberSaveable`, not again after
+  rotation). Sounds go through `SoundPlayer` (off by default, silent in silent/vibrate mode).
+  Settings › Phản hồi hint now reads "Âm thanh phát khi bạn lập kỷ lục ngay trong buổi tập, khi tập xong buổi và
+  khi chạm cột mốc chuỗi tuần." (en too).
+- **Exercise list sheet** (W2-G's squeezed superset row): one exercise per line ("Row tạ đơn một tay" /
+  "+ Nâng tạ đơn trước vai"), ↑ ↓ stay one tap away (the touch alternative to dragging), "Tách superset" and
+  "Bỏ bài này" moved behind a labelled ⋮ menu, so at most three 48 dp targets share the row; the
+  "Ghép superset" row is 48 dp tall.
+- **Exercise detail "Tiến bộ"**: the hand-drawn Canvas chart is replaced by the shared `HrLineChart` (same
+  look/motion as Progress, PR ringed and labelled on the chart). A long history is grouped into ≤ 30 points,
+  each the best of its stretch (`ExerciseChartSeries`, tested), so a year of sessions is a line, not a smear.
+  Change/PR/history texts moved to resources (plurals for reps). Tiles shrink instead of ellipsizing at large
+  font; rest tile reads "90 giây".
+- **Custom exercises can be edited and deleted** (plan acceptance "bài tự tạo sửa và xoá được"): a custom
+  exercise's detail shows "Bài của bạn" and a "Sửa" pill → `handbook/custom-exercise/{id}/edit` (same form,
+  prefilled via `CustomExerciseRules.toInput`; fields the form doesn't show — rep range, rest, difficulty,
+  secondary muscles — are kept). Save → `updateCustom` and a fresh detail; "Xoá bài tập này" asks first,
+  soft-deletes (logged sessions keep the name) and leaves the detail with a snackbar. Not wired in the
+  two-pane library on tablets (the pane has no back stack to leave after a delete).
+- **Live notification after process death**: the content intent carries
+  `LiveWorkoutIntent.EXTRA_OPEN_LIVE_WORKOUT`; `LiveWorkoutIntentEffect` (FitVietNavGraph) reopens the
+  interrupted plan session (`observeResumableSession`) when the app came back anywhere but the workout screen.
+  No-op when the workout is already on top, during onboarding, or with nothing resumable (a session with no
+  logged set, or a free session, which never resumed after a kill anyway). Decision is unit-tested; **not
+  verified on the device** (see below).
+- **CSV import**: Done → Confirm, unreadable file → Reject, picking a match → Tick; LongPress where it means
+  long-press: holding a review row skips that exercise (again: back to the importer's own choice), with a
+  snackbar, a hint line and TalkBack long-click labels (`quickToggleChoice`, tested). Steps fade through on
+  Motion tokens; reading state is a polite live region.
+- **Type/motion/copy**: font debt for `SessionFinishedContent`, `SetValueSteppers`, `SupersetScreens`,
+  `WorkoutPreviewScreen` paid to 0 (only the dead `ShareComposerOverlay` remains, W3-D deletes it); entry
+  dialog, superset screens, preview, custom form on HrType. Motion tokens for header progress, rest ring, PR
+  banner, finish reveal, media crossfade. WorkoutPreview gets HrEmptyState/HrLoading, roles and click labels,
+  a 48 dp dismiss. Superset "done" screen shows logged sets/volume instead of the plan. Vietnamese copy says
+  "rep" (stepper "REP", set lines, rest "Tiếp theo", tiles/history), overlines use master's `overlineCase`.
+- **Tests** (all JVM): `WorkoutFeedbackTest`, `WorkoutUiSourceScanTest` (no hard-coded Vietnamese except listed
+  stored values, no legacy Compose haptics, no literal font sizes in scope), `CustomExerciseViewModelTest` (edit
+  prefill/update/delete/not-found), `ExerciseChartSeriesTest`, `LiveWorkoutIntentTest`, `ImportQuickToggleTest`.
+- **Debug gallery** `app/src/debug/.../WorkoutCraftGalleryActivity` renders the exercise list sheet, the progress
+  tab, the custom edit form and Settings › Phản hồi from real components (`--es theme light|dark --ei part 0..3
+  [--ez progress true] [--ef fontScale 1.3]`), so screenshots need no navigation on a shared emulator.
+- **Screenshots** `docs/ui/r2-craft-workout/`: `before-*` (master 15d29ec + the gallery) and `after-*`, dark and
+  light: exercise list sheet, exercise progress (also light at font scale 1.3), custom edit form (also 1.3),
+  Settings › Phản hồi; `before-player-dark`, `before-rest-dark`, `before-exercise-list-dark` from the real app.
+- **Not done / not verified**: the shared MuMu was driven continuously by another agent's nutrition gallery and
+  Maestro runs (its activity came to the front every few seconds), so Maestro 02/03 failed on foreign screens
+  (their app in front), and the real-app "after" player/rest/superset shots, the notification-after-kill check
+  and a TalkBack walk through start → set → rest → finish were not done. No instrumented semantics test was
+  added for the workout flow (connected tests would install on every attached device). The bottom-sheet
+  font-scale shot is not representative (ModalBottomSheet's window ignores the gallery's density override).
 ## W3-B: craft sweep "dinh dưỡng" (round 2, 2026-12-27)
 
 - **Type**: every nutrition screen on `HrType` (library, weekly menu, swap sheet, recipe detail and calendar had

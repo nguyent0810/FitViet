@@ -79,8 +79,8 @@
 
     <!-- Progress photos -->
     <string name="photos_title">Progress photos</string>
-    <string name="photos_compare_link">Compare ›</string>
-    <string name="photos_open_link">Open ›</string>
+    <string name="photos_compare_link">Compare</string>
+    <string name="photos_open_link">Open</string>
     <string name="photos_add">Add a progress photo</string>
     <string name="photos_strip_empty">Take a photo every few weeks to see changes the scale doesn\'t show.</string>
     <string name="photos_item_cd">Progress photo from %1$s</string>
@@ -114,7 +114,7 @@
     <string name="photos_before">Before · %1$s</string>
     <string name="photos_after">After · %1$s</string>
     <string name="photos_compare_slider_cd">Before and after comparison slider</string>
-    <string name="photos_compare_hint">Drag left or right to compare.</string>
+    <string name="photos_compare_hint">Drag the divider, tap the photo or use the two buttons below to compare.</string>
 
     <!-- Health Connect -->
     <string name="privacy_health_connect_heading">Health Connect (optional)</string>

@@ -1,5 +1,6 @@
 package com.fitviet.app.ui.exercise
 
+import com.fitviet.app.ui.common.overlineCase
 import com.fitviet.app.ui.common.SharedKeys
 import com.fitviet.app.ui.common.hrSharedElement
 import androidx.compose.foundation.background
@@ -523,7 +524,7 @@ private fun LibraryFilterSheet(
 @Composable
 private fun FilterSection(title: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(text = title.uppercase(), style = HrType.overline, color = HrColors.TextLow, modifier = Modifier.semantics { heading() })
+        Text(text = title.overlineCase(), style = HrType.overline, color = HrColors.TextLow, modifier = Modifier.semantics { heading() })
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { content() }
     }
 }

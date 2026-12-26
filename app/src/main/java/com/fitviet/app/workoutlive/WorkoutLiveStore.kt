@@ -39,6 +39,7 @@ class WorkoutLiveStore(context: Context) {
                 putString(KEY_SET_WEIGHT, set.weightKg.toString())
                 putInt(KEY_SET_REPS, set.reps)
                 putBoolean(KEY_SET_WARMUP, set.isWarmup)
+                putBoolean(KEY_SET_DROP, set.isDrop)
                 putBoolean(KEY_SET_ROUND, set.isSupersetRound)
             }
         }
@@ -60,6 +61,7 @@ class WorkoutLiveStore(context: Context) {
                 weightKg = prefs.getString(KEY_SET_WEIGHT, null)?.toDoubleOrNull() ?: 0.0,
                 reps = prefs.getInt(KEY_SET_REPS, 0),
                 isWarmup = prefs.getBoolean(KEY_SET_WARMUP, false),
+                isDrop = prefs.getBoolean(KEY_SET_DROP, false),
                 isSupersetRound = prefs.getBoolean(KEY_SET_ROUND, false),
             )
         }
@@ -104,6 +106,7 @@ class WorkoutLiveStore(context: Context) {
         const val KEY_SET_WEIGHT = "set_weight"
         const val KEY_SET_REPS = "set_reps"
         const val KEY_SET_WARMUP = "set_warmup"
+        const val KEY_SET_DROP = "set_drop"
         const val KEY_SET_ROUND = "set_round"
     }
 }

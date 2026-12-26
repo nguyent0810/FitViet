@@ -53,6 +53,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.fitviet.app.R
+import com.fitviet.app.ui.common.overlineCase
 import com.fitviet.app.domain.PauseReason
 import com.fitviet.app.domain.StreakMilestones
 import com.fitviet.app.domain.WeekOutcome
@@ -212,7 +213,7 @@ private fun BufferExplainer(streak: WeekStreakState) {
 @Composable
 private fun WeekHistory(weeks: List<WeekRecord>) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(text = stringResource(R.string.w1c_sheet_history), style = HrType.overline, color = HrColors.TextLow)
+        Text(text = stringResource(R.string.w1c_sheet_history).overlineCase(), style = HrType.overline, color = HrColors.TextLow)
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             weeks.forEach { week -> WeekCell(week, Modifier.weight(1f)) }
             // Keep cell width stable for a short history.
@@ -333,13 +334,13 @@ private fun PauseSection(
         val endLabel = shortDate(WeekStreak.newPause(today, weeks, reason).end)
         AnimatedVisibility(visible = expanded, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(text = stringResource(R.string.w1c_pause_reason_label), style = HrType.overline, color = HrColors.TextLow)
+                Text(text = stringResource(R.string.w1c_pause_reason_label).overlineCase(), style = HrType.overline, color = HrColors.TextLow)
                 FlowRow(modifier = Modifier.selectableGroup()) {
                     PauseReason.entries.forEach { option ->
                         HrSelectableChip(label = stringResource(option.labelRes()), selected = reason == option, onClick = { reason = option })
                     }
                 }
-                Text(text = stringResource(R.string.w1c_pause_length_label), style = HrType.overline, color = HrColors.TextLow)
+                Text(text = stringResource(R.string.w1c_pause_length_label).overlineCase(), style = HrType.overline, color = HrColors.TextLow)
                 FlowRow(modifier = Modifier.selectableGroup()) {
                     WeekStreak.PAUSE_LENGTH_WEEKS.forEach { option ->
                         HrSelectableChip(

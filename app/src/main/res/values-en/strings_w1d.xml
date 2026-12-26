@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- W1-D: Settings › Data, CSV export, backup reminder. -->
 <resources>
-    <string name="data_backup_value_last">Last %1$s ›</string>
+    <string name="data_backup_value_last">Last %1$s</string>
     <string name="data_backup_value_busy">Saving…</string>
     <string name="data_restore_value_busy">Checking…</string>
     <string name="data_export_csv_row">Export to CSV</string>
-    <string name="data_export_csv_value">Excel, Sheets ›</string>
+    <string name="data_export_csv_value">Excel, Sheets</string>
     <string name="data_export_csv_busy">Exporting…</string>
     <string name="data_export_csv_success">Spreadsheet exported. Workouts: %1$d, measurements: %2$d, meals: %3$d</string>
     <string name="data_export_csv_success_empty">Exported empty templates. No workouts, measurements or meals yet.</string>
@@ -29,6 +29,9 @@
         <item>Reps</item>
         <item>Warm-up</item>
         <item>Workout notes</item>
+        <item>Set type</item>
+        <item>RPE</item>
+        <item>Set note</item>
     </string-array>
     <string-array name="data_export_measurement_headers">
         <item>Date</item>
