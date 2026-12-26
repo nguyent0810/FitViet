@@ -31,6 +31,7 @@ import androidx.glance.layout.height
 import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.text.Text
+import androidx.glance.text.TextAlign
 import com.fitviet.app.R
 import com.fitviet.app.domain.WeekDayCellState
 import kotlinx.coroutines.flow.Flow
@@ -47,7 +48,7 @@ class WeekWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val source = WidgetEnvironment.dataSource(context)
-        val initial = source?.let { runCatching { it.load() }.getOrNull() }
+        val initial = source?.let { runCatching { it.load() }.onFailure { e -> android.util.Log.w("FitVietWidget", "Loading widget data failed", e) }.getOrNull() }
         provideContent {
             val flow: Flow<WidgetSnapshot?> = remember { source?.observeToday() ?: flowOf(null) }
             val snapshot by flow.collectAsState(initial)
@@ -108,7 +109,8 @@ private fun ColumnScope.SmallWeek(view: WeekView, context: Context, size: DpSize
     Row(modifier = GlanceModifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalAlignment = Alignment.CenterVertically) {
         Glyph(view.streakIcon, if (view.paused) WColors.TextLow else WColors.Accent, 16.dp)
         Spacer(GlanceModifier.width(4.dp))
-        Text(view.streak, style = WType.caption.copy(color = WColors.TextHi), maxLines = 1)
+        // Two lines: narrow hosts (1-column placements) would otherwise cut the streak off.
+        Text(view.streak, style = WType.caption.copy(color = WColors.TextHi, textAlign = TextAlign.Center), maxLines = 2)
     }
 }
 

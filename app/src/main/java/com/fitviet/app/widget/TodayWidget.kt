@@ -46,7 +46,7 @@ class TodayWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val source = WidgetEnvironment.dataSource(context)
-        val initial = source?.let { runCatching { it.load() }.getOrNull() }
+        val initial = source?.let { runCatching { it.load() }.onFailure { e -> android.util.Log.w("FitVietWidget", "Loading widget data failed", e) }.getOrNull() }
         provideContent {
             val flow: Flow<WidgetSnapshot?> = remember { source?.observeToday() ?: flowOf(null) }
             val snapshot by flow.collectAsState(initial)
