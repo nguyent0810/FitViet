@@ -89,6 +89,9 @@ android {
         baseline = file("lint-baseline.xml")
         abortOnError = true
         checkReleaseBuilds = true
+        // Reports that a library's bundled lint checks were built for an older lint. Not actionable
+        // here, and its message embeds machine-specific cache paths, so it cannot be baselined.
+        disable += "ObsoleteLintCustomCheck"
     }
 }
 
