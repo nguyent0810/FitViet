@@ -243,19 +243,7 @@
     <string name="workout_entry_reps_title">Nhập số lần</string>
     <string name="workout_entry_confirm">Xong</string>
     <string name="workout_entry_cancel">Huỷ</string>
-    <string name="workout_exit_confirm_title">Thoát buổi tập?</string>
-    <string name="workout_exit_confirm_body">Các set bạn đã xong vẫn được lưu. Mở lại buổi tập hôm nay để tập tiếp từ set kế tiếp.</string>
-    <string name="workout_exit_confirm_yes">Thoát</string>
     <string name="workout_exit_confirm_cancel">Tiếp tục tập</string>
-    <!-- Redesign Gate 4a-ii — the mock's single-line header: day title · block progress · running
-         timer (mm:ss), all in one row (see design_handoff_hit_and_run_redesign/README.md §4). -->
-    <string name="workout_header_line">%1$s · Bài %2$d/%3$d · %4$s</string>
-    <!-- workout_set_label + the current set number are separate composables (lime, bold) from this
-         suffix (dim) — see StraightLogContent's own SetProgressRow, matching the mock's per-span
-         styling. "Set" is used as-is in the mock's own Vietnamese copy, not translated. -->
-    <string name="workout_set_label">Set</string>
-    <string name="workout_set_progress_suffix">/%1$d · gợi ý %2$s kg × %3$d</string>
-    <string name="workout_set_done_row">Set %1$d · %2$s kg × %3$d reps</string>
     <string name="workout_stepper_kg_label">KG</string>
     <string name="workout_stepper_reps_label">REPS</string>
     <string name="workout_complete_set">Xong set %1$d ✓</string>
@@ -299,7 +287,6 @@
          plus the existing streak stat, when a plan row is resolvable; streak-only otherwise. -->
     <string name="workout_session_finished_subtitle_with_plan">Buổi %1$d/%2$d · chuỗi %3$d ngày liên tiếp</string>
     <string name="workout_session_finished_subtitle_streak_only">Chuỗi %1$d ngày liên tiếp</string>
-    <string name="workout_session_finished_note">PR mới được lưu vào nhật ký</string>
     <string name="workout_back_to_home">Về Hôm nay</string>
     <string name="workout_share_button">Chia sẻ buổi tập</string>
     <string name="workout_share_chooser_title">Chia sẻ buổi tập</string>

@@ -3,7 +3,8 @@ package com.fitviet.app.ui.workout
 import com.fitviet.app.data.local.entity.ExerciseEntity
 import com.fitviet.app.util.formatOneDecimal
 
-data class PlannedSet(val weightKg: Double, val reps: Int)
+/** [isWarmup] (P1-4): a warm-up row — logged and shown, never counted in volume or PRs. */
+data class PlannedSet(val weightKg: Double, val reps: Int, val isWarmup: Boolean = false)
 
 /** A straight-set block: one exercise, sets performed one after another with rest in between. */
 data class StraightBlockPlan(
@@ -11,7 +12,14 @@ data class StraightBlockPlan(
     val plannedSets: List<PlannedSet>,
     /** Planned with the "Tăng dần" set style. */
     val isAscending: Boolean = false,
-)
+    /** Stable `set_logs.exerciseOrder` of this exercise in the session. Assigned by
+     * [WorkoutViewModel] when the session is built (planners leave the -1 default), and kept when
+     * exercises are reordered so logged sets keep pointing at the right exercise. */
+    val exerciseOrder: Int = -1,
+) {
+    val workingSetCount: Int get() = plannedSets.count { !it.isWarmup }
+    val hasWarmups: Boolean get() = plannedSets.any { it.isWarmup }
+}
 
 /** A superset block: two exercises performed back-to-back with no rest, then rest, for N rounds. */
 data class SupersetBlockPlan(
@@ -20,15 +28,44 @@ data class SupersetBlockPlan(
     val exerciseB: ExerciseEntity,
     val plannedB: PlannedSet,
     val totalRounds: Int,
+    /** Stable `exerciseOrder`s of A and B — see [StraightBlockPlan.exerciseOrder]. */
+    val orderA: Int = -1,
+    val orderB: Int = -1,
 )
 
 sealed class WorkoutBlockPlan {
     data class Straight(val plan: StraightBlockPlan) : WorkoutBlockPlan()
     data class Superset(val plan: SupersetBlockPlan) : WorkoutBlockPlan()
+
+    /** The `exerciseOrder`s this block logs under: one for a straight block, A then B for a superset. */
+    val orders: List<Int>
+        get() = when (this) {
+            is Straight -> listOf(plan.exerciseOrder)
+            is Superset -> listOf(plan.orderA, plan.orderB)
+        }
+
+    /** Stable identity of the block within a session (survives reordering). */
+    val key: Int get() = orders.first()
+
+    val exercises: List<ExerciseEntity>
+        get() = when (this) {
+            is Straight -> listOf(plan.exercise)
+            is Superset -> listOf(plan.exerciseA, plan.exerciseB)
+        }
 }
 
 /** A set as actually performed, ready to persist to Room. */
-data class LoggedSet(val exerciseId: Long, val exerciseOrder: Int, val setIndex: Int, val weightKg: Double, val reps: Int)
+data class LoggedSet(
+    val exerciseId: Long,
+    val exerciseOrder: Int,
+    val setIndex: Int,
+    val weightKg: Double,
+    val reps: Int,
+    val isWarmup: Boolean = false,
+) {
+    /** Volume this set adds: warm-ups never count (P1-4). */
+    val volumeKg: Double get() = if (isWarmup) 0.0 else weightKg * reps
+}
 
 /**
  * Weight shown on the live-session screens. One decimal is exactly what
@@ -56,7 +93,8 @@ enum class SetTechnique { STRAIGHT, SUPERSET, DROP_SET, PYRAMID, REST_PAUSE }
  * hero card would have shown instead of inventing separate wording. [ALREADY_COMPLETED] (Phase 2
  * checkpoint) mirrors [com.fitviet.app.domain.TodayMonthlyPlanCard.Completed] — reached only if the
  * bare `workout` entry point is opened after today's session is already locked. */
-enum class NoSessionReason { REST_DAY, UNAVAILABLE, PLAN_FINISHED, ALREADY_COMPLETED }
+/** [CHOOSE] (P1-3): the start hub was opened on purpose, not because today has nothing planned. */
+enum class NoSessionReason { REST_DAY, UNAVAILABLE, PLAN_FINISHED, ALREADY_COMPLETED, CHOOSE }
 
 sealed class WorkoutPhase {
     /** Redesign Gate 1c replaced the old "pick a time budget" duration picker: a no-arg entry

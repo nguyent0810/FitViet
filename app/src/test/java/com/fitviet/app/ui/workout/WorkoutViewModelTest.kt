@@ -101,6 +101,18 @@ class WorkoutViewModelTest {
 
         var nextSessionId = 1L
         val sessions = mutableListOf<SessionRow>()
+        val startedSources = mutableListOf<com.fitviet.app.domain.WorkoutSessionSource>()
+        val startedAtMillis = mutableListOf<Long>()
+        var completedAtMillis: Long? = null
+        var completedNotes: String? = null
+        val updatedSets = mutableListOf<LoggedSet>()
+        val deletedSets = mutableListOf<Pair<Int, Int>>()
+        var discardedSessionId: Long? = null
+        val savedTemplates = mutableListOf<Pair<String, List<com.fitviet.app.data.repository.WorkoutTemplateDraftItem>>>()
+        val templatesById = mutableMapOf<Long, com.fitviet.app.data.repository.WorkoutTemplateDetail>()
+        val usedTemplateIds = mutableListOf<Long>()
+        val previousSetsByExercise = mutableMapOf<Long, List<PlannedSet>>()
+        val personalBestByExercise = mutableMapOf<Long, Double>()
         val loggedSets = mutableListOf<LoggedSet>()
         var completedSessionId: Long? = null
         var completedVolumeKg: Double? = null
@@ -110,8 +122,10 @@ class WorkoutViewModelTest {
 
         val sessionCount: Int get() = sessions.size
 
-        override suspend fun startSession(dayLabel: String, startedAtMillis: Long, monthlyPlanDayId: Long?): Long {
+        override suspend fun startSession(dayLabel: String, startedAtMillis: Long, monthlyPlanDayId: Long?, source: com.fitviet.app.domain.WorkoutSessionSource): Long {
             startedMonthlyPlanDayId = monthlyPlanDayId
+            startedSources += source
+            this.startedAtMillis += startedAtMillis
             val id = nextSessionId++
             sessions += SessionRow(id, monthlyPlanDayId, startedAtMillis)
             return id
@@ -123,8 +137,10 @@ class WorkoutViewModelTest {
             sessions.firstOrNull { it.id == sessionId }?.sets?.add(set)
         }
 
-        override suspend fun completeSession(sessionId: Long, completedAtMillis: Long, totalVolumeKg: Double, durationSeconds: Int) {
+        override suspend fun completeSession(sessionId: Long, completedAtMillis: Long, totalVolumeKg: Double, durationSeconds: Int, notes: String?) {
             completedSessionId = sessionId
+            this.completedAtMillis = completedAtMillis
+            completedNotes = notes
             completedVolumeKg = totalVolumeKg
             completedDurationSeconds = durationSeconds
             sessions.firstOrNull { it.id == sessionId }?.completed = true
@@ -174,6 +190,52 @@ class WorkoutViewModelTest {
         // unless a test opts in), same "fixed default, opt-in per test" shape as streakDaysToReturn.
         var personalRecordToReturn: SessionPersonalRecord? = null
         override suspend fun findSessionPersonalRecord(sessionId: Long): SessionPersonalRecord? = personalRecordToReturn
+
+        override suspend fun updateLoggedSet(sessionId: Long, set: LoggedSet) {
+            updatedSets += set
+            sessions.firstOrNull { it.id == sessionId }?.sets?.let { list ->
+                val index = list.indexOfLast { it.exerciseOrder == set.exerciseOrder && it.setIndex == set.setIndex }
+                if (index >= 0) list[index] = set
+            }
+        }
+
+        override suspend fun deleteLoggedSet(sessionId: Long, exerciseOrder: Int, setIndex: Int) {
+            deletedSets += exerciseOrder to setIndex
+            sessions.firstOrNull { it.id == sessionId }?.sets?.removeAll { it.exerciseOrder == exerciseOrder && it.setIndex == setIndex }
+        }
+
+        override suspend fun discardSession(sessionId: Long, nowMillis: Long) {
+            discardedSessionId = sessionId
+            sessions.removeAll { it.id == sessionId }
+        }
+
+        override suspend fun getPreviousSets(exerciseId: Long, excludeSessionId: Long?): List<PlannedSet> =
+            previousSetsByExercise[exerciseId].orEmpty()
+
+        override suspend fun getPersonalBestKg(exerciseId: Long, excludeSessionId: Long?): Double? = personalBestByExercise[exerciseId]
+
+        override suspend fun getTemplate(templateId: Long): com.fitviet.app.data.repository.WorkoutTemplateDetail? = templatesById[templateId]
+
+        override suspend fun saveTemplate(name: String, items: List<com.fitviet.app.data.repository.WorkoutTemplateDraftItem>, nowMillis: Long): Long {
+            savedTemplates += name to items
+            return savedTemplates.size.toLong()
+        }
+
+        override suspend fun markTemplateUsed(templateId: Long, nowMillis: Long) {
+            usedTemplateIds += templateId
+        }
+    }
+
+    /** Records what the ViewModel asks of the background rest alarm (P1-2). */
+    private class FakeRestTimerAlarm : com.fitviet.app.reminders.RestTimerAlarm {
+        val scheduled = mutableListOf<Pair<Long, String?>>()
+        var cancelCount = 0
+        override fun schedule(deadlineElapsedMillis: Long, nextLabel: String?) {
+            scheduled += deadlineElapsedMillis to nextLabel
+        }
+        override fun cancel() {
+            cancelCount++
+        }
     }
 
     /** Fakes the two Dao dependencies a real [CommunityRepository] is constructed with below — its
@@ -350,6 +412,8 @@ class WorkoutViewModelTest {
     private inner class Harness(
         val workoutRepository: FakeWorkoutRepository = FakeWorkoutRepository(),
         val wallClockMillis: () -> Long = { WALL_CLOCK_START_MILLIS },
+        val restTimerAlarm: FakeRestTimerAlarm = FakeRestTimerAlarm(),
+        val launch: WorkoutLaunch = WorkoutLaunch(),
     ) {
         val clock = FakeClock()
         val communityPostDao = FakeCommunityPostDao()
@@ -362,6 +426,8 @@ class WorkoutViewModelTest {
             databaseReady = CompletableDeferred(Unit),
             elapsedRealtimeMillis = clock::now,
             currentTimeMillis = wallClockMillis,
+            restTimerAlarm = restTimerAlarm,
+            launch = launch,
         )
 
         init {
@@ -1635,6 +1701,495 @@ class WorkoutViewModelTest {
         assertEquals(2, h.workoutRepository.sessions.single().sets.size)
         h.finish()
     }
+
+    // ---- Wave 3: set-table player (P1-1), rest alarm (P1-2), free/backdated/templates (P1-3), warm-ups & supersets (P1-4) ----
+
+    private val squat = testExercise(5, "Squat")
+    private val row = testExercise(6, "Row")
+
+    private fun Harness.complete() {
+        viewModel.completeCurrentSet()
+        testDispatcher.scheduler.runCurrent()
+        tick()
+    }
+
+    private fun Harness.skip() {
+        viewModel.skipRest()
+        testDispatcher.scheduler.runCurrent()
+        tick()
+    }
+
+    @Test
+    fun `adding an exercise mid-workout appends a loggable block with its own exercise order`() = runTest(testDispatcher) {
+        val h = Harness()
+        h.viewModel.addExercise(squat)
+        testDispatcher.scheduler.runCurrent()
+
+        val state = h.viewModel.uiState.value
+        assertEquals(4, state.blocks.size)
+        val added = (state.blocks.last() as WorkoutBlockPlan.Straight).plan
+        assertEquals(5L, added.exercise.id)
+        assertEquals(4, added.exerciseOrder) // after bench 0, shoulder 1, superset 2+3
+        assertEquals(3, added.plannedSets.size)
+        assertEquals(0, state.currentBlockIndex) // the running exercise isn't interrupted
+
+        h.viewModel.jumpToBlock(3)
+        h.complete()
+        val logged = h.workoutRepository.loggedSets.single()
+        assertEquals(5L, logged.exerciseId)
+        assertEquals(4, logged.exerciseOrder)
+        h.finish()
+    }
+
+    @Test
+    fun `an added exercise repeats the previous session's sets when there is history`() = runTest(testDispatcher) {
+        val repo = FakeWorkoutRepository().apply { previousSetsByExercise[5L] = listOf(PlannedSet(60.0, 5), PlannedSet(62.5, 5)) }
+        val h = Harness(workoutRepository = repo)
+        h.viewModel.addExercise(squat)
+        testDispatcher.scheduler.runCurrent()
+
+        val added = (h.viewModel.uiState.value.blocks.last() as WorkoutBlockPlan.Straight).plan
+        assertEquals(listOf(PlannedSet(60.0, 5), PlannedSet(62.5, 5)), added.plannedSets)
+        assertEquals(listOf(PlannedSet(60.0, 5), PlannedSet(62.5, 5)), h.viewModel.uiState.value.previousSets[5L])
+        h.finish()
+    }
+
+    @Test
+    fun `an exercise can be removed only while nothing is logged for it`() = runTest(testDispatcher) {
+        val h = Harness()
+        h.viewModel.removeBlock(1)
+        assertEquals(2, h.viewModel.uiState.value.blocks.size)
+
+        h.complete() // a set on bench
+        h.viewModel.removeBlock(0)
+        assertEquals(2, h.viewModel.uiState.value.blocks.size)
+        assertEquals(1L, h.viewModel.uiState.value.currentStraight?.exercise?.id)
+        h.finish()
+    }
+
+    @Test
+    fun `reordering keeps the current exercise and its logged sets`() = runTest(testDispatcher) {
+        val h = Harness()
+        h.complete()
+        h.skip()
+        h.viewModel.moveBlock(0, 2)
+
+        val state = h.viewModel.uiState.value
+        assertEquals(2, state.currentBlockIndex)
+        assertEquals(1L, state.currentStraight?.exercise?.id)
+        assertEquals(1, state.loggedSetsThisExercise.size)
+        h.complete()
+        val last = h.workoutRepository.loggedSets.last()
+        assertEquals(0, last.exerciseOrder) // the order is stable, not the position
+        assertEquals(1, last.setIndex)
+        h.finish()
+    }
+
+    @Test
+    fun `skipping and jumping between exercises resumes each at its next set`() = runTest(testDispatcher) {
+        val h = Harness()
+        h.complete()
+        h.viewModel.goToNextExercise() // during the rest: ends it
+        var state = h.viewModel.uiState.value
+        assertEquals(WorkoutPhase.StraightLog, state.phase)
+        assertEquals(1, state.currentBlockIndex)
+        assertEquals(0, state.currentSetIndex)
+        assertTrue(h.restTimerAlarm.cancelCount > 0)
+
+        h.viewModel.jumpToBlock(0)
+        state = h.viewModel.uiState.value
+        assertEquals(0, state.currentBlockIndex)
+        assertEquals(1, state.currentSetIndex)
+        assertEquals(40.0, state.editableWeightKg, 0.0)
+        h.finish()
+    }
+
+    @Test
+    fun `finishing a block hands off to an exercise skipped earlier`() = runTest(testDispatcher) {
+        val h = Harness()
+        h.viewModel.goToNextExercise() // skip bench, go to shoulder press
+        repeat(3) {
+            h.complete()
+            if (it < 2) h.skip()
+        }
+        val state = h.viewModel.uiState.value
+        assertEquals(WorkoutPhase.StraightRest, state.phase)
+        assertEquals(2, state.pendingNextBlockIndex) // the superset comes next…
+        h.skip()
+        // …and once it's done, the skipped bench press is what's left.
+        repeat(3) { completeSupersetRound(h) }
+        h.viewModel.advanceToNextBlock()
+        testDispatcher.scheduler.runCurrent()
+        assertEquals(0, h.viewModel.uiState.value.currentBlockIndex)
+        assertEquals(WorkoutPhase.StraightLog, h.viewModel.uiState.value.phase)
+        h.finish()
+    }
+
+    @Test
+    fun `editing a completed set rewrites it and the session volume`() = runTest(testDispatcher) {
+        val h = Harness()
+        h.complete() // 40 x 8
+        h.viewModel.editLoggedSet(0, 50.0, 5)
+        testDispatcher.scheduler.runCurrent()
+
+        val state = h.viewModel.uiState.value
+        assertEquals(LoggedSet(1L, 0, 0, 50.0, 5), state.loggedSetsThisExercise.single())
+        assertEquals(250.0, state.sessionTotalVolumeKg, 0.001)
+        assertEquals(LoggedSet(1L, 0, 0, 50.0, 5), h.workoutRepository.updatedSets.single())
+        assertEquals(LoggedSet(1L, 0, 0, 50.0, 5), h.workoutRepository.sessions.single().sets.single())
+        h.finish()
+    }
+
+    @Test
+    fun `undo takes back the last set and makes it the set to do again`() = runTest(testDispatcher) {
+        val h = Harness()
+        h.viewModel.setEditableWeight(45.0)
+        h.complete()
+        h.viewModel.undoLastSet()
+        testDispatcher.scheduler.runCurrent()
+
+        val state = h.viewModel.uiState.value
+        assertEquals(WorkoutPhase.StraightLog, state.phase)
+        assertEquals(0, state.currentSetIndex)
+        assertEquals(45.0, state.editableWeightKg, 0.0)
+        assertEquals(0, state.sessionTotalSets)
+        assertEquals(0.0, state.sessionTotalVolumeKg, 0.0)
+        assertEquals(listOf(0 to 0), h.workoutRepository.deletedSets)
+        assertTrue(h.workoutRepository.sessions.single().sets.isEmpty())
+        h.finish()
+    }
+
+    @Test
+    fun `sets can be added and pending ones removed`() = runTest(testDispatcher) {
+        val h = Harness()
+        h.viewModel.addSet()
+        assertEquals(5, h.viewModel.uiState.value.currentStraight?.plannedSets?.size)
+        h.viewModel.removeSet(4)
+        assertEquals(4, h.viewModel.uiState.value.currentStraight?.plannedSets?.size)
+
+        h.complete()
+        h.viewModel.removeSet(0) // already done: stays
+        assertEquals(4, h.viewModel.uiState.value.currentStraight?.plannedSets?.size)
+        h.finish()
+    }
+
+    @Test
+    fun `adding a set after the exercise is done keeps the player on it instead of handing off`() = runTest(testDispatcher) {
+        val h = Harness()
+        repeat(3) { h.complete(); h.skip() }
+        h.complete() // last bench set: rest pending hand-off to shoulder press
+        assertEquals(1, h.viewModel.uiState.value.pendingNextBlockIndex)
+
+        h.viewModel.addSet()
+        h.skip()
+        val state = h.viewModel.uiState.value
+        assertEquals(0, state.currentBlockIndex)
+        assertEquals(4, state.currentSetIndex)
+        assertEquals(5, state.currentStraight?.plannedSets?.size)
+        h.finish()
+    }
+
+    @Test
+    fun `warm-up sets ramp up to the working weight and never count toward volume`() = runTest(testDispatcher) {
+        val h = Harness()
+        h.viewModel.setEditableWeight(100.0)
+        h.viewModel.addWarmupSets(barKg = 20.0)
+
+        var state = h.viewModel.uiState.value
+        val rows = state.currentStraight!!.plannedSets
+        assertEquals(
+            listOf(PlannedSet(40.0, 8, true), PlannedSet(60.0, 5, true), PlannedSet(80.0, 3, true), PlannedSet(100.0, 8)),
+            rows.take(4),
+        )
+        assertEquals(7, rows.size)
+        assertEquals(40.0, state.editableWeightKg, 0.0)
+
+        h.complete()
+        state = h.viewModel.uiState.value
+        assertEquals(WorkoutPhase.StraightLog, state.phase) // no rest between warm-ups
+        assertEquals(60.0, state.editableWeightKg, 0.0)
+        h.complete()
+        h.complete()
+        assertEquals(100.0, h.viewModel.uiState.value.editableWeightKg, 0.0)
+        h.complete() // first working set, 100 x 8
+
+        state = h.viewModel.uiState.value
+        assertEquals(800.0, state.sessionTotalVolumeKg, 0.001)
+        assertEquals(1, state.sessionTotalSets)
+        assertEquals(listOf(true, true, true, false), h.workoutRepository.loggedSets.map { it.isWarmup })
+
+        h.viewModel.finishSessionNow()
+        testDispatcher.scheduler.runCurrent()
+        assertEquals(WorkoutPhase.SessionFinished, h.viewModel.uiState.value.phase)
+        assertEquals(800.0, h.workoutRepository.completedVolumeKg!!, 0.001)
+        h.finish()
+    }
+
+    @Test
+    fun `warm-ups are offered only before the first set`() = runTest(testDispatcher) {
+        val h = Harness()
+        h.complete()
+        h.skip()
+        h.viewModel.addWarmupSets()
+        assertTrue(h.viewModel.uiState.value.currentStraight!!.plannedSets.none { it.isWarmup })
+        h.finish()
+    }
+
+    @Test
+    fun `an empty free session has source FREE, no plan day, and stays open when everything is done`() = runTest(testDispatcher) {
+        val h = Harness(launch = WorkoutLaunch(WorkoutLaunchMode.FREE))
+        var state = h.viewModel.uiState.value
+        assertEquals(WorkoutPhase.StraightLog, state.phase)
+        assertTrue(state.blocks.isEmpty())
+        assertEquals(com.fitviet.app.domain.WorkoutSessionSource.FREE, state.sessionSource)
+
+        h.viewModel.addExercise(squat)
+        testDispatcher.scheduler.runCurrent()
+        assertEquals(5L, h.viewModel.uiState.value.currentStraight?.exercise?.id)
+        repeat(2) { h.complete(); h.skip() }
+        h.complete()
+        state = h.viewModel.uiState.value
+        assertEquals(WorkoutPhase.StraightRest, state.phase) // not finished: the user may add more
+        assertEquals(null, state.pendingNextBlockIndex)
+
+        h.viewModel.finishSessionNow()
+        testDispatcher.scheduler.runCurrent()
+        assertEquals(WorkoutPhase.SessionFinished, h.viewModel.uiState.value.phase)
+        assertEquals(listOf(com.fitviet.app.domain.WorkoutSessionSource.FREE), h.workoutRepository.startedSources)
+        assertEquals(null, h.workoutRepository.startedMonthlyPlanDayId)
+        assertEquals(WALL_CLOCK_START_MILLIS, h.workoutRepository.startedAtMillis.single())
+        h.finish()
+    }
+
+    @Test
+    fun `a backdated session is stamped at the chosen time and has no rest timer`() = runTest(testDispatcher) {
+        val h = Harness(launch = WorkoutLaunch(WorkoutLaunchMode.HUB))
+        assertEquals(WorkoutPhase.NoSessionToday(NoSessionReason.CHOOSE), h.viewModel.uiState.value.phase)
+        val start = WALL_CLOCK_START_MILLIS - 2 * 24 * 60 * 60 * 1000L
+        h.viewModel.startBackdatedSession(start, durationMinutes = 45)
+        testDispatcher.scheduler.runCurrent()
+        assertEquals(com.fitviet.app.domain.WorkoutSessionSource.BACKDATED, h.viewModel.uiState.value.sessionSource)
+        assertEquals(45 * 60, h.viewModel.uiState.value.sessionElapsedSeconds)
+
+        h.viewModel.addExercise(squat)
+        testDispatcher.scheduler.runCurrent()
+        h.complete()
+        assertEquals(WorkoutPhase.StraightLog, h.viewModel.uiState.value.phase)
+        assertTrue(h.restTimerAlarm.scheduled.isEmpty())
+
+        h.viewModel.finishSessionNow()
+        testDispatcher.scheduler.runCurrent()
+        assertEquals(listOf(start), h.workoutRepository.startedAtMillis)
+        assertEquals(listOf(com.fitviet.app.domain.WorkoutSessionSource.BACKDATED), h.workoutRepository.startedSources)
+        assertEquals(start + 45 * 60_000L, h.workoutRepository.completedAtMillis)
+        assertEquals(45 * 60, h.workoutRepository.completedDurationSeconds)
+        h.finish()
+    }
+
+    @Test
+    fun `a backdated session can't be in the future`() = runTest(testDispatcher) {
+        val h = Harness(launch = WorkoutLaunch(WorkoutLaunchMode.HUB))
+        h.viewModel.startBackdatedSession(WALL_CLOCK_START_MILLIS + 60_000L, durationMinutes = 30)
+        testDispatcher.scheduler.runCurrent()
+        assertEquals(WALL_CLOCK_START_MILLIS, h.viewModel.uiState.value.backdatedStartMillis)
+        h.finish()
+    }
+
+    @Test
+    fun `save as template stores what was really done, supersets included`() = runTest(testDispatcher) {
+        val h = Harness()
+        advanceThroughEntireSession(h)
+        assertTrue(h.viewModel.saveAsTemplate("  Đẩy A "))
+        testDispatcher.scheduler.runCurrent()
+
+        val (name, items) = h.workoutRepository.savedTemplates.single()
+        assertEquals("Đẩy A", name)
+        assertEquals(listOf(1L, 2L, 3L, 4L), items.map { it.exerciseId })
+        assertEquals(listOf(4, 3, 3, 3), items.map { it.targetSets })
+        assertEquals(40.0, items[0].targetWeightKg!!, 0.0)
+        assertEquals(listOf(null, null, "SS1", "SS1"), items.map { it.supersetGroup })
+        assertEquals("Đẩy A", h.viewModel.uiState.value.savedTemplateName)
+        assertFalse(h.viewModel.saveAsTemplate("again")) // once per session
+        h.finish()
+    }
+
+    @Test
+    fun `starting from a template builds its exercises as a free session`() = runTest(testDispatcher) {
+        val repo = FakeWorkoutRepository().apply {
+            templatesById[9L] = com.fitviet.app.data.repository.WorkoutTemplateDetail(
+                id = 9L,
+                name = "Chân thứ 6",
+                items = listOf(
+                    com.fitviet.app.data.repository.WorkoutTemplateItem(squat, targetSets = 3, targetRepsMin = 8, targetRepsMax = 10, targetWeightKg = 50.0),
+                    com.fitviet.app.data.repository.WorkoutTemplateItem(row, targetSets = 2, targetRepsMin = 12, targetRepsMax = 12, targetWeightKg = null),
+                ),
+            )
+        }
+        val h = Harness(workoutRepository = repo, launch = WorkoutLaunch(WorkoutLaunchMode.TEMPLATE, templateId = 9L))
+        val state = h.viewModel.uiState.value
+        assertEquals("Chân thứ 6", state.dayLabel)
+        assertEquals(2, state.blocks.size)
+        assertEquals(50.0, state.editableWeightKg, 0.0)
+        assertEquals(9, state.editableReps)
+        assertEquals(listOf(9L), repo.usedTemplateIds)
+        h.complete()
+        assertEquals(listOf(com.fitviet.app.domain.WorkoutSessionSource.FREE), repo.startedSources)
+        h.finish()
+    }
+
+    @Test
+    fun `the rest alarm follows the rest deadline and is cancelled when the rest ends early`() = runTest(testDispatcher) {
+        val h = Harness()
+        val t0 = h.clock.now()
+        h.viewModel.completeCurrentSet()
+        testDispatcher.scheduler.runCurrent()
+        assertEquals(t0 + 60_000L, h.restTimerAlarm.scheduled.single().first)
+        assertEquals(SeedExerciseNames.BENCH_PRESS, h.restTimerAlarm.scheduled.single().second)
+
+        h.viewModel.addRest()
+        assertEquals(t0 + 75_000L, h.restTimerAlarm.scheduled.last().first)
+
+        val cancelsBefore = h.restTimerAlarm.cancelCount
+        h.tick()
+        h.viewModel.skipRest()
+        assertEquals(cancelsBefore + 1, h.restTimerAlarm.cancelCount)
+        h.finish()
+    }
+
+    @Test
+    fun `the inter-exercise rest alarm names the next exercise and finishing cancels it`() = runTest(testDispatcher) {
+        val h = Harness()
+        repeat(3) { h.complete(); h.skip() }
+        h.complete()
+        assertEquals(SeedExerciseNames.SHOULDER_PRESS, h.restTimerAlarm.scheduled.last().second)
+
+        val cancelsBefore = h.restTimerAlarm.cancelCount
+        h.viewModel.finishSessionNow()
+        testDispatcher.scheduler.runCurrent()
+        assertTrue(h.restTimerAlarm.cancelCount > cancelsBefore)
+        h.finish()
+    }
+
+    @Test
+    fun `minus 15 seconds shortens the rest and ends it at zero`() = runTest(testDispatcher) {
+        val h = Harness()
+        h.complete()
+        h.viewModel.subtractRest()
+        assertEquals(44, h.viewModel.uiState.value.restSecondsRemaining) // 1 s already passed (tick)
+        repeat(2) { h.viewModel.subtractRest() }
+        assertEquals(WorkoutPhase.StraightRest, h.viewModel.uiState.value.phase)
+        h.viewModel.subtractRest()
+        assertEquals(WorkoutPhase.StraightLog, h.viewModel.uiState.value.phase)
+        h.finish()
+    }
+
+    @Test
+    fun `doing the next set during the rest ends the rest`() = runTest(testDispatcher) {
+        val h = Harness()
+        h.complete()
+        assertEquals(WorkoutPhase.StraightRest, h.viewModel.uiState.value.phase)
+        h.complete()
+        assertEquals(2, h.workoutRepository.loggedSets.size)
+        assertEquals(2, h.viewModel.uiState.value.currentSetIndex)
+        h.finish()
+    }
+
+    @Test
+    fun `a set heavier than the previous best fires one live PR`() = runTest(testDispatcher) {
+        val repo = FakeWorkoutRepository().apply { personalBestByExercise[1L] = 40.0 }
+        val h = Harness(workoutRepository = repo)
+        h.complete() // 40 kg: ties, not a PR
+        assertEquals(null, h.viewModel.uiState.value.livePr)
+        h.skip()
+
+        h.viewModel.setEditableWeight(42.5)
+        h.complete()
+        val pr = h.viewModel.uiState.value.livePr!!
+        assertEquals(1L, pr.exerciseId)
+        assertEquals(42.5, pr.weightKg, 0.0)
+        h.viewModel.consumeLivePr(pr.id)
+        assertEquals(null, h.viewModel.uiState.value.livePr)
+
+        h.skip()
+        h.complete() // 42.5 again: no longer beats the (new) best
+        assertEquals(null, h.viewModel.uiState.value.livePr)
+        assertEquals(1, h.viewModel.uiState.value.sessionPrs.size)
+        h.finish()
+    }
+
+    @Test
+    fun `two adjacent exercises can be linked into a superset and split again`() = runTest(testDispatcher) {
+        val h = Harness(launch = WorkoutLaunch(WorkoutLaunchMode.FREE))
+        h.viewModel.addExercise(squat)
+        testDispatcher.scheduler.runCurrent()
+        h.viewModel.addExercise(row)
+        testDispatcher.scheduler.runCurrent()
+
+        h.viewModel.linkSupersetWithNext(0)
+        var state = h.viewModel.uiState.value
+        val superset = (state.blocks.single() as WorkoutBlockPlan.Superset).plan
+        assertEquals(listOf(0, 1), listOf(superset.orderA, superset.orderB))
+        assertEquals(3, superset.totalRounds)
+        assertEquals(WorkoutPhase.SupersetWork, state.phase)
+
+        h.viewModel.unlinkSuperset(0)
+        state = h.viewModel.uiState.value
+        assertEquals(2, state.blocks.size)
+        assertEquals(listOf(0, 1), state.blocks.map { it.key })
+        assertEquals(WorkoutPhase.StraightLog, state.phase)
+        h.finish()
+    }
+
+    @Test
+    fun `a resumed session brings back exercises added mid-workout`() = runTest(testDispatcher) {
+        val first = Harness()
+        first.viewModel.addExercise(squat)
+        testDispatcher.scheduler.runCurrent()
+        first.viewModel.jumpToBlock(3)
+        first.complete()
+        first.finish()
+
+        val repo = first.workoutRepository
+        val exercises = testExercises + squat
+        val second = WorkoutViewModel(
+            exerciseRepository = FakeExerciseRepository(exercises),
+            workoutRepository = repo,
+            communityRepository = CommunityRepository(FakeCommunityPostDao(), FakeSettingsDao()),
+            monthlyPlanRepository = demoMonthlyPlanRepository(),
+            databaseReady = CompletableDeferred(Unit),
+            elapsedRealtimeMillis = FakeClock()::now,
+            currentTimeMillis = { WALL_CLOCK_START_MILLIS },
+        )
+        testDispatcher.scheduler.runCurrent()
+        val state = second.uiState.value
+        assertEquals(4, state.blocks.size)
+        assertEquals(5L, (state.blocks.last() as WorkoutBlockPlan.Straight).plan.exercise.id)
+        assertEquals(1, state.loggedFor(4).size)
+        assertEquals(0, state.currentBlockIndex) // bench is the first exercise with sets left
+        assertEquals(1, state.sessionTotalSets)
+        second.cancelTickerToAvoidRunTestHang()
+    }
+
+    @Test
+    fun `discarding deletes the session`() = runTest(testDispatcher) {
+        val h = Harness()
+        h.complete()
+        h.viewModel.discardSession()
+        testDispatcher.scheduler.runCurrent()
+        assertEquals(1L, h.workoutRepository.discardedSessionId)
+        assertEquals(0, h.workoutRepository.sessionCount)
+        h.finish()
+    }
+
+    @Test
+    fun `session notes are saved with the finished session`() = runTest(testDispatcher) {
+        val h = Harness()
+        h.viewModel.updateNotes("Ghế nấc 4")
+        advanceThroughEntireSession(h)
+        assertEquals("Ghế nấc 4", h.workoutRepository.completedNotes)
+        h.finish()
+    }
+
 }
 
 /** Wall-clock "now" the harness ViewModels see unless a test overrides it (P0-1 staleness). */

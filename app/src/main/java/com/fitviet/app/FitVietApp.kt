@@ -28,6 +28,7 @@ class FitVietApp : Application() {
         // Registered up front (it's idempotent) so "Workout reminders" is already listed in the
         // system's notification settings for this app before the first reminder ever fires.
         ReminderNotifier.ensureChannel(this)
+        com.fitviet.app.reminders.RestTimerNotifier.ensureChannel(this)
         // A database left by a newer app version (the user installed an older APK over it) must not
         // be opened: Room would throw on every screen. Leave the file untouched, skip the container,
         // and let MainActivity ask the user to update.

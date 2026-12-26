@@ -10,6 +10,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- P1-2: the workout screen vibrates when a rest ends while it is on screen. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
         android:name=".FitVietApp"
@@ -38,6 +40,11 @@
              intent-filter: only this app's own explicit PendingIntent can reach it. -->
         <receiver
             android:name=".reminders.ReminderReceiver"
+            android:exported="false" />
+
+        <!-- P1-2: target of the "rest is over" alarm (AlarmRestTimerAlarm). Not exported. -->
+        <receiver
+            android:name=".reminders.RestTimerReceiver"
             android:exported="false" />
 
         <!-- Re-arms all reminder alarms after a reboot, an app update, or a clock/time-zone change.

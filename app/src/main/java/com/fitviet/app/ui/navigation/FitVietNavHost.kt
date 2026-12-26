@@ -30,6 +30,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.fitviet.app.R
+import androidx.compose.ui.res.stringResource
 import com.fitviet.app.data.AppContainer
 import com.fitviet.app.domain.MuscleGroup
 import com.fitviet.app.ui.calendar.WorkoutCalendarScreen
@@ -89,6 +90,9 @@ import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.workout.WorkoutPreviewScreen
 import com.fitviet.app.ui.workout.WorkoutPreviewViewModel
 import com.fitviet.app.ui.workout.WorkoutScreen
+import com.fitviet.app.ui.workout.WorkoutLabels
+import com.fitviet.app.ui.workout.WorkoutLaunch
+import com.fitviet.app.ui.workout.WorkoutLaunchMode
 import com.fitviet.app.ui.workout.WorkoutViewModel
 import com.fitviet.app.util.LocaleController
 import kotlinx.coroutines.CancellationException
@@ -448,9 +452,19 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                 route = FitVietDestination.Workout.route,
                 arguments = listOf(
                     navArgument(FitVietDestination.Workout.ARG_MONTHLY_PLAN_DAY_ID) { type = NavType.LongType; defaultValue = -1L },
+                    navArgument(FitVietDestination.Workout.ARG_MODE) { type = NavType.StringType; nullable = true; defaultValue = null },
+                    navArgument(FitVietDestination.Workout.ARG_TEMPLATE_ID) { type = NavType.LongType; defaultValue = -1L },
                 ),
             ) { backStackEntry ->
                 val monthlyPlanDayId = backStackEntry.arguments?.getLong(FitVietDestination.Workout.ARG_MONTHLY_PLAN_DAY_ID)?.takeIf { it != -1L }
+                val workoutLaunch = WorkoutLaunch(
+                    mode = WorkoutLaunchMode.fromRouteArg(backStackEntry.arguments?.getString(FitVietDestination.Workout.ARG_MODE)),
+                    templateId = backStackEntry.arguments?.getLong(FitVietDestination.Workout.ARG_TEMPLATE_ID)?.takeIf { it != -1L },
+                )
+                val workoutLabels = WorkoutLabels(
+                    freeSession = stringResource(R.string.wp_free_session_label),
+                    backdatedSession = stringResource(R.string.wp_backdated_session_label),
+                )
                 val viewModel: WorkoutViewModel = viewModel(
                     factory = WorkoutViewModel.Factory(
                         exerciseRepository = container.exerciseRepository,
@@ -461,10 +475,14 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                         monthlyPlanDayId = monthlyPlanDayId,
                         defaultRestSeconds = { container.profileRepository.getSettings().restSeconds },
                         useAscendingSets = { container.profileRepository.getSettings().ascendingSets },
+                        restTimerAlarm = container.restTimerAlarm,
+                        launch = workoutLaunch,
+                        labels = workoutLabels,
                     ),
                 )
                 WorkoutScreen(
                     viewModel = viewModel,
+                    workoutPreferences = container.workoutPreferences,
                     // A plain popBackStack(Home.route) rather than the navigate()+popUpTo+
                     // launchSingleTop+restoreState dance used by BottomNavBar's tab switches:
                     // Home is always already sitting lower in the back stack by the time a
