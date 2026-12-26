@@ -93,15 +93,12 @@
     <!-- Coach card -->
     <string name="w1c_coach_title">For you</string>
     <string name="w1c_coach_hide">Hide this tip for today</string>
-    <plurals name="w1c_coach_week_title">
-        <item quantity="one">%1$d session left to hit the week</item>
-        <item quantity="other">%1$d sessions left to hit the week</item>
-    </plurals>
+    <string name="w1c_coach_week_title_streak">Keep your %1$d-week streak</string>
+    <string name="w1c_coach_week_title_new">Finish this week strong</string>
     <plurals name="w1c_coach_week_body">
-        <item quantity="one">%1$d day left this week. Every session gets you closer.</item>
-        <item quantity="other">%1$d days left this week. Every session gets you closer.</item>
+        <item quantity="one">%1$d session to go. Days left this week: %2$d. Training today gets you there.</item>
+        <item quantity="other">%1$d sessions to go. Days left this week: %2$d. Training today gets you closer.</item>
     </plurals>
-    <string name="w1c_coach_week_body_streak">Keep your %1$d-week streak going. Days left this week: %2$d.</string>
     <string name="w1c_coach_week_action">Start training</string>
     <string name="w1c_coach_deload_title_next">Deload week coming up</string>
     <string name="w1c_coach_deload_title_now">This is a deload week</string>

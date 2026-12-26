@@ -94,14 +94,13 @@
     <!-- Coach card -->
     <string name="w1c_coach_title">Gợi ý cho bạn</string>
     <string name="w1c_coach_hide">Ẩn gợi ý hôm nay</string>
-    <plurals name="w1c_coach_week_title">
-        <item quantity="other">Còn %1$d buổi là đạt tuần</item>
-    </plurals>
+    <!-- %1$d: streak weeks -->
+    <string name="w1c_coach_week_title_streak">Giữ chuỗi %1$d tuần</string>
+    <string name="w1c_coach_week_title_new">Về đích tuần này</string>
+    <!-- %1$d: sessions left, %2$d: days left this week -->
     <plurals name="w1c_coach_week_body">
-        <item quantity="other">Tuần này còn %1$d ngày. Mỗi buổi đều đưa bạn gần mục tiêu hơn.</item>
+        <item quantity="other">Còn %1$d buổi, tuần này còn %2$d ngày. Tập hôm nay là gần chạm mục tiêu.</item>
     </plurals>
-    <!-- %1$d: streak weeks, %2$d: days left -->
-    <string name="w1c_coach_week_body_streak">Giữ chuỗi %1$d tuần: tuần này còn %2$d ngày.</string>
     <string name="w1c_coach_week_action">Bắt đầu tập</string>
     <string name="w1c_coach_deload_title_next">Sắp tới tuần giảm tải</string>
     <string name="w1c_coach_deload_title_now">Tuần này là tuần giảm tải</string>

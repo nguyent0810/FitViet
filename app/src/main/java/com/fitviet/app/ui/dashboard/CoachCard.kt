@@ -61,12 +61,12 @@ private data class CoachCopy(val title: String, val body: String, val action: St
 @Composable
 private fun CoachInsight.copy(): CoachCopy = when (this) {
     is CoachInsight.WeekClose -> CoachCopy(
-        title = pluralStringResource(R.plurals.w1c_coach_week_title, remaining, remaining),
-        body = if (streakWeeks > 0) {
-            stringResource(R.string.w1c_coach_week_body_streak, streakWeeks, daysLeft)
+        title = if (streakWeeks > 0) {
+            stringResource(R.string.w1c_coach_week_title_streak, streakWeeks)
         } else {
-            pluralStringResource(R.plurals.w1c_coach_week_body, daysLeft, daysLeft)
+            stringResource(R.string.w1c_coach_week_title_new)
         },
+        body = pluralStringResource(R.plurals.w1c_coach_week_body, remaining, remaining, daysLeft),
         action = stringResource(R.string.w1c_coach_week_action),
     )
     is CoachInsight.DeloadAhead -> CoachCopy(
