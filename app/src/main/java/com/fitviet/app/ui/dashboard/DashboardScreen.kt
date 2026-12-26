@@ -173,7 +173,7 @@ fun DashboardScreen(
             .fillMaxSize()
             .background(HrColors.Bg)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = HrDimens.ScreenPaddingHorizontal, vertical = 16.dp),
+            .padding(start = HrDimens.ScreenPaddingHorizontal, end = HrDimens.ScreenPaddingHorizontal, top = 16.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(HrDimens.CardGapVertical),
     ) {
         HomeHeader(now = now, displayName = uiState.displayName, avatarId = uiState.avatarId, onAvatarClick = onOpenProfile)

@@ -160,7 +160,7 @@ private fun ExerciseDetailContent(
                 modifier = Modifier.padding(horizontal = HrDimens.ScreenPaddingHorizontal),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                ExerciseMediaBox(exercise = exercise, height = 230.dp, pinnedFrame = pinnedFrame)
+                ExerciseMediaBox(exercise = exercise, height = 220.dp, pinnedFrame = pinnedFrame)
                 if (photoCount >= 2) FrameSelector(pinnedFrame = pinnedFrame, onSelect = { pinnedFrame = it })
             }
 
@@ -171,8 +171,8 @@ private fun ExerciseDetailContent(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 val tile = Modifier.weight(1f).fillMaxHeight()
-                SuggestedTile(stringResource(R.string.exercise_sets_range, exercise.suggestedSetsMin, exercise.suggestedSetsMax), stringResource(R.string.exercise_tile_sets), tile)
-                SuggestedTile(stringResource(R.string.exercise_sets_range, exercise.suggestedRepsMin, exercise.suggestedRepsMax), stringResource(R.string.exercise_tile_reps), tile)
+                SuggestedTile(rangeText(exercise.suggestedSetsMin, exercise.suggestedSetsMax), stringResource(R.string.exercise_tile_sets), tile)
+                SuggestedTile(rangeText(exercise.suggestedRepsMin, exercise.suggestedRepsMax), stringResource(R.string.exercise_tile_reps), tile)
                 SuggestedTile(stringResource(R.string.exercise_rest_seconds, exercise.suggestedRestSeconds), stringResource(R.string.exercise_tile_rest), tile)
             }
 
@@ -624,6 +624,11 @@ private fun ProgressChartCard(progress: ExerciseProgressSummary) {
         }
     }
 }
+
+/** "3" rather than "3–3" when the range is a single value. */
+@Composable
+private fun rangeText(min: Int, max: Int): String =
+    if (min == max) min.toString() else stringResource(R.string.exercise_sets_range, min, max)
 
 private fun formatShortDate(date: java.time.LocalDate): String = "${date.dayOfMonth}/${date.monthValue}"
 

@@ -39,8 +39,8 @@
     <string name="w3_onboarding_summary_title_named">Sẵn sàng rồi, %1$s!</string>
     <!-- %1$d: days per week -->
     <string name="w3_onboarding_summary_meta">%1$d buổi/tuần · 4 tuần · tuần 4 giảm tải</string>
-    <string name="w3_onboarding_body_title">Hồ sơ cơ thể (không bắt buộc)</string>
-    <string name="w3_onboarding_body_body">Thêm chiều cao, cân nặng để tính calo mỗi ngày cho riêng bạn</string>
+    <string name="w3_onboarding_body_title">Hồ sơ cơ thể</string>
+    <string name="w3_onboarding_body_body">Không bắt buộc · thêm chiều cao, cân nặng để tính calo cho riêng bạn</string>
     <!-- %1$d: daily kcal target -->
     <string name="w3_onboarding_body_done">Mục tiêu %1$d kcal mỗi ngày</string>
     <string name="w3_onboarding_body_add">Thêm</string>

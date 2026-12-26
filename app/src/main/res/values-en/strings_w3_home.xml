@@ -33,8 +33,8 @@
     <string name="w3_onboarding_summary_title">You\'re all set!</string>
     <string name="w3_onboarding_summary_title_named">You\'re all set, %1$s!</string>
     <string name="w3_onboarding_summary_meta">%1$d days/week · 4 weeks · deload in week 4</string>
-    <string name="w3_onboarding_body_title">Body profile (optional)</string>
-    <string name="w3_onboarding_body_body">Add height and weight for daily calories made for you</string>
+    <string name="w3_onboarding_body_title">Body profile</string>
+    <string name="w3_onboarding_body_body">Optional · add height and weight for calories made for you</string>
     <string name="w3_onboarding_body_done">Target %1$d kcal a day</string>
     <string name="w3_onboarding_body_add">Add</string>
     <string name="w3_onboarding_body_remove">Remove body profile</string>

@@ -40,6 +40,8 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -132,66 +134,78 @@ fun ExerciseLibraryContent(
     baseGroups: Set<MuscleGroup> = emptySet(),
 ) {
     var showFilters by rememberSaveable { mutableStateOf(false) }
+    // Bumped by every "clear": re-keys the search field so its local text empties too.
+    var resetKey by rememberSaveable { mutableIntStateOf(0) }
+    val clear: () -> Unit = {
+        resetKey++
+        actions.onClear()
+    }
     val listState = rememberLazyListState()
     // Back to the top when the result set changes shape (new filter), not on every recomposition.
     LaunchedEffect(state.query.muscleGroups, state.query.equipment, state.query.difficulties, state.query.sort) {
         if (listState.firstVisibleItemIndex > 0) listState.scrollToItem(0)
     }
+    val q = state.query
+    val activeCount = q.activeFilterCount - (if (baseGroups.isNotEmpty() && q.muscleGroups == baseGroups) 1 else 0) +
+        (if (q.sort != ExerciseSort.RECOMMENDED) 1 else 0)
+    val isBase = q.text.isBlank() && q.muscleGroups == baseGroups && q.equipment.isEmpty() &&
+        q.difficulties.isEmpty() && q.sort == ExerciseSort.RECOMMENDED
 
     Column(modifier = modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier.padding(horizontal = HrDimens.ScreenPaddingHorizontal),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+        key(resetKey) {
+            LibrarySearchField(
+                initialText = q.text,
+                onTextChange = actions.onTextChange,
+                modifier = Modifier.padding(horizontal = HrDimens.ScreenPaddingHorizontal),
+            )
+        }
+        // Filter button + quick muscle chips scroll edge to edge (no clipped chip at the margin).
+        LazyRow(
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp).selectableGroup(),
+            contentPadding = PaddingValues(horizontal = HrDimens.ScreenPaddingHorizontal),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            LibrarySearchField(initialText = state.query.text, onTextChange = actions.onTextChange)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                FilterButton(activeCount = state.query.activeFilterCount + if (state.query.sort != ExerciseSort.RECOMMENDED) 1 else 0, onClick = { showFilters = true })
-                if (showGroupChips) {
-                    Spacer(Modifier.width(8.dp))
-                    LazyRow(
-                        modifier = Modifier.weight(1f).selectableGroup(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        item(key = "all") {
-                            LibraryChip(
-                                label = stringResource(R.string.w3_library_all),
-                                selected = state.query.muscleGroups.isEmpty(),
-                                onClick = { actions.onSelectOnlyGroup(null) },
-                            )
-                        }
-                        items(state.availableGroups, key = { it.name }) { group ->
-                            LibraryChip(
-                                label = stringResource(group.labelRes()),
-                                selected = group in state.query.muscleGroups,
-                                onClick = {
-                                    if (state.query.muscleGroups == setOf(group)) actions.onSelectOnlyGroup(null) else actions.onSelectOnlyGroup(group)
-                                },
-                            )
-                        }
-                    }
+            item(key = "filters") {
+                FilterButton(activeCount = activeCount, onClick = { showFilters = true }, modifier = Modifier.padding(end = 2.dp))
+            }
+            if (showGroupChips) {
+                item(key = "all") {
+                    LibraryChip(
+                        label = stringResource(R.string.w3_library_all),
+                        selected = q.muscleGroups.isEmpty(),
+                        onClick = { actions.onSelectOnlyGroup(null) },
+                    )
+                }
+                items(state.availableGroups, key = { it.name }) { group ->
+                    LibraryChip(
+                        label = stringResource(group.labelRes()),
+                        selected = group in q.muscleGroups,
+                        onClick = { if (q.muscleGroups == setOf(group)) actions.onSelectOnlyGroup(null) else actions.onSelectOnlyGroup(group) },
+                    )
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    text = if (state.isLoading) "" else pluralStringResource(R.plurals.w3_library_result_count, state.results.size, state.results.size),
-                    style = HrType.labelS,
-                    color = HrColors.TextLow,
-                    modifier = Modifier.weight(1f),
-                )
-                val q = state.query
-                val isBase = q.text.isBlank() && q.muscleGroups == baseGroups && q.equipment.isEmpty() &&
-                    q.difficulties.isEmpty() && q.sort == ExerciseSort.RECOMMENDED
-                if (!isBase) {
-                    Box(
-                        modifier = Modifier
-                            .heightIn(min = Dimens.MinTouchTarget)
-                            .clip(HrShapes.ButtonSmall)
-                            .clickable(role = Role.Button, onClick = actions.onClear)
-                            .padding(horizontal = 8.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(text = stringResource(R.string.w3_library_clear), style = HrType.labelS, color = HrColors.Accent)
-                    }
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = HrDimens.ScreenPaddingHorizontal),
+        ) {
+            Text(
+                text = if (state.isLoading) "" else pluralStringResource(R.plurals.w3_library_result_count, state.results.size, state.results.size),
+                style = HrType.labelS,
+                color = HrColors.TextLow,
+                modifier = Modifier.weight(1f),
+            )
+            if (!isBase) {
+                Box(
+                    modifier = Modifier
+                        .heightIn(min = Dimens.MinTouchTarget)
+                        .clip(HrShapes.ButtonSmall)
+                        .clickable(role = Role.Button, onClick = clear)
+                        .padding(horizontal = 8.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(text = stringResource(R.string.w3_library_clear), style = HrType.labelS, color = HrColors.Accent)
                 }
             }
         }
@@ -203,7 +217,7 @@ fun ExerciseLibraryContent(
                 body = if (state.totalCount == 0) null else stringResource(R.string.w3_library_no_results_body),
                 icon = ExerciseIcons.Search,
                 actionLabel = if (state.totalCount == 0) null else stringResource(R.string.w3_library_clear),
-                onAction = if (state.totalCount == 0) null else actions.onClear,
+                onAction = if (state.totalCount == 0) null else clear,
             )
             else -> LazyColumn(
                 state = listState,
@@ -222,6 +236,7 @@ fun ExerciseLibraryContent(
         LibraryFilterSheet(
             state = state,
             actions = actions,
+            onClear = clear,
             showGroups = showGroupChips,
             onDismiss = { showFilters = false },
         )
@@ -229,14 +244,14 @@ fun ExerciseLibraryContent(
 }
 
 @Composable
-private fun LibrarySearchField(initialText: String, onTextChange: (String) -> Unit) {
+private fun LibrarySearchField(initialText: String, onTextChange: (String) -> Unit, modifier: Modifier = Modifier) {
     // Local text state: the holder filters on a background dispatcher, and binding the field to its
     // round-tripped value would make the cursor jump while typing fast.
     var text by rememberSaveable { mutableStateOf(initialText) }
     val focusManager = LocalFocusManager.current
     val searchLabel = stringResource(R.string.w3_library_search_cd)
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .heightIn(min = Dimens.MinTouchTarget)
             .clip(HrShapes.ButtonSmall)
@@ -281,10 +296,10 @@ private fun LibrarySearchField(initialText: String, onTextChange: (String) -> Un
 }
 
 @Composable
-private fun FilterButton(activeCount: Int, onClick: () -> Unit) {
+private fun FilterButton(activeCount: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val label = if (activeCount > 0) stringResource(R.string.w3_library_filters_active, activeCount) else stringResource(R.string.w3_library_filters)
     Row(
-        modifier = Modifier
+        modifier = modifier
             .heightIn(min = Dimens.MinTouchTarget)
             .clip(PillShape)
             .background(if (activeCount > 0) HrColors.SurfaceAccent else HrColors.Surface)
@@ -377,6 +392,7 @@ fun DifficultyMeter(level: ExerciseDifficulty, modifier: Modifier = Modifier) {
 private fun LibraryFilterSheet(
     state: ExerciseLibraryUiState,
     actions: ExerciseLibraryActions,
+    onClear: () -> Unit,
     showGroups: Boolean,
     onDismiss: () -> Unit,
 ) {
@@ -384,10 +400,10 @@ private fun LibraryFilterSheet(
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = HrColors.Surface) {
         Column(
             modifier = Modifier
+                .weight(1f, fill = false)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = HrDimens.ScreenPaddingHorizontal)
-                .navigationBarsPadding()
-                .padding(bottom = 16.dp),
+                .padding(bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(
@@ -418,36 +434,43 @@ private fun LibraryFilterSheet(
                     LibraryChip(label = stringResource(sort.labelRes()), selected = state.query.sort == sort, onClick = { actions.onSort(sort) })
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 4.dp)) {
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = HrDimens.CtaHeight)
-                        .clip(HrShapes.ButtonCta)
-                        .border(1.dp, HrColors.Border, HrShapes.ButtonCta)
-                        .clickable(role = Role.Button, onClick = actions.onClear),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(text = stringResource(R.string.w3_library_clear), style = HrType.button, color = HrColors.TextMid)
-                }
-                Box(
-                    modifier = Modifier
-                        .weight(1.6f)
-                        .heightIn(min = HrDimens.CtaHeight)
-                        .clip(HrShapes.ButtonCta)
-                        .background(HrColors.AccentFill)
-                        .clickable(role = Role.Button, onClick = onDismiss)
-                        .padding(horizontal = 12.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = pluralStringResource(R.plurals.w3_library_show_results, state.results.size, state.results.size),
-                        style = HrType.button,
-                        color = HrColors.OnAccent,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+        }
+        // Pinned under the scrolling sections so "show results" is always one tap away.
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier
+                .padding(horizontal = HrDimens.ScreenPaddingHorizontal)
+                .navigationBarsPadding()
+                .padding(top = 8.dp, bottom = 16.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = HrDimens.CtaHeight)
+                    .clip(HrShapes.ButtonCta)
+                    .border(1.dp, HrColors.Border, HrShapes.ButtonCta)
+                    .clickable(role = Role.Button, onClick = onClear),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(text = stringResource(R.string.w3_library_clear), style = HrType.button, color = HrColors.TextMid)
+            }
+            Box(
+                modifier = Modifier
+                    .weight(1.6f)
+                    .heightIn(min = HrDimens.CtaHeight)
+                    .clip(HrShapes.ButtonCta)
+                    .background(HrColors.AccentFill)
+                    .clickable(role = Role.Button, onClick = onDismiss)
+                    .padding(horizontal = 12.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = pluralStringResource(R.plurals.w3_library_show_results, state.results.size, state.results.size),
+                    style = HrType.button,
+                    color = HrColors.OnAccent,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }

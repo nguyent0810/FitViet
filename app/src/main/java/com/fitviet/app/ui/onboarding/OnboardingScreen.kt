@@ -55,6 +55,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -154,32 +155,46 @@ fun OnboardingScreen(
             label = "onboardingStep",
             modifier = Modifier.weight(1f).fillMaxWidth(),
         ) { step ->
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = HrDimens.ScreenPaddingHorizontal, end = HrDimens.ScreenPaddingHorizontal, top = 8.dp, bottom = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                when (step) {
-                    0 -> GoalStep(selected = uiState.goal, onSelect = viewModel::selectGoal)
-                    1 -> TrainingStep(
-                        equipmentProfile = uiState.equipmentProfile,
-                        daysPerWeek = uiState.daysPerWeek,
-                        onEquipment = viewModel::selectEquipmentProfile,
-                        onDays = viewModel::selectDaysPerWeek,
-                    )
-                    2 -> ExperienceStep(
-                        level = uiState.level,
-                        displayName = uiState.displayName,
-                        onLevel = viewModel::selectLevel,
-                        onName = viewModel::updateDisplayName,
-                    )
-                    else -> SummaryStep(
-                        state = uiState,
-                        onEditStep = viewModel::goToStep,
-                        onOpenBodyProfile = { showBodySheet = true },
-                        onRemoveBodyProfile = viewModel::clearBodyProfile,
+            val scrollState = rememberScrollState()
+            Box(modifier = Modifier.fillMaxSize()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(scrollState)
+                        .padding(start = HrDimens.ScreenPaddingHorizontal, end = HrDimens.ScreenPaddingHorizontal, top = 8.dp, bottom = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    when (step) {
+                        0 -> GoalStep(selected = uiState.goal, onSelect = viewModel::selectGoal)
+                        1 -> TrainingStep(
+                            equipmentProfile = uiState.equipmentProfile,
+                            daysPerWeek = uiState.daysPerWeek,
+                            onEquipment = viewModel::selectEquipmentProfile,
+                            onDays = viewModel::selectDaysPerWeek,
+                        )
+                        2 -> ExperienceStep(
+                            level = uiState.level,
+                            displayName = uiState.displayName,
+                            onLevel = viewModel::selectLevel,
+                            onName = viewModel::updateDisplayName,
+                        )
+                        else -> SummaryStep(
+                            state = uiState,
+                            onEditStep = viewModel::goToStep,
+                            onOpenBodyProfile = { showBodySheet = true },
+                            onRemoveBodyProfile = viewModel::clearBodyProfile,
+                        )
+                    }
+                }
+                // "More below": the bottom edge fades into the page while the step can still scroll,
+                // so a card cut by the pinned CTA reads as scrollable, not clipped. Decorative only.
+                if (scrollState.canScrollForward) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .height(32.dp)
+                            .background(Brush.verticalGradient(listOf(HrColors.Bg.copy(alpha = 0f), HrColors.Bg))),
                     )
                 }
             }
@@ -272,7 +287,7 @@ private fun StepTitle(@StringRes kicker: Int?, @StringRes title: Int, @StringRes
         if (kicker != null) {
             Text(text = stringResource(kicker), style = HrType.overline.copy(letterSpacing = HrType.overline.letterSpacing * 2), color = HrColors.Accent)
         }
-        Text(text = stringResource(title), style = HrType.displayS, color = HrColors.TextHi, modifier = Modifier.semantics { heading() })
+        Text(text = stringResource(title), style = HrType.headlineL, color = HrColors.TextHi, modifier = Modifier.semantics { heading() })
         if (subtitle != null) Text(text = stringResource(subtitle), style = HrType.bodyM, color = HrColors.TextLow)
     }
 }
@@ -353,7 +368,7 @@ private fun SummaryStep(
         Text(text = stringResource(R.string.w3_onboarding_summary_kicker), style = HrType.overline, color = HrColors.Accent)
         Text(
             text = if (name.isEmpty()) stringResource(R.string.w3_onboarding_summary_title) else stringResource(R.string.w3_onboarding_summary_title_named, name),
-            style = HrType.displayS,
+            style = HrType.headlineL,
             color = HrColors.TextHi,
             modifier = Modifier.semantics { heading() },
         )
@@ -364,14 +379,13 @@ private fun SummaryStep(
         modifier = Modifier
             .fillMaxWidth()
             .clip(HrShapes.CardHero)
-            .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(HrColors.GradientCardStart, HrColors.GradientCardEnd)))
+            .background(Brush.linearGradient(listOf(HrColors.GradientCardStart, HrColors.GradientCardEnd)))
             .border(1.dp, HrColors.BorderGradient, HrShapes.CardHero)
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+            .padding(start = 20.dp, end = 16.dp, top = 18.dp, bottom = 8.dp),
     ) {
         Text(text = stringResource(splitLabelRes(split)), style = HrType.headlineL, color = HrColors.TextHi)
         Text(text = stringResource(R.string.w3_onboarding_summary_meta, state.daysPerWeek), style = HrType.bodyM, color = HrColors.TextMid)
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(6.dp))
         SummaryRow(label = R.string.onboarding_goal_label, value = stringResource(state.goal.titleRes()), onEdit = { onEditStep(0) })
         SummaryRow(
             label = R.string.onboarding_equipment_label,
