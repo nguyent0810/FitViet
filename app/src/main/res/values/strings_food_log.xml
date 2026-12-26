@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- P1-5 daily food log: day view, "Thêm nhanh" sheet, entry editor, "Món của tôi". -->
+<resources>
+    <string name="food_log_slot_breakfast">Bữa sáng</string>
+    <string name="food_log_slot_lunch">Bữa trưa</string>
+    <string name="food_log_slot_dinner">Bữa tối</string>
+    <string name="food_log_slot_snack">Bữa phụ</string>
+    <string name="food_log_slot_summary">%1$s kcal · %2$d món</string>
+    <string name="food_log_slot_empty">Chưa có món</string>
+    <string name="food_log_add_to_slot_cd">Thêm món vào %1$s</string>
+    <string name="food_log_repeat_chip">Như hôm qua · %1$d món · %2$s kcal</string>
+
+    <string name="food_log_quick_add">Thêm nhanh</string>
+    <string name="food_log_quick_add_sub">Tìm món, nhập kcal, món của tôi</string>
+
+    <string name="food_log_day_today">Hôm nay</string>
+    <string name="food_log_day_yesterday">Hôm qua</string>
+    <string name="food_log_day_date">%1$s, %2$s</string>
+    <string name="food_log_prev_day_cd">Ngày trước</string>
+    <string name="food_log_next_day_cd">Ngày sau</string>
+    <string name="food_log_pick_date_cd">%1$s. Chạm để chọn ngày khác</string>
+    <string name="food_log_date_ok">Chọn</string>
+    <string name="food_log_cancel">Huỷ</string>
+
+    <string name="food_log_remaining">Còn %1$s kcal</string>
+    <string name="food_log_over">Vượt %1$s kcal</string>
+    <string name="food_log_eaten_of">Đã ăn %1$s / %2$s</string>
+    <string name="food_log_day_empty_title">Hôm nay chưa ghi món nào</string>
+    <string name="food_log_day_empty_title_past">Ngày này chưa có món nào</string>
+    <string name="food_log_day_empty_body">Chạm “Thêm nhanh” hoặc dấu + ở từng bữa. Gõ không dấu cũng tìm được, như “pho bo”.</string>
+
+    <string name="food_log_entry_manual">Nhập tay</string>
+    <string name="food_log_recipe_servings">%1$s phần ăn</string>
+    <string name="food_log_grams">%1$s g</string>
+    <string name="food_log_serving_with_grams">%1$s %2$s · %3$s g</string>
+    <string name="food_log_default_unit">phần</string>
+    <string name="food_log_macros_short">Đ %1$dg · TB %2$dg · B %3$dg</string>
+    <string name="food_log_swipe_delete">Xoá</string>
+    <string name="food_log_entry_cd">%1$s, %2$s, %3$s kcal. Chạm để sửa</string>
+
+    <string name="food_log_logged">Đã thêm %1$s · %2$s kcal</string>
+    <string name="food_log_deleted">Đã xoá %1$s</string>
+    <string name="food_log_undo">Hoàn tác</string>
+    <string name="food_log_repeated">Đã thêm %1$d món như hôm qua</string>
+    <string name="food_log_nothing_to_repeat">Hôm qua bữa này chưa có món nào</string>
+    <string name="food_log_updated">Đã lưu thay đổi</string>
+    <string name="food_log_failed">Chưa lưu được. Thử lại nhé.</string>
+
+    <string name="food_log_sheet_title">Thêm món</string>
+    <string name="food_log_sheet_add_to">Thêm vào</string>
+    <string name="food_log_search_hint">Tìm món… (pho bo, com tam, uc ga)</string>
+    <string name="food_log_search_clear_cd">Xoá tìm kiếm</string>
+    <string name="food_log_manual_chip">Nhập kcal</string>
+    <string name="food_log_create_chip">Tạo món của tôi</string>
+    <string name="food_log_repeat_row">Lặp lại %1$s hôm qua</string>
+    <string name="food_log_repeat_row_sub">%1$d món · %2$s kcal</string>
+    <string name="food_log_tab_recent">Gần đây</string>
+    <string name="food_log_tab_favorites">Yêu thích</string>
+    <string name="food_log_tab_mine">Món của tôi</string>
+    <string name="food_log_results_header">%1$d KẾT QUẢ</string>
+    <string name="food_log_recent_empty_title">Chưa có món gần đây</string>
+    <string name="food_log_recent_empty_body">Món bạn ghi sẽ nằm ở đây để thêm lại bằng một chạm. Thử tìm “phở”, “cơm tấm”.</string>
+    <string name="food_log_fav_empty_title">Chưa có món yêu thích</string>
+    <string name="food_log_fav_empty_body">Chạm ngôi sao cạnh một món để ghim vào đây.</string>
+    <string name="food_log_mine_empty_title">Chưa có món của bạn</string>
+    <string name="food_log_mine_empty_body">Lưu món nhà nấu với kcal theo khẩu phần hoặc theo 100 g.</string>
+    <string name="food_log_mine_empty_action">Tạo món</string>
+    <string name="food_log_no_results">Không tìm thấy “%1$s”</string>
+    <string name="food_log_no_results_body">Thử gõ ngắn hơn, nhập kcal, hoặc lưu món này thành món của bạn.</string>
+    <string name="food_log_no_results_action">Tạo “%1$s”</string>
+    <string name="food_log_food_meta_serving">1 %1$s (%2$s g) · %3$s kcal</string>
+    <string name="food_log_food_meta_100g">100 g · %1$s kcal</string>
+    <string name="food_log_per_100g">Mỗi 100 g: %1$s kcal · Đ %2$dg · TB %3$dg · B %4$dg</string>
+    <string name="food_log_badge_mine">Của tôi</string>
+    <string name="food_log_fav_add_cd">Thêm vào yêu thích</string>
+    <string name="food_log_fav_remove_cd">Bỏ khỏi yêu thích</string>
+    <string name="food_log_quick_log_cd">Thêm ngay %1$s</string>
+
+    <string name="food_log_unit_grams">Gam</string>
+    <string name="food_log_unit_g">g</string>
+    <string name="food_log_unit_serving">1 %1$s (%2$s g)</string>
+    <string name="food_log_amount_cd">Lượng</string>
+    <string name="food_log_decrease_cd">Giảm</string>
+    <string name="food_log_increase_cd">Tăng</string>
+    <string name="food_log_kcal_unit">kcal</string>
+    <string name="food_log_gram_value">%1$dg</string>
+    <string name="food_log_add_button">Thêm vào %1$s · %2$s kcal</string>
+    <string name="food_log_save_button">Lưu · %1$s kcal</string>
+    <string name="food_log_edit_food">Sửa món</string>
+    <string name="food_log_delete_food">Xoá món</string>
+    <string name="food_log_delete_food_title">Xoá “%1$s”?</string>
+    <string name="food_log_delete_food_body">Món sẽ không còn trong danh sách. Các bữa đã ghi vẫn giữ nguyên.</string>
+    <string name="food_log_delete_confirm">Xoá</string>
+
+    <string name="food_log_manual_title">Nhập nhanh</string>
+    <string name="food_log_manual_sub">Chỉ cần kcal. Đạm, tinh bột, béo có thể bỏ trống.</string>
+    <string name="food_log_manual_default_name">Nhập nhanh</string>
+    <string name="food_log_manual_add">Thêm vào %1$s</string>
+    <string name="food_log_manual_kcal_auto">≈ %1$s (tính từ đạm/tinh bột/béo)</string>
+    <string name="food_log_manual_hint">Để trống kcal thì app tự tính: 4 kcal/g đạm và tinh bột, 9 kcal/g béo.</string>
+    <string name="food_log_field_name">Tên món</string>
+    <string name="food_log_field_name_optional">Tên món (tuỳ chọn)</string>
+    <string name="food_log_field_name_hint">Ví dụ: Bánh cuốn</string>
+    <string name="food_log_field_food_name_hint">Ví dụ: Canh chua cá mẹ nấu</string>
+    <string name="food_log_field_kcal">Kcal</string>
+    <string name="food_log_field_kcal_serving">Kcal mỗi khẩu phần</string>
+    <string name="food_log_field_kcal_100g">Kcal mỗi 100 g</string>
+    <string name="food_log_field_protein">Đạm (g)</string>
+    <string name="food_log_field_carb">Tinh bột (g)</string>
+    <string name="food_log_field_fat">Béo (g)</string>
+
+    <string name="food_log_err_name_required">Nhập tên món</string>
+    <string name="food_log_err_name_too_long">Tên món tối đa 80 ký tự</string>
+    <string name="food_log_err_kcal_required">Nhập kcal, hoặc đạm/tinh bột/béo</string>
+    <string name="food_log_err_kcal_range">Kcal chưa hợp lệ</string>
+    <string name="food_log_err_macro_invalid">Kiểm tra lại đạm, tinh bột, béo</string>
+    <string name="food_log_err_serving_required">Nhập khối lượng của 1 khẩu phần (g)</string>
+
+    <string name="food_log_food_form_new">Tạo món của tôi</string>
+    <string name="food_log_food_form_edit">Sửa món của tôi</string>
+    <string name="food_log_basis_label">Giá trị dinh dưỡng tính theo</string>
+    <string name="food_log_basis_serving">1 khẩu phần</string>
+    <string name="food_log_basis_100g">100 g</string>
+    <string name="food_log_field_serving_unit">Đơn vị</string>
+    <string name="food_log_field_serving_unit_hint">tô, chén, cái…</string>
+    <string name="food_log_field_serving_grams">1 khẩu phần (g)</string>
+    <string name="food_log_field_serving_grams_optional">1 khẩu phần (g, tuỳ chọn)</string>
+    <string name="food_log_food_form_save">Lưu và chọn khẩu phần</string>
+    <string name="food_log_food_form_save_edit">Lưu thay đổi</string>
+    <string name="food_log_food_form_per100_preview">≈ %1$s kcal mỗi 100 g</string>
+
+    <string name="food_log_edit_move">Bữa</string>
+    <string name="food_log_delete_entry">Xoá khỏi nhật ký</string>
+    <string name="food_log_servings_label">Số phần</string>
+    <string name="food_log_food_missing">Món gốc đã bị xoá nên chỉ chỉnh được theo số phần.</string>
+</resources>
