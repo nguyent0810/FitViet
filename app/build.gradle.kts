@@ -134,6 +134,9 @@ dependencies {
     // parsing/validation logic — including the new goal/splitTemplate/CUSTOM-rejection rules — is
     // genuinely exercised, not just made to not-throw.
     testImplementation("org.json:json:20240303")
+    // P0-2 — FitVietMigrationTest runs the real Room Migration objects against a real SQLite
+    // database on the JVM (through a tiny SupportSQLiteDatabase adapter), without Robolectric.
+    testImplementation("org.xerial:sqlite-jdbc:3.41.2.2")
     androidTestImplementation(libs.androidx.test.junit)
     androidTestImplementation(libs.androidx.test.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
