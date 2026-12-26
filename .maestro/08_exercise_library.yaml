@@ -1,0 +1,40 @@
+appId: com.fitviet.app
+name: "08 Exercise library search, filter, detail, add to today"
+---
+- runFlow: common/onboard_to_home.yaml
+- tapOn:
+    id: "nav_programs"
+- scrollUntilVisible:
+    element: "Thư viện bài tập"
+- tapOn: "Thư viện bài tập"
+- assertVisible: "\\d+ bài tập"
+# Search without accents, then narrow with the muscle-group filter.
+- tapOn:
+    id: "exercise_library_search"
+- inputText: "day nguc ta don"
+- hideKeyboard
+- assertVisible: "Đẩy ngực tạ đơn"
+- tapOn: "Ngực"
+- assertVisible: "Bộ lọc · 1"
+- assertVisible: "Xoá lọc"
+- assertVisible: "Đẩy ngực tạ đơn"
+- takeScreenshot: 08_library_filtered
+# Detail, then add it to today's planned session.
+- tapOn: "Đẩy ngực tạ đơn"
+- assertVisible: "Dumbbell Bench Press"
+- tapOn: "Thêm vào buổi hôm nay"
+- assertVisible: "Đã thêm vào cuối buổi hôm nay"
+- takeScreenshot: 08_exercise_detail_added
+# It is now the last exercise of today's workout.
+- tapOn: "Quay lại"
+- tapOn: "Quay lại"
+- tapOn:
+    id: "nav_workout_fab"
+- extendedWaitUntil:
+    visible:
+      id: "workout_exercise_list"
+    timeout: 15000
+- tapOn:
+    id: "workout_exercise_list"
+- scrollUntilVisible:
+    element: "Đẩy ngực tạ đơn"
