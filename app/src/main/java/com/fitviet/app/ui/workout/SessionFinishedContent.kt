@@ -20,7 +20,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fitviet.app.FitVietApp
@@ -32,10 +31,10 @@ import com.fitviet.app.ui.share.ShareCardModel
 import com.fitviet.app.ui.share.ShareCardSheet
 import com.fitviet.app.ui.share.ShareCardStyle
 import com.fitviet.app.ui.share.ShareTemplate
-import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
+import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.ui.workout.finish.FinishDataSource
 import com.fitviet.app.ui.workout.finish.FinishExtras
 import com.fitviet.app.ui.workout.finish.FinishViewModel
@@ -153,8 +152,8 @@ internal fun HrSummaryTile(value: String, label: String, modifier: Modifier = Mo
         // One line always: a five-digit volume used to break mid-number onto a second line.
         HrAutoShrinkText(
             text = value,
-            maxFontSize = 20.sp,
-            minFontSize = 12.sp,
+            maxFontSize = HrType.titleL.fontSize,
+            minFontSize = HrType.MinTextSize,
             resizeKey = value.length,
             fontFamily = HrDisplay,
             fontWeight = FontWeight.ExtraBold,
@@ -162,9 +161,7 @@ internal fun HrSummaryTile(value: String, label: String, modifier: Modifier = Mo
         )
         Text(
             text = label,
-            fontFamily = HrBody,
-            fontSize = 11.sp,
-            lineHeight = 14.sp,
+            style = HrType.caption,
             color = HrColors.TextLow,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 2.dp),

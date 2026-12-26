@@ -1,5 +1,6 @@
 package com.fitviet.app.ui.workout
 
+import com.fitviet.app.ui.common.overlineCase
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.BackHandler
@@ -7,7 +8,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -39,9 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -62,10 +60,13 @@ import com.fitviet.app.domain.SetRows
 import com.fitviet.app.domain.WorkoutSessionSource
 import com.fitviet.app.reminders.AlarmReminderScheduler
 import com.fitviet.app.reminders.canPostRestNotifications
-import com.fitviet.app.ui.common.LoadingSkeleton
+import com.fitviet.app.ui.common.HrLoading
 import com.fitviet.app.ui.common.LocalHrMessenger
 import com.fitviet.app.ui.common.HrMessageKind
 import com.fitviet.app.ui.common.rememberReducedMotion
+import com.fitviet.app.ui.common.rememberHrHaptics
+import com.fitviet.app.ui.common.rememberHrSounds
+import com.fitviet.app.ui.theme.Motion
 import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
@@ -195,7 +196,7 @@ fun WorkoutScreen(
     Box(modifier = Modifier.fillMaxSize().background(HrColors.Bg)) {
         Column(modifier = Modifier.fillMaxSize()) {
             if (uiState.isLoading) {
-                LoadingSkeleton(modifier = Modifier.padding(horizontal = Dimens.ScreenPaddingHorizontal, vertical = 16.dp))
+                HrLoading(modifier = Modifier.padding(horizontal = Dimens.ScreenPaddingHorizontal, vertical = 16.dp))
                 return@Column
             }
 
@@ -217,7 +218,7 @@ fun WorkoutScreen(
                     onStartBackdated = viewModel::startBackdatedSession,
                 )
                 WorkoutPhase.AwaitingPlanGeneration -> {
-                    LoadingSkeleton(modifier = Modifier.padding(horizontal = Dimens.ScreenPaddingHorizontal, vertical = 16.dp))
+                    HrLoading(modifier = Modifier.padding(horizontal = Dimens.ScreenPaddingHorizontal, vertical = 16.dp))
                     LaunchedEffect(Unit) { onNoPlan() }
                 }
                 WorkoutPhase.StraightLog, WorkoutPhase.StraightRest ->
@@ -402,7 +403,11 @@ private fun WorkoutHeader(uiState: WorkoutUiState, onOpenList: () -> Unit, onExi
     val reducedMotion = rememberReducedMotion()
     val total = uiState.totalSetRows
     val progress = if (total == 0) 0f else uiState.doneSetRows.toFloat() / total
-    val animatedProgress by animateFloatAsState(progress, if (reducedMotion) tween(0) else tween(500), label = "sessionProgress")
+    val animatedProgress by animateFloatAsState(
+        progress,
+        Motion.tweenOrSnap(Motion.Duration.Long2, Motion.Easing.EmphasizedDecelerate, reduced = reducedMotion),
+        label = "sessionProgress",
+    )
     val timeText = uiState.backdatedStartMillis?.let { start ->
         Instant.ofEpochMilli(start).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("dd/MM · HH:mm"))
     } ?: formatMinutesSeconds(uiState.sessionElapsedSeconds)
@@ -475,13 +480,17 @@ private fun WorkoutHeader(uiState: WorkoutUiState, onOpenList: () -> Unit, onExi
 /** P1-1 — the quick, celebratory PR moment: a lime banner that pops in, buzzes, and leaves. */
 @Composable
 private fun LivePrBanner(pr: LivePr?, onShown: (Int) -> Unit, modifier: Modifier = Modifier) {
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHrHaptics()
+    val sounds = rememberHrSounds()
     val reducedMotion = rememberReducedMotion()
     var shown by remember { mutableStateOf<LivePr?>(null) }
     LaunchedEffect(pr?.id) {
         if (pr != null) {
             shown = pr
-            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            // W3-A — a record is the one in-session moment that earns the celebrate haptic and,
+            // when the user turned sounds on (and the phone rings), the celebrate sound.
+            haptics.perform(WorkoutFeedback.livePrHaptic)
+            sounds.play(WorkoutFeedback.livePrSound)
             delay(LIVE_PR_VISIBLE_MILLIS)
             onShown(pr.id)
         }
@@ -489,8 +498,19 @@ private fun LivePrBanner(pr: LivePr?, onShown: (Int) -> Unit, modifier: Modifier
     AnimatedVisibility(
         visible = pr != null,
         modifier = modifier,
-        enter = if (reducedMotion) fadeIn() else slideInVertically { -it } + scaleIn(initialScale = 0.8f) + fadeIn(),
-        exit = if (reducedMotion) fadeOut() else slideOutVertically { -it } + fadeOut(),
+        enter = if (reducedMotion) {
+            fadeIn(Motion.tweenOrSnap(Motion.Duration.Short4))
+        } else {
+            slideInVertically(Motion.offsetSpring(Motion.Springs.SpatialDefault)) { -it } +
+                scaleIn(Motion.Springs.ExpressiveFast.spec(), initialScale = 0.8f) +
+                fadeIn(Motion.Springs.EffectsDefault.spec())
+        },
+        exit = if (reducedMotion) {
+            fadeOut(Motion.tweenOrSnap(Motion.Duration.Short4))
+        } else {
+            slideOutVertically(Motion.tweenOrSnap(Motion.Duration.Medium1, Motion.Easing.EmphasizedAccelerate)) { -it } +
+                fadeOut(Motion.tweenOrSnap(Motion.Duration.Medium1))
+        },
     ) {
         val current = shown ?: return@AnimatedVisibility
         Row(
@@ -503,7 +523,7 @@ private fun LivePrBanner(pr: LivePr?, onShown: (Int) -> Unit, modifier: Modifier
         ) {
             Icon(FitVietIcons.Trophy, contentDescription = null, tint = HrColors.OnAccent, modifier = Modifier.size(26.dp))
             Column(modifier = Modifier.padding(start = 12.dp)) {
-                Text(stringResource(R.string.wp_live_pr_title), style = HrType.overline, color = HrColors.OnAccent)
+                Text(stringResource(R.string.wp_live_pr_title).overlineCase(), style = HrType.overline, color = HrColors.OnAccent)
                 Text(
                     stringResource(R.string.wp_live_pr_body, current.exerciseName, formatSetWeight(current.weightKg)),
                     style = HrType.titleS,

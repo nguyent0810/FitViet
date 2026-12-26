@@ -3728,3 +3728,65 @@ Scope: every package except `ui/workout`, `ui/exercise`, `ui/nutrition`. No sche
   Progress, Profile, Settings, About, program detail, Home weight check-in, both themes for the after set).
   Not run here (shared emulator busy with another agent's Maestro runs): `CraftSemanticsTest` on device and
   Maestro 01/03/04/06/07.
+
+## W3-A: craft sweep "tập và bài tập" (round 2, 2026-12-27, `r2-craft-workout`)
+
+Scope: `ui/workout/**`, `ui/exercise/**`, the CSV import screen (`ui/settings/ImportScreen.kt`), plus small additive
+touches (nav route, live-notification intent, Settings hint string).
+
+- **Haptics/sound in the player (W2-F semantics)**: `performSetHaptic` and every `LocalHapticFeedback` in scope are
+  gone. Rules live in `ui/workout/WorkoutFeedback.kt` (pure, unit-tested) with the shared `SetValueLimits`
+  (0–999,5 kg, 1–999 rep; the VM and the edit dialog use them): **Confirm** on every logged set (straight,
+  warm-up, drop, each superset half, the edit dialog's save), **Celebrate** + celebrate sound on the live PR
+  banner, **Tick** on kg/rep steppers, rest ±15 s, plate ±, reorder; **Reject** on a step past 0 kg / 1 rep / the
+  ceiling, a dropped keystroke or "Done" on an invalid direct entry, a refused custom-exercise save, a failed
+  add-to-today. The finish screen plays Confirm + the **complete** sound once (`rememberSaveable`, not again after
+  rotation). Sounds go through `SoundPlayer` (off by default, silent in silent/vibrate mode).
+  Settings › Phản hồi hint now reads "Âm thanh phát khi bạn lập kỷ lục ngay trong buổi tập, khi tập xong buổi và
+  khi chạm cột mốc chuỗi tuần." (en too).
+- **Exercise list sheet** (W2-G's squeezed superset row): one exercise per line ("Row tạ đơn một tay" /
+  "+ Nâng tạ đơn trước vai"), ↑ ↓ stay one tap away (the touch alternative to dragging), "Tách superset" and
+  "Bỏ bài này" moved behind a labelled ⋮ menu, so at most three 48 dp targets share the row; the
+  "Ghép superset" row is 48 dp tall.
+- **Exercise detail "Tiến bộ"**: the hand-drawn Canvas chart is replaced by the shared `HrLineChart` (same
+  look/motion as Progress, PR ringed and labelled on the chart). A long history is grouped into ≤ 30 points,
+  each the best of its stretch (`ExerciseChartSeries`, tested), so a year of sessions is a line, not a smear.
+  Change/PR/history texts moved to resources (plurals for reps). Tiles shrink instead of ellipsizing at large
+  font; rest tile reads "90 giây".
+- **Custom exercises can be edited and deleted** (plan acceptance "bài tự tạo sửa và xoá được"): a custom
+  exercise's detail shows "Bài của bạn" and a "Sửa" pill → `handbook/custom-exercise/{id}/edit` (same form,
+  prefilled via `CustomExerciseRules.toInput`; fields the form doesn't show — rep range, rest, difficulty,
+  secondary muscles — are kept). Save → `updateCustom` and a fresh detail; "Xoá bài tập này" asks first,
+  soft-deletes (logged sessions keep the name) and leaves the detail with a snackbar. Not wired in the
+  two-pane library on tablets (the pane has no back stack to leave after a delete).
+- **Live notification after process death**: the content intent carries
+  `LiveWorkoutIntent.EXTRA_OPEN_LIVE_WORKOUT`; `LiveWorkoutIntentEffect` (FitVietNavGraph) reopens the
+  interrupted plan session (`observeResumableSession`) when the app came back anywhere but the workout screen.
+  No-op when the workout is already on top, during onboarding, or with nothing resumable (a session with no
+  logged set, or a free session, which never resumed after a kill anyway). Decision is unit-tested; **not
+  verified on the device** (see below).
+- **CSV import**: Done → Confirm, unreadable file → Reject, picking a match → Tick; LongPress where it means
+  long-press: holding a review row skips that exercise (again: back to the importer's own choice), with a
+  snackbar, a hint line and TalkBack long-click labels (`quickToggleChoice`, tested). Steps fade through on
+  Motion tokens; reading state is a polite live region.
+- **Type/motion/copy**: font debt for `SessionFinishedContent`, `SetValueSteppers`, `SupersetScreens`,
+  `WorkoutPreviewScreen` paid to 0 (only the dead `ShareComposerOverlay` remains, W3-D deletes it); entry
+  dialog, superset screens, preview, custom form on HrType. Motion tokens for header progress, rest ring, PR
+  banner, finish reveal, media crossfade. WorkoutPreview gets HrEmptyState/HrLoading, roles and click labels,
+  a 48 dp dismiss. Superset "done" screen shows logged sets/volume instead of the plan. Vietnamese copy says
+  "rep" (stepper "REP", set lines, rest "Tiếp theo", tiles/history), overlines use master's `overlineCase`.
+- **Tests** (all JVM): `WorkoutFeedbackTest`, `WorkoutUiSourceScanTest` (no hard-coded Vietnamese except listed
+  stored values, no legacy Compose haptics, no literal font sizes in scope), `CustomExerciseViewModelTest` (edit
+  prefill/update/delete/not-found), `ExerciseChartSeriesTest`, `LiveWorkoutIntentTest`, `ImportQuickToggleTest`.
+- **Debug gallery** `app/src/debug/.../WorkoutCraftGalleryActivity` renders the exercise list sheet, the progress
+  tab, the custom edit form and Settings › Phản hồi from real components (`--es theme light|dark --ei part 0..3
+  [--ez progress true] [--ef fontScale 1.3]`), so screenshots need no navigation on a shared emulator.
+- **Screenshots** `docs/ui/r2-craft-workout/`: `before-*` (master 15d29ec + the gallery) and `after-*`, dark and
+  light: exercise list sheet, exercise progress (also light at font scale 1.3), custom edit form (also 1.3),
+  Settings › Phản hồi; `before-player-dark`, `before-rest-dark`, `before-exercise-list-dark` from the real app.
+- **Not done / not verified**: the shared MuMu was driven continuously by another agent's nutrition gallery and
+  Maestro runs (its activity came to the front every few seconds), so Maestro 02/03 failed on foreign screens
+  (their app in front), and the real-app "after" player/rest/superset shots, the notification-after-kill check
+  and a TalkBack walk through start → set → rest → finish were not done. No instrumented semantics test was
+  added for the workout flow (connected tests would install on every attached device). The bottom-sheet
+  font-scale shot is not representative (ModalBottomSheet's window ignores the gallery's density override).

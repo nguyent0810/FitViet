@@ -100,6 +100,13 @@ sealed class FitVietDestination(val route: String) {
     /** P1-7 — "Tạo bài tập riêng" form, reached from the Handbook's Exercises tab. */
     data object CustomExerciseNew : FitVietDestination("handbook/custom-exercise/new")
 
+    /** W3-A — "Sửa bài tập riêng": the same form, prefilled, with delete. Reached from the custom
+     * exercise's detail screen. */
+    data object CustomExerciseEdit : FitVietDestination("handbook/custom-exercise/{exerciseId}/edit") {
+        const val ARG_EXERCISE_ID = "exerciseId"
+        fun createRoute(exerciseId: Long) = "handbook/custom-exercise/$exerciseId/edit"
+    }
+
     /** Gate E5 — exercises within one muscle group, reached by tapping a group card on the
      * Handbook's Exercises tab. */
     data object HandbookMuscleGroup : FitVietDestination("handbook/muscle-group/{muscleGroupCode}") {

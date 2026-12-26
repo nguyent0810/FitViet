@@ -275,8 +275,14 @@ class WorkoutLiveNotifier private constructor(context: Context) : WorkoutLiveSin
          * the session resumes from Room (P0-1), and with no task left Home offers "Tiếp tục buổi tập".
          */
         private fun openWorkoutIntent(context: Context): PendingIntent {
-            val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)
-                ?: Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            val intent = (
+                context.packageManager.getLaunchIntentForPackage(context.packageName)
+                    ?: Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+                // W3-A — after process death the app reopens the workout screen, not Home
+                // (ui/workout/LiveWorkoutIntentEffect). With the process alive the task simply
+                // comes forward as before.
+                .putExtra(com.fitviet.app.ui.workout.LiveWorkoutIntent.EXTRA_OPEN_LIVE_WORKOUT, true)
             return PendingIntent.getActivity(context, NOTIFICATION_ID, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         }
 

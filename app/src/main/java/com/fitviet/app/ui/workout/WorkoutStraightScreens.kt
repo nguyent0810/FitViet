@@ -1,5 +1,6 @@
 package com.fitviet.app.ui.workout
 
+import com.fitviet.app.ui.common.overlineCase
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -50,7 +51,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -123,7 +123,6 @@ internal fun SetTablePlayer(
         EmptySessionContent(isBackdated = uiState.isBackdated, onAddExercise = actions.onAddExercise)
         return
     }
-    val view = LocalView.current
     val logged = uiState.loggedSetsThisExercise
     val previous = uiState.previousSets[block.exercise.id].orEmpty()
     val previousWorking = previous.filter { it.type.countsTowardRecords }
@@ -212,7 +211,7 @@ internal fun SetTablePlayer(
                         onSetWeight = viewModel::setEditableWeight,
                         onSetReps = viewModel::setEditableReps,
                         onComplete = {
-                            performSetHaptic(view)
+                            haptics.perform(WorkoutFeedback.setDone)
                             viewModel.completeCurrentSet()
                         },
                         onOpenPlates = { actions.onOpenPlates(uiState.editableWeightKg) },
@@ -294,7 +293,7 @@ internal fun SetTablePlayer(
 /** The bottom CTA for the non-rest state. */
 @Composable
 private fun PlayerCta(uiState: WorkoutUiState, nextBlockIndex: Int?, viewModel: WorkoutViewModel, onAddExercise: () -> Unit) {
-    val view = LocalView.current
+    val haptics = rememberHrHaptics()
     val block = uiState.currentStraight ?: return
     val planned = block.plannedSets.getOrNull(uiState.currentSetIndex)
     if (planned != null) {
@@ -310,7 +309,7 @@ private fun PlayerCta(uiState: WorkoutUiState, nextBlockIndex: Int?, viewModel: 
                 else -> stringResource(R.string.workout_complete_set, workingNumber)
             },
             onClick = {
-                performSetHaptic(view)
+                haptics.perform(WorkoutFeedback.setDone)
                 viewModel.completeCurrentSet()
             },
             modifier = Modifier.testTag(TestTags.WORKOUT_PRIMARY),
@@ -574,10 +573,10 @@ private fun SetTableHeader() {
         modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp).clearAndSetSemantics { },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(stringResource(R.string.wp_col_set), style = HrType.overline, color = HrColors.TextFaint, modifier = Modifier.width(SetColumnWidth))
-        Text(stringResource(R.string.wp_col_previous), style = HrType.overline, color = HrColors.TextFaint, modifier = Modifier.weight(1.3f))
-        Text(stringResource(R.string.workout_stepper_kg_label), style = HrType.overline, color = HrColors.TextFaint, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
-        Text(stringResource(R.string.workout_stepper_reps_label), style = HrType.overline, color = HrColors.TextFaint, textAlign = TextAlign.Center, modifier = Modifier.weight(0.9f))
+        Text(stringResource(R.string.wp_col_set).overlineCase(), style = HrType.overline, color = HrColors.TextFaint, modifier = Modifier.width(SetColumnWidth))
+        Text(stringResource(R.string.wp_col_previous).overlineCase(), style = HrType.overline, color = HrColors.TextFaint, modifier = Modifier.weight(1.3f))
+        Text(stringResource(R.string.workout_stepper_kg_label).overlineCase(), style = HrType.overline, color = HrColors.TextFaint, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.workout_stepper_reps_label).overlineCase(), style = HrType.overline, color = HrColors.TextFaint, textAlign = TextAlign.Center, modifier = Modifier.weight(0.9f))
         Box(modifier = Modifier.width(CheckColumnWidth), contentAlignment = Alignment.Center) {
             Icon(FitVietIcons.Check, contentDescription = null, tint = HrColors.TextFaint, modifier = Modifier.size(14.dp))
         }
@@ -765,7 +764,7 @@ private fun ActiveSetRow(
         )
         AnimatedVisibility(visible = rpeEnabled, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
             Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.w2g_rpe_short), style = HrType.overline, color = HrColors.TextLow, modifier = Modifier.width(SetColumnWidth))
+                Text(stringResource(R.string.w2g_rpe_short).overlineCase(), style = HrType.overline, color = HrColors.TextLow, modifier = Modifier.width(SetColumnWidth))
                 RpeStrip(selected = rpe, onSelect = onRpeChange, modifier = Modifier.weight(1f))
             }
         }
@@ -808,7 +807,7 @@ private fun UpNextRow(label: String, onClick: () -> Unit) {
             .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(stringResource(R.string.wp_up_next), style = HrType.overline, color = HrColors.TextFaint)
+        Text(stringResource(R.string.wp_up_next).overlineCase(), style = HrType.overline, color = HrColors.TextFaint)
         Text(
             text = label,
             style = HrType.labelM,
@@ -947,13 +946,3 @@ internal fun exerciseLabelFor(block: WorkoutBlockPlan): String = when (block) {
 }
 
 private fun androidx.compose.ui.text.TextStyle.tabularNums() = copy(fontFeatureSettings = "tnum")
-
-/** A short confirm tick on set completion (API 30+), a keyboard tap before that. */
-internal fun performSetHaptic(view: android.view.View) {
-    val constant = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
-        android.view.HapticFeedbackConstants.CONFIRM
-    } else {
-        android.view.HapticFeedbackConstants.KEYBOARD_TAP
-    }
-    view.performHapticFeedback(constant)
-}

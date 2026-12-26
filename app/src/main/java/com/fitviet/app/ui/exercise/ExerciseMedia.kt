@@ -41,7 +41,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -65,11 +64,11 @@ import kotlinx.coroutines.withContext
  * readable loop (not a fast flicker) since these are technique reference photos, not a real GIF's
  * original frame timing. */
 private const val EXERCISE_MEDIA_HOLD_MILLIS = 900L
-private const val EXERCISE_MEDIA_TRANSITION_MILLIS = 350
+private const val EXERCISE_MEDIA_TRANSITION_MILLIS = com.fitviet.app.ui.theme.Motion.Duration.Medium2
 // Total cycle length: the crossfade itself must also complete inside this delay, otherwise every
 // frame after the first is only fully visible for (hold - transition) ms instead of the full hold.
 private const val EXERCISE_MEDIA_CYCLE_MILLIS = EXERCISE_MEDIA_HOLD_MILLIS + EXERCISE_MEDIA_TRANSITION_MILLIS
-private const val EXERCISE_THUMBNAIL_FADE_MILLIS = 180
+private const val EXERCISE_THUMBNAIL_FADE_MILLIS = com.fitviet.app.ui.theme.Motion.Duration.Short4
 
 /**
  * Start/end-position drawings for every seeded exercise, all black line art on a white 800x533 canvas in WebP

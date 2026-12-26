@@ -1,5 +1,6 @@
 package com.fitviet.app.ui.workout
 
+import com.fitviet.app.ui.common.overlineCase
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -97,7 +98,7 @@ fun NoSessionTodayContent(
             Text(text = stringResource(titleRes), style = HrType.headlineL, color = HrColors.TextHi)
             Text(text = stringResource(metaRes), style = HrType.bodyM, color = HrColors.TextLow)
             Text(
-                text = stringResource(R.string.wp_hub_section_start),
+                text = stringResource(R.string.wp_hub_section_start).overlineCase(),
                 style = HrType.overline,
                 color = HrColors.TextFaint,
                 modifier = Modifier.padding(top = 12.dp),
@@ -116,7 +117,7 @@ fun NoSessionTodayContent(
                 onClick = onOpenBackdated,
             )
             Text(
-                text = stringResource(R.string.wp_hub_section_templates),
+                text = stringResource(R.string.wp_hub_section_templates).overlineCase(),
                 style = HrType.overline,
                 color = HrColors.TextFaint,
                 modifier = Modifier.padding(top = 12.dp),

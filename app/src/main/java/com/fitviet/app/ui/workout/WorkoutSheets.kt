@@ -1,5 +1,6 @@
 package com.fitviet.app.ui.workout
 
+import com.fitviet.app.ui.common.overlineCase
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -27,6 +28,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -69,6 +72,8 @@ import com.fitviet.app.domain.PlateCalculator
 import com.fitviet.app.ui.common.HrEmptyState
 import com.fitviet.app.ui.common.HrSelectableChip
 import com.fitviet.app.ui.common.LocalHrMessenger
+import com.fitviet.app.ui.common.rememberHrHaptics
+import com.fitviet.app.feedback.HapticEvent
 import com.fitviet.app.util.parseDecimalInput
 import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
@@ -94,6 +99,7 @@ internal fun ExerciseListSheet(
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val haptics = rememberHrHaptics()
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = HrColors.Surface) {
         Column(modifier = Modifier.padding(horizontal = HrDimens.ScreenPaddingHorizontal).navigationBarsPadding()) {
             Text(stringResource(R.string.wp_exercise_list_title), style = HrType.titleM, color = HrColors.TextHi)
@@ -111,16 +117,16 @@ internal fun ExerciseListSheet(
                         block = block,
                         uiState = uiState,
                         onJump = { onJump(index); onDismiss() },
-                        onMoveUp = { onMove(index, index - 1) },
-                        onMoveDown = { onMove(index, index + 1) },
-                        onRemove = { onRemove(index) },
-                        onUnlink = { onUnlink(index) },
+                        onMoveUp = { haptics.perform(HapticEvent.Tick); onMove(index, index - 1) },
+                        onMoveDown = { haptics.perform(HapticEvent.Tick); onMove(index, index + 1) },
+                        onRemove = { haptics.perform(HapticEvent.Confirm); onRemove(index) },
+                        onUnlink = { haptics.perform(HapticEvent.Confirm); onUnlink(index) },
                     )
                     val nextBlock = uiState.blocks.getOrNull(index + 1)
                     val canLink = block is WorkoutBlockPlan.Straight && nextBlock is WorkoutBlockPlan.Straight &&
                         !uiState.hasLoggedSets(block) && !uiState.hasLoggedSets(nextBlock)
                     if (canLink) {
-                        LinkSupersetRow(onClick = { onLink(index) })
+                        LinkSupersetRow(onClick = { haptics.perform(HapticEvent.Confirm); onLink(index) })
                     }
                 }
             }
@@ -174,23 +180,66 @@ private fun ExerciseListRow(
             }
         }
         Column(modifier = Modifier.weight(1f).padding(horizontal = 10.dp)) {
-            if (block is WorkoutBlockPlan.Superset) {
-                Text(stringResource(R.string.superset_badge), style = HrType.overline, color = HrColors.Accent)
+            when (block) {
+                is WorkoutBlockPlan.Superset -> {
+                    Text(stringResource(R.string.superset_badge).overlineCase(), style = HrType.overline, color = HrColors.Accent)
+                    // W3-A — one exercise per line: "A + B" on one line was cut to "Row tạ đơn mộ…".
+                    Text(block.plan.exerciseA.nameVi, style = HrType.labelM, color = HrColors.TextHi, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.w3a_superset_second_line, block.plan.exerciseB.nameVi),
+                        style = HrType.labelM,
+                        color = HrColors.TextHi,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                is WorkoutBlockPlan.Straight ->
+                    Text(exerciseLabelFor(block), style = HrType.labelM, color = HrColors.TextHi, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            Text(exerciseLabelFor(block), style = HrType.labelM, color = HrColors.TextHi, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 stringResource(R.string.wp_exercise_list_row_meta, done, total),
                 style = HrType.caption,
                 color = HrColors.TextLow,
             )
         }
+        // Reorder stays one tap away (the touch alternative to dragging); the rarer, destructive
+        // actions live behind ⋮ so at most three 48dp targets share the row with the name.
         IconTapTarget(FitVietIcons.ArrowUp, stringResource(R.string.wp_move_up_a11y), onMoveUp, enabled = index > 0, tint = HrColors.TextMid)
         IconTapTarget(FitVietIcons.ArrowDown, stringResource(R.string.wp_move_down_a11y), onMoveDown, enabled = index < uiState.blocks.lastIndex, tint = HrColors.TextMid)
         if (!uiState.hasLoggedSets(block)) {
-            if (block is WorkoutBlockPlan.Superset) {
-                IconTapTarget(FitVietIcons.Link, stringResource(R.string.wp_unlink_superset), onUnlink, tint = HrColors.TextMid)
+            ExerciseRowMenu(
+                exerciseName = exerciseLabelFor(block),
+                onUnlink = if (block is WorkoutBlockPlan.Superset) onUnlink else null,
+                onRemove = onRemove,
+            )
+        }
+    }
+}
+
+/** ⋮ on an exercise-list row: "Tách superset" (supersets only) and "Bỏ bài này". */
+@Composable
+private fun ExerciseRowMenu(exerciseName: String, onUnlink: (() -> Unit)?, onRemove: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconTapTarget(
+            icon = FitVietIcons.More,
+            description = stringResource(R.string.w3a_exercise_row_more_a11y, exerciseName),
+            onClick = { open = true },
+            tint = HrColors.TextMid,
+        )
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = HrColors.SurfaceRaised) {
+            if (onUnlink != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.wp_unlink_superset), style = HrType.labelM, color = HrColors.TextHi) },
+                    leadingIcon = { Icon(FitVietIcons.Link, contentDescription = null, tint = HrColors.Accent) },
+                    onClick = { open = false; onUnlink() },
+                )
             }
-            IconTapTarget(FitVietIcons.Trash, stringResource(R.string.wp_remove_exercise), onRemove, tint = HrColors.TextLow)
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.wp_remove_exercise), style = HrType.labelM, color = HrColors.Danger) },
+                leadingIcon = { Icon(FitVietIcons.Trash, contentDescription = null, tint = HrColors.Danger) },
+                onClick = { open = false; onRemove() },
+            )
         }
     }
 }
@@ -200,7 +249,7 @@ private fun LinkSupersetRow(onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 36.dp)
+            .heightIn(min = Dimens.MinTouchTarget)
             .clip(HrShapes.ButtonSmall)
             .clickable(role = Role.Button, onClick = onClick),
         horizontalArrangement = Arrangement.Center,
@@ -304,10 +353,10 @@ private fun PickerRow(exercise: ExerciseEntity, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(exercise.nameVi, style = HrType.labelL, color = HrColors.TextHi, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(exercise.nameVi, style = HrType.labelL, color = HrColors.TextHi, maxLines = 2, overflow = TextOverflow.Ellipsis)
             val group = MuscleGroup.entries.firstOrNull { it.name == exercise.muscleGroupCode }
             val groupLabel = group?.let { stringResource(it.labelRes()) } ?: exercise.primaryMuscle
-            Text("$groupLabel · ${exercise.equipment}", style = HrType.bodyXS, color = HrColors.TextLow, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.w3a_picker_row_meta, groupLabel, exercise.equipment), style = HrType.bodyXS, color = HrColors.TextLow, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Icon(FitVietIcons.Plus, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(20.dp))
     }
@@ -333,6 +382,7 @@ internal fun PlateCalculatorSheet(
     var addingBar by remember { mutableStateOf(false) }
     val messenger = LocalHrMessenger.current
     val load = PlateCalculator.load(target, barKg, plates)
+    val haptics = rememberHrHaptics()
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = HrColors.Surface) {
         Column(
             modifier = Modifier
@@ -347,14 +397,20 @@ internal fun PlateCalculatorSheet(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
             ) {
-                IconTapTarget(FitVietIcons.Minus, stringResource(R.string.workout_a11y_decrease_weight), { target = (target - 2.5).coerceAtLeast(barKg) })
+                IconTapTarget(FitVietIcons.Minus, stringResource(R.string.workout_a11y_decrease_weight), {
+                    haptics.perform(if (target <= barKg) HapticEvent.Reject else HapticEvent.Tick)
+                    target = (target - 2.5).coerceAtLeast(barKg)
+                })
                 Text(
                     text = stringResource(R.string.workout_weight_kg, formatSetWeight(target)),
                     style = HrType.numericL,
                     color = HrColors.TextHi,
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
-                IconTapTarget(FitVietIcons.Plus, stringResource(R.string.workout_a11y_increase_weight), { target = (target + 2.5).coerceAtMost(500.0) })
+                IconTapTarget(FitVietIcons.Plus, stringResource(R.string.workout_a11y_increase_weight), {
+                    haptics.perform(if (target >= 500.0) HapticEvent.Reject else HapticEvent.Tick)
+                    target = (target + 2.5).coerceAtMost(500.0)
+                })
             }
             PlateBarDrawing(perSide = load.perSide, modifier = Modifier.fillMaxWidth().height(120.dp).padding(vertical = 12.dp))
             val perSideText = if (load.perSide.isEmpty()) {
@@ -364,7 +420,7 @@ internal fun PlateCalculatorSheet(
                     if (list.size > 1) "${list.size}×${formatPlate(plate)}" else formatPlate(plate)
                 }
             }
-            Text(stringResource(R.string.wp_plates_per_side), style = HrType.overline, color = HrColors.TextLow)
+            Text(stringResource(R.string.wp_plates_per_side).overlineCase(), style = HrType.overline, color = HrColors.TextLow)
             Text(perSideText, style = HrType.titleL, color = HrColors.Accent, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 2.dp))
             if (!load.isExact) {
                 Text(
@@ -377,7 +433,7 @@ internal fun PlateCalculatorSheet(
             }
             // W2-G — any bar: the three common ones, the user's own (Smith, hex…) and "Đòn khác".
             Text(
-                stringResource(R.string.wp_plates_bar).uppercase(),
+                stringResource(R.string.wp_plates_bar).overlineCase(),
                 style = HrType.overline,
                 color = HrColors.TextLow,
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
@@ -418,7 +474,7 @@ internal fun PlateCalculatorSheet(
             }
             // W2-G — the plates this gym actually has; the loader only uses these.
             Text(
-                stringResource(R.string.w2g_plates_available),
+                stringResource(R.string.w2g_plates_available).overlineCase(),
                 style = HrType.overline,
                 color = HrColors.TextLow,
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
@@ -554,6 +610,7 @@ internal fun EditSetDialog(
 ) {
     var weight by remember { mutableDoubleStateOf(weightKg) }
     var count by remember { mutableIntStateOf(reps) }
+    val haptics = rememberHrHaptics()
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = HrColors.Surface,
@@ -563,10 +620,10 @@ internal fun EditSetDialog(
                 SetValueSteppers(
                     weightKg = weight,
                     reps = count,
-                    onAdjustWeight = { weight = (weight + it).coerceIn(0.0, 999.5) },
-                    onAdjustReps = { count = (count + it).coerceIn(1, 999) },
-                    onSetWeight = { weight = Math.round(it.coerceIn(0.0, 999.5) * 2.0) / 2.0 },
-                    onSetReps = { count = it.coerceIn(1, 999) },
+                    onAdjustWeight = { weight = (weight + it).coerceIn(SetValueLimits.MIN_WEIGHT_KG, SetValueLimits.MAX_WEIGHT_KG) },
+                    onAdjustReps = { count = (count + it).coerceIn(SetValueLimits.MIN_REPS, SetValueLimits.MAX_REPS) },
+                    onSetWeight = { weight = Math.round(it.coerceIn(SetValueLimits.MIN_WEIGHT_KG, SetValueLimits.MAX_WEIGHT_KG) * 2.0) / 2.0 },
+                    onSetReps = { count = it.coerceIn(SetValueLimits.MIN_REPS, SetValueLimits.MAX_REPS) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (canUndo) {
@@ -586,7 +643,7 @@ internal fun EditSetDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(weight, count); onDismiss() }) { Text(stringResource(R.string.wp_save), color = HrColors.Accent) }
+            TextButton(onClick = { haptics.perform(HapticEvent.Confirm); onSave(weight, count); onDismiss() }) { Text(stringResource(R.string.wp_save), color = HrColors.Accent) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.workout_entry_cancel), color = HrColors.TextMid) }

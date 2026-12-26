@@ -12,5 +12,10 @@
             android:name="com.fitviet.app.debug.ShareGalleryActivity"
             android:exported="true"
             android:theme="@style/Theme.FitViet" />
+        <!-- W3-A workout/exercise craft gallery (see WorkoutCraftGalleryActivity for the adb command). -->
+        <activity
+            android:name="com.fitviet.app.debug.WorkoutCraftGalleryActivity"
+            android:exported="true"
+            android:theme="@style/Theme.FitViet" />
     </application>
 </manifest>

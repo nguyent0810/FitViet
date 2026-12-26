@@ -2,9 +2,6 @@ package com.fitviet.app.ui.exercise
 
 import com.fitviet.app.ui.common.SharedKeys
 import com.fitviet.app.ui.common.hrSharedElement
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -43,18 +40,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -72,7 +61,10 @@ import com.fitviet.app.domain.MuscleGroup
 import com.fitviet.app.ui.common.HrBackChip
 import com.fitviet.app.ui.common.HrEmptyState
 import com.fitviet.app.ui.common.HrLoading
-import com.fitviet.app.ui.common.rememberReducedMotion
+import com.fitviet.app.ui.common.HrAutoShrinkText
+import com.fitviet.app.ui.common.charts.HrLineChart
+import com.fitviet.app.ui.common.rememberHrHaptics
+import com.fitviet.app.feedback.HapticEvent
 import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
@@ -96,20 +88,32 @@ fun ExerciseDetailScreen(
     viewModel: ExerciseDetailViewModel,
     onBack: () -> Unit,
     onOpenExercise: (Long) -> Unit = {},
+    /** W3-A — "Sửa" on a custom exercise; null hides it (e.g. the two-pane library). */
+    onEditCustom: ((Long) -> Unit)? = null,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     Column(modifier = Modifier.fillMaxSize().background(HrColors.Bg)) {
+        val exercise = uiState.exercise
         Row(
-            modifier = Modifier.padding(horizontal = HrDimens.ScreenPaddingHorizontal, vertical = 10.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = HrDimens.ScreenPaddingHorizontal, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             HrBackChip(onClick = onBack)
-            Text(text = stringResource(R.string.exercise_back), style = HrType.bodyS, color = HrColors.TextLow)
+            Text(
+                text = stringResource(R.string.exercise_back),
+                style = HrType.bodyS,
+                color = HrColors.TextLow,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            if (exercise != null && exercise.isCustom && exercise.deletedAt == null && onEditCustom != null) {
+                EditCustomButton(onClick = { onEditCustom(exercise.id) })
+            }
         }
 
-        val exercise = uiState.exercise
         when {
             uiState.isLoading -> HrLoading(modifier = Modifier.padding(horizontal = HrDimens.ScreenPaddingHorizontal))
             exercise == null -> HrEmptyState(
@@ -218,6 +222,31 @@ private fun ExerciseDetailContent(
     }
 }
 
+/** W3-A — the custom exercise's "Sửa" pill (edit form, which also offers delete). */
+@Composable
+private fun EditCustomButton(onClick: () -> Unit) {
+    val label = stringResource(R.string.w3a_custom_edit_a11y)
+    Row(
+        modifier = Modifier
+            .heightIn(min = Dimens.MinTouchTarget)
+            .clip(PillShape)
+            .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
+            .padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(
+            modifier = Modifier
+                .clip(PillShape)
+                .border(1.dp, HrColors.BorderAccentDim, PillShape)
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(imageVector = FitVietIcons.Pencil, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(16.dp))
+            Text(text = stringResource(R.string.w3a_custom_edit), style = HrType.labelS, color = HrColors.Accent, modifier = Modifier.padding(start = 6.dp))
+        }
+    }
+}
+
 /** "Chuyển động · Bắt đầu · Kết thúc": loop the two frames, or hold one to study the position. */
 @Composable
 private fun FrameSelector(pinnedFrame: Int?, onSelect: (Int?) -> Unit) {
@@ -267,7 +296,8 @@ private fun ExerciseHeader(exercise: ExerciseEntity, modifier: Modifier = Modifi
             }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (group != null) InfoChip(text = stringResource(group.labelRes()), highlighted = true)
+            if (exercise.isCustom) InfoChip(text = stringResource(R.string.w3a_custom_badge), highlighted = true)
+            if (group != null) InfoChip(text = stringResource(group.labelRes()), highlighted = !exercise.isCustom)
             if (exercise.equipment.isNotBlank()) InfoChip(text = exercise.equipment, highlighted = false)
             if (level != null) {
                 Box(
@@ -295,9 +325,13 @@ private fun AddToTodayBar(
     addMessage: AddToTodayMessage?,
     onAddToToday: () -> Unit,
 ) {
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHrHaptics()
     LaunchedEffect(addMessage) {
-        if (addMessage == AddToTodayMessage.ADDED) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        when (addMessage) {
+            AddToTodayMessage.ADDED -> haptics.perform(HapticEvent.Confirm)
+            AddToTodayMessage.FAILED, AddToTodayMessage.NO_TRAINABLE_DAY, AddToTodayMessage.DAY_LOCKED -> haptics.perform(HapticEvent.Reject)
+            AddToTodayMessage.ALREADY_IN_SESSION, null -> Unit
+        }
     }
     val enabled = !isInTodaySession && !isTodayLocked && !isAdding
     val messageRes: Int? = when {
@@ -490,7 +524,7 @@ private fun MusclesTabContent(exercise: ExerciseEntity) {
 }
 
 @Composable
-private fun ProgressTabContent(progress: ExerciseProgressSummary, sessionCount: Int) {
+internal fun ProgressTabContent(progress: ExerciseProgressSummary, sessionCount: Int) {
     if (progress.points.isEmpty()) {
         HrEmptyState(
             title = stringResource(R.string.w3_exercise_progress_empty_title),
@@ -533,114 +567,74 @@ private fun ProgressTabContent(progress: ExerciseProgressSummary, sessionCount: 
 }
 
 /**
- * Estimated 1RM (or reps, for bodyweight work) over time. Hand-drawn on a [Canvas] — the app has no
- * chart library. The line draws in once (skipped under reduced motion); the PR point gets a ring.
- * TalkBack reads one summary sentence instead of the shapes.
+ * Estimated 1RM (or reps, for bodyweight work) over time, drawn by the shared [HrLineChart] so it
+ * looks and animates exactly like the Progress tab's record chart (W2-H): area fill, faint grid,
+ * the best point ringed and labelled "PR …" on the chart. TalkBack reads one summary sentence.
  */
 @Composable
 private fun ProgressChartCard(progress: ExerciseProgressSummary) {
     val values = progress.points.map { if (progress.hasLoad) it.estimatedOneRepMaxKg else it.reps.toDouble() }
-    val bestIndex = progress.points.indexOf(progress.best)
-    val reducedMotion = rememberReducedMotion()
-    var started by remember { mutableStateOf(reducedMotion) }
-    LaunchedEffect(Unit) { started = true }
-    val reveal by animateFloatAsState(
-        targetValue = if (started) 1f else 0f,
-        animationSpec = tween(if (reducedMotion) 0 else 700),
-        label = "chartReveal",
-    )
+    // A long history is grouped into at most 30 points (each the best of its stretch) so the line
+    // stays legible; the record is always one of them.
+    val chartValues = remember(values) { ExerciseChartSeries.bucketBest(values) }
+    val bestIndex = remember(chartValues) { ExerciseChartSeries.bestIndex(chartValues) }
     val first = values.first()
     val last = values.last()
     val title = stringResource(if (progress.hasLoad) R.string.w3_exercise_chart_e1rm else R.string.w3_exercise_chart_reps)
     val description = stringResource(
         R.string.w3_exercise_chart_cd,
         title,
-        if (progress.hasLoad) stringResource(R.string.w3_kg_value, formatWeight(first)) else first.roundToInt().toString(),
-        if (progress.hasLoad) stringResource(R.string.w3_kg_value, formatWeight(last)) else last.roundToInt().toString(),
+        chartValueText(first, progress.hasLoad),
+        chartValueText(last, progress.hasLoad),
         values.size,
     )
-    val accent = HrColors.Accent
-    val grid = HrColors.Border
-    val surface = HrColors.Surface
     val change = progress.change
+    val changeText = when {
+        change > 0.05 -> if (progress.hasLoad) stringResource(R.string.w3a_chart_change_up_kg, formatWeight(change)) else change.roundToInt().let { pluralStringResource(R.plurals.w3a_chart_change_up_reps, it, it) }
+        change < -0.05 -> if (progress.hasLoad) stringResource(R.string.w3a_chart_change_down_kg, formatWeight(-change)) else (-change).roundToInt().let { pluralStringResource(R.plurals.w3a_chart_change_down_reps, it, it) }
+        else -> stringResource(R.string.w3a_chart_change_flat)
+    }
+    val prLabel = bestIndex?.let { index ->
+        if (progress.hasLoad) {
+            stringResource(R.string.w2h_pr_label, formatWeight(chartValues[index]))
+        } else {
+            chartValues[index].roundToInt().let { pluralStringResource(R.plurals.w3a_chart_pr_reps, it, it) }
+        }
+    }
+    val firstDate = progress.points.first().date
+    val lastDate = progress.points.last().date
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(HrShapes.CardRegular)
             .background(HrColors.Surface)
             .border(1.dp, HrColors.Border, HrShapes.CardRegular)
-            .clearAndSetSemantics { contentDescription = description }
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(text = title, style = HrType.titleS, color = HrColors.TextHi, modifier = Modifier.weight(1f))
-            val changeText = when {
-                change > 0.05 -> "+" + if (progress.hasLoad) formatWeight(change) + " kg" else change.roundToInt().toString()
-                change < -0.05 -> "−" + if (progress.hasLoad) formatWeight(-change) + " kg" else (-change).roundToInt().toString()
-                else -> "±0"
-            }
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics(mergeDescendants = true) { }) {
+            Text(text = title, style = HrType.titleS, color = HrColors.TextHi, modifier = Modifier.weight(1f).semantics { heading() })
             Text(text = changeText, style = HrType.labelM, color = if (change > 0.05) HrColors.Accent else HrColors.TextLow)
         }
-        Canvas(modifier = Modifier.fillMaxWidth().height(120.dp)) {
-            val minV = values.min()
-            val maxV = values.max()
-            val span = (maxV - minV).takeIf { it > 0.0 } ?: 1.0
-            val padY = 10.dp.toPx()
-            val usableH = size.height - padY * 2
-            fun x(i: Int) = if (values.size == 1) size.width / 2 else i * size.width / (values.size - 1)
-            fun y(v: Double) = padY + usableH - ((v - minV) / span * usableH).toFloat()
-            // Grid: three faint horizontals.
-            repeat(3) { row ->
-                val gy = padY + usableH * row / 2f
-                drawLine(grid, Offset(0f, gy), Offset(size.width, gy), strokeWidth = 1.dp.toPx())
-            }
-            val revealX = size.width * reveal
-            val line = Path()
-            val fill = Path()
-            values.forEachIndexed { i, v ->
-                val px = x(i)
-                val py = y(v)
-                if (i == 0) {
-                    line.moveTo(px, py)
-                    fill.moveTo(px, size.height)
-                    fill.lineTo(px, py)
-                } else {
-                    line.lineTo(px, py)
-                    fill.lineTo(px, py)
-                }
-            }
-            fill.lineTo(x(values.lastIndex), size.height)
-            fill.close()
-            drawContext.canvas.save()
-            drawContext.canvas.clipRect(0f, 0f, revealX.coerceAtLeast(1f), size.height)
-            drawPath(fill, Brush.verticalGradient(listOf(accent.copy(alpha = 0.22f), accent.copy(alpha = 0f))))
-            drawPath(line, accent, style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-            values.forEachIndexed { i, v ->
-                val center = Offset(x(i), y(v))
-                if (i == bestIndex) {
-                    drawCircle(accent, radius = 7.dp.toPx(), center = center, style = Stroke(width = 2.dp.toPx()))
-                    drawCircle(accent, radius = 3.5.dp.toPx(), center = center)
-                } else {
-                    drawCircle(surface, radius = 3.5.dp.toPx(), center = center)
-                    drawCircle(accent, radius = 3.5.dp.toPx(), center = center, style = Stroke(width = 1.5.dp.toPx()))
-                }
-            }
-            drawContext.canvas.restore()
-        }
-        Row {
-            Text(text = formatShortDate(progress.points.first().date), style = HrType.caption, color = HrColors.TextFaint, modifier = Modifier.weight(1f))
-            Text(text = formatShortDate(progress.points.last().date), style = HrType.caption, color = HrColors.TextFaint)
-        }
+        HrLineChart(
+            values = chartValues,
+            startLabel = stringResource(R.string.w2h_short_date, firstDate.dayOfMonth, firstDate.monthValue),
+            endLabel = stringResource(R.string.w2h_short_date, lastDate.dayOfMonth, lastDate.monthValue),
+            description = description,
+            prIndex = bestIndex,
+            prLabel = prLabel,
+        )
     }
 }
+
+@Composable
+private fun chartValueText(value: Double, hasLoad: Boolean): String =
+    if (hasLoad) stringResource(R.string.w3_kg_value, formatWeight(value)) else value.roundToInt().toString()
 
 /** "3" rather than "3–3" when the range is a single value. */
 @Composable
 private fun rangeText(min: Int, max: Int): String =
     if (min == max) min.toString() else stringResource(R.string.exercise_sets_range, min, max)
-
-private fun formatShortDate(date: java.time.LocalDate): String = "${date.dayOfMonth}/${date.monthValue}"
 
 @Composable
 private fun ProgressHistoryRow(entry: ExerciseHistoryEntry, isBest: Boolean) {
@@ -649,7 +643,7 @@ private fun ProgressHistoryRow(entry: ExerciseHistoryEntry, isBest: Boolean) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = "${entry.date.dayOfMonth}/${entry.date.monthValue}/${entry.date.year}",
+            text = stringResource(R.string.w3a_history_date, entry.date.dayOfMonth, entry.date.monthValue, entry.date.year),
             style = HrType.bodyM,
             color = HrColors.TextHi,
             modifier = Modifier.weight(1f),
@@ -668,7 +662,7 @@ private fun ProgressHistoryRow(entry: ExerciseHistoryEntry, isBest: Boolean) {
         }
         Text(
             text = if (entry.weightKg > 0.0) {
-                "${formatWeight(entry.weightKg)} kg × ${stringResource(R.string.exercise_progress_reps, entry.reps)}"
+                stringResource(R.string.w3a_history_load, formatWeight(entry.weightKg), stringResource(R.string.exercise_progress_reps, entry.reps))
             } else {
                 stringResource(R.string.exercise_progress_reps, entry.reps)
             },
@@ -807,7 +801,15 @@ private fun SuggestedTile(value: String, label: String, modifier: Modifier = Mod
             .padding(horizontal = 6.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(text = value, style = HrType.titleM, color = if (accent) HrColors.Accent else HrColors.TextHi, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // One line that shrinks instead of "102,…" at large font sizes (W3-A).
+        HrAutoShrinkText(
+            text = value,
+            maxFontSize = HrType.titleM.fontSize,
+            minFontSize = HrType.MinTextSize,
+            color = if (accent) HrColors.Accent else HrColors.TextHi,
+            fontFamily = HrType.titleM.fontFamily,
+            fontWeight = HrType.titleM.fontWeight,
+        )
         Text(text = label, style = HrType.bodyXS, color = HrColors.TextLow, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 2.dp))
     }
 }
