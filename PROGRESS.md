@@ -3422,3 +3422,34 @@ Versions checked against Google Maven / Maven Central metadata and the AGP 9.5 r
   `HighlightsRepository.observeBoard().newItems` lists unlocked-but-unseen badges.
 - **Not done here**: the weekly recap screen (`ui/diary/WeeklyRecap*`) still has its own card; moving it onto
   `RecapEngine` + the story is left for whoever owns that screen next, to avoid colliding with the share-card work.
+
+## W2-J Dinh dưỡng: tuần, cỡ tô, ăn dư (`r2-nutrition`, round 2, 2026-12-27)
+
+- **"Tuần này" card** (`ui/nutrition/NutritionWeekCard.kt`, `domain/NutritionWeek.kt`): the shown day's
+  Monday–Sunday week, one bar per day against a dashed kcal-target line, average kcal and protein over the
+  days that have entries only (an unlogged day is "unknown", drawn as a dashed stub, never a zero), "x/y ngày
+  đã ghi" (y = days up to today). Tap a day to open it. No red. Past weeks are titled "Tuần dd/MM – dd/MM".
+  Data: `NutritionRepository.observeRange` over the existing `MealDao.observeForRange`.
+- **Cỡ tô / đĩa: Nhỏ · Vừa · Lớn** (`PortionSize` in `domain/FoodLog.kt`): 0,75 / 1 / 1,3 × the seed serving
+  for categories Phở-bún-mì, Cơm, Xôi & cháo, Canh-súp-lẩu, Tinh bột when the unit is tô/bát/chén/đĩa/hộp.
+  Shown at the top of the shared `PortionEditor` (quick add and entry edit); logged as servings so the grams
+  toggle still edits it; entries read "tô lớn · 585 g". The portion step's add button is now pinned under the
+  scrolling content, and delete moved to a trash icon in the entry-edit header (both were pushed off screen).
+- **Surplus mode** (`KcalRingMode`/`KcalStatus`): for the "Tăng cân" goal (`ProfileRepository.isWeightGainGoal`)
+  the row under the ring reads "Còn thiếu … kcal để đạt", then "Đã đạt mục tiêu · +…". In the normal mode
+  going over is now neutral (no Danger colours).
+- **Copy a whole day** ("Chép cả ngày sang ngày khác"): date picker (future days and the source day disabled),
+  copies every entry with new uuids (`DayLog.copyDay`, `NutritionRepository.copyDay`), moves to the target
+  day, snackbar with undo (undo also returns to the source day).
+- **First visit**: the body-profile sheet no longer opens by itself (it covered "Thêm nhanh"). An inline card
+  "Cá nhân hoá mục tiêu calo" under "Thêm nhanh" offers Bắt đầu / Để sau (Để sau = `markBodyProfilePrompted`).
+- **Preview = saved**: `BodyProfileForm.weightGain` (filled by `ProfileRepository.getBodyProfileForm`, and by
+  onboarding from its goal) + `previewTargets()`; the sheet's BULK chip reads "Tăng cân" when the flag is on.
+  `NutritionLibraryViewModel`'s fallback `defaultKcalTarget` passes the flag (new factory arg).
+- **Home "Ghi bữa ăn"** → `NutritionQuickAddRequest.request()` + tab switch; the Nutrition screen consumes it
+  once, selects today and opens the quick-add sheet. The unused `hasRoute` helper in the nav host was removed.
+- **Not changed**: user foods without accents in old screenshots were typed via `adb input` (no accents
+  possible), not a seed issue; the seed has 11 accent-free names, all correct Vietnamese ("Cam", "Nho", "Bia").
+- Strings: `res/values*/strings_w2j.xml`. Tests: `NutritionWeekTest`, `PortionSizeTest` (incl. "pho bo" over
+  the real dataset, median < 100 ms), `NutritionRepositoryTest` copy-day/range, `BodyProfileFormTest` parity,
+  `NutritionQuickAddRequestTest`. Maestro 05 asserts the prompt card and the Home shortcut.
