@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
+import com.fitviet.app.ui.common.HrEmptyState
 import com.fitviet.app.domain.MuscleGroup
 import com.fitviet.app.ui.common.HrBackChip
 import com.fitviet.app.ui.theme.HrBody
@@ -138,9 +139,7 @@ private fun TabChip(label: String, selected: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun EmptyText(text: String) {
-    // Explicit lineHeight (review finding, Gate 3d) — HrBody's tight metrics default to well under
-    // this text's own ascent+descent at 14sp, which visibly collides wrapped Vietnamese diacritics.
-    Text(text = text, fontFamily = HrBody, fontSize = 14.sp, lineHeight = 20.sp, color = HrColors.TextLow, modifier = Modifier.padding(top = 24.dp))
+    HrEmptyState(title = text, modifier = Modifier.padding(top = 8.dp))
 }
 
 /** Gate E5 — one card per [MuscleGroup] on the Exercises tab, replacing the old flat

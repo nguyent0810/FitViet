@@ -141,7 +141,8 @@ object HrPalettes {
         macroCarb = Color(0xFFD3F58E),
         macroFat = Color(0xFFEDFBCF),
         danger = Color(0xFFE5484D),
-        dangerSurface = Color(0xFF2A1613),
+        // Darkened from the mock's #2A1613, where danger text measured 4.39:1 (below WCAG AA).
+        dangerSurface = Color(0xFF221110),
         dangerBorder = Color(0xFF4A2A2C),
         illustrationInk = Color(0xFFE4EAD6),
         illustrationPaper = Color(0xFF161B0E),

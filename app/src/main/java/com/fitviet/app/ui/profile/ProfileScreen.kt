@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -48,6 +49,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.Role
 import com.fitviet.app.data.local.entity.SettingsEntity
 import com.fitviet.app.domain.MeasurementDeltas
 import com.fitviet.app.domain.WeightHistoryRange
@@ -171,6 +177,7 @@ fun ProfileScreen(
  */
 @Composable
 private fun ProfileHeader(settings: SettingsEntity, weeksWithApp: Int?, onAvatarClick: () -> Unit) {
+    val avatarLabel = stringResource(R.string.profile_edit_avatar_label)
     val displayName = displayNameOrFallback(settings.displayName)
     val tenure = when {
         weeksWithApp == null -> null
@@ -188,7 +195,12 @@ private fun ProfileHeader(settings: SettingsEntity, weeksWithApp: Int?, onAvatar
             size = 60.dp,
             style = TextStyle(fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 23.sp),
             borderWidth = 2.dp,
-            modifier = Modifier.clickable(onClick = onAvatarClick),
+            modifier = Modifier
+                .clickable(role = Role.Button, onClick = onAvatarClick)
+                .clearAndSetSemantics {
+                    contentDescription = avatarLabel
+                    role = Role.Button
+                },
         )
         Column {
             Text(
@@ -242,8 +254,8 @@ private fun MeasurementsCard(
                 if (hasMeasurements) {
                     Box(
                         modifier = Modifier
-                            .heightIn(min = 44.dp)
-                            .clickable(onClick = onHistoryClick)
+                            .heightIn(min = Dimens.MinTouchTarget)
+                            .clickable(role = Role.Button, onClick = onHistoryClick)
                             .padding(horizontal = 8.dp),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -256,8 +268,8 @@ private fun MeasurementsCard(
                 }
                 Box(
                     modifier = Modifier
-                        .heightIn(min = 44.dp)
-                        .clickable(onClick = onUpdateClick)
+                        .heightIn(min = Dimens.MinTouchTarget)
+                        .clickable(role = Role.Button, onClick = onUpdateClick)
                         .padding(start = 4.dp),
                     contentAlignment = Alignment.CenterEnd,
                 ) {
@@ -280,7 +292,7 @@ private fun MeasurementsCard(
                     .fillMaxWidth()
                     .clip(HrShapes.ButtonSmall)
                     .background(HrColors.SurfaceInput)
-                    .clickable(onClick = onUpdateClick)
+                    .clickable(role = Role.Button, onClick = onUpdateClick)
                     .padding(horizontal = 14.dp, vertical = 14.dp),
             )
         } else {
@@ -337,6 +349,8 @@ private fun MeasurementTile(
         modifier = modifier
             .clip(HrShapes.ButtonSmall)
             .background(HrColors.SurfaceInput)
+            // One TalkBack stop per tile: "72 kg, Cân nặng, +0.5".
+            .semantics(mergeDescendants = true) {}
             .padding(vertical = 11.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -428,7 +442,15 @@ private fun WeightLineChart(points: List<WeightPoint>, useImperial: Boolean) {
     }
 
     Column {
-        Row(modifier = Modifier.fillMaxWidth().height(120.dp)) {
+        val chartDescription = pluralStringResource(
+            R.plurals.profile_weight_chart_cd,
+            points.size,
+            points.size,
+            formatWeightUnit(points.first().weightKg, useImperial),
+            formatWeightUnit(points.last().weightKg, useImperial),
+        )
+        // The line is drawn on a Canvas, which TalkBack cannot read: describe it in words.
+        Row(modifier = Modifier.fillMaxWidth().height(120.dp).clearAndSetSemantics { contentDescription = chartDescription }) {
             Column(
                 modifier = Modifier.fillMaxHeight().padding(end = 8.dp),
                 verticalArrangement = Arrangement.SpaceBetween,

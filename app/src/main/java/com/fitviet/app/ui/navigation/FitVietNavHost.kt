@@ -336,6 +336,7 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     onOpenCalendar = { navController.navigate(FitVietDestination.WorkoutCalendar.route) },
                     onOpenWeeklyRecap = { navController.navigate(FitVietDestination.DiaryWeeklyRecap.route) },
                     onOpenMeasurements = { navController.navigate(FitVietDestination.Profile.route) },
+                    onStartWorkout = { navController.navigate(FitVietDestination.Workout.createRoute()) },
                 )
             }
             composable(FitVietDestination.WorkoutCalendar.route) {

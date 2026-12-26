@@ -17,10 +17,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrType
 
@@ -54,7 +56,13 @@ fun SettingsRow(
         valueColor = valueColor,
         valueBold = valueBold,
         showDivider = showDivider,
-        interaction = if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier,
+        // A tappable row merges its texts through clickable; a static one merges them explicitly, so
+        // TalkBack reads "label, value" as one item either way.
+        interaction = if (onClick != null) {
+            Modifier.clickable(role = Role.Button, onClick = onClick)
+        } else {
+            Modifier.semantics(mergeDescendants = true) {}
+        },
     )
 }
 
@@ -71,7 +79,7 @@ private fun SettingsRowLayout(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 48.dp)
+                .heightIn(min = Dimens.MinTouchTarget)
                 .then(interaction)
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             horizontalArrangement = Arrangement.SpaceBetween,

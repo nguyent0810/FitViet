@@ -29,7 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -329,7 +328,9 @@ private fun rememberExercisePhotoFrames(photos: List<Int>, target: IntSize, leni
  * With 2+ photos, crossfades through them in a loop (start position -> end position -> repeat) to
  * approximate an animated technique GIF — the licensed sources ship static start/end drawings, so the
  * motion is assembled client-side from what's already bundled. The drawings are black line art on
- * white, shown whole ([ContentScale.Fit]) on a white card so no limb or piece of equipment is cropped.
+ * white, shown whole ([ContentScale.Fit]) so no limb or piece of equipment is cropped. They are
+ * re-inked for the theme by [rememberIllustrationColorFilter] (light lines on a dark card in the dark
+ * theme), and the card is painted [HrColors.IllustrationPaper] so the margins match the paper.
  *
  * Performance notes:
  *  - Photos are decoded off the main thread, downsampled to this box's measured pixel size, and cached
@@ -397,10 +398,11 @@ fun ExerciseMediaBox(exercise: ExerciseEntity, modifier: Modifier = Modifier, he
                 .fillMaxWidth()
                 .height(height)
                 .clip(HrShapes.CardRegular)
-                .background(Color.White)
+                .background(HrColors.IllustrationPaper)
                 .border(1.dp, HrColors.Border, HrShapes.CardRegular)
                 .onSizeChanged { boxSize = it },
         ) {
+            val illustrationFilter = rememberIllustrationColorFilter()
             // Composed only once the box has been measured, so the Crossfade's *initial* state is
             // whatever the cache already holds for this size: a cached frame is simply there from the
             // start, and only a fresh decode (null -> frame) gets the fade-in. After that, frame ->
@@ -412,10 +414,11 @@ fun ExerciseMediaBox(exercise: ExerciseEntity, modifier: Modifier = Modifier, he
                         Image(
                             bitmap = frame,
                             contentDescription = exercise.nameVi,
-                            // The drawings (800x533, 3:2) sit on their own white background, so Fit
-                            // shows the whole figure; the card's white background fills any margin.
+                            // The drawings (800x533, 3:2) sit on their own paper, so Fit shows the
+                            // whole figure; the card is painted the same paper colour around it.
                             contentScale = ContentScale.Fit,
                             alignment = Alignment.Center,
+                            colorFilter = illustrationFilter,
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
@@ -469,6 +472,7 @@ fun ExerciseThumbnail(exercise: ExerciseEntity, modifier: Modifier = Modifier, s
                     contentScale = ContentScale.Crop,
                     alignment = Alignment.Center,
                     alpha = alpha,
+                    colorFilter = rememberIllustrationColorFilter(),
                     modifier = Modifier.fillMaxSize(),
                 )
             }

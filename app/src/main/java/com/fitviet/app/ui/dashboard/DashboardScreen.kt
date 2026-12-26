@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -631,7 +632,7 @@ private fun MissedDayDialog(missedDay: MonthlyPlanDayEntity, onPushToday: () -> 
                     text = stringResource(R.string.dashboard_missed_day_view_plan),
                     style = HrType.labelM,
                     color = HrColors.Accent,
-                    modifier = Modifier.clickable(onClick = onViewPlan),
+                    modifier = Modifier.heightIn(min = Dimens.MinTouchTarget).clickable(role = Role.Button, onClick = onViewPlan).wrapContentHeight(),
                 )
             }
         },

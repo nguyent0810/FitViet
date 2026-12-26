@@ -34,7 +34,7 @@ import com.fitviet.app.ui.theme.HrShapes
  * same thing a second/third/fourth time (4 call sites total after this extraction).
  *
  * The visual chip stays 34dp (the pre-existing look every one of these screens already had), but
- * the actual tap target is 44dp ([com.fitviet.app.ui.theme.Dimens.MinTouchTarget]), via an outer
+ * the actual tap target is 48dp ([com.fitviet.app.ui.theme.Dimens.MinTouchTarget]), via an outer
  * clickable box the visual chip sits inside. A same-sized 34dp *legacy*-token back chip elsewhere
  * in this codebase was already flagged and bumped to 44dp for the same reason (see PROGRESS.md's
  * own record of that fix) — this extraction fixes it correctly the first time here rather than
@@ -51,7 +51,7 @@ import com.fitviet.app.ui.theme.HrShapes
  * Accessibility: the "‹" glyph means nothing to a screen reader (TalkBack reads it as "single left
  * pointing angle quotation mark"), so the glyph's own semantics are cleared and the tap target
  * announces as a button labelled "Quay lại"/"Back". The ripple is drawn on the visible 34dp chip
- * (shared interaction source), not as a 44dp square around it.
+ * (shared interaction source), not as a 48dp square around it.
  */
 @Composable
 fun HrBackChip(onClick: () -> Unit, modifier: Modifier = Modifier) {

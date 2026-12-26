@@ -14,7 +14,8 @@ object Dimens {
     val SectionGapSmall = 14.dp
     val SectionGapLarge = 18.dp
 
-    val MinTouchTarget = 44.dp
+    /** P1-11: 48dp (Material / Android accessibility guidance), up from the mock's 44dp. */
+    val MinTouchTarget = 48.dp
     val FabSize = 46.dp
 
     val SelectedBorderWidth = 1.5.dp
@@ -24,8 +25,7 @@ object Dimens {
 /** "Hit & Run" redesign (Gate 1a) — spacing additions, alongside [Dimens] above rather than
  * replacing it. Screen padding is a real, deliberate deviation from [Dimens.ScreenPaddingHorizontal]
  * (24dp) — the mock specifies 22dp — so it's its own token rather than overloading the old one;
- * [Dimens.MinTouchTarget] is reused as-is since the mock's own "hit target tối thiểu 44dp" matches
- * exactly. */
+ * [Dimens.MinTouchTarget] is shared (raised from the mock's 44dp to 48dp in P1-11). */
 object HrDimens {
     val ScreenPaddingHorizontal = 22.dp
     val CardGapVertical = 15.dp
