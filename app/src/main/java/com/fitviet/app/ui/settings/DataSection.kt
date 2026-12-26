@@ -276,7 +276,7 @@ private fun ResetDataRow(onClick: () -> Unit) {
 
 @Composable
 private fun currentLocale(): Locale =
-    ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.getDefault()
+    ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.ROOT
 
 private fun formatDate(millis: Long, locale: Locale): String =
     DateFormat.getDateInstance(DateFormat.SHORT, locale).format(Date(millis))

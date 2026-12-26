@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -136,6 +137,7 @@ fun ProgramsListScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     var importMessage by remember { mutableStateOf<String?>(null) }
     // Redesign Gate 2b — non-null while the "replace your active plan?" confirm dialog for this
@@ -170,9 +172,9 @@ fun ProgramsListScreen(
                 text == null -> readErrorText
                 else -> when (val result = viewModel.importProgram(text)) {
                     is ImportProgramResult.Success -> if (result.skippedExerciseNames.isEmpty()) {
-                        context.getString(R.string.programs_import_success, result.titleVi)
+                        resources.getString(R.string.programs_import_success, result.titleVi)
                     } else {
-                        context.getString(
+                        resources.getString(
                             R.string.programs_import_success_with_skipped,
                             result.titleVi,
                             result.skippedExerciseNames.size,

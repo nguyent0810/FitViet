@@ -275,7 +275,7 @@ private fun ReviewStep(
     var showMatched by rememberSaveable { mutableStateOf(toReview.isEmpty()) }
     var pickerFor by rememberSaveable { mutableStateOf<String?>(null) }
     val libraryById = remember(preview) { preview.library.associateBy { it.id } }
-    val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.getDefault()
+    val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.ROOT
     val reducedMotion = rememberReducedMotion()
 
     Column(modifier = Modifier.fillMaxSize()) {
