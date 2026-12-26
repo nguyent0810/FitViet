@@ -3521,3 +3521,34 @@ Versions checked against Google Maven / Maven Central metadata and the AGP 9.5 r
   regenerate month/week now asks first; day detail with 48dp swap buttons. `ProgramsListScreen.kt` split
   into `ProgramsPlanCards.kt` / `ProgramsSearch.kt` / `ProgramCard.kt`.
 - Strings `strings_w2i.xml` (vi + en). Screenshots `docs/ui/r2-programs/`.
+
+## W3-E: Trợ giúp, Có gì mới, góp ý (round 2, 2026-12-27, `r2-help`)
+
+Screenshots (MuMu, dark/light): `docs/ui/r2-help/`.
+
+- **Help center** (`ui/help/`, routes `help`, `help/category/{id}`, `help/article/{id}`, `help/changelog`, registered by
+  `HelpGraph.register` from the nav host): 39 articles in 8 topics, offline, in `assets/help/help_{vi,en}.json` (body =
+  array of lines, markdown-lite: paragraphs, `- ` bullets, `1. ` steps, `## ` headings, `**bold**`). Written against
+  master's real behaviour (each article was checked against the code and strings; limits are stated, e.g. custom
+  exercises can't be edited yet, photos aren't in the backup file). Accent-insensitive, prefix-matching search
+  (`HelpSearch` on `VietnameseText`; every query word must match; title > keywords > topic > body; snippet = best body
+  sentence). Articles open the screens they describe through `HelpLink` keys (no raw routes in the assets; tab links
+  behave like the bottom bar). Entry rows: Settings (card above Pháp lý & thông tin, opened through the existing
+  `onOpenLegalPage(route)`), Profile (`onOpenHelp`).
+- **Có gì mới**: `assets/help/changelog_{vi,en}.json`; release `id` is a counter (not versionName/versionCode). `WhatsNewHost`
+  on Home shows a one-time sheet (first 3 highlights, "Tập thôi" / "Xem tất cả thay đổi", tappable highlights) after an
+  app update. `WhatsNewPolicy`: fresh install (firstInstallTime == lastUpdateTime) only records the release, update
+  from a build without the sheet shows it once, a newer release id shows it again, never twice, nothing on downgrade.
+  State: SharedPreferences `help.xml` (`whats_new_seen_release`), not in the backup, not cleared by reset. To announce
+  the next release: add a release with a higher `id` to both changelog files. Changelog page lists every release.
+- **Góp ý** (owner decision): "Báo lỗi" / "Góp ý tính năng" and "Đặt câu hỏi trên GitHub" (from a search with no
+  results, query prefilled) open `github.com/nguyent0810/FitViet/issues/new` with a title and body template plus app
+  version, Android version and app language only. Nothing is sent by the app (no INTERNET permission).
+- **Hot files**: `FitVietNavHost.kt` +6 lines (graph registration, `WhatsNewHost` on Home, Profile `onOpenHelp` ×2),
+  `ProfileScreen.kt` +2 (param + row), `SettingsScreen.kt` +1. No schema change. Strings: `strings_w3e.xml` (vi + en).
+- **Tests**: `HelpSearchTest`, `WhatsNewPolicyTest`, `HelpContentAssetsTest` (vi/en parity of topics, ids, links,
+  popular; every link key resolves; required feature articles exist; balanced markup; changelog parity),
+  `HelpMarkdownAndFeedbackTest` (markup, issue URL encoding, environment footer).
+- **Not done**: AboutScreen "miễn phí, không quảng cáo, dữ liệu trên máy" line (plan item, outside this task's owned
+  files; the help footer and the privacy article say it). The "Thử ngay" highlight links in the changelog were not
+  tapped on device (article links were). Font scale 2.0 not checked on device (shared emulator setting).

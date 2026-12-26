@@ -286,6 +286,8 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                         )
                     },
                 )
+                // W3-E: the one-time "Có gì mới" sheet after an app update.
+                com.fitviet.app.ui.help.WhatsNewHost(navController)
             }
             composable(FitVietDestination.MonthlyPlanDetail.route) {
                 val viewModel: MonthlyPlanDetailViewModel = viewModel(
@@ -406,6 +408,7 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     onBack = { navController.popBackStack() },
                     onEditProfile = { navController.navigate(FitVietDestination.ProfileEdit.route) },
                     onOpenSettings = { navController.navigate(FitVietDestination.Settings.route) },
+                    onOpenHelp = { navController.navigate(com.fitviet.app.ui.help.HelpRoutes.CENTER) },
                 )
             }
             composable(FitVietDestination.ProfileMeasure.route) {
@@ -423,6 +426,7 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     onBack = { navController.popBackStack() },
                     onEditProfile = { navController.navigate(FitVietDestination.ProfileEdit.route) },
                     onOpenSettings = { navController.navigate(FitVietDestination.Settings.route) },
+                    onOpenHelp = { navController.navigate(com.fitviet.app.ui.help.HelpRoutes.CENTER) },
                 )
             }
             composable(FitVietDestination.ProfileEdit.route) {
@@ -708,6 +712,8 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
             com.fitviet.app.shortcuts.ShortcutLinks.register(this, navController)
             // W2-J: "Ghi bữa ăn" from Home, shortcuts and widgets opens Nutrition with quick-add up.
             com.fitviet.app.ui.nutrition.NutritionQuickAddRequest.register(this, navController)
+            // W3-E: help center, article, topic and changelog screens.
+            com.fitviet.app.ui.help.HelpGraph.register(this, navController)
             }
         }
     }
