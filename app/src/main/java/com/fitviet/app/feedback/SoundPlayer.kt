@@ -1,5 +1,6 @@
 package com.fitviet.app.feedback
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioManager
@@ -68,6 +69,8 @@ class SoundPlayer private constructor(private val context: Context, private val 
         private const val TAG = "SoundPlayer"
         private const val VOLUME = 0.7f
 
+        // Holds the application context only (see get()), which lives as long as the process.
+        @SuppressLint("StaticFieldLeak")
         @Volatile private var instance: SoundPlayer? = null
 
         fun get(context: Context): SoundPlayer =

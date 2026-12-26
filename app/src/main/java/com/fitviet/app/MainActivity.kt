@@ -7,7 +7,8 @@ import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -66,9 +67,10 @@ class MainActivity : AppCompatActivity() {
                 HrFeedbackProvider {
                     // W3-I — window size class decisions (bottom bar vs rail, content width, two panes),
                     // recomputed whenever the window is resized, rotated or unfolded.
-                    val configuration = LocalConfiguration.current
-                    val windowLayout = remember(configuration.screenWidthDp, configuration.screenHeightDp) {
-                        WindowLayout.from(configuration.screenWidthDp, configuration.screenHeightDp)
+                    val windowSize = LocalWindowInfo.current.containerSize
+                    val density = LocalDensity.current
+                    val windowLayout = remember(windowSize, density) {
+                        with(density) { WindowLayout.from(windowSize.width.toDp().value.toInt(), windowSize.height.toDp().value.toInt()) }
                     }
                     CompositionLocalProvider(LocalWindowLayout provides windowLayout) {
                         FitVietNavHost(container = container)

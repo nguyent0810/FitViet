@@ -2,6 +2,7 @@ package com.fitviet.app.feedback
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,12 +22,12 @@ class FeedbackPreferences private constructor(private val prefs: SharedPreferenc
     val soundsEnabled: StateFlow<Boolean> = _soundsEnabled.asStateFlow()
 
     fun setHapticsEnabled(enabled: Boolean) {
-        prefs.edit().putBoolean(KEY_HAPTICS, enabled).apply()
+        prefs.edit { putBoolean(KEY_HAPTICS, enabled) }
         _hapticsEnabled.value = enabled
     }
 
     fun setSoundsEnabled(enabled: Boolean) {
-        prefs.edit().putBoolean(KEY_SOUNDS, enabled).apply()
+        prefs.edit { putBoolean(KEY_SOUNDS, enabled) }
         _soundsEnabled.value = enabled
     }
 

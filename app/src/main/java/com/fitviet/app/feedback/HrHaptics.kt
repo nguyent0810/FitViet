@@ -44,7 +44,9 @@ class HrHaptics(
             runCatching { Settings.System.getInt(context.contentResolver, Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) != 0 }
                 .getOrDefault(true)
 
-        @SuppressLint("MissingPermission") // VIBRATE is declared in the manifest
+        // MissingPermission: VIBRATE is declared in the manifest. WrongConstant: the ids come from
+        // HapticMapping, which only ever uses VibrationEffect.Composition.PRIMITIVE_* constants.
+        @SuppressLint("MissingPermission", "WrongConstant")
         @RequiresApi(Build.VERSION_CODES.R)
         private fun playComposition(context: Context, plan: HapticPlan.Composition): Boolean = runCatching {
             val vibrator = vibrator(context) ?: return false
