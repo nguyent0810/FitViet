@@ -54,7 +54,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -67,7 +66,9 @@ import androidx.compose.ui.unit.dp
 import com.fitviet.app.R
 import com.fitviet.app.domain.RowLabel
 import com.fitviet.app.domain.SetType
+import com.fitviet.app.feedback.HapticEvent
 import com.fitviet.app.ui.common.TestTags
+import com.fitviet.app.ui.common.rememberHrHaptics
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
@@ -233,7 +234,7 @@ internal fun SetDetailsSheet(
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val view = LocalView.current
+    val haptics = rememberHrHaptics()
     var draftRpe by rememberSaveable { mutableStateOf(rpe) }
     var draftNote by rememberSaveable { mutableStateOf(note.orEmpty()) }
     val close = {
@@ -260,7 +261,7 @@ internal fun SetDetailsSheet(
                         selected = option == type,
                         enabled = enabled,
                         onClick = {
-                            performSetHaptic(view)
+                            haptics.perform(HapticEvent.Tick)
                             onTypeChange(option)
                         },
                     )
@@ -366,7 +367,7 @@ internal fun rpeCaption(rpe: Double?): String = when {
  */
 @Composable
 internal fun RpeStrip(selected: Double?, onSelect: (Double?) -> Unit, modifier: Modifier = Modifier) {
-    val view = LocalView.current
+    val haptics = rememberHrHaptics()
     val listState = rememberLazyListState()
     LaunchedEffect(Unit) {
         val target = RPE_VALUES.indexOf(selected ?: 8.0).coerceAtLeast(0)
@@ -388,7 +389,7 @@ internal fun RpeStrip(selected: Double?, onSelect: (Double?) -> Unit, modifier: 
                     .background(if (isSelected) HrColors.AccentFill else Color.Transparent)
                     .border(1.dp, if (isSelected) Color.Transparent else HrColors.Border, HrShapes.ButtonSmall)
                     .selectable(selected = isSelected, role = Role.RadioButton) {
-                        view.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+                        haptics.perform(HapticEvent.Tick)
                         onSelect(if (isSelected) null else value)
                     }
                     .semantics { contentDescription = a11y },

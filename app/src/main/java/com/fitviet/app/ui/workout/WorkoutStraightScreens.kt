@@ -69,7 +69,9 @@ import com.fitviet.app.domain.PlateCalculator
 import com.fitviet.app.domain.RowLabel
 import com.fitviet.app.domain.SetRows
 import com.fitviet.app.domain.SetType
+import com.fitviet.app.feedback.HapticEvent
 import com.fitviet.app.ui.common.HrMessageKind
+import com.fitviet.app.ui.common.rememberHrHaptics
 import com.fitviet.app.ui.common.LocalHrMessenger
 import com.fitviet.app.domain.WarmupCalculator
 import com.fitviet.app.domain.WorkoutSessionSource
@@ -126,6 +128,7 @@ internal fun SetTablePlayer(
     val previous = uiState.previousSets[block.exercise.id].orEmpty()
     val previousWorking = previous.filter { it.type.countsTowardRecords }
     val messenger = LocalHrMessenger.current
+    val haptics = rememberHrHaptics()
     val listState = rememberLazyListState()
     val isResting = uiState.phase == WorkoutPhase.StraightRest
     val nextBlockIndex = nextUnfinishedIndexFor(uiState)
@@ -148,7 +151,7 @@ internal fun SetTablePlayer(
                     progression = progression,
                     onApplyProgression = progression?.let { hint ->
                         {
-                            performSetHaptic(view)
+                            haptics.perform(HapticEvent.Confirm)
                             viewModel.applyProgression(hint.suggestedKg)
                             messenger.show(R.string.w2g_progression_applied, formatSetWeight(hint.suggestedKg), kind = HrMessageKind.Success)
                         }
@@ -237,7 +240,7 @@ internal fun SetTablePlayer(
                     // A drop continues the set just done: offered right after a working or drop set.
                     onAddDrop = if (lastLogged != null && !lastLogged.isWarmup) {
                         {
-                            performSetHaptic(view)
+                            haptics.perform(HapticEvent.Confirm)
                             viewModel.addDropSet()
                         }
                     } else {
@@ -275,7 +278,7 @@ internal fun SetTablePlayer(
                     onSkip = viewModel::skipRest,
                     onDropSet = logged.lastOrNull()?.takeIf { !it.isWarmup }?.let {
                         {
-                            performSetHaptic(view)
+                            haptics.perform(HapticEvent.Confirm)
                             viewModel.addDropSet()
                         }
                     },
