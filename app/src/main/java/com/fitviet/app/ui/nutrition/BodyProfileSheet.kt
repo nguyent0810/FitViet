@@ -34,30 +34,28 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.fitviet.app.R
 import com.fitviet.app.domain.ActivityLevel
 import com.fitviet.app.domain.BiologicalSex
 import com.fitviet.app.domain.BodyProfile
 import com.fitviet.app.domain.BodyProfileForm
 import com.fitviet.app.domain.NutritionGoal
-import com.fitviet.app.domain.NutritionTargetsCalculator
 import com.fitviet.app.ui.common.HrSelectableChip
 import com.fitviet.app.ui.theme.Dimens
-import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
-import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
+import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.util.formatVi
 import java.time.LocalDate
 
 /**
- * P0-4 — the body profile the daily nutrition targets are computed from. Shown automatically the
- * first time the Nutrition tab opens (with a "later" option) and from Settings › Dinh dưỡng. The
+ * P0-4 — the body profile the daily nutrition targets are computed from. Opened from the Nutrition
+ * tab's prompt card / targets row, onboarding (with a "later" option) and Settings › Dinh dưỡng. The
  * computed targets preview live as the user types; saving is only possible with a valid profile.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -71,7 +69,8 @@ fun BodyProfileSheet(
     var form by remember(initial) { mutableStateOf(initial) }
     val currentYear = remember { LocalDate.now().year }
     val profile = form.toProfile(currentYear)
-    val preview = profile?.let { NutritionTargetsCalculator.targetsFor(it, currentYear) }
+    // W2-J — the same weight-gain rule as saving, so the preview never differs from what is stored.
+    val preview = form.previewTargets(currentYear)
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = HrColors.Surface) {
@@ -82,8 +81,13 @@ fun BodyProfileSheet(
                 .padding(horizontal = Dimens.ScreenPaddingHorizontal, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text(text = stringResource(R.string.body_profile_title), fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = HrColors.TextHi)
-            Text(text = stringResource(R.string.body_profile_subtitle), fontFamily = HrBody, fontSize = 13.sp, color = HrColors.TextLow)
+            Text(
+                text = stringResource(R.string.body_profile_title),
+                style = HrType.titleM,
+                color = HrColors.TextHi,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(text = stringResource(R.string.body_profile_subtitle), style = HrType.bodyS, color = HrColors.TextLow)
 
             FieldLabel(R.string.body_profile_sex)
             ChipRow {
@@ -109,13 +113,15 @@ fun BodyProfileSheet(
                 }
             }
             ACTIVITY_OPTIONS.firstOrNull { it.level == form.activityLevel }?.let { option ->
-                Text(text = stringResource(option.descriptionRes), fontFamily = HrBody, fontSize = 12.sp, color = HrColors.TextLow)
+                Text(text = stringResource(option.descriptionRes), style = HrType.bodyXS, color = HrColors.TextLow)
             }
 
             FieldLabel(R.string.body_profile_goal)
             ChipRow {
                 GOAL_OPTIONS.forEach { (goal, labelRes) ->
-                    HrSelectableChip(label = stringResource(labelRes), selected = form.goal == goal, onClick = { form = form.copy(goal = goal) })
+                    // The stored "Tăng cân" flag rides on BULK: name the chip after what will be saved.
+                    val label = if (goal == NutritionGoal.BULK && form.weightGain) R.string.w1f_goal_gain_weight_title else labelRes
+                    HrSelectableChip(label = stringResource(label), selected = form.goal == goal, onClick = { form = form.copy(goal = goal) })
                 }
             }
 
@@ -125,9 +131,7 @@ fun BodyProfileSheet(
                 } else {
                     stringResource(R.string.body_profile_incomplete)
                 },
-                fontFamily = HrBody,
-                fontWeight = if (preview != null) FontWeight.Bold else FontWeight.Normal,
-                fontSize = 14.sp,
+                style = if (preview != null) HrType.labelM else HrType.bodyM,
                 color = if (preview != null) HrColors.Accent else HrColors.TextLow,
             )
 
@@ -143,9 +147,7 @@ fun BodyProfileSheet(
             ) {
                 Text(
                     text = stringResource(R.string.body_profile_save),
-                    fontFamily = HrBody,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
+                    style = HrType.button,
                     color = if (profile != null) HrColors.OnAccent else HrColors.TextLow,
                 )
             }
@@ -158,7 +160,7 @@ fun BodyProfileSheet(
                         .clickable(role = Role.Button, onClick = onDismiss),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(text = stringResource(R.string.body_profile_skip), fontFamily = HrBody, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = HrColors.TextLow)
+                    Text(text = stringResource(R.string.body_profile_skip), style = HrType.labelM, color = HrColors.TextLow)
                 }
             }
         }
@@ -188,7 +190,7 @@ private val GOAL_OPTIONS = listOf(
 
 @Composable
 private fun FieldLabel(@StringRes textRes: Int) {
-    Text(text = stringResource(textRes), fontFamily = HrBody, fontSize = 12.sp, color = HrColors.TextLow)
+    Text(text = stringResource(textRes), style = HrType.labelXS, color = HrColors.TextLow)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -203,24 +205,27 @@ private fun ChipRow(content: @Composable () -> Unit) {
 
 @Composable
 private fun NumberField(@StringRes labelRes: Int, value: String, keyboardType: KeyboardType, modifier: Modifier, onValueChange: (String) -> Unit) {
+    val label = stringResource(labelRes)
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(text = stringResource(labelRes), fontFamily = HrBody, fontSize = 12.sp, color = HrColors.TextLow, minLines = 2, maxLines = 2)
+        Text(text = stringResource(labelRes), style = HrType.labelXS, color = HrColors.TextLow, minLines = 2, maxLines = 2)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(HrShapes.CardSmall)
                 .background(HrColors.SurfaceInput)
                 .border(1.dp, HrColors.Border, HrShapes.CardSmall)
+                .heightIn(min = Dimens.MinTouchTarget)
                 .padding(horizontal = 12.dp, vertical = 12.dp),
+            contentAlignment = Alignment.CenterStart,
         ) {
             BasicTextField(
                 value = value,
                 onValueChange = { onValueChange(it.take(MAX_FIELD_LENGTH)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-                textStyle = TextStyle(fontFamily = HrBody, fontSize = 15.sp, color = HrColors.TextHi),
+                textStyle = HrType.bodyL.copy(color = HrColors.TextHi),
                 cursorBrush = SolidColor(HrColors.Accent),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
             )
         }
     }

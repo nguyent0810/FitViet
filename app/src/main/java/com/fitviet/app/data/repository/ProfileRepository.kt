@@ -140,6 +140,7 @@ class ProfileRepository(
             weightKg = measurementDao.getLatestTwo().firstOrNull { it.weightKg != null }?.weightKg,
             activityLevel = ActivityLevel.fromStored(settings.activityLevel),
             goal = NutritionGoal.fromStored(settings.selectedGoal),
+            weightGain = weightGainStore.weightGain,
         )
     }
 

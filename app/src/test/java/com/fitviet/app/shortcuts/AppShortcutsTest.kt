@@ -37,7 +37,7 @@ class AppShortcutsTest {
         assertEquals(FitVietDestination.Workout.createRoute(), ShortcutLinks.routeFor(QuickTarget.TODAY, null, onboardingPending = false))
         assertEquals("workout?monthlyPlanDayId=7", ShortcutLinks.routeFor(QuickTarget.PLAN_DAY, 7L, onboardingPending = false))
         assertEquals(FitVietDestination.WorkoutEmpty.route, ShortcutLinks.routeFor(QuickTarget.EMPTY_WORKOUT, null, onboardingPending = false))
-        assertEquals(FitVietDestination.Nutrition.route, ShortcutLinks.routeFor(QuickTarget.LOG_MEAL, null, onboardingPending = false))
+        assertEquals(com.fitviet.app.ui.nutrition.NutritionQuickAddRequest.ROUTE, ShortcutLinks.routeFor(QuickTarget.LOG_MEAL, null, onboardingPending = false))
         assertEquals(FitVietDestination.ProfileMeasure.route, ShortcutLinks.routeFor(QuickTarget.LOG_WEIGHT, null, onboardingPending = false))
     }
 

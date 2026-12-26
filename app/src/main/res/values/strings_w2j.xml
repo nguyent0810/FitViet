@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W2-J Dinh dưỡng: tuần, cỡ tô, ăn dư. English in values-en/strings_w2j.xml. -->
+<resources>
+    <!-- Inline prompt card (replaces the sheet that opened by itself) -->
+    <string name="w2j_prompt_title">Cá nhân hoá mục tiêu calo</string>
+    <string name="w2j_prompt_body">Đang dùng mức mặc định %1$s kcal. Thêm chiều cao, cân nặng để có con số hợp với bạn, chừng 30 giây.</string>
+    <string name="w2j_prompt_start">Bắt đầu</string>
+    <string name="w2j_prompt_later">Để sau</string>
+
+    <!-- Calorie ring: neutral over-target and the "Tăng cân" surplus mode -->
+    <string name="w2j_ring_short">Còn thiếu %1$s kcal để đạt</string>
+    <string name="w2j_ring_reached">Đã đạt mục tiêu</string>
+    <string name="w2j_ring_reached_extra">Đã đạt mục tiêu · +%1$s kcal</string>
+
+    <!-- Week card -->
+    <string name="w2j_week_title_this">Tuần này</string>
+    <string name="w2j_week_title_range">Tuần %1$s – %2$s</string>
+    <string name="w2j_week_logged">%1$d/%2$d ngày đã ghi</string>
+    <string name="w2j_week_avg_kcal_label">Calo trung bình</string>
+    <string name="w2j_week_avg_protein_label">Đạm trung bình</string>
+    <string name="w2j_week_avg_kcal">%1$s kcal</string>
+    <string name="w2j_week_avg_protein">%1$d g</string>
+    <string name="w2j_week_of_target">/ %1$s mục tiêu</string>
+    <string name="w2j_week_of_target_g">/ %1$d g mục tiêu</string>
+    <string name="w2j_week_none_value">–</string>
+    <string name="w2j_week_footnote">Ngày chưa ghi không tính vào trung bình.</string>
+    <string name="w2j_week_day_cd">%1$s: %2$s kcal, %3$d g đạm</string>
+    <string name="w2j_week_day_empty_cd">%1$s: chưa ghi</string>
+    <string name="w2j_week_day_future_cd">%1$s: chưa tới</string>
+    <string name="w2j_week_summary_cd">%1$s. Đã ghi %2$d trên %3$d ngày, trung bình %4$s kcal và %5$d gam đạm mỗi ngày đã ghi.</string>
+    <string name="w2j_week_summary_empty_cd">%1$s. Chưa ghi ngày nào.</string>
+
+    <!-- Copy a whole day -->
+    <string name="w2j_copy_day">Chép cả ngày sang ngày khác</string>
+    <string name="w2j_copy_day_pick_title">Chép sang ngày nào?</string>
+    <string name="w2j_copy_day_confirm">Chép</string>
+    <string name="w2j_copy_day_done">Đã chép %1$d món sang %2$s</string>
+    <string name="w2j_copy_day_empty">Ngày này chưa có món nào để chép</string>
+
+    <!-- Bowl / plate sizes -->
+    <string name="w2j_size_label">Cỡ %1$s</string>
+    <string name="w2j_size_small">Nhỏ</string>
+    <string name="w2j_size_medium">Vừa</string>
+    <string name="w2j_size_large">Lớn</string>
+    <string name="w2j_size_grams">%1$s g</string>
+    <string name="w2j_size_cd">%1$s, %2$s gam</string>
+    <string name="w2j_entry_size_small">%1$s nhỏ · %2$s g</string>
+    <string name="w2j_entry_size_large">%1$s lớn · %2$s g</string>
+</resources>

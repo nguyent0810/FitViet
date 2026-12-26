@@ -274,14 +274,8 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     // W3 quick actions.
                     onQuickEmptyWorkout = { navController.navigate(FitVietDestination.WorkoutEmpty.route) },
                     onQuickBackdatedWorkout = { navController.navigate(FitVietDestination.WorkoutBackdated.route) },
-                    // TODO(w3): `nutrition/quick-add` — the quick-add meal sheet; until then the Nutrition tab.
-                    onQuickLogMeal = {
-                        if (navController.hasRoute("nutrition/quick-add")) {
-                            navController.navigate("nutrition/quick-add")
-                        } else {
-                            navController.navigateToTab(FitVietDestination.Nutrition)
-                        }
-                    },
+                    // W2-J: the Nutrition tab opens with the quick-add sheet already up (one-shot request).
+                    onQuickLogMeal = { navController.navigate(com.fitviet.app.ui.nutrition.NutritionQuickAddRequest.ROUTE) },
                     // Weight lives with the body measurements on Profile: open it with the
                     // check-in sheet already up, so logging weight is one tap from Home.
                     onQuickUpdateWeight = { navController.navigate(FitVietDestination.ProfileMeasure.route) },
@@ -600,6 +594,7 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                         container.database.settingsDao(),
                         container.nutritionRepository,
                         container.database.measurementDao(),
+                        container.profileRepository::isWeightGainGoal,
                     ),
                 )
                 NutritionLibraryScreen(
@@ -723,17 +718,14 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
             com.fitviet.app.widget.WidgetLinks.register(this, navController)
             // W3-H: landing route for app shortcuts and reminder actions (deep link fitviet://quick/open).
             com.fitviet.app.shortcuts.ShortcutLinks.register(this, navController)
+            // W2-J: "Ghi bữa ăn" from Home, shortcuts and widgets opens Nutrition with quick-add up.
+            com.fitviet.app.ui.nutrition.NutritionQuickAddRequest.register(this, navController)
             // W3-E: help center, article, topic and changelog screens.
             com.fitviet.app.ui.help.HelpGraph.register(this, navController)
             }
         }
     }
 }
-
-/** W3 — true when [route] is registered in the graph (lets Home's quick actions adopt a route the
- * moment another workstream adds it, without a code change here). */
-private fun NavHostController.hasRoute(route: String): Boolean =
-    graph.findNode(route) != null
 
 /** Bottom-nav tab switch: one saved back stack per tab, rooted at the graph's start destination. */
 private fun NavHostController.navigateToTab(destination: FitVietDestination) {

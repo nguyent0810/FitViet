@@ -46,4 +46,27 @@ class BodyProfileFormTest {
         assertEquals("72.5", form.weightKg)
         assertEquals("1990", form.birthYear)
     }
+
+    @Test
+    fun `preview uses the weight-gain surplus only with BULK, like saving does`() {
+        val bulk = complete.copy(goal = NutritionGoal.BULK)
+        val profile = bulk.toProfile(2026)!!
+        assertEquals(
+            NutritionTargetsCalculator.targetsFor(profile, 2026, weightGain = true),
+            bulk.copy(weightGain = true).previewTargets(2026),
+        )
+        assertEquals(NutritionTargetsCalculator.targetsFor(profile, 2026), bulk.previewTargets(2026))
+        // The flag is ignored for any other goal (saving another goal clears it).
+        val cut = complete.copy(weightGain = true)
+        assertEquals(NutritionTargetsCalculator.targetsFor(cut.toProfile(2026)!!, 2026), cut.previewTargets(2026))
+        assertNull(complete.copy(sex = null).previewTargets(2026))
+    }
+
+    @Test
+    fun `weight-gain preview is the 15 percent surplus, not the 10 percent one`() {
+        val bulk = complete.copy(goal = NutritionGoal.BULK)
+        val lean = bulk.previewTargets(2026)!!.kcal
+        val gain = bulk.copy(weightGain = true).previewTargets(2026)!!.kcal
+        assertEquals(1.15 / 1.10, gain.toDouble() / lean, 0.002)
+    }
 }
