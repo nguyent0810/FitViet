@@ -8,7 +8,6 @@
     <color name="w2a_border">#CFE29A</color>
     <color name="w2a_text_hi">#151A0C</color>
     <color name="w2a_text_mid">#394130</color>
-    <color name="w2a_text_low">#545C46</color>
     <!-- Accent as content (text, icons, ring marks): olive-lime on light, brand lime on dark. -->
     <color name="w2a_accent">#4A6A00</color>
     <!-- Accent as a filled surface, always under w2a_on_accent. -->
@@ -16,5 +15,4 @@
     <color name="w2a_on_accent">#141A05</color>
     <!-- Ring track, empty day cells, kcal bar track. -->
     <color name="w2a_track">#D3DEB4</color>
-    <color name="w2a_chip">#FFFFFF</color>
 </resources>

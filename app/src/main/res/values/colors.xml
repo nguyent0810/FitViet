@@ -6,8 +6,6 @@
          bar with), so the cold-start window matches the first Compose frame with no colour flash. -->
     <color name="app_canvas">#0C0E08</color>
     <color name="app_nav_bar">#0A0C06</color>
-    <color name="accent">#52E077</color>
-    <color name="on_accent">#06170B</color>
 
     <!-- P1-13 splash (themes_crash_splash.xml): HrPalettes.Dark.bg / HrPalettes.Light.bg.
          splash_bg_system is overridden in values-night. -->

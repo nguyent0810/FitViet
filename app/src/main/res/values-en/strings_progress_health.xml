@@ -49,9 +49,6 @@
         <item quantity="one">%1$d set</item>
         <item quantity="other">%1$d sets</item>
     </plurals>
-    <string name="progress_muscle_legend_low">Less</string>
-    <string name="progress_muscle_legend_high">More</string>
-    <string name="progress_muscle_least">%1$s is getting far fewer sets than your other muscle groups. Consider adding a few.</string>
     <string name="progress_body_title">Body</string>
     <string name="progress_open_recap">See weekly recap</string>
 

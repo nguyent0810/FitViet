@@ -56,8 +56,6 @@ import com.fitviet.app.ui.calendar.WorkoutCalendarViewModel
 import com.fitviet.app.ui.common.HrMessenger
 import com.fitviet.app.ui.common.HrSnackbarHost
 import com.fitviet.app.ui.common.LocalHrMessenger
-import com.fitviet.app.ui.community.CommunityScreen
-import com.fitviet.app.ui.community.CommunityViewModel
 import com.fitviet.app.ui.credits.CreditsScreen
 import com.fitviet.app.ui.dashboard.DashboardScreen
 import com.fitviet.app.ui.dashboard.DashboardViewModel
@@ -702,12 +700,6 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                 val viewModel: CalendarViewModel = viewModel(factory = CalendarViewModel.Factory(container.mealPlanRepository))
                 CalendarScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
             }
-            // Hidden: nothing in the UI navigates here (the feed is local-only with no real backend).
-            // Kept registered so the feature can return without re-plumbing.
-            composable(FitVietDestination.Community.route) {
-                val viewModel: CommunityViewModel = viewModel(factory = CommunityViewModel.Factory(container.communityRepository))
-                CommunityScreen(viewModel = viewModel)
-            }
             composable(FitVietDestination.Handbook.route) {
                 val viewModel: HandbookViewModel = viewModel(factory = HandbookViewModel.Factory(container.handbookRepository))
                 // W3-I — on wide windows the library shows the picked exercise beside the list.
@@ -900,7 +892,6 @@ private fun WorkoutDestination(
         factory = WorkoutViewModel.Factory(
             exerciseRepository = container.exerciseRepository,
             workoutRepository = container.workoutRepository,
-            communityRepository = container.communityRepository,
             monthlyPlanRepository = container.monthlyPlanRepository,
             databaseReady = container.databaseReady,
             monthlyPlanDayId = monthlyPlanDayId,

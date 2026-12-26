@@ -35,9 +35,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -264,5 +261,3 @@ internal fun Modifier.skillCard(highlight: Boolean = false): Modifier = this
     .background(HrColors.Surface)
     .border(if (highlight) 1.5.dp else 1.dp, if (highlight) HrColors.BorderAccentDim else HrColors.Border, HrShapes.CardRegular)
 
-/** Marks a clickable container as a button for TalkBack (used with merged semantics). */
-internal fun Modifier.asButton(): Modifier = semantics { role = Role.Button }

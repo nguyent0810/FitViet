@@ -130,9 +130,6 @@
     <string name="wp_backdated_future">That time hasn\'t happened yet — pick a time in the past.</string>
     <string name="wp_backdated_start">Start logging</string>
 
-    <string name="wp_finished_prs">NEW PRS (%1$d)</string>
-    <string name="wp_finished_muscles">MUSCLES WORKED</string>
-    <string name="wp_finished_notes">NOTES</string>
     <string name="wp_save_template">Save as template</string>
     <string name="wp_template_saved_short">Template saved ✓</string>
     <string name="wp_save_template_title">Save as template</string>

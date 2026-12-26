@@ -50,9 +50,6 @@
     <plurals name="progress_sets_count">
         <item quantity="other">%1$d set</item>
     </plurals>
-    <string name="progress_muscle_legend_low">Ít</string>
-    <string name="progress_muscle_legend_high">Nhiều</string>
-    <string name="progress_muscle_least">Nhóm %1$s đang được tập ít hơn hẳn các nhóm khác. Cân nhắc thêm vài set.</string>
     <string name="progress_body_title">Cơ thể</string>
     <string name="progress_open_recap">Xem tổng kết tuần</string>
 

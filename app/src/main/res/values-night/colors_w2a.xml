@@ -6,10 +6,8 @@
     <color name="w2a_border">#2E3813</color>
     <color name="w2a_text_hi">#F1F4E8</color>
     <color name="w2a_text_mid">#C6CCB8</color>
-    <color name="w2a_text_low">#8F977F</color>
     <color name="w2a_accent">#B7F542</color>
     <color name="w2a_accent_fill">#B7F542</color>
     <color name="w2a_on_accent">#141A05</color>
     <color name="w2a_track">#2A3320</color>
-    <color name="w2a_chip">#1B2110</color>
 </resources>

@@ -7,38 +7,25 @@
     <string name="nav_programs">Programs</string>
     <string name="nav_workout_fab">TRAIN</string>
     <string name="nav_nutrition">Nutrition</string>
-    <string name="nav_community">Community</string>
     <string name="nav_progress">Progress</string>
     <string name="nav_workout_fab_cd">Start workout</string>
     <string name="common_back">Back</string>
     <string name="common_clear_search">Clear search</string>
-    <string name="dashboard_greeting_generic">Hi there</string>
     <string name="dashboard_profile_cd">Profile</string>
     <string name="dashboard_week_day_done_cd">%1$s: trained</string>
     <string name="dashboard_week_day_pending_cd">%1$s: today, not trained yet</string>
     <string name="dashboard_week_day_empty_cd">%1$s: no workout</string>
-    <string name="dashboard_volume_bar_cd">%1$s: %2$s kg</string>
-    <string name="dashboard_volume_empty">No workouts logged in this range yet</string>
     <string name="programs_upcoming_rest_day">Rest day · recovery</string>
-    <string name="community_like_action">Like</string>
-    <string name="community_unlike_action">Unlike</string>
-    <string name="community_likes_cd">%1$s likes</string>
-    <string name="community_empty">No posts in this tab yet</string>
 
     <!-- Redesign Gate 2a — single-screen onboarding (replaces GoalLevelScreen + SplitScreen) -->
     <string name="onboarding_kicker">FITVIET · 100% FREE</string>
-    <string name="onboarding_title">Answer 3 questions,\ntrain today</string>
     <string name="onboarding_goal_label">GOAL</string>
     <string name="onboarding_goal_maintain_pill">Stay healthy</string>
     <string name="goal_muscle_gain_title">Build muscle</string>
-    <string name="goal_muscle_gain_sub">Build lean mass, clean bulk</string>
     <string name="goal_fat_loss_title">Lose fat</string>
     <string name="goal_strength_title">Get stronger</string>
-    <string name="goal_strength_sub">Focus on heavy compound lifts</string>
     <string name="goal_health_title">Stay fit &amp; healthy</string>
-    <string name="goal_health_sub">Keep moving consistently</string>
     <string name="onboarding_equipment_label">WHERE DO YOU TRAIN</string>
-    <string name="onboarding_days_label">SESSIONS / WEEK</string>
     <string name="onboarding_note">Level, split style, weight… the app estimates and learns as you train — adjust later in Profile if you want.</string>
     <string name="onboarding_submit">Create plan &amp; start training →</string>
     <string name="onboarding_footer">No account needed · data stays on your device</string>
@@ -124,7 +111,6 @@
     <string name="dashboard_date_line">%1$s, %2$d/%3$d</string>
 
     <!-- 1b Dashboard -->
-    <string name="dashboard_greeting">Hi %1$s</string>
     <string name="dashboard_hero_label">TODAY\'S SESSION</string>
     <!-- Redesign Gate 2c — the Today card's "DAY N/Y" label, only shown once both are known. -->
     <string name="dashboard_hero_label_with_day">TODAY\'S SESSION · DAY %1$d/%2$d</string>
@@ -141,24 +127,12 @@
     <string name="dashboard_plan_finished_meta">Create a new monthly plan to keep going</string>
     <string name="dashboard_already_completed_title">Already completed today</string>
     <string name="dashboard_already_completed_meta">See you at the next session</string>
-    <string name="dashboard_workout_in_progress">Training · %1$s — tap to finish</string>
     <string name="dashboard_stat_streak">Week streak</string>
-    <string name="dashboard_stat_sessions_this_week">Sessions</string>
-    <string name="dashboard_weekly_volume_title">Volume</string>
-    <string name="dashboard_bar_rest">Rest</string>
     <!-- Redesign Gate 2c — "This week" 7-circle card. -->
     <string name="dashboard_week_card_title">This week</string>
     <string name="dashboard_week_detail_done">Today: trained ✓</string>
     <string name="dashboard_week_detail_pending">Today: %1$s — not yet</string>
     <string name="dashboard_week_detail_no_session">Today: not trained yet</string>
-    <string name="dashboard_volume_pill_week">Week</string>
-    <string name="dashboard_volume_pill_month">4 weeks</string>
-    <string name="dashboard_full_diary_link">Full log &amp; body measurements</string>
-    <string name="dashboard_muscle_balance_title">Muscle balance this week</string>
-    <string name="dashboard_muscle_balance_empty">No sessions yet this week</string>
-    <string name="dashboard_muscle_balance_sets">%1$d sets</string>
-    <string name="dashboard_nutrition_title">Nutrition today</string>
-    <string name="dashboard_nutrition_progress">%1$s / %2$s kcal</string>
 
 
 
@@ -185,15 +159,11 @@
     <string name="program_strength_5x5_desc">Three sessions a week of heavy sets on the basic barbell lifts. Few exercises, more weight every week.</string>
     <string name="program_beginner_fullbody_3_title">Beginner Full Body, 3 Days</string>
     <string name="program_beginner_fullbody_3_desc">Start the right way: three full-body sessions on easy-to-learn machines and free weights, about 50 minutes each.</string>
-    <string name="program_ppl_6_title">Push Pull Legs, 6 Days</string>
     <string name="program_ppl_6_desc">Push, pull, legs, every muscle twice a week. High volume for experienced lifters.</string>
-    <string name="program_upper_lower_4_title">Upper/Lower, 4 Days</string>
     <string name="program_upper_lower_4_desc">Alternating upper- and lower-body days, every muscle twice a week. Balanced and easy to follow.</string>
-    <string name="program_phul_4_title">PHUL: Power and Hypertrophy</string>
     <string name="program_phul_4_desc">Two power days (heavy, low reps) and two hypertrophy days (higher reps) every week.</string>
     <string name="program_bro_split_5_title">5-Day Body-Part Split</string>
     <string name="program_bro_split_5_desc">One muscle group per day: chest, back, legs, shoulders, arms. The classic gym split.</string>
-    <string name="program_strength_upper_lower_4_title">Strength Upper/Lower, 4 Days</string>
     <string name="program_strength_upper_lower_4_desc">Four upper/lower days built around heavy compound lifts, adding weight every week.</string>
     <string name="program_glute_focus_4_title">Glutes and Legs for Women</string>
     <string name="program_glute_focus_4_desc">Three glute and leg days plus one upper-body day: hip thrusts, RDLs, lunges and glute accessories.</string>
@@ -207,25 +177,14 @@
     <string name="program_busy_2day_desc">Short on time? Two 45-minute full-body sessions a week keep you strong and fit.</string>
     <string name="program_joint_friendly_3_title">Joint-Friendly, 3 Days</string>
     <string name="program_joint_friendly_3_desc">Machines and cables first, no jumping or heavy barbell lifts. Good for older beginners or anyone returning to training.</string>
-    <string name="programs_free_badge">FREE</string>
-    <string name="programs_card_meta">%1$d weeks · %2$d sessions/week · %3$s · %4$s</string>
     <string name="programs_empty">No matching programs found</string>
     <string name="programs_exercises_section">Exercises</string>
-    <string name="programs_import_button">+ Import</string>
-    <string name="programs_import_success">Imported program \"%1$s\".</string>
-    <string name="programs_import_success_with_skipped">Imported program \"%1$s\" (%2$d exercises not in your library were skipped).</string>
-    <string name="programs_import_invalid">This file isn\'t a valid FitViet program export.</string>
-    <string name="programs_import_read_error">Couldn\'t read the selected file.</string>
-    <string name="programs_import_failed">Import failed, please try again.</string>
 
     <!-- Redesign Gate 2b — program card actions (schedule_export_* renamed from the retired
          Weekly Schedule screen's own strings, now live on the program card itself). -->
-    <string name="programs_preview_button">Preview</string>
-    <string name="programs_export_button">Share</string>
     <string name="programs_export_chooser_title">Share program</string>
     <string name="programs_export_failed">Could not create the program file. Please try again.</string>
     <string name="programs_replace_plan_title">Replace your current plan?</string>
-    <string name="programs_replace_plan_body">Generating from \"%1$s\" will replace your active monthly plan.</string>
     <string name="programs_replace_plan_confirm">Generate new plan</string>
     <string name="programs_regenerate_body">Regenerating will replace your active monthly plan.</string>
 
@@ -266,12 +225,9 @@
     <string name="workout_rest_title">Rest</string>
     <string name="workout_rest_next">Next: Set %1$d · %2$s kg × %3$d reps</string>
     <string name="workout_rest_next_exercise">Next: %1$s · %2$s kg × %3$d reps</string>
-    <string name="workout_add_rest">+15 sec</string>
-    <string name="workout_skip_rest">Skip →</string>
     <string name="workout_stat_sets">Sets</string>
     <string name="workout_stat_volume">Total kg</string>
     <string name="workout_stat_time">Time</string>
-    <string name="workout_stat_kcal">Kcal estimate</string>
     <string name="workout_next_exercise">Next: %1$s →</string>
     <string name="workout_finish_session">Finish workout</string>
 
@@ -286,32 +242,14 @@
     <string name="workout_preview_superset_hint_body">A superset pair means you do these 2 exercises back-to-back with no rest in between — you only rest after finishing both.</string>
     <string name="workout_preview_superset_hint_dismiss">Got it</string>
     <string name="workout_session_finished_title">DONE!</string>
-    <string name="workout_session_finished_subtitle_with_plan">Session %1$d/%2$d · %3$d-week streak</string>
-    <string name="workout_session_finished_subtitle_streak_only">%1$d-week streak</string>
     <string name="workout_back_to_home">Back to Today</string>
     <string name="workout_share_button">Share workout</string>
-    <string name="workout_share_chooser_title">Share workout</string>
     <string name="workout_share_text_headline">Just finished a workout: %1$s 💪</string>
     <string name="workout_share_text_stats">%1$d sets · %2$s kg · %3$s · ~%4$d kcal</string>
     <string name="workout_share_text_footer">Training with FitViet</string>
     <string name="workout_weight_kg">%1$s kg</string>
 
-    <!-- Redesign Gate 6c — Share composer -->
-    <string name="share_composer_title">Share workout</string>
-    <string name="share_composer_cancel">Cancel</string>
-    <string name="share_composer_date">FITVIET · %1$d/%2$d/%3$d</string>
-    <string name="share_composer_workout_done">%1$s ✓</string>
-    <string name="share_composer_stat_kg">Kg</string>
-    <string name="share_composer_stat_minutes">Min</string>
-    <string name="share_composer_placeholder">Write a few words… (optional)</string>
-    <string name="share_composer_category_progress">Progress</string>
-    <string name="share_composer_category_qa">Q&amp;A</string>
-    <string name="share_composer_category_share">Share</string>
-    <string name="share_composer_submit">Post →</string>
-    <string name="share_composer_footer">The result card is auto-generated — no need to write from scratch</string>
-
     <!-- 2c Superset flow + technique picker -->
-    <string name="superset_title">Superset A</string>
     <string name="superset_badge">2 EXERCISES BACK-TO-BACK</string>
     <string name="superset_group_header">SUPERSET %1$s · %2$d ROUNDS</string>
     <string name="superset_group_rest">Rest %1$ds/round</string>
@@ -324,28 +262,13 @@
     <string name="superset_next_a1_to_a2">Done A1 → switch to A2</string>
     <string name="superset_next_rest">Done A2 → rest</string>
     <string name="superset_next_done">Done A2 → finish</string>
-    <string name="superset_rest_title">Rest after round %1$d</string>
     <string name="superset_rest_next_round">Next: Round %1$s · %2$s</string>
     <string name="superset_done_title">Superset complete!</string>
     <string name="superset_done_summary">%1$d rounds · %2$d sets · %3$s + %4$s</string>
-    <string name="superset_technique_label">Set technique for this exercise</string>
-    <string name="superset_technique_open">Set technique</string>
-    <string name="superset_technique_other">Other: antagonist superset · compound set · giant set · circuit</string>
-    <string name="technique_straight_name">Straight set</string>
-    <string name="technique_straight_desc">full rest between sets — for compound lifts</string>
-    <string name="technique_superset_name">Superset</string>
-    <string name="technique_superset_desc">2 exercises back-to-back — for isolation work</string>
-    <string name="technique_dropset_name">Drop set</string>
-    <string name="technique_dropset_desc">reduce weight continuously near failure</string>
-    <string name="technique_pyramid_name">Pyramid</string>
-    <string name="technique_pyramid_desc">increase/decrease weight each set</string>
-    <string name="technique_restpause_name">Rest-pause</string>
-    <string name="technique_restpause_desc">rest 10–20s then squeeze out more reps</string>
 
     <!-- 1d Exercise detail -->
     <string name="exercise_back">Exercise</string>
     <string name="exercise_instructions_title">How to perform</string>
-    <string name="exercise_mistakes_title">Common mistakes</string>
     <string name="custom_exercise_title">Create custom exercise</string>
     <string name="custom_exercise_entry_subtitle">Add a machine or move from your gym</string>
     <string name="custom_exercise_name_label">Exercise name</string>
@@ -387,9 +310,6 @@
     <string name="profile_measurements_empty">No measurements yet. Log your weight and body measurements to track how your body changes over time.</string>
     <string name="profile_weight_history_empty_range">Fewer than 2 check-ins in this range — try a longer one</string>
     <string name="diary_empty_title">Your diary is empty</string>
-    <string name="diary_empty_body">Finish your first workout to see weekly volume, muscles trained, personal records and session history here.</string>
-    <string name="diary_hint_no_session">%1$s · No workout logged</string>
-    <string name="diary_composition_empty">No sets logged in the last 4 weeks</string>
     <string name="weekly_recap_empty_hint">Finish a workout this week to see your recap and share it.</string>
     <string name="calendar_month_empty">No workouts this month</string>
     <string name="exercise_sets_range">%1$d–%2$d</string>
@@ -403,27 +323,16 @@
     <string name="exercise_progress_reps">%1$d reps</string>
 
     <!-- 1f Diary & stats -->
-    <string name="diary_title">Training diary</string>
     <string name="progress_title">Progress</string>
-    <string name="progress_open_measurements">Body measurements</string>
-    <string name="diary_hint_trained">%1$s · %2$s — trained · %3$s, %4$s kg</string>
-    <string name="diary_hint_rest">%1$s · Rest day</string>
-    <string name="diary_hint_today_pending">%1$s · Today — not trained yet</string>
-    <string name="diary_hint_future">%1$s · Not yet</string>
     <string name="diary_minutes">%1$d min</string>
-    <string name="diary_weekly_volume_title">Weekly volume</string>
     <string name="diary_week_label">W%1$d</string>
     <string name="diary_pr_title">Personal records (PR)</string>
     <string name="diary_pr_empty">No records yet — finish your first workout to start</string>
     <string name="diary_recent_title">Recent sessions</string>
     <string name="diary_recent_see_all">See all</string>
-    <string name="diary_recent_empty">No sessions yet</string>
     <string name="diary_recent_meta">%1$s min · %2$s kg</string>
 
     <!-- Muscle-group workload + movement-type distribution (features #8/#9) -->
-    <string name="diary_muscle_workload_title">Workload by muscle group (4 weeks)</string>
-    <string name="diary_muscle_workload_empty">No sessions in the last 4 weeks</string>
-    <string name="diary_muscle_workload_kg">%1$s kg</string>
     <string name="muscle_group_chest">Chest</string>
     <string name="muscle_group_back">Back</string>
     <string name="muscle_group_legs">Legs</string>
@@ -436,23 +345,10 @@
     <string name="muscle_group_functional">Functional</string>
     <string name="muscle_group_cardio">Cardio</string>
     <string name="muscle_group_stretching">Stretching</string>
-    <string name="diary_movement_type_title">Exercise type (4 weeks)</string>
-    <string name="diary_movement_type_compound">Compound</string>
-    <string name="diary_movement_type_isolation">Isolation</string>
-    <string name="diary_movement_type_sets">%1$d sets</string>
     <string name="diary_open_weekly_recap">Weekly recap</string>
 
     <!-- Weekly Recap (Gate D3) -->
-    <string name="weekly_recap_title">Weekly Recap</string>
-    <string name="weekly_recap_date_range">%1$s – %2$s</string>
-    <string name="weekly_recap_sessions">Sessions</string>
-    <string name="weekly_recap_volume">Volume</string>
-    <string name="weekly_recap_muscle_balance">Muscle group balance</string>
-    <string name="weekly_recap_personal_bests">Current bests</string>
     <string name="weekly_recap_empty">No data for this week yet.</string>
-    <string name="weekly_recap_share">Share</string>
-    <string name="weekly_recap_share_chooser_title">Share weekly recap</string>
-    <string name="weekly_recap_share_failed">Couldn\'t create the share image.</string>
 
     <!-- Workout calendar (Diary extension, feature 4) -->
     <string name="calendar_title">Workout calendar</string>
@@ -549,11 +445,9 @@
     <string name="nutrition_plan_day_totals">%1$s kcal · %2$dg protein · %3$dg carbs · %4$dg fat</string>
     <string name="nutrition_plan_regenerate_day">Regenerate day</string>
     <string name="nutrition_plan_regenerate_week">Regenerate week</string>
-    <string name="nutrition_plan_empty">No plan yet — create a new one.</string>
 
     <!-- Swap sheet -->
     <string name="nutrition_swap_title">Swap dish</string>
-    <string name="nutrition_swap_reroll">Suggest more ↻</string>
     <string name="nutrition_swap_empty">No suitable suggestions.</string>
     <string name="nutrition_swap_kcal_delta_more">+%1$s kcal</string>
     <string name="nutrition_swap_kcal_delta_less">−%1$s kcal</string>
@@ -569,14 +463,6 @@
     <string name="profile_meta">%1$s · Goal: %2$s · %3$s</string>
     <string name="profile_measurements_title">Body measurements</string>
     <string name="profile_update_cta">+ Update</string>
-    <string name="profile_tile_weight">Weight (kg)</string>
-    <string name="profile_tile_chest">Chest (cm)</string>
-    <string name="profile_tile_waist">Waist (cm)</string>
-    <string name="profile_tile_arm">Arm (cm)</string>
-    <string name="profile_tile_weight_short">Weight</string>
-    <string name="profile_tile_chest_short">Chest</string>
-    <string name="profile_tile_waist_short">Waist</string>
-    <string name="profile_tile_arm_short">Arm</string>
     <string name="profile_settings_edit_profile">Edit profile</string>
     <string name="profile_settings_open_settings">Settings</string>
     <string name="profile_edit_title">Edit profile</string>
@@ -586,18 +472,8 @@
     <string name="profile_edit_save">Save changes</string>
     <string name="profile_settings_language">Language</string>
     <string name="profile_lang_vi">Tiếng Việt</string>
-    <string name="profile_lang_en">English</string>
     <string name="profile_lang_en_beta">English (Beta)</string>
     <string name="profile_settings_backup">Back up data</string>
-    <string name="profile_settings_units">Units</string>
-    <string name="profile_unit_metric">kg / cm</string>
-    <string name="profile_unit_imperial">lb / in</string>
-    <string name="profile_donate_title" formatted="false">100% free app</string>
-    <string name="profile_donate_body">No ads, no fees. If the app has been useful, you can chip in to help keep the servers running and fund new features.</string>
-    <string name="profile_donate_cta">Support the project</string>
-    <string name="profile_donated_title">Thanks for your support!</string>
-    <string name="profile_donated_body">Your contribution helps keep the servers running and the app free for the community.</string>
-    <string name="profile_donated_undo">Undo (demo)</string>
     <string name="profile_update_sheet_title">Update measurements</string>
     <string name="profile_update_sheet_edit_title">Edit check-in</string>
     <string name="profile_update_save">Save</string>
@@ -610,28 +486,12 @@
     <string name="profile_history_delete_confirm_body">This action cannot be undone.</string>
     <string name="profile_history_delete_confirm_yes">Delete</string>
     <string name="profile_history_delete_confirm_cancel">Cancel</string>
-    <string name="profile_weight_history_title">Weight history</string>
     <string name="profile_weight_range_30d">30 days</string>
     <string name="profile_weight_range_3m">3 months</string>
     <string name="profile_weight_range_all">All time</string>
     <string name="profile_weight_history_empty">Need at least 2 check-ins to draw a chart</string>
 
-    <!-- 1h Community -->
-    <string name="community_title">Community</string>
-    <string name="community_footer_note">Posts come from the workout finished screen — no empty post button</string>
-    <string name="community_tab_latest">Latest</string>
-    <string name="community_tab_qa">Q&amp;A</string>
-    <string name="community_tab_progress">Progress</string>
-    <string name="community_comments">%1$d comments</string>
-    <string name="community_replies">%1$d replies</string>
-    <string name="community_best_answer">1 best answer</string>
-    <string name="community_age_just_now">Just now</string>
-    <string name="community_age_minutes">%1$d min ago</string>
-    <string name="community_age_hours">%1$d hr ago</string>
-    <plurals name="community_age_days">
-        <item quantity="one">%1$d day ago</item>
-        <item quantity="other">%1$d days ago</item>
-    </plurals>
+    <!-- Personal-record badge -->
     <!-- %1$s: exercise and weight, e.g. "KÉO XÔ 25 KG" -->
     <string name="pr_badge">NEW PR · %1$s</string>
 
@@ -643,7 +503,6 @@
     <string name="handbook_foods_empty">No food data yet.</string>
     <string name="handbook_food_kcal">%1$d kcal/100g</string>
     <string name="handbook_food_macros">%1$sg protein · %2$sg carbs · %3$sg fat</string>
-    <string name="handbook_muscle_group_exercise_count">%1$d exercises</string>
     <plurals name="handbook_food_category_count">
         <item quantity="one">%1$d food</item>
         <item quantity="other">%1$d foods</item>
@@ -669,7 +528,6 @@
     <string name="settings_backup_value">Save to file</string>
     <string name="settings_restore_row">Restore from backup</string>
     <string name="settings_restore_value">Choose file</string>
-    <string name="settings_data_hint">A backup is a single file holding all of your data. Keep it somewhere safe, such as Google Drive, to move to another phone or in case you lose this one.</string>
     <string name="settings_restore_confirm_title">Restore data?</string>
     <string name="settings_restore_confirm_body">All data currently on this device will be replaced with the data in the backup. This can\'t be undone. The app will restart.</string>
     <string name="settings_restore_confirm_yes">Restore</string>
@@ -712,7 +570,6 @@
 
     <!-- ui/reminders — RemindersScreen (Gate 38) -->
     <string name="reminders_title">Workout reminders</string>
-    <string name="reminders_empty">No reminders yet. Add one to get started.</string>
     <string name="reminders_add_button">+ Add reminder</string>
     <string name="reminders_state_on">On</string>
     <string name="reminders_state_off">Off</string>

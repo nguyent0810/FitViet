@@ -51,7 +51,7 @@ class WorkoutUiSourceScanTest {
         return SCOPE.flatMap { relative ->
             val target = File(root, relative)
             val files = if (target.isDirectory) target.walkTopDown().filter { it.isFile && it.extension == "kt" }.toList() else listOf(target)
-            files.filterNot { file -> SKIPPED_FILES.any { file.invariantSeparatorsPath.endsWith(it) } }.flatMap { file ->
+            files.flatMap { file ->
                 val path = file.relativeTo(root).invariantSeparatorsPath
                 file.readLines().flatMapIndexed { index, line -> check(path, line).map { "$path:${index + 1}: $it" } }
             }
@@ -79,9 +79,6 @@ class WorkoutUiSourceScanTest {
             "com/fitviet/app/ui/exercise",
             "com/fitviet/app/ui/settings/ImportScreen.kt",
         )
-
-        /** Dead code W3-D deletes (still on docs/qa/font-debt.txt). */
-        val SKIPPED_FILES = listOf("ui/workout/ShareComposerOverlay.kt")
 
         val VIETNAMESE = Regex("[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]", RegexOption.IGNORE_CASE)
         val STRING_LITERAL = Regex(""""((?:[^"\\]|\\.)*)"""")

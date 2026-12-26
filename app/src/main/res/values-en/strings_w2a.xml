@@ -66,7 +66,6 @@
         <item quantity="one">%1$d buffer week</item>
         <item quantity="other">%1$d buffer weeks</item>
     </plurals>
-    <string name="w2a_open_app_cd">Open FitViet</string>
 
     <!-- One-time invite on the finish screen -->
     <string name="w2a_pin_title">Put FitViet on your home screen</string>
@@ -79,5 +78,4 @@
     <string name="w2a_preview_kcal">1,060 kcal left</string>
     <string name="w2a_preview_ring">2/4</string>
     <string name="w2a_preview_streak">5-week streak</string>
-    <string name="w2a_preview_status">2 to go</string>
 </resources>

@@ -11,4 +11,3 @@
 # Format: <path under app/src/main/java> <count>
 # Total at creation: 38 lines in 19 files.
 
-com/fitviet/app/ui/workout/ShareComposerOverlay.kt 4
