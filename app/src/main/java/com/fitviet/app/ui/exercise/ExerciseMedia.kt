@@ -47,6 +47,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.ExerciseEntity
+import com.fitviet.app.data.local.seed.CalisthenicsExerciseNames
 import com.fitviet.app.data.local.seed.SeedExerciseNames
 import com.fitviet.app.ui.common.rememberReducedMotion
 import com.fitviet.app.ui.theme.HrBody
@@ -270,6 +271,8 @@ private val EXERCISE_PHOTOS: Map<String, List<Int>> = mapOf(
     SeedExerciseNames.CHEST_KNEE_PUSHUP to listOf(R.drawable.gen_chest_knee_pushup_1, R.drawable.gen_chest_knee_pushup_2),
     SeedExerciseNames.CHEST_LOW_CABLE_FLY to listOf(R.drawable.gen_chest_low_cable_fly_1, R.drawable.gen_chest_low_cable_fly_2),
     SeedExerciseNames.CHEST_PUSHUP_WIDE to listOf(R.drawable.gen_chest_pushup_wide_1, R.drawable.gen_chest_pushup_wide_2),
+    CalisthenicsExerciseNames.CORE_L_SIT to listOf(R.drawable.gen_core_l_sit_1, R.drawable.gen_core_l_sit_2),
+    CalisthenicsExerciseNames.CORE_TUCK_L_SIT to listOf(R.drawable.gen_core_tuck_l_sit_1, R.drawable.gen_core_tuck_l_sit_2),
     SeedExerciseNames.DELT_ARNOLD_PRESS to listOf(R.drawable.gen_delt_arnold_press_1, R.drawable.gen_delt_arnold_press_2),
     SeedExerciseNames.DELT_BAND_LATERAL_RAISE to listOf(R.drawable.gen_delt_band_lateral_raise_1, R.drawable.gen_delt_band_lateral_raise_2),
     SeedExerciseNames.DELT_CABLE_EXTERNAL_ROTATION to listOf(R.drawable.gen_delt_cable_external_rotation_1, R.drawable.gen_delt_cable_external_rotation_2),
@@ -281,6 +284,12 @@ private val EXERCISE_PHOTOS: Map<String, List<Int>> = mapOf(
     SeedExerciseNames.DELT_PUSH_PRESS to listOf(R.drawable.gen_delt_push_press_1, R.drawable.gen_delt_push_press_2),
     SeedExerciseNames.DELT_REVERSE_PEC_DECK to listOf(R.drawable.gen_delt_reverse_pec_deck_1, R.drawable.gen_delt_reverse_pec_deck_2),
     SeedExerciseNames.DELT_STANDING_MILITARY_PRESS to listOf(R.drawable.gen_delt_standing_military_press_1, R.drawable.gen_delt_standing_military_press_2),
+    CalisthenicsExerciseNames.DIP_NEGATIVE to listOf(R.drawable.gen_dip_negative_1, R.drawable.gen_dip_negative_2),
+    CalisthenicsExerciseNames.DIP_STRAIGHT_BAR to listOf(R.drawable.gen_dip_straight_bar_1, R.drawable.gen_dip_straight_bar_2),
+    CalisthenicsExerciseNames.DIP_SUPPORT_HOLD to listOf(R.drawable.gen_dip_support_hold_1, R.drawable.gen_dip_support_hold_2),
+    CalisthenicsExerciseNames.FL_ADVANCED_TUCK to listOf(R.drawable.gen_fl_advanced_tuck_1, R.drawable.gen_fl_advanced_tuck_2),
+    CalisthenicsExerciseNames.FL_ONE_LEG to listOf(R.drawable.gen_fl_one_leg_1, R.drawable.gen_fl_one_leg_2),
+    CalisthenicsExerciseNames.FL_TUCK to listOf(R.drawable.gen_fl_tuck_1, R.drawable.gen_fl_tuck_2),
     SeedExerciseNames.FOREARM_BARBELL_WRIST_CURL_DOWN to listOf(R.drawable.gen_forearm_barbell_wrist_curl_down_1, R.drawable.gen_forearm_barbell_wrist_curl_down_2),
     SeedExerciseNames.FOREARM_BARBELL_WRIST_CURL_UP to listOf(R.drawable.gen_forearm_barbell_wrist_curl_up_1, R.drawable.gen_forearm_barbell_wrist_curl_up_2),
     SeedExerciseNames.FOREARM_CABLE_WRIST_CURL to listOf(R.drawable.gen_forearm_cable_wrist_curl_1, R.drawable.gen_forearm_cable_wrist_curl_2),
@@ -319,6 +328,10 @@ private val EXERCISE_PHOTOS: Map<String, List<Int>> = mapOf(
     SeedExerciseNames.GLUTE_PULL_THROUGH to listOf(R.drawable.gen_glute_pull_through_1, R.drawable.gen_glute_pull_through_2),
     SeedExerciseNames.GLUTE_SEATED_BAND_ABDUCTION to listOf(R.drawable.gen_glute_seated_band_abduction_1, R.drawable.gen_glute_seated_band_abduction_2),
     SeedExerciseNames.GLUTE_SINGLE_LEG_RDL to listOf(R.drawable.gen_glute_single_leg_rdl_1, R.drawable.gen_glute_single_leg_rdl_2),
+    CalisthenicsExerciseNames.HS_ELEVATED_PIKE to listOf(R.drawable.gen_hs_elevated_pike_1, R.drawable.gen_hs_elevated_pike_2),
+    CalisthenicsExerciseNames.HS_FREESTANDING to listOf(R.drawable.gen_hs_freestanding_1, R.drawable.gen_hs_freestanding_2),
+    CalisthenicsExerciseNames.HS_WALL_HOLD to listOf(R.drawable.gen_hs_wall_hold_1, R.drawable.gen_hs_wall_hold_2),
+    CalisthenicsExerciseNames.HS_WALL_PUSHUP to listOf(R.drawable.gen_hs_wall_pushup_1, R.drawable.gen_hs_wall_pushup_2),
     SeedExerciseNames.LAT_PULLDOWN to listOf(R.drawable.gen_lat_pulldown_1, R.drawable.gen_lat_pulldown_2),
     SeedExerciseNames.LEGS_BODYWEIGHT_REVERSE_LUNGE to listOf(R.drawable.gen_legs_bodyweight_reverse_lunge_1, R.drawable.gen_legs_bodyweight_reverse_lunge_2),
     SeedExerciseNames.LEGS_BODYWEIGHT_SQUAT to listOf(R.drawable.gen_legs_bodyweight_squat_1, R.drawable.gen_legs_bodyweight_squat_2),
@@ -331,6 +344,17 @@ private val EXERCISE_PHOTOS: Map<String, List<Int>> = mapOf(
     SeedExerciseNames.LEGS_SINGLE_LEG_CALF_RAISE to listOf(R.drawable.gen_legs_single_leg_calf_raise_1, R.drawable.gen_legs_single_leg_calf_raise_2),
     SeedExerciseNames.LEGS_SUMO_DEADLIFT to listOf(R.drawable.gen_legs_sumo_deadlift_1, R.drawable.gen_legs_sumo_deadlift_2),
     SeedExerciseNames.LEGS_WALL_SIT to listOf(R.drawable.gen_legs_wall_sit_1, R.drawable.gen_legs_wall_sit_2),
+    CalisthenicsExerciseNames.MU_BAR to listOf(R.drawable.gen_mu_bar_1, R.drawable.gen_mu_bar_2),
+    CalisthenicsExerciseNames.MU_NEGATIVE to listOf(R.drawable.gen_mu_negative_1, R.drawable.gen_mu_negative_2),
+    CalisthenicsExerciseNames.PISTOL to listOf(R.drawable.gen_pistol_1, R.drawable.gen_pistol_2),
+    CalisthenicsExerciseNames.PISTOL_ASSISTED to listOf(R.drawable.gen_pistol_assisted_1, R.drawable.gen_pistol_assisted_2),
+    CalisthenicsExerciseNames.PISTOL_BOX to listOf(R.drawable.gen_pistol_box_1, R.drawable.gen_pistol_box_2),
+    CalisthenicsExerciseNames.PULL_BAND_ASSISTED to listOf(R.drawable.gen_pull_band_assisted_1, R.drawable.gen_pull_band_assisted_2),
+    CalisthenicsExerciseNames.PULL_CHEST_TO_BAR to listOf(R.drawable.gen_pull_chest_to_bar_1, R.drawable.gen_pull_chest_to_bar_2),
+    CalisthenicsExerciseNames.PULL_L_SIT to listOf(R.drawable.gen_pull_l_sit_1, R.drawable.gen_pull_l_sit_2),
+    CalisthenicsExerciseNames.PULL_NEGATIVE to listOf(R.drawable.gen_pull_negative_1, R.drawable.gen_pull_negative_2),
+    CalisthenicsExerciseNames.PULL_SCAPULAR to listOf(R.drawable.gen_pull_scapular_1, R.drawable.gen_pull_scapular_2),
+    CalisthenicsExerciseNames.PUSH_ARCHER to listOf(R.drawable.gen_push_archer_1, R.drawable.gen_push_archer_2),
     SeedExerciseNames.STRETCH_BUTTERFLY to listOf(R.drawable.gen_stretch_butterfly_1, R.drawable.gen_stretch_butterfly_2),
     SeedExerciseNames.STRETCH_CALF_WALL to listOf(R.drawable.gen_stretch_calf_wall_1, R.drawable.gen_stretch_calf_wall_2),
     SeedExerciseNames.STRETCH_CAT to listOf(R.drawable.gen_stretch_cat_1, R.drawable.gen_stretch_cat_2),

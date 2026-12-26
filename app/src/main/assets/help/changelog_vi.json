@@ -1,0 +1,140 @@
+{
+  "_note": "W3-E 'Có gì mới'. Newest release = highest id; ids only go up. Adding a release with a higher id shows the one-time sheet once to users who update (first 3 highlights). changelog_en.json must have the same ids, highlight count and links. Link keys: ui/help/HelpLink.kt.",
+  "releases": [
+    {
+      "id": 2,
+      "label": "12/2026",
+      "date": "2026-12-27",
+      "title": "Đợt nâng cấp lớn nhất từ trước tới nay",
+      "summary": "Chuỗi tuần biết thông cảm, ảnh khoe buổi tập, huy hiệu, tổng kết và FitViet ngay cả khi bạn không mở app.",
+      "highlights": [
+        {
+          "icon": "flame",
+          "title": "Chuỗi tuần, có Tạm nghỉ",
+          "body": "Chuỗi giờ tính theo tuần đạt mục tiêu, có tuần dự phòng. Ốm hay đi xa thì bật Tạm nghỉ, chuỗi đứng yên.",
+          "link": "home"
+        },
+        {
+          "icon": "trophy",
+          "title": "Khoe buổi tập thật đẹp",
+          "body": "Thẻ ảnh chia sẻ 3 mẫu, màn hoàn thành mới, 33 huy hiệu và tổng kết tuần, tháng, năm.",
+          "link": "achievements"
+        },
+        {
+          "icon": "bell",
+          "title": "Ngoài màn hình tập",
+          "body": "Thông báo đang tập có đồng hồ nghỉ, +15 giây, Bỏ qua. Thêm widget Hôm nay và Tuần này ra màn hình chính."
+        },
+        {
+          "icon": "calendar",
+          "title": "Lịch tập 52 tuần và sơ đồ cơ",
+          "body": "Nhìn cả năm tập trong một khung, chạm vào từng cơ để xem bạn đã tập gì.",
+          "link": "progress"
+        },
+        {
+          "icon": "shield",
+          "title": "Dữ liệu là của bạn",
+          "body": "Xuất bảng tính CSV và nhập lịch sử từ Hevy hoặc Strong.",
+          "link": "import"
+        }
+      ],
+      "groups": [
+        {
+          "title": "Động lực",
+          "items": [
+            "Chuỗi tuần thay cho chuỗi ngày ở mọi nơi: Trang chủ, Tiến độ, màn hoàn thành và widget.",
+            "Tuần dự phòng: cứ 4 tuần đạt có thêm 1 tuần, tự che tuần hụt.",
+            "Tạm nghỉ 1, 2 hoặc 4 tuần khi ốm, chấn thương, đi xa hay nghỉ Tết.",
+            "Gợi ý cho bạn ở Trang chủ: nhóm cơ lâu chưa tập, bài đang chững, còn mấy buổi là đạt tuần.",
+            "33 huy hiệu trong 5 nhóm, tính lại từ toàn bộ lịch sử.",
+            "Tổng kết tuần, tháng và năm dạng nhiều trang, chia sẻ được từng trang."
+          ]
+        },
+        {
+          "title": "Buổi tập",
+          "items": [
+            "Thông báo “Buổi tập đang diễn ra” với bài hiện tại, đồng hồ nghỉ và nút +15 giây, Bỏ qua.",
+            "Màn hoàn thành mới: so với lần trước, vòng tuần, cảm nhận và ghi chú.",
+            "Thẻ ảnh chia sẻ: Tổng quan, Kỷ lục, Tối giản; khổ 9:16 hoặc 4:5; nền tối hoặc sáng."
+          ]
+        },
+        {
+          "title": "Tiến độ",
+          "items": [
+            "Lịch tập 52 tuần dạng ô nhiệt.",
+            "Sơ đồ cơ mặt trước và mặt sau, cả trên trang bài tập.",
+            "Chia sẻ kỷ lục thành ảnh từ tab Tiến độ."
+          ]
+        },
+        {
+          "title": "Thiết lập và lịch tập",
+          "items": [
+            "Mục tiêu Tăng cân và nơi tập Xà, công viên.",
+            "Tên buổi bằng tiếng Việt: Thân trên, Thân dưới, Đẩy, Kéo, Chân, Toàn thân.",
+            "Màn tóm tắt giải thích vì sao lịch hợp với bạn.",
+            "Trang chi tiết giáo án với lộ trình 4 tuần, nhóm cơ được tập và buổi mẫu; tên giáo án tiếng Việt.",
+            "Mở tệp giáo án thẳng từ Zalo hay ứng dụng tệp, xem trước rồi mới thêm."
+          ]
+        },
+        {
+          "title": "Nhắc nhở",
+          "items": [
+            "Nhắc tập thông minh: tối đa 1 lần mỗi ngày, kèm tên buổi, không nhắc khi đã tập, đang Tạm nghỉ hay ngày nghỉ.",
+            "Gợi ý giờ nhắc theo giờ bạn hay tập, nút Bắt đầu và Để mai ngay trên thông báo.",
+            "Lối tắt khi giữ biểu tượng app: buổi hôm nay, buổi trống, ghi bữa ăn, cân nặng."
+          ]
+        },
+        {
+          "title": "Dữ liệu",
+          "items": [
+            "Xuất bảng tính CSV (buổi tập, số đo, dinh dưỡng).",
+            "Nhập lịch sử từ Hevy hoặc Strong, không tạo buổi trùng.",
+            "Nhắc sao lưu khi đã lâu chưa sao lưu."
+          ]
+        },
+        {
+          "title": "Dễ dùng hơn",
+          "items": [
+            "Widget Hôm nay và Tuần này.",
+            "Chữ nhỏ nhất 12sp và độ tương phản đạt chuẩn ở cả giao diện sáng lẫn tối.",
+            "Trang Trợ giúp tìm được, đọc được khi không có mạng, và lối gửi góp ý."
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "label": "Ra mắt",
+      "date": "2026-12-26",
+      "title": "FitViet cho cộng đồng",
+      "summary": "Sổ tập tạ và ăn uống miễn phí, tiếng Việt, không tài khoản, dữ liệu ở trên máy bạn.",
+      "highlights": [],
+      "groups": [
+        {
+          "title": "Tập luyện",
+          "items": [
+            "Kế hoạch tháng tự tạo và 15 giáo án có sẵn.",
+            "Bảng ghi set có cột Lần trước, đồng hồ nghỉ có chuông, set khởi động, máy tính bánh tạ, superset.",
+            "Buổi tập trống, ghi bù buổi đã qua và mẫu buổi tập.",
+            "Thư viện hơn 270 bài có hình minh hoạ và lỗi thường gặp, tạo được bài riêng."
+          ]
+        },
+        {
+          "title": "Dinh dưỡng và cơ thể",
+          "items": [
+            "Ghi bữa ăn nhanh với hơn 450 món Việt, tìm không dấu.",
+            "Mục tiêu calo theo hồ sơ cơ thể.",
+            "Số đo 7 chỉ số và ảnh tiến độ so trước/sau."
+          ]
+        },
+        {
+          "title": "Niềm tin",
+          "items": [
+            "Sao lưu và khôi phục bằng tệp, Health Connect tuỳ chọn.",
+            "Giao diện sáng và tối, báo cáo lỗi chỉ gửi khi bạn đồng ý."
+          ]
+        }
+      ]
+    }
+  ]
+}

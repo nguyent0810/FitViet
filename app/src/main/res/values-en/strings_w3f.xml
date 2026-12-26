@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W3-F Calisthenics skill paths. -->
+<resources>
+    <string name="w3f_title">Skill paths</string>
+    <string name="w3f_subtitle">Calisthenics for pull-up bars, dip bars and parks</string>
+
+    <!-- Progress tab entry -->
+    <string name="w3f_entry_title">Skill paths</string>
+    <string name="w3f_entry_value">%1$s · step %2$d/%3$d</string>
+    <string name="w3f_entry_value_start">Pull-ups, handstands, muscle-ups…</string>
+
+    <!-- Hero / next action -->
+    <string name="w3f_next_eyebrow">UP NEXT</string>
+    <string name="w3f_start_eyebrow">START HERE</string>
+    <string name="w3f_all_done_title">You have finished all 8 paths</string>
+    <string name="w3f_all_done_body">Keep the skills by training the final steps. Seriously impressive.</string>
+    <string name="w3f_add_today">Add to today\'s workout</string>
+    <string name="w3f_view_exercise">How to do it</string>
+    <string name="w3f_open_tree">Open path</string>
+
+    <!-- Goals -->
+    <string name="w3f_goal_reps">%1$d × %2$d reps</string>
+    <string name="w3f_goal_holds">%1$d sessions · hold ~%2$d s</string>
+    <string name="w3f_goal_reps_long">Goal: %1$d sets of at least %2$d reps, in one workout.</string>
+    <string name="w3f_goal_holds_long">Goal: %2$d sets in %1$d different workouts, each hold about %3$d seconds. The app does not time holds yet, so keep an eye on the clock and log the set as usual.</string>
+
+    <!-- Step status -->
+    <string name="w3f_step_n">Step %1$d</string>
+    <string name="w3f_step_of">Step %1$d/%2$d</string>
+    <string name="w3f_status_mastered">Reached %1$s</string>
+    <string name="w3f_status_passed">Already past it</string>
+    <string name="w3f_status_current">Working on it</string>
+    <string name="w3f_status_locked">Opens after step %1$d</string>
+    <string name="w3f_best_reps">Best workout: %1$s reps</string>
+    <string name="w3f_best_holds">%1$d/%2$d workouts with enough sets</string>
+    <string name="w3f_best_none">Not logged yet</string>
+    <string name="w3f_locked_note">Finish the step before to open this one. You can still see how it is done.</string>
+    <string name="w3f_passed_note">You already reached a higher step, so this one counts as done.</string>
+    <string name="w3f_tree_done">%1$d of %2$d steps done</string>
+    <string name="w3f_a11y_expanded">expanded</string>
+    <string name="w3f_a11y_collapsed">collapsed</string>
+    <string name="w3f_tree_complete">Path complete</string>
+    <string name="w3f_step_a11y">%1$s, %2$s, %3$s, %4$s</string>
+    <string name="w3f_tree_a11y">%1$s, %2$s, %3$d of %4$d steps done</string>
+
+    <!-- Add to today -->
+    <string name="w3f_added">Added to today\'s workout</string>
+    <string name="w3f_already_added">This exercise is already in today\'s workout</string>
+    <string name="w3f_no_day">There is no workout in your monthly plan today. Start a free workout and add this exercise there.</string>
+    <string name="w3f_free_workout">Free workout</string>
+    <string name="w3f_day_locked">Today\'s workout has started. Add the exercise from the workout screen.</string>
+    <string name="w3f_add_failed">Couldn\'t add it. Please try again.</string>
+
+    <!-- Celebration -->
+    <string name="w3f_celebrate_eyebrow">NEW STEP</string>
+    <string name="w3f_celebrate_title">%1$s reached!</string>
+    <string name="w3f_celebrate_tree_title">%1$s path complete!</string>
+    <string name="w3f_celebrate_body">%1$s · %2$s. Next step unlocked: %3$s (%4$s).</string>
+    <string name="w3f_how_to_short">How to</string>
+    <string name="w3f_celebrate_tree_body">You worked through all %1$d steps. This badge is yours, earned in your own training log.</string>
+    <plurals name="w3f_celebrate_more">
+        <item quantity="one">and %1$d more step from your log</item>
+        <item quantity="other">and %1$d more steps from your log</item>
+    </plurals>
+    <string name="w3f_celebrate_next">See the next step</string>
+    <string name="w3f_celebrate_view_tree">Open path</string>
+    <string name="w3f_celebrate_close">Later</string>
+    <string name="w3f_badge_a11y">%1$s badge</string>
+
+    <!-- How it works, safety, sources -->
+    <string name="w3f_how_title">How steps unlock</string>
+    <string name="w3f_how_body">A step unlocks when your log has enough sets at the goal, for example 3 × 8 reps in one workout. Already able to do a harder step? Log one workout at that step and the ones below count as done.</string>
+    <string name="w3f_safety_title">Train safely</string>
+    <string name="w3f_safety_body">Warm up wrists, shoulders and elbows for 5 minutes first. Muscle fatigue is normal; sharp joint pain means stop and go back a step. Each step usually takes a few weeks — slow and steady.</string>
+    <string name="w3f_sources_title">Sources</string>
+    <string name="w3f_sources_body">Steps follow widely published calisthenics progressions: the r/bodyweightfitness community\'s Recommended Routine and the book Overcoming Gravity (Steven Low). All text and coaching were written by FitViet, nothing is copied.</string>
+    <string name="w3f_credits_section">Calisthenics skill paths</string>
+
+    <!-- Trees -->
+    <string name="w3f_tree_pull_up">Pull-up</string>
+    <string name="w3f_tree_push_up">Push-up</string>
+    <string name="w3f_tree_dip">Dips</string>
+    <string name="w3f_tree_handstand">Handstand</string>
+    <string name="w3f_tree_pistol">Pistol squat</string>
+    <string name="w3f_tree_l_sit">L-sit</string>
+    <string name="w3f_tree_muscle_up">Muscle-up</string>
+    <string name="w3f_tree_front_lever">Front lever</string>
+
+    <string name="w3f_tree_pull_up_desc">From dead hang to L-sit pull-ups.</string>
+    <string name="w3f_tree_push_up_desc">From knee push-ups to archer push-ups.</string>
+    <string name="w3f_tree_dip_desc">From bench dips to straight bar dips.</string>
+    <string name="w3f_tree_handstand_desc">From pike push-ups to a freestanding handstand.</string>
+    <string name="w3f_tree_pistol_desc">From air squats to the pistol squat.</string>
+    <string name="w3f_tree_l_sit_desc">From the hollow hold to an L-sit on dip bars.</string>
+    <string name="w3f_tree_muscle_up_desc">Advanced: needs solid pull-ups and dips first.</string>
+    <string name="w3f_tree_front_lever_desc">Advanced: lats, core and tendons must be strong.</string>
+
+    <string name="w3f_tree_pull_up_tip">Don\'t drop off the bar when tired; step down onto a box. If the inside of your elbow hurts, train fewer days a week.</string>
+    <string name="w3f_tree_push_up_tip">Keep a straight line from head to heels. If your wrists hurt, push up on your fists or on handles.</string>
+    <string name="w3f_tree_dip_tip">Lower only until shoulders reach elbow height. Pain in the front of the shoulder means stop, not push harder.</string>
+    <string name="w3f_tree_handstand_tip">Train next to a wall, on a non-slip floor, away from hard objects. Learn to bail (turn the hips, step down) before holding longer.</string>
+    <string name="w3f_tree_pistol_tip">Keep the knee in line with your toes. Sharp knee pain means going back to the box or assisted step.</string>
+    <string name="w3f_tree_l_sit_tip">Push your shoulders away from your ears the whole hold. Bars or chairs must be rock solid.</string>
+    <string name="w3f_tree_muscle_up_tip">Don\'t pull one arm over before the other. Shoulders and elbows need at least a day off between sessions.</string>
+    <string name="w3f_tree_front_lever_tip">Very heavy on tendons and shoulders: 2–3 sessions a week at most, warm up well, stop at once if your elbows hurt.</string>
+</resources>

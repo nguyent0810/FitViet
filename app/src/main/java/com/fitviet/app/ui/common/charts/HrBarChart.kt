@@ -1,5 +1,8 @@
 package com.fitviet.app.ui.common.charts
 
+import com.fitviet.app.ui.theme.Motion
+import com.fitviet.app.feedback.HapticEvent
+import com.fitviet.app.ui.common.rememberHrHaptics
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -19,9 +22,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -58,11 +59,11 @@ fun HrBarChart(
     showAverage: Boolean = true,
     chartHeight: Dp = 140.dp,
 ) {
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHrHaptics()
     val reducedMotion = rememberReducedMotion()
     val growth = remember(values.size) { Animatable(if (reducedMotion) 1f else 0f) }
     LaunchedEffect(values.size, reducedMotion) {
-        if (reducedMotion) growth.snapTo(1f) else growth.animateTo(1f, spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessLow))
+        if (reducedMotion) growth.snapTo(1f) else growth.animateTo(1f, Motion.Springs.ExpressiveDefault.spec())
     }
     val separator = stringResource(R.string.w2h_decimal_separator).firstOrNull() ?: ','
     val ticks = ChartScale.niceTicks(values.maxOrNull() ?: 0.0)
@@ -90,7 +91,7 @@ fun HrBarChart(
                         val plotLeft = AxisGutter.toPx()
                         val slot = (size.width - plotLeft) / values.size
                         val index = ((offset.x - plotLeft) / slot).toInt().coerceIn(0, values.lastIndex)
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        haptics.perform(HapticEvent.Segment)
                         onSelect(index)
                     }
                 },

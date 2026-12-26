@@ -1,9 +1,23 @@
 package com.fitviet.app.ui.navigation
 
 import android.util.Log
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.fitviet.app.ui.common.HrEmptyState
+import com.fitviet.app.ui.common.LocalHrSharedTransitionScope
+import com.fitviet.app.ui.common.ProvideNavAnimatedScope
+import com.fitviet.app.ui.common.rememberReducedMotion
+import com.fitviet.app.ui.theme.Motion
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
@@ -98,6 +112,10 @@ import com.fitviet.app.ui.recap.HomeHighlightCard
 import com.fitviet.app.ui.recap.ProgressHighlightsRow
 import com.fitviet.app.ui.recap.WeeklyRecapStory
 import com.fitviet.app.ui.recap.highlightsGraph
+import com.fitviet.app.ui.skills.ProgressEntryStack
+import com.fitviet.app.ui.skills.SkillsEntryCard
+import com.fitviet.app.ui.skills.SkillsRoutes
+import com.fitviet.app.ui.skills.skillsGraph
 import com.fitviet.app.ui.reminders.RemindersScreen
 import com.fitviet.app.ui.reminders.RemindersViewModel
 import com.fitviet.app.ui.settings.ImportScreen
@@ -148,13 +166,27 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
     // W2-I — a program file opened from another app (Zalo, Files) lands on the import preview.
     ProgramFileIntentEffect(onProgramFile = { uri -> navController.openProgramImport(uri) })
 
+    val windowLayout = LocalWindowLayout.current
+    // W3-I — the rail stays put while drilling into a screen (moving content sideways on every push
+    // would be jarring); only full-screen tasks (live workout, recap stories) and onboarding hide it.
+    val showRail = windowLayout.navStyle == NavStyle.Rail && currentRoute != null &&
+        !NavMotion.isModal(currentRoute) && currentRoute != FitVietDestination.Onboarding.route
+    val showBottomBar = windowLayout.navStyle == NavStyle.BottomBar && currentRoute in BOTTOM_NAV_ROUTES
+    // Two panes need the full width; every other screen is capped and centred (W3-I).
+    val contentMaxWidth = if (windowLayout.listDetail && currentRoute == FitVietDestination.Handbook.route) {
+        Dp.Unspecified
+    } else {
+        windowLayout.contentMaxWidth
+    }
+    val reducedMotion = rememberReducedMotion()
+
     Scaffold(
         // P1-14: expose Compose testTags as resource ids so Maestro (.maestro/) can select them.
         modifier = Modifier.semantics { testTagsAsResourceId = true },
         // P1-11: app-wide messages (LocalHrMessenger) appear above the bottom navigation.
         snackbarHost = { HrSnackbarHost() },
         bottomBar = {
-            if (currentRoute in BOTTOM_NAV_ROUTES) {
+            if (showBottomBar) {
                 BottomNavBar(
                     currentRoute = currentRoute,
                     onNavigate = { destination -> navController.navigateToTab(destination) },
@@ -163,24 +195,33 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
             }
         },
     ) { innerPadding ->
-        // Gate D1 — a snappier app-wide screen-to-screen crossfade (220/180ms; nav-compose 2.8.5's
-        // own NavHost default is already a 700ms fadeIn/fadeOut, not an abrupt cut, but the brief
-        // called for shorter transitions) plus a SharedTransitionLayout scope for the single
-        // Library->RecipeDetail card-title shared element below (the source moved from the retired
-        // DiscoverScreen to NutritionLibraryScreen's own RecipeRow in Gate 5b-i, same shared-element
-        // key); wrapping the whole graph here means every OTHER composable() block in this file
-        // needed zero changes.
+        Row(modifier = Modifier.padding(innerPadding).fillMaxSize().background(HrColors.Bg)) {
+        if (showRail) {
+            NavRail(
+                currentRoute = currentRoute,
+                onNavigate = { destination -> navController.navigateToTab(destination) },
+                onFabClick = { navController.navigate(FitVietDestination.Workout.createRoute()) },
+            )
+        }
+        Box(modifier = Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
+        // W2-E — every transition says where it comes from and goes to (NavMotion): tabs fade
+        // through, drilling in/out slides on the X axis (the predictive-back gesture scrubs the pop
+        // half), full-screen tasks rise from the bottom; all of it is a cut under reduced motion.
+        // The SharedTransitionLayout serves the recipe title and exercise media shared elements
+        // (LocalHrSharedTransitionScope lets a screen opt in with one modifier).
         SharedTransitionLayout {
+            CompositionLocalProvider(LocalHrSharedTransitionScope provides this) {
             NavHost(
                 navController = navController,
                 startDestination = startDestination,
-                modifier = Modifier.padding(innerPadding),
-                enterTransition = { fadeIn(animationSpec = tween(220)) },
-                exitTransition = { fadeOut(animationSpec = tween(180)) },
-                popEnterTransition = { fadeIn(animationSpec = tween(220)) },
-                popExitTransition = { fadeOut(animationSpec = tween(180)) },
+                modifier = Modifier.widthIn(max = contentMaxWidth).fillMaxSize(),
+                enterTransition = { navEnter(reducedMotion, pop = false) },
+                exitTransition = { navExit(reducedMotion, pop = false) },
+                popEnterTransition = { navEnter(reducedMotion, pop = true) },
+                popExitTransition = { navExit(reducedMotion, pop = true) },
             ) {
             highlightsGraph(container.highlightsRepository, navController)
+            skillsGraph(container.skillsRepository, container.monthlyPlanRepository, navController)
             composable(FitVietDestination.Onboarding.route) {
                 val viewModel: OnboardingViewModel = viewModel(
                     factory = OnboardingViewModel.Factory(container.onboardingRepository, container.monthlyPlanRepository, container.profileRepository),
@@ -269,14 +310,8 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     // W3 quick actions.
                     onQuickEmptyWorkout = { navController.navigate(FitVietDestination.WorkoutEmpty.route) },
                     onQuickBackdatedWorkout = { navController.navigate(FitVietDestination.WorkoutBackdated.route) },
-                    // TODO(w3): `nutrition/quick-add` — the quick-add meal sheet; until then the Nutrition tab.
-                    onQuickLogMeal = {
-                        if (navController.hasRoute("nutrition/quick-add")) {
-                            navController.navigate("nutrition/quick-add")
-                        } else {
-                            navController.navigateToTab(FitVietDestination.Nutrition)
-                        }
-                    },
+                    // W2-J: the Nutrition tab opens with the quick-add sheet already up (one-shot request).
+                    onQuickLogMeal = { navController.navigate(com.fitviet.app.ui.nutrition.NutritionQuickAddRequest.ROUTE) },
                     // Weight lives with the body measurements on Profile: open it with the
                     // check-in sheet already up, so logging weight is one tap from Home.
                     onQuickUpdateWeight = { navController.navigate(FitVietDestination.ProfileMeasure.route) },
@@ -292,6 +327,8 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                         )
                     },
                 )
+                // W3-E: the one-time "Có gì mới" sheet after an app update.
+                com.fitviet.app.ui.help.WhatsNewHost(navController)
             }
             composable(FitVietDestination.MonthlyPlanDetail.route) {
                 val viewModel: MonthlyPlanDetailViewModel = viewModel(
@@ -383,11 +420,14 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     loadThumbnail = container.progressPhotoStore::loadThumbnail,
                     onStartWorkout = { navController.navigate(FitVietDestination.Workout.createRoute()) },
                     highlights = {
+                        ProgressEntryStack {
                         ProgressHighlightsRow(
                             repository = container.highlightsRepository,
                             onOpenAchievements = { navController.navigate(HighlightsRoutes.ACHIEVEMENTS) },
                             onOpenRecaps = { navController.navigate(HighlightsRoutes.RECAPS) },
                         )
+                        SkillsEntryCard(container.skillsRepository, onOpen = { navController.navigate(SkillsRoutes.SKILLS) })
+                        }
                     },
                 )
             }
@@ -412,6 +452,7 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     onBack = { navController.popBackStack() },
                     onEditProfile = { navController.navigate(FitVietDestination.ProfileEdit.route) },
                     onOpenSettings = { navController.navigate(FitVietDestination.Settings.route) },
+                    onOpenHelp = { navController.navigate(com.fitviet.app.ui.help.HelpRoutes.CENTER) },
                 )
             }
             composable(FitVietDestination.ProfileMeasure.route) {
@@ -429,6 +470,7 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     onBack = { navController.popBackStack() },
                     onEditProfile = { navController.navigate(FitVietDestination.ProfileEdit.route) },
                     onOpenSettings = { navController.navigate(FitVietDestination.Settings.route) },
+                    onOpenHelp = { navController.navigate(com.fitviet.app.ui.help.HelpRoutes.CENTER) },
                 )
             }
             composable(FitVietDestination.ProfileEdit.route) {
@@ -518,12 +560,14 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                         container.monthlyPlanRepository,
                     ),
                 )
-                ExerciseDetailScreen(
-                    viewModel = viewModel,
-                    onBack = { navController.popBackStack() },
-                    // W3 — "Bài thay thế": open the swap's own detail on top of this one.
-                    onOpenExercise = { id -> navController.navigate(FitVietDestination.ExerciseDetail.createRoute(id)) },
-                )
+                ProvideNavAnimatedScope(this) {
+                    ExerciseDetailScreen(
+                        viewModel = viewModel,
+                        onBack = { navController.popBackStack() },
+                        // W3 — "Bài thay thế": open the swap's own detail on top of this one.
+                        onOpenExercise = { id -> navController.navigate(FitVietDestination.ExerciseDetail.createRoute(id)) },
+                    )
+                }
             }
             composable(
                 route = FitVietDestination.WorkoutPreview.route,
@@ -588,6 +632,7 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                         container.database.settingsDao(),
                         container.nutritionRepository,
                         container.database.measurementDao(),
+                        container.profileRepository::isWeightGainGoal,
                     ),
                 )
                 NutritionLibraryScreen(
@@ -642,23 +687,58 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
             }
             composable(FitVietDestination.Handbook.route) {
                 val viewModel: HandbookViewModel = viewModel(factory = HandbookViewModel.Factory(container.handbookRepository))
-                HandbookScreen(
-                    viewModel = viewModel,
-                    // Redesign Phase 3b — Handbook is now a drill-in (see HandbookScreen's own
-                    // `onBack` doc), reached only via the Kế hoạch tab, so there's always a real
-                    // back-stack entry to pop.
-                    onBack = { navController.popBackStack() },
-                    onMuscleGroupClick = { group ->
-                        navController.navigate(FitVietDestination.HandbookMuscleGroup.createRoute(group.name))
-                    },
-                    onFoodCategoryClick = { category ->
-                        navController.navigate(FitVietDestination.HandbookFoodCategory.createRoute(category))
-                    },
-                    onExerciseClick = { exercise ->
-                        navController.navigate(FitVietDestination.ExerciseDetail.createRoute(exercise.id))
-                    },
-                    onCreateCustomExercise = { navController.navigate(FitVietDestination.CustomExerciseNew.route) },
-                )
+                // W3-I — on wide windows the library shows the picked exercise beside the list.
+                var selectedExerciseId by rememberSaveable { mutableStateOf<Long?>(null) }
+                val twoPane = windowLayout.listDetail
+                // Window got narrow (rotation, fold closed) with an exercise open: keep showing it,
+                // as a normal detail screen.
+                LaunchedEffect(twoPane) {
+                    val openId = selectedExerciseId
+                    if (!twoPane && openId != null) {
+                        selectedExerciseId = null
+                        navController.navigate(FitVietDestination.ExerciseDetail.createRoute(openId))
+                    }
+                }
+                val list: @Composable () -> Unit = {
+                    HandbookScreen(
+                        viewModel = viewModel,
+                        // Redesign Phase 3b — Handbook is now a drill-in (see HandbookScreen's own
+                        // `onBack` doc), reached only via the Kế hoạch tab, so there's always a real
+                        // back-stack entry to pop.
+                        onBack = { navController.popBackStack() },
+                        onMuscleGroupClick = { group ->
+                            navController.navigate(FitVietDestination.HandbookMuscleGroup.createRoute(group.name))
+                        },
+                        onFoodCategoryClick = { category ->
+                            navController.navigate(FitVietDestination.HandbookFoodCategory.createRoute(category))
+                        },
+                        onExerciseClick = { exercise ->
+                            if (twoPane) {
+                                selectedExerciseId = exercise.id
+                            } else {
+                                navController.navigate(FitVietDestination.ExerciseDetail.createRoute(exercise.id))
+                            }
+                        },
+                        onCreateCustomExercise = { navController.navigate(FitVietDestination.CustomExerciseNew.route) },
+                    )
+                }
+                if (twoPane) {
+                    ListDetailPanes(
+                        list = list,
+                        selectedId = selectedExerciseId,
+                        detail = { id ->
+                            ExerciseDetailPane(
+                                container = container,
+                                exerciseId = id,
+                                onClose = { selectedExerciseId = null },
+                                onOpenExercise = { other -> selectedExerciseId = other },
+                            )
+                        },
+                        emptyDetailText = stringResource(R.string.two_pane_pick_exercise),
+                    )
+                } else {
+                    ProvideNavAnimatedScope(this) { list() }
+                }
             }
             composable(FitVietDestination.CustomExerciseNew.route) {
                 val viewModel: CustomExerciseViewModel = viewModel(factory = CustomExerciseViewModel.Factory(container.exerciseRepository))
@@ -682,13 +762,15 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                 val viewModel: HandbookMuscleGroupViewModel = viewModel(
                     factory = HandbookMuscleGroupViewModel.Factory(group, container.handbookRepository),
                 )
-                HandbookMuscleGroupScreen(
-                    viewModel = viewModel,
-                    onBack = { navController.popBackStack() },
-                    onExerciseClick = { exercise ->
-                        navController.navigate(FitVietDestination.ExerciseDetail.createRoute(exercise.id))
-                    },
-                )
+                ProvideNavAnimatedScope(this) {
+                    HandbookMuscleGroupScreen(
+                        viewModel = viewModel,
+                        onBack = { navController.popBackStack() },
+                        onExerciseClick = { exercise ->
+                            navController.navigate(FitVietDestination.ExerciseDetail.createRoute(exercise.id))
+                        },
+                    )
+                }
             }
             composable(
                 route = FitVietDestination.HandbookFoodCategory.route,
@@ -709,15 +791,19 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
             }
             // W2-A: landing route for home-screen widget taps (deep link fitviet://widget/open).
             com.fitviet.app.widget.WidgetLinks.register(this, navController)
+            // W3-H: landing route for app shortcuts and reminder actions (deep link fitviet://quick/open).
+            com.fitviet.app.shortcuts.ShortcutLinks.register(this, navController)
+            // W2-J: "Ghi bữa ăn" from Home, shortcuts and widgets opens Nutrition with quick-add up.
+            com.fitviet.app.ui.nutrition.NutritionQuickAddRequest.register(this, navController)
+            // W3-E: help center, article, topic and changelog screens.
+            com.fitviet.app.ui.help.HelpGraph.register(this, navController)
             }
+            }
+        }
+        }
         }
     }
 }
-
-/** W3 — true when [route] is registered in the graph (lets Home's quick actions adopt a route the
- * moment another workstream adds it, without a code change here). */
-private fun NavHostController.hasRoute(route: String): Boolean =
-    graph.findNode(route) != null
 
 /** Bottom-nav tab switch: one saved back stack per tab, rooted at the graph's start destination. */
 private fun NavHostController.navigateToTab(destination: FitVietDestination) {
@@ -819,4 +905,64 @@ private fun WorkoutDestination(
             navController.popBackStack(FitVietDestination.Home.route, inclusive = false)
         },
     )
+}
+
+/**
+ * W3-I — list and detail side by side (exercise library on wide windows). The list keeps a readable
+ * width; the detail takes the rest, capped like any single-column screen. With nothing picked yet the
+ * detail pane says what to do instead of sitting blank.
+ */
+@Composable
+private fun ListDetailPanes(
+    list: @Composable () -> Unit,
+    selectedId: Long?,
+    detail: @Composable (Long) -> Unit,
+    emptyDetailText: String,
+) {
+    Row(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.weight(0.42f).fillMaxHeight()) { list() }
+        Box(modifier = Modifier.fillMaxHeight().width(1.dp).background(HrColors.Border))
+        Box(modifier = Modifier.weight(0.58f).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
+            Box(modifier = Modifier.widthIn(max = WindowLayout.ContentMaxWidth).fillMaxSize()) {
+                // No animated scope here: both panes are on screen at once, so a shared element
+                // would have two live copies. A plain crossfade between picks instead.
+                ProvideNavAnimatedScope(null) {
+                    AnimatedContent(
+                        targetState = selectedId,
+                        transitionSpec = {
+                            fadeIn(Motion.tweenOrSnap(Motion.Duration.Medium1, Motion.Easing.EmphasizedDecelerate)) togetherWith
+                                fadeOut(Motion.tweenOrSnap(Motion.Duration.Short2))
+                        },
+                        label = "listDetail",
+                    ) { id ->
+                        if (id != null) {
+                            detail(id)
+                        } else {
+                            HrEmptyState(title = emptyDetailText, modifier = Modifier.fillMaxSize())
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** The exercise detail inside the library's detail pane; one ViewModel per exercise id. */
+@Composable
+private fun ExerciseDetailPane(
+    container: AppContainer,
+    exerciseId: Long,
+    onClose: () -> Unit,
+    onOpenExercise: (Long) -> Unit,
+) {
+    val viewModel: ExerciseDetailViewModel = viewModel(
+        key = "exercise-detail-pane-$exerciseId",
+        factory = ExerciseDetailViewModel.Factory(
+            exerciseId,
+            container.exerciseRepository,
+            container.workoutRepository,
+            container.monthlyPlanRepository,
+        ),
+    )
+    ExerciseDetailScreen(viewModel = viewModel, onBack = onClose, onOpenExercise = onOpenExercise)
 }

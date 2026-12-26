@@ -19,7 +19,18 @@ data class BodyProfileForm(
     val weightKg: String = "",
     val activityLevel: ActivityLevel? = null,
     val goal: NutritionGoal = NutritionGoal.MAINTAIN,
+    /** W1-F/W2-J — the stored "Tăng cân" flag. Only counts with [NutritionGoal.BULK]; it is not
+     * editable in the sheet, but the live preview must use it so it matches what is saved. */
+    val weightGain: Boolean = false,
 ) {
+    /** Whether the preview/targets use the larger "Tăng cân" surplus. */
+    val usesWeightGain: Boolean get() = weightGain && goal == NutritionGoal.BULK
+
+    /** The targets the sheet previews: exactly what [com.fitviet.app.data.repository
+     * .ProfileRepository.saveBodyProfile] will store for this form. */
+    fun previewTargets(currentYear: Int): NutritionTargets? =
+        toProfile(currentYear)?.let { NutritionTargetsCalculator.targetsFor(it, currentYear, usesWeightGain) }
+
     /** The profile, or null while anything is missing or outside the accepted ranges (age
      * [MIN_AGE]..[MAX_AGE] in [currentYear], height and weight within the calculator's ranges). */
     fun toProfile(currentYear: Int): BodyProfile? {
@@ -41,6 +52,7 @@ data class BodyProfileForm(
             weightKg: Double?,
             activityLevel: ActivityLevel?,
             goal: NutritionGoal,
+            weightGain: Boolean = false,
         ) = BodyProfileForm(
             sex = sex,
             birthYear = birthYear?.toString().orEmpty(),
@@ -48,6 +60,7 @@ data class BodyProfileForm(
             weightKg = weightKg?.let(::formatPlain).orEmpty(),
             activityLevel = activityLevel,
             goal = goal,
+            weightGain = weightGain,
         )
 
         // "175" rather than "175.0", "72.5" as is — the user edits this text directly.

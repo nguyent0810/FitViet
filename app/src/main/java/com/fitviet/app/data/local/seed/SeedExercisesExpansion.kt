@@ -24,7 +24,7 @@ import com.fitviet.app.domain.MuscleGroup
  * rename.
  */
 internal object SeedExercisesExpansion {
-    val exercises: List<ExerciseEntity> by lazy { upperBody + lowerBodyAndCore() }
+    val exercises: List<ExerciseEntity> by lazy { upperBody + lowerBodyAndCore() + SeedExercisesCalisthenics.exercises }
 }
 
 /** [muscles]: primary muscle first, then secondaries, each with its estimated share of the work

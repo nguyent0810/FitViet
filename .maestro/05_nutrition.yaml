@@ -1,15 +1,11 @@
 appId: com.fitviet.app
-name: "05 Nutrition quick-add, portion, delete and undo"
+name: "05 Nutrition quick-add, portion, delete and undo, Home shortcut"
 ---
 - runFlow: common/onboard_to_home.yaml
 - tapOn:
     id: "nav_nutrition"
-# The first visit offers the body profile sheet; dismiss it.
-- runFlow:
-    when:
-      visible: "Hồ sơ cơ thể"
-    commands:
-      - back
+# W2-J: no sheet opens by itself any more; the first visit shows an inline prompt card instead.
+- assertVisible: "Cá nhân hoá mục tiêu calo"
 - assertVisible: "Đã ăn 0 / .*"
 - tapOn:
     id: "nutrition_quick_add"
@@ -30,8 +26,20 @@ name: "05 Nutrition quick-add, portion, delete and undo"
 - tapOn: "Xoá khỏi nhật ký"
 - assertVisible: "Đã xoá Phở bò tái"
 - assertNotVisible: "Phở bò tái, .* Chạm để sửa"
+# Let the snackbar finish sliding in, or the tap can land where the button was.
+- waitForAnimationToEnd
 - tapOn: "HOÀN TÁC"
 - assertVisible: "Phở bò tái, .* Chạm để sửa"
 - scrollUntilVisible:
     element: "Đã ăn 806 / .*"
     direction: UP
+# W2-J: Home's "Ghi bữa ăn" opens the Nutrition tab with the quick-add sheet already up.
+- tapOn:
+    id: "nav_home"
+- scrollUntilVisible:
+    element:
+      id: "home_quick_meal"
+- tapOn:
+    id: "home_quick_meal"
+- assertVisible: "Thêm món"
+- assertVisible: "Tìm món… .*"

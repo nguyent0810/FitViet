@@ -173,6 +173,7 @@ class AppContainer(
             { streakPreferences.reset() },
             { goalPreferences.weightGain = false },
             { highlightsPreferences.reset() },
+            { skillsPreferences.reset() },
         ),
     )
     /** Health-notice acknowledgement (SharedPreferences, not Room; survives "Reset app"). */
@@ -220,6 +221,13 @@ class AppContainer(
         weekStreakRepository = weekStreakRepository,
         preferences = highlightsPreferences,
     )
+
+    /** W3-F — which mastered skill-tree steps were already celebrated (SharedPreferences `skills.xml`). */
+    val skillsPreferences by lazy { com.fitviet.app.data.skills.SkillsPreferences(context) }
+    /** W3-F — calisthenics skill-tree progress, derived from the training log. */
+    val skillsRepository by lazy {
+        com.fitviet.app.data.skills.SkillsRepository(database.setLogDao(), database.exerciseDao(), skillsPreferences)
+    }
 
     /** Drives [com.fitviet.app.util.LocaleController] from the persisted 1i language setting — a
      * cross-cutting app-level concern, not Profile-feature business logic, so it lives here rather
@@ -270,6 +278,8 @@ class AppContainer(
             healthConnectManager.start(applicationScope)
             // W2-A: keep placed home-screen widgets current (no-op while none is placed).
             com.fitviet.app.widget.WidgetSync.start(context, this@AppContainer, applicationScope)
+            // W3-H: launcher long-press shortcuts, kept in the in-app language and current state.
+            com.fitviet.app.shortcuts.AppShortcuts.start(context, this@AppContainer, applicationScope)
         }
     }
 }

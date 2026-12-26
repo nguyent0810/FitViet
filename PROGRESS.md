@@ -3422,6 +3422,43 @@ Versions checked against Google Maven / Maven Central metadata and the AGP 9.5 r
   `HighlightsRepository.observeBoard().newItems` lists unlocked-but-unseen badges.
 - **Not done here**: the weekly recap screen (`ui/diary/WeeklyRecap*`) still has its own card; moving it onto
   `RecapEngine` + the story is left for whoever owns that screen next, to avoid colliding with the share-card work.
+
+## W2-J Dinh dưỡng: tuần, cỡ tô, ăn dư (`r2-nutrition`, round 2, 2026-12-27)
+
+- **"Tuần này" card** (`ui/nutrition/NutritionWeekCard.kt`, `domain/NutritionWeek.kt`): the shown day's
+  Monday–Sunday week, one bar per day against a dashed kcal-target line, average kcal and protein over the
+  days that have entries only (an unlogged day is "unknown", drawn as a dashed stub, never a zero), "x/y ngày
+  đã ghi" (y = days up to today). Tap a day to open it. No red. Past weeks are titled "Tuần dd/MM – dd/MM".
+  Data: `NutritionRepository.observeRange` over the existing `MealDao.observeForRange`.
+- **Cỡ tô / đĩa: Nhỏ · Vừa · Lớn** (`PortionSize` in `domain/FoodLog.kt`): 0,75 / 1 / 1,3 × the seed serving
+  for categories Phở-bún-mì, Cơm, Xôi & cháo, Canh-súp-lẩu, Tinh bột when the unit is tô/bát/chén/đĩa/hộp.
+  Shown at the top of the shared `PortionEditor` (quick add and entry edit); logged as servings so the grams
+  toggle still edits it; entries read "tô lớn · 585 g". The portion step's add button is now pinned under the
+  scrolling content, and delete moved to a trash icon in the entry-edit header (both were pushed off screen).
+- **Surplus mode** (`KcalRingMode`/`KcalStatus`): for the "Tăng cân" goal (`ProfileRepository.isWeightGainGoal`)
+  the row under the ring reads "Còn thiếu … kcal để đạt", then "Đã đạt mục tiêu · +…". In the normal mode
+  going over is now neutral (no Danger colours).
+- **Copy a whole day** ("Chép cả ngày sang ngày khác"): date picker (future days and the source day disabled),
+  copies every entry with new uuids (`DayLog.copyDay`, `NutritionRepository.copyDay`), moves to the target
+  day, snackbar with undo (undo also returns to the source day).
+- **First visit**: the body-profile sheet no longer opens by itself (it covered "Thêm nhanh"). An inline card
+  "Cá nhân hoá mục tiêu calo" under "Thêm nhanh" offers Bắt đầu / Để sau (Để sau = `markBodyProfilePrompted`).
+- **Preview = saved**: `BodyProfileForm.weightGain` (filled by `ProfileRepository.getBodyProfileForm`, and by
+  onboarding from its goal) + `previewTargets()`; the sheet's BULK chip reads "Tăng cân" when the flag is on.
+  `NutritionLibraryViewModel`'s fallback `defaultKcalTarget` passes the flag (new factory arg).
+- **"Ghi bữa ăn" everywhere** → route `nutrition/quick-add` (`NutritionQuickAddRequest.ROUTE`, registered with
+  one line in the nav host): it sets a one-shot request and switches to the Nutrition tab; the screen consumes
+  it once, selects today and opens the quick-add sheet. Used by Home, `ShortcutLinks` (LOG_MEAL) and
+  `WidgetLinks` (nutrition). The unused `hasRoute` helper in the nav host was removed.
+- **Shots** (MuMu, seeded week): `docs/ui/r2-nutrition/` dark (surplus mode) and light (normal mode): ring +
+  prompt card, week card, bowl-size picker, copy-day picker, Home shortcut sheet, app-shortcut deep link.
+- **Maestro note**: on the shared emulator the 05 undo step failed when tapped mid-slide; with adb taps undo
+  works (logged `ActionPerformed` → restore). 05 now waits for the animation before tapping HOÀN TÁC.
+- **Not changed**: user foods without accents in old screenshots were typed via `adb input` (no accents
+  possible), not a seed issue; the seed has 11 accent-free names, all correct Vietnamese ("Cam", "Nho", "Bia").
+- Strings: `res/values*/strings_w2j.xml`. Tests: `NutritionWeekTest`, `PortionSizeTest` (incl. "pho bo" over
+  the real dataset, median < 100 ms), `NutritionRepositoryTest` copy-day/range, `BodyProfileFormTest` parity,
+  `NutritionQuickAddRequestTest`. Maestro 05 asserts the prompt card and the Home shortcut.
 ## W2-A: home-screen widgets "Hôm nay" and "Tuần này" (round 2, 2026-12-27)
 
 - **Glance 1.2.0** (newest stable) + WorkManager 2.12.0, all code in `widget/`.
@@ -3484,6 +3521,100 @@ Versions checked against Google Maven / Maven Central metadata and the AGP 9.5 r
   regenerate month/week now asks first; day detail with 48dp swap buttons. `ProgramsListScreen.kt` split
   into `ProgramsPlanCards.kt` / `ProgramsSearch.kt` / `ProgramCard.kt`.
 - Strings `strings_w2i.xml` (vi + en). Screenshots `docs/ui/r2-programs/`.
+
+## W3-F Lộ trình kỹ năng calisthenics (round 2, 2026-12-27)
+
+- **Domain** (`domain/skills`): 8 trees, 5–7 steps each (Kéo xà, Hít đất, Dip xà kép, Trồng chuối, Squat một chân,
+  L-sit, Muscle-up, Front lever), every step a seed exercise (unit-tested). `SkillGoal.Reps(sets, reps)` = that many
+  sets of ≥ reps in ONE finished session (3 × 8); `SkillGoal.Holds(sessions, setsPerSession, holdSeconds)` = enough
+  logged sets in N different sessions, because the logger records reps, not seconds (the UI says so; seconds are
+  coaching only). `SkillEvaluator` is pure: a step is MASTERED from the log, steps under the highest mastered one are
+  PASSED (someone who already does pull-ups starts near the top), the next is CURRENT, the rest LOCKED.
+- **Data, no schema change**: `data/skills/SkillsRepository` reads `observeCompletedSetBreakdown(0)` + exercises
+  (custom exercises never count). `SkillsPreferences` (`skills.xml`) only stores which mastered steps were celebrated;
+  cleared by "Đặt lại ứng dụng", not in the database backup.
+- **Library**: 23 new exercises in `SeedExercisesCalisthenics` (keys in `CalisthenicsExerciseNames`, appended through
+  `SeedExercisesExpansion.exercises`, so the by-name backfill adds them on existing installs). All unloaded equipment
+  (0 kg default). They are excluded from `MonthlyPlanGenerator` (`SkillCatalog.skillOnlyExerciseNames`): a generated
+  plan never hands a beginner a muscle-up (test fails without the filter). Own drawings via
+  `tools/exercise-media/generated/ex_d.js`.
+- **UI** (`ui/skills`): overview (next step hero with "Thêm vào buổi hôm nay" through
+  `MonthlyPlanRepository.addExerciseToToday`, snackbar outcomes incl. "Tập tự do" when there is no plan day), tree
+  path screen (rail + nodes, expandable steps, auto-scroll to the current step), celebration dialog (spring medallion,
+  rays, haptic; static under reduced motion), Progress-tab entry row with a dot for uncelebrated steps, sources on the
+  credits screen. Hot files: `FitVietNavHost.kt` (`skillsGraph(...)` + entry stack in the Progress `highlights`
+  slot), `AppContainer.kt` (lazy `skillsPreferences`/`skillsRepository` + reset hook), `CreditsScreen.kt` (2 items),
+  `MonthlyPlanGenerator.kt` (1 filter line), `ExerciseMedia.kt` (generated block). Strings `strings_w3f.xml` (vi + en).
+- **Screenshots** `docs/ui/r2-skills/` (MuMu, temp package, opt-in `SkillsDemoSeeder` androidTest helper).
+- **Not done**: font-scale 2.0 pass on device (the emulator is shared; layouts stack at fontScale ≥ 1.5 in code);
+  skill steps are not yet awarded as `domain/achievements` badges (the tree medallion lives in the skills UI).
+
+## W3-E: Trợ giúp, Có gì mới, góp ý (round 2, 2026-12-27, `r2-help`)
+
+Screenshots (MuMu, dark/light): `docs/ui/r2-help/`.
+
+- **Help center** (`ui/help/`, routes `help`, `help/category/{id}`, `help/article/{id}`, `help/changelog`, registered by
+  `HelpGraph.register` from the nav host): 39 articles in 8 topics, offline, in `assets/help/help_{vi,en}.json` (body =
+  array of lines, markdown-lite: paragraphs, `- ` bullets, `1. ` steps, `## ` headings, `**bold**`). Written against
+  master's real behaviour (each article was checked against the code and strings; limits are stated, e.g. custom
+  exercises can't be edited yet, photos aren't in the backup file). Accent-insensitive, prefix-matching search
+  (`HelpSearch` on `VietnameseText`; every query word must match; title > keywords > topic > body; snippet = best body
+  sentence). Articles open the screens they describe through `HelpLink` keys (no raw routes in the assets; tab links
+  behave like the bottom bar). Entry rows: Settings (card above Pháp lý & thông tin, opened through the existing
+  `onOpenLegalPage(route)`), Profile (`onOpenHelp`).
+- **Có gì mới**: `assets/help/changelog_{vi,en}.json`; release `id` is a counter (not versionName/versionCode). `WhatsNewHost`
+  on Home shows a one-time sheet (first 3 highlights, "Tập thôi" / "Xem tất cả thay đổi", tappable highlights) after an
+  app update. `WhatsNewPolicy`: fresh install (firstInstallTime == lastUpdateTime) only records the release, update
+  from a build without the sheet shows it once, a newer release id shows it again, never twice, nothing on downgrade.
+  State: SharedPreferences `help.xml` (`whats_new_seen_release`), not in the backup, not cleared by reset. To announce
+  the next release: add a release with a higher `id` to both changelog files. Changelog page lists every release.
+- **Góp ý** (owner decision): "Báo lỗi" / "Góp ý tính năng" and "Đặt câu hỏi trên GitHub" (from a search with no
+  results, query prefilled) open `github.com/nguyent0810/FitViet/issues/new` with a title and body template plus app
+  version, Android version and app language only. Nothing is sent by the app (no INTERNET permission).
+- **Hot files**: `FitVietNavHost.kt` +6 lines (graph registration, `WhatsNewHost` on Home, Profile `onOpenHelp` ×2),
+  `ProfileScreen.kt` +2 (param + row), `SettingsScreen.kt` +1. No schema change. Strings: `strings_w3e.xml` (vi + en).
+- **Tests**: `HelpSearchTest`, `WhatsNewPolicyTest`, `HelpContentAssetsTest` (vi/en parity of topics, ids, links,
+  popular; every link key resolves; required feature articles exist; balanced markup; changelog parity),
+  `HelpMarkdownAndFeedbackTest` (markup, issue URL encoding, environment footer).
+- **Not done**: AboutScreen "miễn phí, không quảng cáo, dữ liệu trên máy" line (plan item, outside this task's owned
+  files; the help footer and the privacy article say it). The "Thử ngay" highlight links in the changelog were not
+  tapped on device (article links were). Font scale 2.0 not checked on device (shared emulator setting).
+## W2-E / W2-F / W3-I: motion, haptics and sound, large screens (round 2, 2026-12-27)
+
+- **Motion tokens** (`ui/theme/Motion.kt`): Material 3 duration scale (`Motion.Duration.*`), emphasized/standard
+  easings (`Motion.Easing.*`), Material 3 Expressive springs (`Motion.Springs.Spatial*/Effects*/Expressive*`),
+  `tweenOrSnap`/`springOrSnap` (instant under reduced motion). Old `SpringSnappy/Gentle/Bouncy` kept.
+  Literal durations in ui/common, Home and Progress moved to tokens.
+- **Navigation** (`ui/navigation/NavMotion.kt`, pure + unit-tested): tab↔tab fade-through (90 ms out / 210 ms in,
+  scale 0.94), drill-in/back shared-axis X (8% slide + fade, spatial spring; this pop half is what the system
+  predictive-back gesture scrubs with targetSdk 36), full-screen tasks (workout routes, recap stories) rise 10%
+  from the bottom and sink on exit; everything is a cut when the animator scale is 0. BackHandlers in
+  onboarding and the workout screen are unchanged; M3 sheets keep their own predictive back.
+- **Shared elements** (`ui/common/HrSharedElement.kt`): `Modifier.hrSharedElement(SharedKeys.x(id))`, a no-op
+  without scope or under reduced motion. Applied: exercise library thumbnail → exercise detail media, and
+  alternative thumbnails → their detail. A destination opts in with `ProvideNavAnimatedScope(this) { … }`.
+  Not applied yet: program card → program detail (ui/programs owner: one modifier on `ProgramCard`, one on
+  the detail hero, and `ProvideNavAnimatedScope` around both routes).
+- **Haptics** (`feedback/HrHaptics.kt`, `HapticEvent`, `HapticMapping`): Confirm, Reject, Tick, Segment,
+  ToggleOn/Off, LongPress, Celebrate. Android 14+ constants (SEGMENT_TICK, SEGMENT_FREQUENT_TICK,
+  TOGGLE_ON/OFF), Android 11+ (CONFIRM/REJECT, Celebrate = 3 rising clicks + thud composition), classic
+  fallbacks down to API 26. Played through `View.performHapticFeedback` (respects the system touch-feedback
+  switch) and gated by Settings › Phản hồi › Rung (on by default). Compose: `rememberHrHaptics()`.
+  Applied: bottom nav (tick on tab change, confirm on TẬP), chips, error snackbars (Reject), charts/heat
+  calendar/muscle map scrubbing (Segment), Home streak sheet and milestone (Celebrate), progress photos,
+  Settings. Not yet in `ui/workout/` (owned by W2-G at the time): replace its `HapticFeedbackType.LongPress`
+  with `HapticEvent.Confirm` (set done) / `Celebrate` (PR) / `Tick` (± steppers).
+- **Sounds** (`feedback/SoundPlayer.kt`): SoundPool on the sonification stream, two synthesized sounds
+  (`res/raw/fv_sfx_celebrate.wav` 40 KB, `fv_sfx_complete.wav` 35 KB, credits in `assets/credits/sounds.json`).
+  Off by default; never plays in silent/vibrate ringer mode. Wired to the streak milestone; the workout screen
+  should call `SoundPlayer.get(ctx).play(SoundEvent.Celebrate/Complete)` for PR and finish.
+- **Large screens** (`ui/navigation/WindowLayout.kt`, computed in `MainActivity` from `LocalWindowInfo`):
+  < 600 dp bottom bar; ≥ 600 dp `NavRail` (TẬP on top, same test tags), content capped at 600 dp and centred;
+  ≥ 840 dp wide and ≥ 480 dp tall the exercise library shows list + detail side by side (narrowing the window
+  with an exercise open pushes the normal detail screen). Workout state survives a window resize mid-rest
+  (sets kept, rest timer continues) — checked on MuMu with `wm size 1600x2560`.
+- **Not measured**: `dumpsys gfxinfo` jank numbers for tab switch / detail open — the shared emulator was in
+  constant use by other agents; measure in W3-D's performance pass.
 
 ## W2-G: chiều sâu ghi set (`r2-set-depth`, schema v29)
 

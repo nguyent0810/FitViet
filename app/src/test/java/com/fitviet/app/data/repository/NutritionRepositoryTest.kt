@@ -192,6 +192,46 @@ class NutritionRepositoryTest {
     }
 
     @Test
+    fun `copy day copies every slot to the target day, with undo`() = runTest {
+        foods.insert(pho)
+        repo.logFood(pho, FoodPortion.Servings(0.75), MealSlot.BREAKFAST, epochDay = 18)
+        repo.logManual("Cơm tấm", NutritionTotals(600), MealSlot.LUNCH, 18)
+        repo.logManual("Đã xoá", NutritionTotals(50), MealSlot.DINNER, 18)
+        repo.removeMeal(meals.getForDay(18).last())
+        repo.logManual("Đã có", NutritionTotals(100), MealSlot.SNACK, 20)
+
+        now = 7_000L
+        val ids = repo.copyDay(fromDay = 18, toDay = 20)
+
+        val target = meals.getForDay(20)
+        assertEquals(listOf("Đã có", "Phở bò", "Cơm tấm"), target.map { it.nameVi })
+        assertEquals(listOf("Bữa sáng", "Bữa trưa"), target.drop(1).map { it.slot })
+        assertEquals(0.75, target[1].servings!!, 0.0)
+        assertEquals(2, ids.size)
+        assertEquals(7_000L, foods.getById(1)!!.lastUsedAt)
+        assertEquals(2, meals.getForDay(18).size)
+
+        repo.removeMeals(ids)
+        assertEquals(listOf("Đã có"), meals.getForDay(20).map { it.nameVi })
+    }
+
+    @Test
+    fun `copy day onto itself or from an empty day does nothing`() = runTest {
+        repo.logManual("X", NutritionTotals(100), MealSlot.SNACK, 20)
+        assertTrue(repo.copyDay(20, 20).isEmpty())
+        assertTrue(repo.copyDay(15, 20).isEmpty())
+        assertEquals(1, meals.rows.value.size)
+    }
+
+    @Test
+    fun `observeRange returns live entries of the week`() = runTest {
+        repo.logManual("A", NutritionTotals(100), MealSlot.SNACK, 14)
+        repo.logManual("B", NutritionTotals(200), MealSlot.SNACK, 16)
+        repo.logManual("C", NutritionTotals(300), MealSlot.SNACK, 21)
+        assertEquals(listOf("A", "B"), repo.observeRange(14, 20).first().map { it.nameVi })
+    }
+
+    @Test
     fun `repeat with nothing yesterday is a no-op`() = runTest {
         assertTrue(repo.repeatPreviousDay(MealSlot.DINNER, 20).isEmpty())
         assertTrue(meals.rows.value.isEmpty())

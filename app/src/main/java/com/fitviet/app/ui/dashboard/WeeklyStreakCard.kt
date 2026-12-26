@@ -1,5 +1,6 @@
 package com.fitviet.app.ui.dashboard
 
+import com.fitviet.app.ui.theme.Motion
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -220,7 +221,7 @@ private fun WeekRing(ring: WeeklyRing, dimmed: Boolean) {
     LaunchedEffect(Unit) { started = true }
     val sweep by animateFloatAsState(
         targetValue = if (started) ring.fraction else 0f,
-        animationSpec = tween(if (reducedMotion) 0 else 800),
+        animationSpec = Motion.tweenOrSnap(Motion.Duration.ExtraLong2, Motion.Easing.Emphasized, reduced = reducedMotion),
         label = "weeklyRing",
     )
     val description = stringResource(R.string.w1c_ring_cd, ring.done, ring.target ?: 0)
@@ -274,7 +275,7 @@ private fun StreakTile(weeks: Int, buffers: Int, onClick: () -> Unit, modifier: 
             Spacer(Modifier.width(2.dp))
             AnimatedContent(
                 targetState = weeks,
-                transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(120)) },
+                transitionSpec = { fadeIn(Motion.tweenOrSnap(Motion.Duration.Short4)) togetherWith fadeOut(Motion.tweenOrSnap(Motion.Duration.Short2)) },
                 label = "streakWeeks",
             ) { value ->
                 Text(text = value.toString(), style = HrType.titleS, color = if (accent) HrColors.Accent else HrColors.TextHi, maxLines = 1)

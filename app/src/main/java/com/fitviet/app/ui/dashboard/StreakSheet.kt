@@ -1,5 +1,7 @@
 package com.fitviet.app.ui.dashboard
 
+import com.fitviet.app.feedback.HapticEvent
+import com.fitviet.app.ui.common.rememberHrHaptics
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -42,8 +44,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -292,7 +292,7 @@ private fun PauseSection(
     onStartPause: (weeks: Int, reason: PauseReason, endLabel: String) -> Unit,
     onEndPause: () -> Unit,
 ) {
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHrHaptics()
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -320,7 +320,7 @@ private fun PauseSection(
                 color = HrColors.TextMid,
             )
             SheetButton(text = stringResource(R.string.w1c_pause_end), onClick = {
-                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                haptics.perform(HapticEvent.Confirm)
                 onEndPause()
             })
             return@Column
@@ -361,7 +361,7 @@ private fun PauseSection(
             filled = expanded,
             onClick = {
                 if (expanded) {
-                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    haptics.perform(HapticEvent.Confirm)
                     onStartPause(weeks, reason, endLabel)
                 } else {
                     expanded = true
