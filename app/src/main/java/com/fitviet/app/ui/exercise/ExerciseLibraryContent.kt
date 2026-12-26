@@ -132,6 +132,8 @@ fun ExerciseLibraryContent(
     showGroupChips: Boolean = true,
     /** The query's muscle groups when nothing is filtered — the per-group screen's fixed group. */
     baseGroups: Set<MuscleGroup> = emptySet(),
+    /** P1-7 — when set, a "+ Tạo bài tập riêng" row leads the list (and the empty state). */
+    onCreateCustom: (() -> Unit)? = null,
 ) {
     var showFilters by rememberSaveable { mutableStateOf(false) }
     // Bumped by every "clear": re-keys the search field so its local text empties too.
@@ -210,6 +212,9 @@ fun ExerciseLibraryContent(
             }
         }
 
+        if (onCreateCustom != null && (state.results.isEmpty() || state.isLoading)) {
+            CreateCustomExerciseRow(onClick = onCreateCustom, modifier = Modifier.padding(horizontal = HrDimens.ScreenPaddingHorizontal, vertical = 4.dp))
+        }
         when {
             state.isLoading -> HrLoading(modifier = Modifier.padding(horizontal = HrDimens.ScreenPaddingHorizontal))
             state.results.isEmpty() -> HrEmptyState(
@@ -225,6 +230,9 @@ fun ExerciseLibraryContent(
                 contentPadding = PaddingValues(start = HrDimens.ScreenPaddingHorizontal, end = HrDimens.ScreenPaddingHorizontal, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                if (onCreateCustom != null) {
+                    item(key = "create-custom-exercise", contentType = "create") { CreateCustomExerciseRow(onClick = onCreateCustom) }
+                }
                 items(state.results, key = { it.id }, contentType = { "exercise" }) { exercise ->
                     ExerciseLibraryRow(exercise = exercise, onClick = { onExerciseClick(exercise) })
                 }
@@ -240,6 +248,36 @@ fun ExerciseLibraryContent(
             showGroups = showGroupChips,
             onDismiss = { showFilters = false },
         )
+    }
+}
+
+/** P1-7 — entry to the custom-exercise form, styled as a dashed-accent library row. */
+@Composable
+private fun CreateCustomExerciseRow(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .clip(HrShapes.CardRegular)
+            .background(HrColors.SurfaceAccent)
+            .border(1.dp, HrColors.BorderAccentDim, HrShapes.CardRegular)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics(mergeDescendants = true) { }
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier.size(40.dp).clip(CircleShape).background(HrColors.AccentFill),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(imageVector = ExerciseIcons.Plus, contentDescription = null, tint = HrColors.OnAccent, modifier = Modifier.size(20.dp))
+        }
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(text = stringResource(R.string.custom_exercise_title), style = HrType.labelL, color = HrColors.Accent)
+            Text(text = stringResource(R.string.custom_exercise_entry_subtitle), style = HrType.bodyXS, color = HrColors.TextLow)
+        }
+        Icon(imageVector = ExerciseIcons.Chevron, contentDescription = null, tint = HrColors.TextFaint, modifier = Modifier.size(18.dp))
     }
 }
 

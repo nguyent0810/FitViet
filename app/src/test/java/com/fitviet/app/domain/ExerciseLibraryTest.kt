@@ -136,19 +136,4 @@ class ExerciseLibraryTest {
         val lone = exercise(99, "Cuốn cổ tay", MuscleGroup.FOREARM)
         assertTrue(ExerciseLibrary.alternatives(lone, indexed).isEmpty())
     }
-
-    @Test
-    fun `guide splits marked and negative lines into mistakes`() {
-        val guide = ExerciseGuide.from(
-            listOf(
-                "Nằm trên ghế, hai chân đặt chắc trên sàn.",
-                "  ",
-                "Không nảy đòn trên ngực, giữ cổ tay thẳng.",
-                "Lỗi thường gặp: khuỷu tay mở 90 độ.",
-                "Hạ đòn chậm xuống ngực.",
-            ),
-        )
-        assertEquals(listOf("Nằm trên ghế, hai chân đặt chắc trên sàn.", "Hạ đòn chậm xuống ngực."), guide.steps)
-        assertEquals(listOf("Không nảy đòn trên ngực, giữ cổ tay thẳng.", "Khuỷu tay mở 90 độ."), guide.mistakes)
-    }
 }

@@ -74,6 +74,8 @@ fun HandbookScreen(
     onFoodCategoryClick: (String) -> Unit,
     // W3 — the Exercises tab lists exercises directly (search + filters), so a row opens its detail.
     onExerciseClick: (ExerciseEntity) -> Unit,
+    // P1-7 — opens the "Tạo bài tập riêng" form.
+    onCreateCustomExercise: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val libraryState by viewModel.library.state.collectAsStateWithLifecycle()
@@ -99,6 +101,7 @@ fun HandbookScreen(
                 state = libraryState,
                 actions = ExerciseLibraryActions.of(viewModel.library),
                 onExerciseClick = onExerciseClick,
+                onCreateCustom = onCreateCustomExercise,
             )
             HandbookTab.FOODS -> LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(horizontal = HrDimens.ScreenPaddingHorizontal),
@@ -180,3 +183,4 @@ private fun FoodCategoryCard(category: String, foodCount: Int, onClick: () -> Un
         Icon(imageVector = ExerciseIcons.Chevron, contentDescription = null, tint = HrColors.TextFaint, modifier = Modifier.size(18.dp))
     }
 }
+

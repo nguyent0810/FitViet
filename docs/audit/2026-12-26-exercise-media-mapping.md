@@ -312,3 +312,74 @@ Not shipped. Every wger video is CC BY-SA 4.0. Uploader-provided, so the same pr
 | Thigh Abductor | 1748 Machine Hip Abduction | [158](https://wger.de/media/exercise-video/1748/a98aa4e6-59be-44f0-83a6-f389e7395d8a.mp4) | Goulart | 26.19 | 16.3 |
 | Thigh Abductor | 1748 Machine Hip Abduction | [159](https://wger.de/media/exercise-video/1748/56056cd6-fa65-4e96-83c3-25410d71cd47.mp4) | Goulart | 27.48 | 18.6 |
 | Thigh Adductor | 12 Seated Hip Adduction | [247](https://wger.de/media/exercise-video/12/a79a9c84-d84f-4152-a8f1-8c524343f0c3.mp4) | Goulart | 20.87 | 14.6 |
+
+## P1-7 library expansion (2026-12-26)
+
+117 exercises were added (`SeedExercisesExpansion.kt`, `SeedExercisesExpansionLower.kt`). Only Everkinetic drawings from github.com/everkinetic/data (CC BY-SA 4.0, Greg Priday) were used, applied with `tools/exercise-media/add_everkinetic.py` (mapping in `mapping.E_EXPANSION`), same crop/scale/WebP treatment and provenance policy as above. Three candidate ids (0003 machine shoulder press, 0084 incline chest press machine, 0283 standing dumbbell calf raise) have no PNG in the repository, so those exercises use the placeholder.
+
+- App exercises: 272 (155 + 117)
+- New exercises with licensed images: **55** (exact 47, close variant 8); 2 of them reuse files already shipped (ek_0130, ek_0137)
+- New exercises without image (placeholder): 62
+- All exercises with images: 86 + 55 = 141
+
+| App exercise (EN / VI) | Everkinetic id | Match |
+|---|---|---|
+| Smith Machine Bench Press / Đẩy ngực máy Smith | [0078](https://github.com/everkinetic/data/tree/main/src/exercises/0078) | exact |
+| Smith Machine Incline Bench Press / Đẩy ngực dốc lên máy Smith | [0081](https://github.com/everkinetic/data/tree/main/src/exercises/0081) | exact |
+| Dumbbell Pullover / Kéo tạ đơn qua đầu (Pullover) | [0079](https://github.com/everkinetic/data/tree/main/src/exercises/0079) | exact |
+| Incline Cable Fly / Bay ngực cáp ghế nghiêng | [0060](https://github.com/everkinetic/data/tree/main/src/exercises/0060) | exact |
+| Decline (Feet-Elevated) Push-Up / Hít đất gác chân cao | [0075](https://github.com/everkinetic/data/tree/main/src/exercises/0075) | exact |
+| Resistance Band Chest Fly / Ép ngực dây kháng lực | [0050](https://github.com/everkinetic/data/tree/main/src/exercises/0050) | exact |
+| Straight-Arm Pulldown / Kéo cáp tay thẳng | [0092](https://github.com/everkinetic/data/tree/main/src/exercises/0092) | exact |
+| Underhand Lat Pulldown / Kéo xô cáp ngửa tay | [0093](https://github.com/everkinetic/data/tree/main/src/exercises/0093) | exact |
+| Reverse-Grip Barbell Row / Row tạ đòn ngửa tay | [0026](https://github.com/everkinetic/data/tree/main/src/exercises/0026) | exact |
+| Dumbbell Deadlift / Deadlift tạ đơn | [0107](https://github.com/everkinetic/data/tree/main/src/exercises/0107) | exact |
+| Barbell Good Morning / Good Morning tạ đòn | [0101](https://github.com/everkinetic/data/tree/main/src/exercises/0101) | exact |
+| Superman / Siêu nhân (Superman) | [0105](https://github.com/everkinetic/data/tree/main/src/exercises/0105) | exact |
+| Back Extension on Stability Ball / Ưỡn lưng trên bóng tập | [0104](https://github.com/everkinetic/data/tree/main/src/exercises/0104) | exact |
+| Neutral-Grip Pull-Up / Kéo xà tay song song | [0090](https://github.com/everkinetic/data/tree/main/src/exercises/0090) | exact |
+| Cable Shrug / Nhún vai cáp | [0009](https://github.com/everkinetic/data/tree/main/src/exercises/0009) | exact |
+| Wide-Grip Seated Cable Row / Kéo cáp ngồi tay rộng | [0025](https://github.com/everkinetic/data/tree/main/src/exercises/0025) | variant |
+| Machine Hack Squat / Hack squat trên máy | [0123](https://github.com/everkinetic/data/tree/main/src/exercises/0123) | exact |
+| Smith Machine Squat / Squat máy Smith | [0124](https://github.com/everkinetic/data/tree/main/src/exercises/0124) | exact |
+| Dumbbell Reverse Lunge / Lunge lùi tạ đơn | [0129](https://github.com/everkinetic/data/tree/main/src/exercises/0129) | exact |
+| Dumbbell Walking Lunge / Lunge bước đi tạ đơn | [0121](https://github.com/everkinetic/data/tree/main/src/exercises/0121) | exact |
+| Dumbbell Squat / Squat tạ đơn | [0130](https://github.com/everkinetic/data/tree/main/src/exercises/0130) | exact |
+| Standing Leg Curl / Gập đùi sau đứng trên máy | [0120](https://github.com/everkinetic/data/tree/main/src/exercises/0120) | exact |
+| Narrow-Stance Leg Press / Đạp đùi máy chân hẹp | [0143](https://github.com/everkinetic/data/tree/main/src/exercises/0143) | exact |
+| Leg Press Calf Raise / Nhón gót trên máy đạp đùi | [0273](https://github.com/everkinetic/data/tree/main/src/exercises/0273) | exact |
+| Dumbbell Step-Up / Bước lên bục tạ đơn | [0137](https://github.com/everkinetic/data/tree/main/src/exercises/0137) | exact |
+| Dumbbell Sumo Squat / Squat sumo tạ đơn | [0152](https://github.com/everkinetic/data/tree/main/src/exercises/0152) | exact |
+| Glute-Focused 45° Back Extension / Ưỡn hông ghế 45 độ (thiên mông) | [0103](https://github.com/everkinetic/data/tree/main/src/exercises/0103) | variant |
+| Dumbbell Upright Row / Kéo tạ đơn thẳng đứng | [0016](https://github.com/everkinetic/data/tree/main/src/exercises/0016) | exact |
+| Cable Upright Row / Kéo cáp thẳng đứng | [0015](https://github.com/everkinetic/data/tree/main/src/exercises/0015) | exact |
+| Lying Rear Delt Raise / Nâng tạ vai sau nằm sấp | [0023](https://github.com/everkinetic/data/tree/main/src/exercises/0023) | exact |
+| Band Pull-Apart / Kéo giãn dây kháng lực | [0020](https://github.com/everkinetic/data/tree/main/src/exercises/0020) | variant |
+| Alternating Dumbbell Curl / Cuốn tạ đơn luân phiên | [0223](https://github.com/everkinetic/data/tree/main/src/exercises/0223) | exact |
+| Cross-Body Hammer Curl / Cuốn búa chéo người | [0221](https://github.com/everkinetic/data/tree/main/src/exercises/0221) | exact |
+| Spider Curl / Cuốn tay Spider | [0245](https://github.com/everkinetic/data/tree/main/src/exercises/0245) | exact |
+| Cable Preacher Curl / Cuốn tay ghế Scott với cáp | [0217](https://github.com/everkinetic/data/tree/main/src/exercises/0217) | exact |
+| High Cable Curl / Cuốn tay cáp cao | [0229](https://github.com/everkinetic/data/tree/main/src/exercises/0229) | exact |
+| One-Arm Dumbbell Preacher Curl / Cuốn tạ đơn ghế Scott một tay | [0237](https://github.com/everkinetic/data/tree/main/src/exercises/0237) | exact |
+| Resistance Band Curl / Cuốn tay dây kháng lực | [0261](https://github.com/everkinetic/data/tree/main/src/exercises/0261) | variant |
+| Barbell Drag Curl / Cuốn tay kéo dọc thân (Drag Curl) | [0222](https://github.com/everkinetic/data/tree/main/src/exercises/0222) | exact |
+| Diamond Push-Up / Hít đất kim cương | [0188](https://github.com/everkinetic/data/tree/main/src/exercises/0188) | variant |
+| Seated Two-Arm Dumbbell Overhead Extension / Đẩy tạ đơn tay sau qua đầu ngồi | [0192](https://github.com/everkinetic/data/tree/main/src/exercises/0192) | exact |
+| Single-Arm Cable Triceps Extension / Duỗi cáp tay sau một tay | [0166](https://github.com/everkinetic/data/tree/main/src/exercises/0166) | variant |
+| Reverse-Grip Triceps Pushdown / Đẩy cáp tay sau ngửa tay | [0189](https://github.com/everkinetic/data/tree/main/src/exercises/0189) | exact |
+| V-Bar Triceps Pushdown / Đẩy cáp tay sau thanh chữ V | [0207](https://github.com/everkinetic/data/tree/main/src/exercises/0207) | exact |
+| JM Press / JM Press | [0175](https://github.com/everkinetic/data/tree/main/src/exercises/0175) | exact |
+| Lying Leg Raise / Nâng chân nằm | [0021](https://github.com/everkinetic/data/tree/main/src/exercises/0021) | variant |
+| Bent-Knee Hip Raise / Nâng hông gập gối | [0287](https://github.com/everkinetic/data/tree/main/src/exercises/0287) | exact |
+| Cross-Body Crunch / Gập bụng chéo | [0289](https://github.com/everkinetic/data/tree/main/src/exercises/0289) | exact |
+| Dumbbell Side Bend / Nghiêng người tạ đơn | [0294](https://github.com/everkinetic/data/tree/main/src/exercises/0294) | exact |
+| Stability Ball Crunch / Gập bụng trên bóng tập | [0295](https://github.com/everkinetic/data/tree/main/src/exercises/0295) | exact |
+| Stability Ball Knee Tuck / Kéo gối trên bóng tập | [0296](https://github.com/everkinetic/data/tree/main/src/exercises/0296) | exact |
+| Flutter Kicks / Đá chân luân phiên (Flutter Kicks) | [0116](https://github.com/everkinetic/data/tree/main/src/exercises/0116) | variant |
+| Ankle Circles / Xoay cổ chân | [0270](https://github.com/everkinetic/data/tree/main/src/exercises/0270) | exact |
+| Knee Circles / Xoay gối | [0277](https://github.com/everkinetic/data/tree/main/src/exercises/0277) | exact |
+| Reverse Plate Curl / Cuốn đĩa tạ úp tay | [0241](https://github.com/everkinetic/data/tree/main/src/exercises/0241) | exact |
+
+New exercises without an image:
+
+Incline Chest Press Machine, Low-to-High Cable Fly, Knee Push-Up, Dumbbell Floor Press, Seated Machine Row, Chest-Supported Dumbbell Row, Seated Resistance Band Row, Prone Y-T-W Raise, Machine Shoulder Press, Single-Arm Cable Lateral Raise, Reverse Pec Deck, Pike Push-Up, Cable External Rotation, Resistance Band Lateral Raise, Resistance Band Triceps Pushdown, Dead Hang, Dumbbell Bulgarian Split Squat, Bodyweight Squat, Jump Squat, Bodyweight Reverse Lunge, Dumbbell Romanian Deadlift, Wall Sit, Standing Dumbbell Calf Raise, Single-Leg Calf Raise, Lateral Lunge, Dumbbell Hip Thrust, Hip Thrust Machine, Standing Cable Hip Abduction, Banded Lateral Walk, Fire Hydrant, Clamshell, Frog Pump, Single-Leg Dumbbell Romanian Deadlift, Curtsy Lunge, Seated Band Hip Abduction, Mountain Climber, Hollow Body Hold, Bird Dog, Cable Pallof Press, Cable Woodchop, Captain's Chair Knee Raise, Plank Shoulder Tap, Burpee, Jumping Jack, High Knees, Incline Treadmill Walk, Battle Rope Waves, Shadow Boxing, Fan Air Bike, Kneeling Hip Flexor Stretch, Pigeon Pose, Lying Figure-4 Glute Stretch, Butterfly Stretch, Cobra Stretch, Open Book Thoracic Rotation, Doorway Chest Stretch, Deep Squat Hold, Stick Shoulder Dislocates, Neck Side Stretch, Kettlebell Swing, Dumbbell Thruster, Medicine Ball Slam

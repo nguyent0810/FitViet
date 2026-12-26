@@ -19,10 +19,10 @@ import com.fitviet.app.data.repository.ProgramRepository
 import com.fitviet.app.domain.ExerciseDifficulty
 import com.fitviet.app.domain.MonthlyPlanProgress
 import com.fitviet.app.domain.MonthlyPlanProgressSummary
-import com.fitviet.app.domain.ProgramDifficulty
+import com.fitviet.app.domain.ProgramPresets
 import com.fitviet.app.domain.SplitTemplate
 import com.fitviet.app.domain.TodayMonthlyPlanCard
-import com.fitviet.app.domain.TrainingGoal
+import com.fitviet.app.util.VietnameseText
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -49,6 +49,7 @@ val PROGRAM_FILTERS = listOf(
     ProgramFilter(R.string.programs_filter_fat_loss, "Giảm mỡ"),
     ProgramFilter(R.string.programs_filter_home, "Tại nhà"),
     ProgramFilter(R.string.programs_filter_gym, "Phòng gym"),
+    ProgramFilter(R.string.programs_filter_beginner, ProgramPresets.TAG_BEGINNER),
 )
 
 data class ProgramsUiState(
@@ -126,7 +127,7 @@ class ProgramsViewModel(
     private val programRepository: ProgramRepository,
     private val monthlyPlanRepository: MonthlyPlanRepository,
     private val onboardingRepository: OnboardingRepository,
-    exerciseRepository: ExerciseRepository,
+    private val exerciseRepository: ExerciseRepository,
     private val databaseReady: Deferred<Unit>,
 ) : ViewModel() {
     private val searchQuery = MutableStateFlow("")
@@ -191,14 +192,19 @@ class ProgramsViewModel(
     }.combine(planFlow) { stage1, planStage -> stage1 to planStage }
         .combine(isGenerating) { (stage1, planStage), generating ->
             val tag = PROGRAM_FILTERS[stage1.filterIndex].tag
+            // Accent-insensitive ("giam mo" finds "Giảm mỡ"); exercises also match their English name.
+            val normalizedQuery = VietnameseText.normalize(stage1.query)
             val visiblePrograms = stage1.programs.filter { program ->
                 (tag == null || program.tags.contains(tag)) &&
-                    (stage1.query.isBlank() || program.titleVi.contains(stage1.query, ignoreCase = true))
+                    (normalizedQuery.isBlank() || VietnameseText.normalize(program.titleVi).contains(normalizedQuery))
             }
-            val matchingExercises = if (stage1.query.isBlank()) {
+            val matchingExercises = if (normalizedQuery.isBlank()) {
                 emptyList()
             } else {
-                stage1.exercises.filter { it.nameVi.contains(stage1.query, ignoreCase = true) }
+                stage1.exercises.filter {
+                    VietnameseText.normalize(it.nameVi).contains(normalizedQuery) ||
+                        VietnameseText.normalize(it.nameEn).contains(normalizedQuery)
+                }
             }
             ProgramsUiState(
                 searchQuery = stage1.query,
@@ -259,37 +265,36 @@ class ProgramsViewModel(
      * .exportProgram]'s own doc for the null case). */
     suspend fun exportProgram(programId: Long): String? = programRepository.exportProgram(programId)
 
-    /** Redesign Gate 2b — [program]'s primary "commit" action: generates a real
-     * [com.fitviet.app.data.local.entity.MonthlyPlanEntity] from its own
-     * [ProgramEntity.goal]/[ProgramEntity.splitTemplate]/[ProgramEntity.sessionsPerWeek]/[ProgramEntity.level]
-     * rather than running the program's own day/exercise rows directly (see [ProgramEntity]'s own
-     * doc — this is what makes it "read-only generation input"). Same await-then-navigate/
-     * double-tap-guard pattern as [com.fitviet.app.ui.quickgenerate.QuickGenerateViewModel.generate]/
-     * [com.fitviet.app.ui.onboarding.OnboardingViewModel.submit]. [ProgramEntity.sessionsPerWeek]
-     * is coerced into the generator's supported 2..6 range — an imported program's file only
-     * validates it as `> 0`, so an out-of-range value (1, or 7+) would otherwise throw out of
-     * `MonthlyPlanGenerator.generate` (`require(daysPerWeek in SPACING_TABLE)`) instead of
-     * silently generating a slightly different cadence than the card advertised. `equipmentProfile`
-     * reads the user's own onboarding answer (same source [com.fitviet.app.ui.quickgenerate
-     * .QuickGenerateViewModel] prefills from), not [program.equipment] — a home-only user tapping
-     * a gym program would otherwise get a plan full of equipment they don't have; onboarding's
-     * answer is the actual constraint that matters here, the card is just choosing goal/split/
-     * cadence. [MonthlyPlanUserChoices.totalWeeks] stays at its 4-week default regardless of
-     * [program.durationWeeks] (the generator only supports 4 or 5) — a known, pre-existing
-     * generator limitation this gate doesn't expand, not something worth fixing at this layer. */
+    /** Redesign Gate 2b, P1-8 — [program]'s primary "commit" action: generates a real
+     * [com.fitviet.app.data.local.entity.MonthlyPlanEntity] from the program's parameter set
+     * ([ProgramPresets.paramsFor]: the built-in preset matched by title, or the values stored on an
+     * imported program) rather than running the program's own day/exercise rows (see
+     * [ProgramEntity]'s doc). The equipment profile is the stricter of the program's and the user's
+     * onboarding answer: a home-only user tapping a gym program still gets home exercises, and a
+     * bodyweight program stays bodyweight for a gym user. Days are coerced into the generator's 2..6
+     * range (an imported file only validates `> 0`). [MonthlyPlanUserChoices.totalWeeks] stays at 4
+     * whatever [ProgramEntity.durationWeeks] says (the generator supports 4 or 5). Same
+     * await-then-navigate/double-tap guard as QuickGenerateViewModel.generate. */
     suspend fun generateFromProgram(program: ProgramEntity): Boolean {
         databaseReady.await()
         if (isGenerating.value) return false
         isGenerating.value = true
         return try {
-            val equipmentProfile = onboardingRepository.getSelections().equipmentProfile
+            val params = ProgramPresets.paramsFor(
+                program = program,
+                userEquipmentProfile = onboardingRepository.getSelections().equipmentProfile,
+                catalog = exerciseRepository.getAll(),
+            )
             monthlyPlanRepository.generate(
                 MonthlyPlanUserChoices(
-                    goal = TrainingGoal.entries.find { it.name == program.goal } ?: TrainingGoal.HYPERTROPHY,
-                    level = ProgramDifficulty.exerciseDifficultyFor(program.level),
-                    splitTemplate = SplitTemplate.entries.find { it.name == program.splitTemplate } ?: SplitTemplate.FULL_BODY,
-                    daysPerWeek = program.sessionsPerWeek.coerceIn(MIN_GENERATOR_DAYS_PER_WEEK, MAX_GENERATOR_DAYS_PER_WEEK),
-                    equipmentProfile = equipmentProfile,
+                    goal = params.goal,
+                    level = params.level,
+                    splitTemplate = params.splitTemplate,
+                    daysPerWeek = params.daysPerWeek,
+                    customSplitDays = params.customSplitDays,
+                    equipmentProfile = params.equipmentProfile,
+                    sessionDurationTargetMinutes = params.sessionDurationTargetMinutes,
+                    exclusionExerciseIds = params.exclusionExerciseIds,
                 ),
                 LocalDate.now(),
             )
@@ -312,5 +317,3 @@ class ProgramsViewModel(
     }
 }
 
-private const val MIN_GENERATOR_DAYS_PER_WEEK = 2
-private const val MAX_GENERATOR_DAYS_PER_WEEK = 6

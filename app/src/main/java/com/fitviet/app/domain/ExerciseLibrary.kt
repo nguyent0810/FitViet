@@ -154,34 +154,3 @@ object ExerciseLibrary {
 
     private fun difficultyRank(difficulty: ExerciseDifficulty?): Int = difficulty?.ordinal ?: Int.MAX_VALUE
 }
-
-/**
- * Splits an exercise's instruction lines into how-to steps and "common mistakes / cues". The
- * schema has no separate field (and v28 must not change), so a line is a mistake when it starts
- * with an explicit marker ("Lỗi thường gặp:", "Lỗi:", "Sai lầm:", "Mistake:", "⚠") — the marker is
- * stripped — or with a negative cue ("Không …", "Tránh …", "Đừng …", "Don't …", "Avoid …").
- * The equipment line "Không thiết bị" never occurs in instructions, so it is not special-cased.
- */
-data class ExerciseGuide(val steps: List<String>, val mistakes: List<String>) {
-    companion object {
-        private val MARKERS = listOf("lỗi thường gặp:", "lỗi:", "sai lầm:", "mistake:", "common mistake:", "⚠")
-        private val NEGATIVE_CUES = listOf("không ", "tránh ", "đừng ", "don't ", "do not ", "avoid ")
-
-        fun from(instructions: List<String>): ExerciseGuide {
-            val steps = mutableListOf<String>()
-            val mistakes = mutableListOf<String>()
-            instructions.map { it.trim() }.filter { it.isNotEmpty() }.forEach { line ->
-                val lower = line.lowercase(Locale.ROOT)
-                val marker = MARKERS.firstOrNull { lower.startsWith(it) }
-                when {
-                    marker != null -> line.substring(marker.length).trim().takeIf { it.isNotEmpty() }?.let { body ->
-                        mistakes += body.replaceFirstChar { it.uppercase() }
-                    }
-                    NEGATIVE_CUES.any { lower.startsWith(it) } -> mistakes += line
-                    else -> steps += line
-                }
-            }
-            return ExerciseGuide(steps = steps, mistakes = mistakes)
-        }
-    }
-}

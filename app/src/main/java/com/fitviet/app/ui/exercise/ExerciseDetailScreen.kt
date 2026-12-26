@@ -63,7 +63,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.ExerciseEntity
 import com.fitviet.app.domain.ExerciseDifficulty
-import com.fitviet.app.domain.ExerciseGuide
+import com.fitviet.app.domain.ExerciseInstructions
 import com.fitviet.app.domain.ExerciseHistoryEntry
 import com.fitviet.app.domain.ExerciseProgressSummary
 import com.fitviet.app.domain.MuscleGroup
@@ -146,7 +146,7 @@ private fun ExerciseDetailContent(
     var selectedTab by rememberSaveable { mutableStateOf(ExerciseDetailTab.HOW_TO) }
     var pinnedFrame by rememberSaveable(exercise.id) { mutableStateOf<Int?>(null) }
     val photoCount = remember(exercise.nameVi) { exercisePhotosFor(exercise.nameVi).size }
-    val guide = remember(exercise.instructions) { ExerciseGuide.from(exercise.instructions) }
+    val guide = remember(exercise.instructions) { ExerciseInstructions.split(exercise.instructions) }
 
     Column(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -398,7 +398,7 @@ private fun ExerciseDetailTabRow(selected: ExerciseDetailTab, onSelect: (Exercis
 }
 
 @Composable
-private fun HowToTabContent(guide: ExerciseGuide) {
+private fun HowToTabContent(guide: ExerciseInstructions.Split) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (guide.mistakes.isNotEmpty()) {
             Column(
