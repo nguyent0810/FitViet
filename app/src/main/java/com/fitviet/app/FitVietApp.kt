@@ -41,6 +41,8 @@ class FitVietApp : Application() {
         // ACRA's `:acra` process only shows the crash dialog and hands the report to the email app:
         // it must not open the database, re-arm reminders or touch anything else of the app.
         if (CrashReporting.isCrashReporterProcess()) return
+        DebugStrictMode.install(this)
+        PreferencesWarmup.start(this)
         // Registered up front (it's idempotent) so "Workout reminders" is already listed in the
         // system's notification settings for this app before the first reminder ever fires.
         ReminderNotifier.ensureChannel(this)
