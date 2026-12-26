@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W3-H: smart workout reminders (reminders/, ui/reminders/) and app shortcuts (shortcuts/).
+     Tone: kind and concrete. Say what today holds; never guilt, never "bỏ lỡ", "lười", "mất chuỗi"
+     (ReminderCopyRulesTest checks this file). -->
+<resources>
+    <!-- Notification -->
+    <!-- %1$s: today's session name, e.g. "Thân trên A" -->
+    <string name="w3h_notif_session_title">Hôm nay: %1$s</string>
+    <!-- %1$d: minutes, %2$d: exercises -->
+    <plurals name="w3h_notif_session_body">
+        <item quantity="other">Khoảng %1$d phút · %2$d bài. Sẵn sàng thì mình bắt đầu nhé.</item>
+    </plurals>
+    <string name="w3h_notif_session_body_short">Buổi tập hôm nay đã sẵn sàng.</string>
+    <plurals name="w3h_notif_week_nudge">
+        <item quantity="other">Còn %1$d buổi nữa là đạt mục tiêu tuần.</item>
+    </plurals>
+    <string name="w3h_notif_week_met">Tuần này bạn đã đạt mục tiêu, buổi hôm nay là phần thưởng thêm.</string>
+    <!-- %1$s: the unfinished session's name -->
+    <string name="w3h_notif_resume_title">Buổi %1$s đang dở</string>
+    <plurals name="w3h_notif_resume_body">
+        <item quantity="other">Bạn đã ghi %1$d hiệp. Quay lại làm nốt khi tiện nhé.</item>
+    </plurals>
+    <plurals name="w3h_notif_week_title">
+        <item quantity="other">Còn %1$d buổi là đạt tuần</item>
+    </plurals>
+    <string name="w3h_notif_week_rest_body">Hôm nay là ngày nghỉ theo lịch. Nếu còn sức, một buổi ngắn sẽ giúp bạn chạm mục tiêu tuần.</string>
+    <string name="w3h_notif_action_start">Bắt đầu</string>
+    <string name="w3h_notif_action_resume">Tiếp tục</string>
+    <string name="w3h_notif_action_later">Để mai</string>
+
+    <!-- App shortcuts (long-press on the launcher icon). Short labels stay ≤ 12 characters. -->
+    <string name="w3h_shortcut_today_short">Buổi hôm nay</string>
+    <string name="w3h_shortcut_today_long">Bắt đầu buổi hôm nay</string>
+    <string name="w3h_shortcut_resume_short">Tiếp tục tập</string>
+    <string name="w3h_shortcut_resume_long">Tiếp tục buổi đang dở</string>
+    <string name="w3h_shortcut_empty_short">Buổi trống</string>
+    <string name="w3h_shortcut_empty_long">Buổi tập trống</string>
+    <string name="w3h_shortcut_meal_short">Ghi bữa ăn</string>
+    <string name="w3h_shortcut_meal_long">Ghi bữa ăn</string>
+    <string name="w3h_shortcut_weight_short">Cân nặng</string>
+    <string name="w3h_shortcut_weight_long">Cập nhật cân nặng</string>
+
+    <!-- Reminders screen -->
+    <string name="w3h_how_title">FitViet nhắc bạn thế nào</string>
+    <string name="w3h_how_daily">Tối đa 1 thông báo mỗi ngày, kèm tên buổi hôm nay và thời lượng.</string>
+    <string name="w3h_how_quiet">Không nhắc khi bạn đã tập xong, đang Tạm nghỉ, hay vào ngày nghỉ theo lịch.</string>
+    <string name="w3h_how_week">Cuối tuần, nhắc nhẹ số buổi còn lại nếu vẫn kịp đạt mục tiêu tuần.</string>
+    <string name="w3h_how_send_test">Gửi thử thông báo</string>
+    <string name="w3h_test_sent">Đã gửi. Kéo khay thông báo xuống để xem.</string>
+    <string name="w3h_test_blocked">Chưa gửi được vì thông báo đang tắt cho FitViet.</string>
+    <string name="w3h_test_quiet_trained">Hôm nay bạn đã tập xong, nên FitViet sẽ không nhắc nữa.</string>
+    <string name="w3h_test_quiet_paused">Bạn đang Tạm nghỉ, nên FitViet sẽ không nhắc cho đến khi bạn tập lại.</string>
+    <string name="w3h_test_quiet_rest">Hôm nay là ngày nghỉ theo lịch, nên FitViet để bạn nghỉ ngơi.</string>
+    <string name="w3h_test_failed">Chưa gửi được thông báo thử. Thử lại nhé.</string>
+
+    <string name="w3h_suggest_eyebrow">GỢI Ý TỪ LỊCH TẬP</string>
+    <!-- %1$s: time, e.g. "18:00"; %2$s: days, e.g. "T2, T4, T6" -->
+    <string name="w3h_suggest_reason">Bạn thường bắt đầu tập khoảng %1$s vào %2$s.</string>
+    <!-- %1$s: suggested reminder time -->
+    <string name="w3h_suggest_title">Nhắc lúc %1$s nhé?</string>
+    <plurals name="w3h_suggest_basis">
+        <item quantity="other">Dựa trên %1$d buổi gần đây của bạn.</item>
+    </plurals>
+    <string name="w3h_suggest_apply">Dùng gợi ý</string>
+    <string name="w3h_suggest_dismiss">Để sau</string>
+    <string name="w3h_suggest_applied">Đã thêm giờ nhắc %1$s.</string>
+    <string name="w3h_days_separator">, </string>
+
+    <string name="w3h_empty_title">Chưa có giờ nhắc nào</string>
+    <string name="w3h_empty_body">Chọn giờ bạn hay tập, FitViet sẽ nhắc nhẹ kèm buổi hôm nay.</string>
+    <string name="w3h_empty_action">Thêm giờ nhắc</string>
+
+    <string name="w3h_quiet_hint">22:00 đến 06:00 là giờ yên tĩnh. FitViet vẫn nhắc vì đây là giờ bạn tự chọn.</string>
+
+    <!-- Permission rationale (Android 13+), shown before the system dialog -->
+    <string name="w3h_permission_title">Cho phép FitViet nhắc bạn</string>
+    <string name="w3h_permission_body">Để giờ nhắc hoạt động, Android cần bạn cho phép thông báo. FitViet chỉ dùng quyền này cho nhắc tập và buổi tập đang chạy, không quảng cáo.</string>
+    <string name="w3h_permission_allow">Cho phép thông báo</string>
+    <string name="w3h_permission_later">Để sau</string>
+
+    <string name="w3h_state_on_cd">Nhắc nhở đang bật. Chạm để tắt.</string>
+    <string name="w3h_state_off_cd">Nhắc nhở đang tắt. Chạm để bật.</string>
+    <string name="w3h_state_snoozed_cd">Đã hoãn hôm nay. Chạm để tắt nhắc nhở.</string>
+</resources>

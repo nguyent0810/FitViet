@@ -178,6 +178,11 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/w2a_week_widget_info" />
         </receiver>
+        <!-- W3-H: "Để mai" on a reminder notification. Not exported: only this app's own
+             PendingIntent reaches it. -->
+        <receiver
+            android:name=".reminders.ReminderActionReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>

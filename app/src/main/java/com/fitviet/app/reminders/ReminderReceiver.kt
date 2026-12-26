@@ -6,6 +6,7 @@ import android.content.Intent
 import android.util.Log
 import com.fitviet.app.FitVietApp
 import com.fitviet.app.domain.shouldNotifyAt
+import java.time.LocalTime
 import java.time.ZonedDateTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -18,7 +19,8 @@ import kotlinx.coroutines.launch
  * the reminder's id, so the row is re-read here: the notification is posted only if the reminder
  * still exists and is genuinely due right now (enabled, today selected, not snoozed for today —
  * see [shouldNotifyAt]), and either way the reminder's next occurrence is armed afterwards, which
- * is what keeps the weekly chain going.
+ * is what keeps the weekly chain going. W3-H: a due reminder then asks [ReminderSmartRules] what to
+ * say, and stays quiet when today needs no nudge (already trained, "Tạm nghỉ", daily cap…).
  *
  * Not exported: only this app's own `PendingIntent` (sent by the system on its behalf) reaches it.
  */
@@ -38,9 +40,28 @@ class ReminderReceiver : BroadcastReceiver() {
                 val container = app.container
                 val repository = container.remindersRepository
                 val reminder = repository.getById(reminderId)
-                if (reminder != null && shouldNotifyAt(reminder, ZonedDateTime.now())) {
-                    val languageIsEnglish = runCatching { container.languageIsEnglish.first() }.getOrDefault(false)
-                    ReminderNotifier.notify(app, reminder, languageIsEnglish)
+                val now = ZonedDateTime.now()
+                if (reminder != null && shouldNotifyAt(reminder, now)) {
+                    // W3-H: what to say (or whether to stay quiet) depends on today — see
+                    // ReminderSmartRules. Anything failing here falls back to the plain reminder.
+                    val prefs = ReminderPreferences.get(app)
+                    val today = now.toLocalDate()
+                    val decision = runCatching {
+                        val context = ReminderContextLoader.load(
+                            container = container,
+                            reminderTime = LocalTime.of(reminder.hour, reminder.minute),
+                            now = now,
+                            alreadyNotifiedToday = prefs.notifiedOn(today),
+                        )
+                        ReminderSmartRules.decide(context)
+                    }.onFailure { Log.w(TAG, "Reading today's context failed", it) }
+                        .getOrElse { ReminderDecision.Post(ReminderMessage.General(weekNudge = null)) }
+                    if (decision is ReminderDecision.Post) {
+                        val languageIsEnglish = runCatching { container.languageIsEnglish.first() }.getOrDefault(false)
+                        if (ReminderNotifier.notify(app, reminder, decision.message, languageIsEnglish)) prefs.markNotified(today)
+                    } else {
+                        Log.i(TAG, "Reminder $reminderId stays quiet: $decision")
+                    }
                 }
                 // Re-reads the row once more: arms the next occurrence, or clears the alarm
                 // bookkeeping if the reminder was deleted in the meantime.

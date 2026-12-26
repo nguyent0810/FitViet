@@ -719,6 +719,8 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
             }
             // W2-A: landing route for home-screen widget taps (deep link fitviet://widget/open).
             com.fitviet.app.widget.WidgetLinks.register(this, navController)
+            // W3-H: landing route for app shortcuts and reminder actions (deep link fitviet://quick/open).
+            com.fitviet.app.shortcuts.ShortcutLinks.register(this, navController)
             }
         }
     }

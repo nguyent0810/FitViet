@@ -23,7 +23,6 @@ com/fitviet/app/ui/nutrition/recipedetail/RecipeDetailScreen.kt 2
 com/fitviet/app/ui/profile/MeasurementHistorySheet.kt 1
 com/fitviet/app/ui/programs/ProgramsListScreen.kt 4
 com/fitviet/app/ui/quickgenerate/GenerateSheet.kt 1
-com/fitviet/app/ui/reminders/RemindersScreen.kt 1
 com/fitviet/app/ui/workout/SessionFinishedContent.kt 1
 com/fitviet/app/ui/workout/SetValueSteppers.kt 1
 com/fitviet/app/ui/workout/ShareComposerOverlay.kt 4

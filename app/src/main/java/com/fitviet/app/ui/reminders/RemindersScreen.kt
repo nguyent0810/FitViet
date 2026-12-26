@@ -8,6 +8,32 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.heading
+import com.fitviet.app.reminders.ReminderPreview
+import com.fitviet.app.reminders.ReminderPreviewResult
+import com.fitviet.app.reminders.ReminderSkipReason
+import com.fitviet.app.reminders.ReminderSmartRules
+import com.fitviet.app.reminders.ReminderSuggestion
+import com.fitviet.app.ui.common.HrBackChip
+import com.fitviet.app.ui.common.HrEmptyState
+import com.fitviet.app.ui.common.HrMessageKind
+import com.fitviet.app.ui.common.LocalHrMessenger
+import com.fitviet.app.ui.icons.FitVietIcons
+import com.fitviet.app.ui.theme.HrType
+import java.time.LocalTime
+import kotlinx.coroutines.launch
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.LocalIndication
@@ -64,13 +90,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -81,9 +107,7 @@ import com.fitviet.app.reminders.AlarmReminderScheduler
 import com.fitviet.app.reminders.ReminderNotifier
 import com.fitviet.app.ui.theme.Danger
 import com.fitviet.app.ui.theme.Dimens
-import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
-import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.PillShape
 import com.fitviet.app.util.longLabelRes
@@ -97,6 +121,9 @@ fun RemindersScreen(viewModel: RemindersViewModel, onBack: () -> Unit) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var pendingDelete by remember { mutableStateOf<ReminderEntity?>(null) }
     val context = LocalContext.current
+    val messenger = LocalHrMessenger.current
+    val haptics = LocalHapticFeedback.current
+    val scope = rememberCoroutineScope()
 
     // Whether a reminder notification would actually reach the user right now. Re-checked on every
     // resume because the answer changes outside the app (system settings, the permission dialog).
@@ -113,26 +140,35 @@ fun RemindersScreen(viewModel: RemindersViewModel, onBack: () -> Unit) {
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         notificationsAvailable = ReminderNotifier.canPostNotifications(context)
     }
-    // Set once the runtime permission has been requested during this visit, so the automatic ask
-    // below and the ones tied to "add"/"turn on" never stack two requests on top of each other.
-    var permissionAsked by rememberSaveable { mutableStateOf(false) }
-    val askForNotificationPermission: () -> Unit = {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
-            PackageManager.PERMISSION_GRANTED
-        ) {
-            permissionAsked = true
-            // Shows the system dialog while it still can; once the user has refused for good this
-            // returns straight away and the warning card below takes over.
-            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+    // W3-H: the notification permission is asked only in context (right after the user turns a
+    // reminder on, adds one, or asks for a test) and only after a sheet has said what FitViet will
+    // send. Never on opening the screen, never at first launch.
+    var showRationale by rememberSaveable { mutableStateOf(false) }
+    val needsPermission: () -> Boolean = {
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+    }
+    val afterEnabling: () -> Unit = { if (needsPermission()) showRationale = true }
+
+    val hasEnabledReminder = uiState.rows.any { it.reminder.enabled }
+    val sendTest: () -> Unit = {
+        if (needsPermission()) {
+            showRationale = true
+        } else {
+            scope.launch {
+                when (val result = runCatching { ReminderPreview.send(context) }.getOrNull()) {
+                    ReminderPreviewResult.Posted -> messenger.show(R.string.w3h_test_sent, kind = HrMessageKind.Success)
+                    ReminderPreviewResult.Blocked -> messenger.show(R.string.w3h_test_blocked)
+                    is ReminderPreviewResult.Quiet -> messenger.show(result.reason.explanationRes())
+                    null -> messenger.showError(R.string.w3h_test_failed, onRetry = null)
+                }
+            }
         }
     }
-
-    // Reminders that are already on when the screen opens (created before notifications existed,
-    // or restored from a backup) deserve the same ask as a freshly added one.
-    val hasEnabledReminder = uiState.rows.any { it.reminder.enabled }
-    LaunchedEffect(hasEnabledReminder) {
-        if (hasEnabledReminder && !permissionAsked) askForNotificationPermission()
+    val addReminder: () -> Unit = {
+        haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+        viewModel.addReminder()
+        afterEnabling()
     }
 
     Column(
@@ -143,18 +179,15 @@ fun RemindersScreen(viewModel: RemindersViewModel, onBack: () -> Unit) {
             .padding(horizontal = Dimens.ScreenPaddingHorizontal, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(Dimens.SectionGapLarge),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            BackButton(onClick = onBack)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            HrBackChip(onClick = onBack)
             Text(
                 text = stringResource(R.string.reminders_title),
-                fontFamily = HrDisplay,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 22.sp,
+                style = HrType.headlineM,
                 color = HrColors.TextHi,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).semantics { heading() },
             )
         }
-        Text(text = stringResource(if (deliversOnTime) R.string.reminders_delivery_note else R.string.reminders_delivery_note_inexact), fontFamily = HrBody, fontSize = 12.sp, lineHeight = 17.sp, color = HrColors.TextLow)
 
         if (!notificationsAvailable && hasEnabledReminder) {
             DeliveryWarningCard(
@@ -172,45 +205,101 @@ fun RemindersScreen(viewModel: RemindersViewModel, onBack: () -> Unit) {
             )
         }
 
-        if (uiState.rows.isEmpty()) {
-            Text(text = stringResource(R.string.reminders_empty), fontFamily = HrBody, fontSize = 13.sp, color = HrColors.TextLow)
-        } else {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                uiState.rows.forEach { row ->
-                    val reminder = row.reminder
-                    ReminderCard(
-                        row = row,
-                        onToggleEnabled = {
-                            if (!reminder.enabled) askForNotificationPermission()
-                            viewModel.toggleEnabled(reminder)
-                        },
-                        onToggleSnooze = { viewModel.toggleSnooze(reminder) },
-                        onToggleDay = { day -> viewModel.toggleDay(reminder, day) },
-                        onChangeTimeClick = { viewModel.openTimeSheet(reminder) },
-                        onDelete = { pendingDelete = reminder },
-                    )
+        // Keeps the last suggestion on screen while it animates out.
+        var shownSuggestion by remember { mutableStateOf(uiState.suggestion) }
+        uiState.suggestion?.let { shownSuggestion = it }
+        AnimatedVisibility(
+            visible = uiState.suggestion != null,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically(),
+        ) {
+            shownSuggestion?.let { suggestion ->
+                val time = formatTime(suggestion.time.hour, suggestion.time.minute)
+                SuggestionCard(
+                    suggestion = suggestion,
+                    onApply = {
+                        haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                        viewModel.applySuggestion(suggestion)
+                        messenger.show(R.string.w3h_suggest_applied, time, kind = HrMessageKind.Success)
+                        afterEnabling()
+                    },
+                    onDismiss = { viewModel.dismissSuggestion(suggestion) },
+                )
+            }
+        }
+
+        when {
+            !uiState.loaded -> Unit
+            uiState.rows.isEmpty() -> HrEmptyState(
+                title = stringResource(R.string.w3h_empty_title),
+                body = stringResource(R.string.w3h_empty_body),
+                icon = FitVietIcons.Bell,
+                actionLabel = stringResource(R.string.w3h_empty_action),
+                onAction = addReminder,
+            )
+            else -> {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    uiState.rows.forEach { row ->
+                        val reminder = row.reminder
+                        ReminderCard(
+                            row = row,
+                            onToggleEnabled = {
+                                haptics.performHapticFeedback(if (reminder.enabled) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
+                                viewModel.toggleEnabled(reminder)
+                                if (!reminder.enabled) afterEnabling()
+                            },
+                            onToggleSnooze = { viewModel.toggleSnooze(reminder) },
+                            onToggleDay = { day -> viewModel.toggleDay(reminder, day) },
+                            onChangeTimeClick = { viewModel.openTimeSheet(reminder) },
+                            onDelete = { pendingDelete = reminder },
+                        )
+                    }
+                }
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = Dimens.MinTouchTarget)
+                        .clip(HrShapes.CardRegular)
+                        .dashedBorder(Dimens.SelectedBorderWidth, HrColors.BorderSoft, HrShapes.CardRegular)
+                        .clickable(role = Role.Button, onClick = addReminder)
+                        .padding(horizontal = 12.dp, vertical = 15.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(text = stringResource(R.string.reminders_add_button), style = HrType.labelM, color = HrColors.TextLow, textAlign = TextAlign.Center)
                 }
             }
         }
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(HrShapes.CardRegular)
-                .dashedBorder(Dimens.SelectedBorderWidth, HrColors.BorderSoft, HrShapes.CardRegular)
-                .clickable(role = Role.Button) {
-                    askForNotificationPermission()
-                    viewModel.addReminder()
-                }
-                .padding(horizontal = 12.dp, vertical = 15.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(text = stringResource(R.string.reminders_add_button), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = HrColors.TextLow, textAlign = TextAlign.Center)
-        }
+        HowItWorksCard(onSendTest = sendTest)
+        Text(
+            text = stringResource(if (deliversOnTime) R.string.reminders_delivery_note else R.string.reminders_delivery_note_inexact),
+            style = HrType.bodyXS,
+            color = HrColors.TextLow,
+        )
     }
 
     uiState.editingReminder?.let { reminder ->
-        TimeChangeSheet(reminder = reminder, onSave = viewModel::saveTimeAndLabel, onDismiss = viewModel::dismissTimeSheet)
+        TimeChangeSheet(
+            reminder = reminder,
+            onSave = { hour, minute, label ->
+                haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                viewModel.saveTimeAndLabel(hour, minute, label)
+            },
+            onDismiss = viewModel::dismissTimeSheet,
+        )
+    }
+
+    if (showRationale) {
+        PermissionRationaleSheet(
+            onAllow = {
+                showRationale = false
+                // The sheet only opens on Android 13+ (see needsPermission); the check keeps lint sure.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            },
+            onLater = { showRationale = false },
+        )
     }
 
     val toDelete = pendingDelete
@@ -233,29 +322,151 @@ fun RemindersScreen(viewModel: RemindersViewModel, onBack: () -> Unit) {
     }
 }
 
-/** Same 40dp chip as the Settings screen this is opened from, inside a 44dp
- * ([Dimens.MinTouchTarget]) tap target that only grows on the trailing side so the chip's left edge
- * stays on the screen margin. */
+/** Why "Gửi thử" posted nothing: the same reasons the real reminder would stay quiet today. */
+@StringRes
+private fun ReminderSkipReason.explanationRes(): Int = when (this) {
+    ReminderSkipReason.PAUSED -> R.string.w3h_test_quiet_paused
+    ReminderSkipReason.REST_DAY -> R.string.w3h_test_quiet_rest
+    ReminderSkipReason.TRAINED_TODAY, ReminderSkipReason.DAILY_CAP, ReminderSkipReason.QUIET_HOURS -> R.string.w3h_test_quiet_trained
+}
+
+/** W3-H — a reminder read from when the user really trains, offered with its reason. */
 @Composable
-private fun BackButton(onClick: () -> Unit) {
-    val description = stringResource(R.string.common_back)
-    Box(
+private fun SuggestionCard(suggestion: ReminderSuggestion, onApply: () -> Unit, onDismiss: () -> Unit) {
+    val time = formatTime(suggestion.time.hour, suggestion.time.minute)
+    val typical = formatTime(suggestion.typicalStart.hour, suggestion.typicalStart.minute)
+    val separator = stringResource(R.string.w3h_days_separator)
+    val days = suggestion.days.map { stringResource(DayOfWeek.of(it).shortLabelRes()) }.joinToString(separator)
+    Column(
         modifier = Modifier
-            .size(Dimens.MinTouchTarget)
-            .clip(HrShapes.ButtonSmall)
-            .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = description },
-        contentAlignment = Alignment.CenterStart,
+            .fillMaxWidth()
+            .clip(HrShapes.CardRegular)
+            .background(HrColors.SurfaceAccent)
+            .border(1.dp, HrColors.BorderAccentDim, HrShapes.CardRegular)
+            .padding(start = Dimens.CardPaddingSmall, top = Dimens.CardPaddingSmall, end = Dimens.CardPaddingSmall, bottom = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        Column(modifier = Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(imageVector = FitVietIcons.Spark, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(16.dp))
+                Text(text = stringResource(R.string.w3h_suggest_eyebrow), style = HrType.overline, color = HrColors.Accent)
+            }
+            Text(text = stringResource(R.string.w3h_suggest_title, time), style = HrType.titleL, color = HrColors.TextHi)
+            Text(text = stringResource(R.string.w3h_suggest_reason, typical, days), style = HrType.bodyS, color = HrColors.TextMid)
+            Text(
+                text = pluralStringResource(R.plurals.w3h_suggest_basis, suggestion.sessionCount, suggestion.sessionCount),
+                style = HrType.caption,
+                color = HrColors.TextLow,
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = Dimens.MinTouchTarget)
+                    .clip(HrShapes.ButtonSmall)
+                    .background(HrColors.AccentFill)
+                    .clickable(role = Role.Button, onClick = onApply)
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(text = stringResource(R.string.w3h_suggest_apply), style = HrType.labelM, color = HrColors.OnAccent, textAlign = TextAlign.Center)
+            }
+            ReminderAction(text = stringResource(R.string.w3h_suggest_dismiss), onClick = onDismiss, color = HrColors.TextMid)
+        }
+    }
+}
+
+/** W3-H — says exactly what the reminders will (and won't) do, before anything is asked for, plus a
+ * way to see a real one right now. */
+@Composable
+private fun HowItWorksCard(onSendTest: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(HrShapes.CardRegular)
+            .background(HrColors.Surface)
+            .border(1.dp, HrColors.Border, HrShapes.CardRegular)
+            .padding(start = Dimens.CardPaddingSmall, top = Dimens.CardPaddingSmall, end = Dimens.CardPaddingSmall, bottom = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.w3h_how_title),
+            style = HrType.titleS,
+            color = HrColors.TextHi,
+            modifier = Modifier.semantics { heading() },
+        )
+        HowRow(icon = FitVietIcons.Bell, text = stringResource(R.string.w3h_how_daily))
+        HowRow(icon = FitVietIcons.Pause, text = stringResource(R.string.w3h_how_quiet))
+        HowRow(icon = FitVietIcons.Calendar, text = stringResource(R.string.w3h_how_week))
+        Box(modifier = Modifier.offset(x = (-8).dp)) {
+            ReminderAction(text = stringResource(R.string.w3h_how_send_test), onClick = onSendTest)
+        }
+    }
+}
+
+@Composable
+private fun HowRow(icon: ImageVector, text: String) {
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
         Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(HrShapes.ButtonSmall)
-                .background(HrColors.Surface)
-                .border(1.dp, HrColors.Border, HrShapes.ButtonSmall),
+            modifier = Modifier.size(28.dp).clip(CircleShape).background(HrColors.SurfaceInput),
             contentAlignment = Alignment.Center,
         ) {
-            Text(text = "‹", fontFamily = HrBody, fontSize = 18.sp, color = HrColors.TextMid, modifier = Modifier.clearAndSetSemantics { })
+            Icon(imageVector = icon, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(16.dp))
+        }
+        Text(text = text, style = HrType.bodyS, color = HrColors.TextMid, modifier = Modifier.weight(1f).padding(top = 4.dp))
+    }
+}
+
+/** Android 13+: what FitViet will send, shown before the system permission dialog. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PermissionRationaleSheet(onAllow: () -> Unit, onLater: () -> Unit) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(onDismissRequest = onLater, sheetState = sheetState, containerColor = HrColors.Surface) {
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(start = Dimens.ScreenPaddingHorizontal, end = Dimens.ScreenPaddingHorizontal, top = 4.dp, bottom = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Box(
+                modifier = Modifier.size(52.dp).clip(CircleShape).background(HrColors.SurfaceAccent),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(imageVector = FitVietIcons.Bell, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(26.dp))
+            }
+            Text(
+                text = stringResource(R.string.w3h_permission_title),
+                style = HrType.titleL,
+                color = HrColors.TextHi,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(text = stringResource(R.string.w3h_permission_body), style = HrType.bodyM, color = HrColors.TextMid)
+            HowRow(icon = FitVietIcons.Bell, text = stringResource(R.string.w3h_how_daily))
+            HowRow(icon = FitVietIcons.Pause, text = stringResource(R.string.w3h_how_quiet))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = Dimens.MinTouchTarget)
+                    .clip(HrShapes.ButtonCta)
+                    .background(HrColors.AccentFill)
+                    .clickable(role = Role.Button, onClick = onAllow)
+                    .padding(vertical = 14.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(text = stringResource(R.string.w3h_permission_allow), style = HrType.button, color = HrColors.OnAccent)
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = Dimens.MinTouchTarget)
+                    .clip(HrShapes.ButtonCta)
+                    .clickable(role = Role.Button, onClick = onLater),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(text = stringResource(R.string.w3h_permission_later), style = HrType.labelM, color = HrColors.TextMid)
+            }
         }
     }
 }
@@ -273,8 +484,8 @@ private fun DeliveryWarningCard(title: String, body: String, action: String, onA
             .padding(Dimens.CardPaddingSmall),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(text = title, fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = HrColors.TextHi)
-        Text(text = body, fontFamily = HrBody, fontSize = 12.sp, lineHeight = 17.sp, color = HrColors.TextMid)
+        Text(text = title, style = HrType.labelL, color = HrColors.TextHi)
+        Text(text = body, style = HrType.bodyXS, color = HrColors.TextMid)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -286,7 +497,7 @@ private fun DeliveryWarningCard(title: String, body: String, action: String, onA
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text(text = action, fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = HrColors.OnAccent, textAlign = TextAlign.Center)
+            Text(text = action, style = HrType.labelM, color = HrColors.OnAccent, textAlign = TextAlign.Center)
         }
     }
 }
@@ -317,9 +528,7 @@ private fun ReminderCard(
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = formatTime(reminder.hour, reminder.minute),
-                    fontFamily = HrDisplay,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 22.sp,
+                    style = HrType.numericM,
                     color = if (reminder.enabled) HrColors.TextHi else HrColors.TextFaint,
                 )
                 NextOccurrenceLine(row = row)
@@ -340,7 +549,7 @@ private fun ReminderCard(
             }
         }
         if (reminder.label.isNotBlank()) {
-            Text(text = reminder.label, fontFamily = HrBody, fontSize = 12.sp, lineHeight = 17.sp, color = HrColors.TextLow)
+            Text(text = reminder.label, style = HrType.bodyXS, color = HrColors.TextLow)
         }
         Column {
             Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(HrColors.Border))
@@ -384,7 +593,7 @@ private fun NextOccurrenceLine(row: ReminderRow) {
         }
     }
     if (text != null) {
-        Text(text = text, fontFamily = HrBody, fontSize = 12.sp, color = HrColors.TextLow)
+        Text(text = text, style = HrType.caption, color = HrColors.TextLow)
     }
 }
 
@@ -408,9 +617,7 @@ private fun DayToggle(dayOfWeek: DayOfWeek, selected: Boolean, onToggle: () -> U
         ) {
             Text(
                 text = stringResource(dayOfWeek.shortLabelRes()),
-                fontFamily = HrBody,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                fontSize = 11.sp,
+                style = if (selected) HrType.labelXS.copy(fontWeight = FontWeight.Bold) else HrType.caption,
                 color = if (selected) HrColors.OnAccent else HrColors.TextLow,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
@@ -433,11 +640,23 @@ private fun StatePill(row: ReminderRow, onClick: () -> Unit) {
     }
     // The visible pill keeps its compact size; the box around it is what's tappable, so the
     // on/off control gets a full-height touch target.
+    val description = stringResource(
+        when {
+            !enabled -> R.string.w3h_state_off_cd
+            row.snoozedToday -> R.string.w3h_state_snoozed_cd
+            else -> R.string.w3h_state_on_cd
+        },
+    )
     Box(
         modifier = Modifier
             .heightIn(min = Dimens.MinTouchTarget)
             .clip(PillShape)
-            .clickable(role = Role.Button, onClick = onClick),
+            .clickable(role = Role.Switch, onClick = onClick)
+            .clearAndSetSemantics {
+                contentDescription = description
+                role = Role.Switch
+                onClick { onClick(); true }
+            },
         contentAlignment = Alignment.Center,
     ) {
         Box(
@@ -447,7 +666,7 @@ private fun StatePill(row: ReminderRow, onClick: () -> Unit) {
                 .border(1.dp, if (activelyOn) HrColors.Accent else HrColors.Border, PillShape)
                 .padding(horizontal = 12.dp, vertical = 6.dp),
         ) {
-            Text(text = stringResource(labelRes), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = textColor, maxLines = 1)
+            Text(text = stringResource(labelRes), style = HrType.labelS, color = textColor, maxLines = 1)
         }
     }
 }
@@ -462,7 +681,7 @@ private fun ReminderAction(text: String, onClick: () -> Unit, color: Color = HrC
             .padding(horizontal = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text = text, fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = color, maxLines = 1)
+        Text(text = text, style = HrType.labelS, color = color, maxLines = 1)
     }
 }
 
@@ -482,7 +701,7 @@ private fun TimeChangeSheet(reminder: ReminderEntity, onSave: (hour: Int, minute
                 .padding(start = Dimens.ScreenPaddingHorizontal, end = Dimens.ScreenPaddingHorizontal, top = 8.dp, bottom = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(text = stringResource(R.string.reminders_time_sheet_title), fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = HrColors.TextHi)
+            Text(text = stringResource(R.string.reminders_time_sheet_title), style = HrType.titleM, color = HrColors.TextHi, modifier = Modifier.semantics { heading() })
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 TimeStepper(
                     label = stringResource(R.string.reminders_time_sheet_hour),
@@ -499,11 +718,13 @@ private fun TimeChangeSheet(reminder: ReminderEntity, onSave: (hour: Int, minute
                     modifier = Modifier.weight(1f),
                 )
             }
+            AnimatedVisibility(visible = ReminderSmartRules.isQuiet(LocalTime.of(hour, minute))) {
+                Text(text = stringResource(R.string.w3h_quiet_hint), style = HrType.bodyXS, color = HrColors.TextLow)
+            }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = stringResource(R.string.reminders_time_sheet_label),
-                    fontFamily = HrBody,
-                    fontSize = 12.sp,
+                    style = HrType.caption,
                     color = HrColors.TextLow,
                 )
                 Box(
@@ -517,8 +738,7 @@ private fun TimeChangeSheet(reminder: ReminderEntity, onSave: (hour: Int, minute
                     if (label.isEmpty()) {
                         Text(
                             text = stringResource(R.string.reminders_time_sheet_label_placeholder),
-                            fontFamily = HrBody,
-                            fontSize = 14.sp,
+                            style = HrType.bodyM,
                             color = HrColors.TextFaint,
                             maxLines = 1,
                         )
@@ -529,7 +749,7 @@ private fun TimeChangeSheet(reminder: ReminderEntity, onSave: (hour: Int, minute
                         // that still reads well there.
                         onValueChange = { label = it.take(RemindersViewModel.MAX_LABEL_LENGTH) },
                         singleLine = true,
-                        textStyle = TextStyle(fontFamily = HrBody, fontSize = 14.sp, color = HrColors.TextHi),
+                        textStyle = HrType.bodyM.copy(color = HrColors.TextHi),
                         cursorBrush = SolidColor(HrColors.Accent),
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -544,7 +764,7 @@ private fun TimeChangeSheet(reminder: ReminderEntity, onSave: (hour: Int, minute
                     .padding(vertical = 14.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(text = stringResource(R.string.reminders_time_sheet_save), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = HrColors.OnAccent)
+                Text(text = stringResource(R.string.reminders_time_sheet_save), style = HrType.button, color = HrColors.OnAccent)
             }
         }
     }
@@ -553,14 +773,12 @@ private fun TimeChangeSheet(reminder: ReminderEntity, onSave: (hour: Int, minute
 @Composable
 private fun TimeStepper(label: String, value: Int, onDecrement: () -> Unit, onIncrement: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(text = label, fontFamily = HrBody, fontSize = 12.sp, color = HrColors.TextLow)
+        Text(text = label, style = HrType.caption, color = HrColors.TextLow)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TimeStepperButton(symbol = "–", onClick = onDecrement)
             Text(
                 text = String.format(Locale.ROOT, "%02d", value),
-                fontFamily = HrDisplay,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 22.sp,
+                style = HrType.numericM,
                 color = HrColors.TextHi,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
@@ -613,7 +831,7 @@ private fun TimeStepperButton(symbol: String, onClick: () -> Unit) {
             ),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text = symbol, fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = HrColors.Accent)
+        Text(text = symbol, style = HrType.titleM, color = HrColors.Accent)
     }
 }
 

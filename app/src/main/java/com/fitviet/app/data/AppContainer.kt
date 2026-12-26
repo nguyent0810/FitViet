@@ -268,6 +268,8 @@ class AppContainer(
             healthConnectManager.start(applicationScope)
             // W2-A: keep placed home-screen widgets current (no-op while none is placed).
             com.fitviet.app.widget.WidgetSync.start(context, this@AppContainer, applicationScope)
+            // W3-H: launcher long-press shortcuts, kept in the in-app language and current state.
+            com.fitviet.app.shortcuts.AppShortcuts.start(context, this@AppContainer, applicationScope)
         }
     }
 }
