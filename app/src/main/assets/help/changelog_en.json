@@ -71,7 +71,17 @@
           "items": [
             "A Gain weight goal and a Bars and park training place.",
             "Session names in Vietnamese in the Vietnamese app.",
-            "A summary step that explains why the plan suits you."
+            "A summary step that explains why the plan suits you.",
+            "A program detail page with a 4-week roadmap, muscles trained and a sample session.",
+            "Open a program file straight from Zalo or a files app, preview it, then add it."
+          ]
+        },
+        {
+          "title": "Reminders",
+          "items": [
+            "Smart reminders: at most once a day, with the session name, never after you've trained, while paused or on a rest day.",
+            "A suggested reminder time from when you usually train, and Start and Tomorrow buttons on the notification.",
+            "Shortcuts on the app icon: today's workout, empty workout, log a meal, weight."
           ]
         },
         {

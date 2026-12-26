@@ -35,7 +35,23 @@ data class ProgramTransferData(
      * (HYPERTROPHY/FULL_BODY) when either is null, exactly as a fresh row would without this gate. */
     val goal: String? = null,
     val splitTemplate: String? = null,
+    /** W2-I — the built-in program this file was exported from ([ProgramPreset.key]), so the
+     * receiver shows its localized title and generates it with the full preset. Null for an
+     * imported program re-shared, and in files from before W2-I. */
+    val presetKey: String? = null,
 )
+
+/** W2-I — what [ProgramTransfer.inspect] found in a file. */
+sealed interface ProgramFileContent {
+    data class Valid(val data: ProgramTransferData) : ProgramFileContent
+
+    /** Not a FitViet program, or one with missing/nonsensical fields. */
+    data object Invalid : ProgramFileContent
+
+    /** A FitViet program written by a newer app ([version] > [ProgramTransfer.SCHEMA_VERSION]):
+     * the user should update the app rather than get a half-read program. */
+    data class NewerVersion(val version: Int) : ProgramFileContent
+}
 
 /**
  * JSON encode/decode for a program's real weekly schedule (feature #1: export/import via the
@@ -47,9 +63,16 @@ data class ProgramTransferData(
 object ProgramTransfer {
     private const val FORMAT_TAG = "fitviet-program-v1"
 
+    /** W2-I — version of the fields inside [FORMAT_TAG]. 1 = files without the field (before
+     * W2-I); 2 adds `schemaVersion` and the optional `presetKey`. Bump it when a change would make
+     * an older app misread a file; older apps then say "update FitViet" instead of importing junk. */
+    const val SCHEMA_VERSION = 2
+
     fun encode(data: ProgramTransferData): String {
         val root = JSONObject()
         root.put("format", FORMAT_TAG)
+        root.put("schemaVersion", SCHEMA_VERSION)
+        data.presetKey?.let { root.put("presetKey", it) }
         root.put("titleVi", data.titleVi)
         root.put("durationWeeks", data.durationWeeks)
         root.put("sessionsPerWeek", data.sessionsPerWeek)
@@ -102,11 +125,28 @@ object ProgramTransfer {
      * comment), just not a useful one until edited. Catches broadly on purpose — this parses
      * arbitrary external content, not internal app state.
      */
-    fun decode(json: String): ProgramTransferData? = try {
-        val root = JSONObject(json)
-        if (root.optString("format") != FORMAT_TAG) {
-            null
+    fun decode(json: String): ProgramTransferData? = (inspect(json) as? ProgramFileContent.Valid)?.data
+
+    /** W2-I — [decode] plus the reason a file can't be imported: a file from a newer app version
+     * ([ProgramFileContent.NewerVersion]) is told apart from a broken one. */
+    fun inspect(json: String): ProgramFileContent {
+        val root = try {
+            JSONObject(json)
+        } catch (e: Exception) {
+            return ProgramFileContent.Invalid
+        }
+        if (root.optString("format") != FORMAT_TAG) return ProgramFileContent.Invalid
+        val version = if (root.has("schemaVersion")) {
+            (root.opt("schemaVersion") as? Number)?.toInt()?.takeIf { it >= 1 } ?: return ProgramFileContent.Invalid
         } else {
+            1
+        }
+        if (version > SCHEMA_VERSION) return ProgramFileContent.NewerVersion(version)
+        return decodeFields(root)?.let(ProgramFileContent::Valid) ?: ProgramFileContent.Invalid
+    }
+
+    private fun decodeFields(root: JSONObject): ProgramTransferData? = try {
+        run {
             val days = root.getJSONArray("days").let { daysArray ->
                 List(daysArray.length()) { i ->
                     val dayObj = daysArray.getJSONObject(i)
@@ -140,6 +180,9 @@ object ProgramTransfer {
             // otherwise crash trying to generate from it.
             val goal = if (root.has("goal")) root.getString("goal") else null
             val splitTemplate = if (root.has("splitTemplate")) root.getString("splitTemplate") else null
+            // Unknown keys (a preset this build doesn't ship) are dropped, not rejected: the
+            // program still imports from its own stored values.
+            val presetKey = root.optString("presetKey").takeIf { it.isNotBlank() && ProgramPresets.forKey(it) != null }
 
             val dayOfWeekValues = days.map { it.dayOfWeek }
             val isValid = dayOfWeekValues.all { it in 1..7 } &&
@@ -169,6 +212,7 @@ object ProgramTransfer {
                     days = days,
                     goal = goal,
                     splitTemplate = splitTemplate,
+                    presetKey = presetKey,
                 )
             } else {
                 null

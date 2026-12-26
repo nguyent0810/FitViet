@@ -1,22 +1,78 @@
 {
   "_note": "W3-E help center (English). Must mirror help_vi.json: same categories, article ids, categories per article and links. Body: array of lines; blank line = new paragraph, '- ' bullet, '1. ' step, '## ' heading, **bold**. Only describe what the app really does today.",
   "categories": [
-    { "id": "start", "title": "Getting started", "summary": "Setup, Home, reminders, widgets and theme", "icon": "play" },
-    { "id": "workout", "title": "Workouts", "summary": "Logging sets, rest timer, warm-ups, plates, supersets, templates", "icon": "barbell" },
-    { "id": "plan", "title": "Plans & programs", "summary": "Monthly plan, 15 ready-made programs, sharing programs", "icon": "plan" },
-    { "id": "library", "title": "Exercises", "summary": "Exercise library, illustrations, your own exercises", "icon": "muscle" },
-    { "id": "nutrition", "title": "Nutrition", "summary": "Quick meal logging, Vietnamese foods, how targets work", "icon": "nutrition" },
-    { "id": "progress", "title": "Progress & body", "summary": "Charts, records, 1RM, muscle map, measurements, photos", "icon": "progress" },
-    { "id": "motivation", "title": "Streaks & achievements", "summary": "Week streak, pause, badges, recaps, share cards", "icon": "flame" },
-    { "id": "data", "title": "Data & privacy", "summary": "Backup, new phone, CSV, importing, Health Connect", "icon": "shield" }
+    {
+      "id": "start",
+      "title": "Getting started",
+      "summary": "Setup, Home, reminders, widgets and theme",
+      "icon": "play"
+    },
+    {
+      "id": "workout",
+      "title": "Workouts",
+      "summary": "Logging sets, rest timer, warm-ups, plates, supersets, templates",
+      "icon": "barbell"
+    },
+    {
+      "id": "plan",
+      "title": "Plans & programs",
+      "summary": "Monthly plan, 15 ready-made programs, sharing programs",
+      "icon": "plan"
+    },
+    {
+      "id": "library",
+      "title": "Exercises",
+      "summary": "Exercise library, illustrations, your own exercises",
+      "icon": "muscle"
+    },
+    {
+      "id": "nutrition",
+      "title": "Nutrition",
+      "summary": "Quick meal logging, Vietnamese foods, how targets work",
+      "icon": "nutrition"
+    },
+    {
+      "id": "progress",
+      "title": "Progress & body",
+      "summary": "Charts, records, 1RM, muscle map, measurements, photos",
+      "icon": "progress"
+    },
+    {
+      "id": "motivation",
+      "title": "Streaks & achievements",
+      "summary": "Week streak, pause, badges, recaps, share cards",
+      "icon": "flame"
+    },
+    {
+      "id": "data",
+      "title": "Data & privacy",
+      "summary": "Backup, new phone, CSV, importing, Health Connect",
+      "icon": "shield"
+    }
   ],
-  "popular": ["data-new-phone", "streak-week", "streak-pause", "progress-1rm", "nutrition-targets", "data-privacy"],
+  "popular": [
+    "data-new-phone",
+    "streak-week",
+    "streak-pause",
+    "progress-1rm",
+    "nutrition-targets",
+    "data-privacy"
+  ],
   "articles": [
     {
       "id": "start-setup",
       "category": "start",
       "title": "What does the first-time setup ask?",
-      "keywords": ["onboarding", "start", "goal", "gain weight", "bar", "park", "level", "account"],
+      "keywords": [
+        "onboarding",
+        "start",
+        "goal",
+        "gain weight",
+        "bar",
+        "park",
+        "level",
+        "account"
+      ],
       "body": [
         "The first time you open FitViet you answer four short steps. Every answer is pre-selected, so tapping **Continue** three times gets you a plan.",
         "",
@@ -29,13 +85,20 @@
         "",
         "FitViet needs no account. Before your first plan is created, the app shows a **Health notice** to read and confirm."
       ],
-      "links": ["health_notice"]
+      "links": [
+        "health_notice"
+      ]
     },
     {
       "id": "start-home",
       "category": "start",
       "title": "What's on the Home screen?",
-      "keywords": ["home", "today", "tips", "quick actions"],
+      "keywords": [
+        "home",
+        "today",
+        "tips",
+        "quick actions"
+      ],
       "body": [
         "Home answers “what do I train today?” and shows how your week is going.",
         "",
@@ -47,28 +110,53 @@
         "",
         "Tap the avatar at the top to open your Profile, and Settings from there."
       ],
-      "links": ["home"]
+      "links": [
+        "home"
+      ]
     },
     {
       "id": "start-reminders",
       "category": "start",
       "title": "Set workout reminders",
-      "keywords": ["reminder", "notification", "alarm", "late", "schedule"],
+      "keywords": [
+        "reminder",
+        "notification",
+        "alarm",
+        "late",
+        "schedule",
+        "tomorrow",
+        "test"
+      ],
       "body": [
-        "Go to Settings › Notifications › **Workout reminders**, tap **+ Add reminder**, pick the time, the days of the week and an optional note. Each reminder can be turned on, off or **Snoozed today**.",
+        "Go to Settings › Notifications › **Workout reminders** and add a reminder time: pick the time, the days of the week and an optional note. After a few workouts, FitViet also **suggests a time** based on when you usually start.",
+        "",
+        "## How FitViet reminds you",
+        "- At most 1 notification a day, with today's session name and duration. If a workout is unfinished, it reminds you to continue.",
+        "- No reminder once you've trained, while you're paused, or on a scheduled rest day.",
+        "- Late in the week, a gentle nudge about the sessions left if you can still reach your weekly goal.",
+        "- The notification has **Start** (or **Resume**) and **Tomorrow** buttons.",
+        "",
+        "Tap **Send a test notification** to preview it. Each reminder can be turned on, off or **Snoozed today**.",
         "",
         "## Reminder missing or late?",
-        "- FitViet needs permission to post notifications. If it's off, the Reminders screen has a button to open notification settings.",
-        "- From Android 12, to save battery the system may deliver up to about an hour late. Tap **Turn on on-time reminders** to allow FitViet to set alarms and reminders; they then arrive on time.",
+        "- FitViet needs permission to post notifications. If it's off, the Reminders screen has a button to allow it.",
+        "- From Android 12, to save battery the system may deliver up to about an hour late. Tap **Turn on on-time reminders** to allow FitViet to set alarms and reminders.",
         "- Reminders are set again automatically after a restart, a clock change or an app update."
       ],
-      "links": ["reminders"]
+      "links": [
+        "reminders"
+      ]
     },
     {
       "id": "start-widgets",
       "category": "start",
       "title": "Add a widget to your home screen",
-      "keywords": ["widget", "home screen", "today", "this week"],
+      "keywords": [
+        "widget",
+        "home screen",
+        "today",
+        "this week"
+      ],
       "body": [
         "FitViet has two widgets:",
         "",
@@ -82,10 +170,39 @@
       "links": []
     },
     {
+      "id": "start-shortcuts",
+      "category": "start",
+      "title": "Shortcuts on the app icon",
+      "keywords": [
+        "shortcut",
+        "app icon",
+        "long press",
+        "quick"
+      ],
+      "body": [
+        "Long-press the FitViet icon on your home screen for quick actions:",
+        "",
+        "- **Start today's workout**, or **Resume open workout** while one is open.",
+        "- **Empty workout**.",
+        "- **Log a meal**.",
+        "- **Update weight**.",
+        "",
+        "Drag a shortcut onto the home screen to give it its own button. Shortcuts follow the app's language and appear once setup is done."
+      ],
+      "links": []
+    },
+    {
       "id": "start-display",
       "category": "start",
       "title": "Light or dark theme and language",
-      "keywords": ["theme", "light", "dark", "language", "vietnamese", "english"],
+      "keywords": [
+        "theme",
+        "light",
+        "dark",
+        "language",
+        "vietnamese",
+        "english"
+      ],
       "body": [
         "Go to Settings › Display:",
         "",
@@ -94,13 +211,21 @@
         "",
         "The app follows your phone's font size and reduced-motion setting: turn animations off in Android's accessibility settings and FitViet's animations stop too."
       ],
-      "links": ["settings"]
+      "links": [
+        "settings"
+      ]
     },
     {
       "id": "workout-start",
       "category": "workout",
       "title": "Start a workout",
-      "keywords": ["start", "train now", "train button", "rest day", "empty workout"],
+      "keywords": [
+        "start",
+        "train now",
+        "train button",
+        "rest day",
+        "empty workout"
+      ],
       "body": [
         "The two quickest ways in:",
         "",
@@ -111,13 +236,25 @@
         "",
         "The screen stays on while you train, and timers keep correct time with the screen off."
       ],
-      "links": ["workout_hub"]
+      "links": [
+        "workout_hub"
+      ]
     },
     {
       "id": "workout-logging",
       "category": "workout",
       "title": "Logging sets: previous column, suggestions, editing",
-      "keywords": ["log set", "previous", "suggestion", "reps", "kg", "edit set", "undo", "set style", "ascending"],
+      "keywords": [
+        "log set",
+        "previous",
+        "suggestion",
+        "reps",
+        "kg",
+        "edit set",
+        "undo",
+        "set style",
+        "ascending"
+      ],
       "body": [
         "Each exercise is a table of sets with **SET**, **PREVIOUS**, kg and reps columns.",
         "",
@@ -129,13 +266,22 @@
         "",
         "Want each set heavier with fewer reps? Settings › Workout › **Set style** › Ascending. If you do a set differently from the suggestion, the remaining sets are re-planned from what you lifted."
       ],
-      "links": ["settings"]
+      "links": [
+        "settings"
+      ]
     },
     {
       "id": "workout-rest",
       "category": "workout",
       "title": "The rest timer",
-      "keywords": ["rest", "timer", "countdown", "alarm", "15 seconds", "skip"],
+      "keywords": [
+        "rest",
+        "timer",
+        "countdown",
+        "alarm",
+        "15 seconds",
+        "skip"
+      ],
       "body": [
         "After each set the rest timer counts down from the length you chose in Settings › Workout › **Rest between sets**.",
         "",
@@ -144,13 +290,22 @@
         "",
         "If notifications are off, or the phone doesn't allow exact alarms, the workout screen shows a hint with a **Turn on** button so you can fix it on the spot. Without it the in-app timer still runs; you may just not be alerted outside the app, or a little late."
       ],
-      "links": ["settings"]
+      "links": [
+        "settings"
+      ]
     },
     {
       "id": "workout-live",
       "category": "workout",
       "title": "The “workout in progress” notification",
-      "keywords": ["notification", "shade", "in progress", "lock screen", "live", "countdown"],
+      "keywords": [
+        "notification",
+        "shade",
+        "in progress",
+        "lock screen",
+        "live",
+        "countdown"
+      ],
       "body": [
         "While you train, FitViet keeps one notification in your shade so you don't have to open the app between sets:",
         "",
@@ -167,7 +322,15 @@
       "id": "workout-warmup-plates",
       "category": "workout",
       "title": "Warm-up sets and the plate calculator",
-      "keywords": ["warm up", "warmup", "plates", "barbell", "per side", "20 kg", "15 kg"],
+      "keywords": [
+        "warm up",
+        "warmup",
+        "plates",
+        "barbell",
+        "per side",
+        "20 kg",
+        "15 kg"
+      ],
       "body": [
         "## Warm-up sets",
         "On compound lifts with a heavy enough working weight, FitViet offers an **Add warm-up sets** button: about 40 % × 8, 60 % × 5 and 80 % × 3 of your working weight, rounded to 2.5 kg and never lighter than the empty bar. With light weights, steps that land on the same load are merged.",
@@ -185,7 +348,16 @@
       "id": "workout-superset",
       "category": "workout",
       "title": "Supersets, replacing and reordering exercises",
-      "keywords": ["superset", "link", "replace exercise", "swap", "add exercise", "reorder", "remove exercise", "exercise list"],
+      "keywords": [
+        "superset",
+        "link",
+        "replace exercise",
+        "swap",
+        "add exercise",
+        "reorder",
+        "remove exercise",
+        "exercise list"
+      ],
       "body": [
         "Tap **Exercise list** at the top of the workout to see the whole session. There you can:",
         "",
@@ -203,7 +375,15 @@
       "id": "workout-leave-resume",
       "category": "workout",
       "title": "Leaving mid-workout and continuing later",
-      "keywords": ["leave", "continue later", "resume", "unfinished", "discard", "lost workout", "back"],
+      "keywords": [
+        "leave",
+        "continue later",
+        "resume",
+        "unfinished",
+        "discard",
+        "lost workout",
+        "back"
+      ],
       "body": [
         "Press back during a workout and FitViet asks whether to:",
         "",
@@ -213,13 +393,22 @@
         "",
         "Closed the app or ran out of battery mid-workout? Your logged sets are still there. Open FitViet and tap the Unfinished workout card on Home."
       ],
-      "links": ["home"]
+      "links": [
+        "home"
+      ]
     },
     {
       "id": "workout-free-backdated",
       "category": "workout",
       "title": "Empty workouts and logging past workouts",
-      "keywords": ["empty workout", "free", "log past", "forgot to log", "yesterday", "backdate"],
+      "keywords": [
+        "empty workout",
+        "free",
+        "log past",
+        "forgot to log",
+        "yesterday",
+        "backdate"
+      ],
       "body": [
         "## Empty workout",
         "Start right away without a plan and add exercises as you go. Open it from Home › **Empty workout**.",
@@ -229,13 +418,21 @@
         "",
         "Past workouts count in your history, records, charts and week streak like any other. Only the time-of-day badges (early bird, night owl) ignore them, since their clock time is a guess."
       ],
-      "links": ["workout_empty", "workout_backdated"]
+      "links": [
+        "workout_empty",
+        "workout_backdated"
+      ]
     },
     {
       "id": "workout-templates",
       "category": "workout",
       "title": "Save and reuse workout templates",
-      "keywords": ["template", "save as template", "repeat", "favourite workout"],
+      "keywords": [
+        "template",
+        "save as template",
+        "repeat",
+        "favourite workout"
+      ],
       "body": [
         "Finished a workout you liked? On the finish screen choose **Save as template** and give it a name. The template keeps the exercises and number of sets you just did.",
         "",
@@ -243,13 +440,23 @@
         "",
         "Don't need it any more? Choose **Delete template**."
       ],
-      "links": ["workout_hub"]
+      "links": [
+        "workout_hub"
+      ]
     },
     {
       "id": "workout-finish",
       "category": "workout",
       "title": "The finish screen: comparison, feel, notes",
-      "keywords": ["done", "finish", "complete", "compared to last time", "feel", "notes", "kcal"],
+      "keywords": [
+        "done",
+        "finish",
+        "complete",
+        "compared to last time",
+        "feel",
+        "notes",
+        "kcal"
+      ],
       "body": [
         "When you finish a workout you see right away:",
         "",
@@ -268,7 +475,13 @@
       "id": "plan-monthly",
       "category": "plan",
       "title": "How does the monthly plan work?",
-      "keywords": ["monthly plan", "regenerate", "swap", "deload", "locked"],
+      "keywords": [
+        "monthly plan",
+        "regenerate",
+        "swap",
+        "deload",
+        "locked"
+      ],
       "body": [
         "The monthly plan is a 4-week schedule FitViet builds from your goal, sessions per week, where you train and your level. Each week has a phase (Base, Build, Peak) and there is a **Deload** week so your body can recover.",
         "",
@@ -278,41 +491,79 @@
         "",
         "After a strong session, the suggested weights of later sessions go up, keeping the deload week in place. When the month is done, create a new plan to keep going."
       ],
-      "links": ["monthly_plan", "programs"]
+      "links": [
+        "monthly_plan",
+        "programs"
+      ]
     },
     {
       "id": "plan-programs",
       "category": "plan",
       "title": "Pick a ready-made program",
-      "keywords": ["program", "beginner", "home", "gym", "5x5", "push pull legs"],
+      "keywords": [
+        "program",
+        "beginner",
+        "home",
+        "gym",
+        "5x5",
+        "push pull legs",
+        "switch program",
+        "current"
+      ],
       "body": [
-        "The **Programs** tab has 15 free programs, such as Beginner Full Body 3 Days, Basic Strength 5×5, 8-Week Full-Body Muscle Builder, Dumbbells at Home, No-Equipment Full Body, Glutes and Legs, Joint-Friendly and Busy Schedule: 2 Days a Week.",
+        "The **Programs** tab has 15 free programs, such as Beginner Full Body 3 Days, Basic Strength 5×5, Push Pull Legs 6 Days, Upper/Lower 4 Days, Dumbbells at Home, No-Equipment Full Body, Joint-Friendly and Busy Schedule: 2 Days a Week.",
         "",
         "- Filter by Muscle gain, Fat loss, At home, Gym or Beginner, or search by name.",
-        "- **Preview** shows a sample session and how to do each exercise.",
-        "- Tap a program to build your monthly plan from it. If you already have a plan, the app asks before replacing it.",
+        "- Tap a program to see its details: who it suits, the muscles it trains, the **4-week roadmap** (week 4 is a deload) and **See a sample session**.",
+        "- Tap **Start program** (or **Switch to this program** if you follow another one). The app spells out that your current monthly plan stops; workouts, records and history stay. Train now or later.",
+        "- The program you follow is marked **Current** and listed first. To begin again, choose **Restart from week 1**.",
         "",
         "Equipment follows the stricter of the program and where you train, so someone training at home won't get machine exercises."
       ],
-      "links": ["programs"]
+      "links": [
+        "programs"
+      ]
     },
     {
       "id": "plan-share",
       "category": "plan",
       "title": "Share a program with a training partner",
-      "keywords": ["share program", "send program", "import program", "zalo", "json file"],
-      "body": [
-        "On a program, tap **Share** to send it as a file (Zalo, Messenger, email…).",
-        "",
-        "The receiver saves the file, opens FitViet › **Programs** tab › **+ Import** and picks it. Exercises missing from their library are skipped and the app says how many. Files over 1 MB are refused."
+      "keywords": [
+        "share program",
+        "send program",
+        "import program",
+        "import file",
+        "zalo",
+        "fitviet.json file"
       ],
-      "links": ["programs"]
+      "body": [
+        "In a program's details, tap **Share program file** to send it as a `.fitviet.json` file (Zalo, Messenger, email…).",
+        "",
+        "The receiver can open it in two ways:",
+        "",
+        "- Tap the file right in Zalo or a files app and choose FitViet.",
+        "- Or save it, open FitViet › **Programs** tab › **Import file** and pick it.",
+        "",
+        "FitViet previews the week in the file and lists exercises missing from the library (they are skipped). Tap **Add to my programs**; your current monthly plan doesn't change until you choose to start it. If you already have the same program, the app asks whether to open it or import a copy. Files over 1 MB, or made by a newer FitViet, are refused."
+      ],
+      "links": [
+        "programs"
+      ]
     },
     {
       "id": "library-browse",
       "category": "library",
       "title": "Find an exercise and learn the technique",
-      "keywords": ["library", "exercise", "search", "how to", "common mistakes", "illustration", "alternatives", "muscle group"],
+      "keywords": [
+        "library",
+        "exercise",
+        "search",
+        "how to",
+        "common mistakes",
+        "illustration",
+        "alternatives",
+        "muscle group"
+      ],
       "body": [
         "Open the **Programs** tab › **Exercise library**. It has more than 270 exercises: barbell, dumbbell, machine, cable, bodyweight, cardio and mobility.",
         "",
@@ -321,13 +572,20 @@
         "- The progress tab shows your own records and estimated-1RM chart for that exercise.",
         "- **Alternatives** suggests exercises for the same muscles when a machine is busy or you lack the equipment."
       ],
-      "links": ["library"]
+      "links": [
+        "library"
+      ]
     },
     {
       "id": "library-custom",
       "category": "library",
       "title": "Create your own exercise",
-      "keywords": ["custom exercise", "own exercise", "new exercise", "missing exercise"],
+      "keywords": [
+        "custom exercise",
+        "own exercise",
+        "new exercise",
+        "missing exercise"
+      ],
       "body": [
         "Can't find what you need? At the top of the Exercise library choose **+ Create your own exercise** and enter a name, muscle group, type (compound or isolation), equipment and an optional note.",
         "",
@@ -335,13 +593,26 @@
         "",
         "Your own exercises can't be edited or deleted in the app yet, so choose the name with care."
       ],
-      "links": ["custom_exercise"]
+      "links": [
+        "custom_exercise"
+      ]
     },
     {
       "id": "nutrition-log",
       "category": "nutrition",
       "title": "Log a meal quickly",
-      "keywords": ["log food", "meal", "quick add", "pho", "vietnamese food", "kcal", "favourites", "my foods", "same as yesterday", "undo"],
+      "keywords": [
+        "log food",
+        "meal",
+        "quick add",
+        "pho",
+        "vietnamese food",
+        "kcal",
+        "favourites",
+        "my foods",
+        "same as yesterday",
+        "undo"
+      ],
       "body": [
         "The **Nutrition** tab splits the day into breakfast, lunch, dinner and snacks. Tap **Quick add** or the + on any meal.",
         "",
@@ -353,13 +624,24 @@
         "",
         "Swipe an entry to delete it (with **Undo**), tap it to change the amount or move it to another meal. Use the arrows at the top to view and log other days."
       ],
-      "links": ["nutrition"]
+      "links": [
+        "nutrition"
+      ]
     },
     {
       "id": "nutrition-targets",
       "category": "nutrition",
       "title": "How are my calorie and protein targets worked out?",
-      "keywords": ["calories", "kcal", "tdee", "bmr", "protein", "target", "mifflin", "body profile"],
+      "keywords": [
+        "calories",
+        "kcal",
+        "tdee",
+        "bmr",
+        "protein",
+        "target",
+        "mifflin",
+        "body profile"
+      ],
       "body": [
         "Once you've entered a body profile (Settings › Nutrition › **Body profile & targets**), FitViet works it out like this:",
         "",
@@ -372,13 +654,24 @@
         "",
         "Without a body profile the app estimates from your weight. Your latest logged weight is used to recalculate."
       ],
-      "links": ["settings"]
+      "links": [
+        "settings"
+      ]
     },
     {
       "id": "progress-hub",
       "category": "progress",
       "title": "What's on the Progress tab?",
-      "keywords": ["progress", "charts", "volume", "52-week calendar", "muscle map", "heat map", "muscle balance", "history"],
+      "keywords": [
+        "progress",
+        "charts",
+        "volume",
+        "52-week calendar",
+        "muscle map",
+        "heat map",
+        "muscle balance",
+        "history"
+      ],
       "body": [
         "Pick **4 weeks**, **12 weeks** or **All** at the top and every number below follows.",
         "",
@@ -389,13 +682,23 @@
         "- **Muscle map**, front and back, by Sets or Last trained. Tap a muscle to see the exercises you did.",
         "- A **muscle balance** hint, the **body** section (measurements, photos), **Achievements**, **Recaps** and your workout history."
       ],
-      "links": ["progress", "calendar"]
+      "links": [
+        "progress",
+        "calendar"
+      ]
     },
     {
       "id": "progress-1rm",
       "category": "progress",
       "title": "What are records (PRs) and estimated 1RM?",
-      "keywords": ["1rm", "pr", "record", "epley", "one rep max", "new pr"],
+      "keywords": [
+        "1rm",
+        "pr",
+        "record",
+        "epley",
+        "one rep max",
+        "new pr"
+      ],
       "body": [
         "## Records (PRs)",
         "A day counts as a record for an exercise when its heaviest weight beats every earlier day of that exercise. The first time you do an exercise isn't a record, as there's nothing to beat yet. Warm-up sets never count. Break a record mid-workout and the workout screen shows **NEW PR!**.",
@@ -408,13 +711,24 @@
         "",
         "It's most accurate for sets of about 1–10 reps. For bodyweight exercises the chart uses reps instead of 1RM. Today's suggested weights use the same estimate."
       ],
-      "links": ["progress"]
+      "links": [
+        "progress"
+      ]
     },
     {
       "id": "progress-body",
       "category": "progress",
       "title": "Body measurements and progress photos",
-      "keywords": ["measurements", "weight", "waist", "body fat", "progress photos", "before after", "body photo", "private"],
+      "keywords": [
+        "measurements",
+        "weight",
+        "waist",
+        "body fat",
+        "progress photos",
+        "before after",
+        "body photo",
+        "private"
+      ],
       "body": [
         "## Measurements",
         "In Profile › **Body measurements** › **+ Update** (or Home › Update weight), log weight, body fat %, chest, waist, hips, thigh and arm. Each one has its own chart, and you can edit an older check-in from the history.",
@@ -426,13 +740,22 @@
         "- Photos stay on the phone and never go to Google's cloud backup.",
         "- The manual backup file does **not** include photos. Moving phones with a backup file leaves your old photos behind."
       ],
-      "links": ["measure", "photos"]
+      "links": [
+        "measure",
+        "photos"
+      ]
     },
     {
       "id": "streak-week",
       "category": "motivation",
       "title": "Why is the streak counted in weeks, not days?",
-      "keywords": ["streak", "week streak", "weekly goal", "buffer week", "milestone"],
+      "keywords": [
+        "streak",
+        "week streak",
+        "weekly goal",
+        "buffer week",
+        "milestone"
+      ],
       "body": [
         "Lifting needs rest days for muscles to grow. Someone training 3–4 times a week on schedule would always lose a day streak, so FitViet counts **weeks**.",
         "",
@@ -443,13 +766,22 @@
         "",
         "Tap the streak tile on Home to see your best streak, buffer weeks and the last 8 weeks. Changing sessions per week applies from that week on; past weeks keep their old goal."
       ],
-      "links": ["home"]
+      "links": [
+        "home"
+      ]
     },
     {
       "id": "streak-pause",
       "category": "motivation",
       "title": "Pause: when you're sick, injured or away",
-      "keywords": ["pause", "sick", "injury", "travel", "tet", "keep streak"],
+      "keywords": [
+        "pause",
+        "sick",
+        "injury",
+        "travel",
+        "tet",
+        "keep streak"
+      ],
       "body": [
         "Being sick, injured, travelling or on Tet holiday shouldn't wipe out weeks of work. Tap the streak tile on Home › **Pause**:",
         "",
@@ -461,13 +793,19 @@
         "",
         "Note: a pause is stored separately on the phone and isn't part of the backup file."
       ],
-      "links": ["home"]
+      "links": [
+        "home"
+      ]
     },
     {
       "id": "motivation-achievements",
       "category": "motivation",
       "title": "Achievement badges",
-      "keywords": ["badges", "achievements", "unlock"],
+      "keywords": [
+        "badges",
+        "achievements",
+        "unlock"
+      ],
       "body": [
         "FitViet has 33 badges in 5 groups: **Consistency**, **Volume**, **Records**, **Habits** and **Milestones**. Open them from the Progress tab › **Achievements**.",
         "",
@@ -476,13 +814,22 @@
         "- Badges relative to body weight need a logged weight.",
         "- **Closest to unlocking** shows how far you have to go. Earned badges can be shared as an image."
       ],
-      "links": ["achievements"]
+      "links": [
+        "achievements"
+      ]
     },
     {
       "id": "motivation-recaps",
       "category": "motivation",
       "title": "Weekly, monthly and yearly recaps",
-      "keywords": ["recap", "review", "year in review", "month", "week", "story"],
+      "keywords": [
+        "recap",
+        "review",
+        "year in review",
+        "month",
+        "week",
+        "story"
+      ],
       "body": [
         "A recap is a few short pages looking back at your volume, rhythm, favourite exercises and biggest record.",
         "",
@@ -492,13 +839,24 @@
         "",
         "Tap right or left (or swipe) to change pages. Every page has a **Share** button that makes a 9:16 image. The year in review is free, like everything else."
       ],
-      "links": ["recaps", "weekly_recap"]
+      "links": [
+        "recaps",
+        "weekly_recap"
+      ]
     },
     {
       "id": "motivation-share",
       "category": "motivation",
       "title": "Share a workout as an image",
-      "keywords": ["share", "image", "show off", "zalo", "story", "share card", "save image"],
+      "keywords": [
+        "share",
+        "image",
+        "show off",
+        "zalo",
+        "story",
+        "share card",
+        "save image"
+      ],
       "body": [
         "On the finish screen, tap **Share** to turn the workout into a good-looking image:",
         "",
@@ -514,7 +872,12 @@
       "id": "data-backup",
       "category": "data",
       "title": "Back up and restore your data",
-      "keywords": ["backup", "restore", "backup file", "google drive"],
+      "keywords": [
+        "backup",
+        "restore",
+        "backup file",
+        "google drive"
+      ],
       "body": [
         "Go to Settings › Data:",
         "",
@@ -525,13 +888,21 @@
         "",
         "The backup file does **not** include progress photos or a few choices stored separately on the phone, such as the light/dark theme or a pause. A file made by a newer FitViet needs an app update before you can restore it."
       ],
-      "links": ["settings"]
+      "links": [
+        "settings"
+      ]
     },
     {
       "id": "data-new-phone",
       "category": "data",
       "title": "Move to a new phone",
-      "keywords": ["new phone", "switch phone", "transfer", "move data", "reinstall"],
+      "keywords": [
+        "new phone",
+        "switch phone",
+        "transfer",
+        "move data",
+        "reinstall"
+      ],
       "body": [
         "FitViet has no account or server, so your data moves in one of two ways:",
         "",
@@ -545,13 +916,21 @@
         "",
         "Note: because training data is health data, FitViet doesn't send it to Google's cloud backup. Uninstalling or losing your phone without a backup file means it can't be recovered. Progress photos aren't in the backup file."
       ],
-      "links": ["settings"]
+      "links": [
+        "settings"
+      ]
     },
     {
       "id": "data-csv",
       "category": "data",
       "title": "Export your data to a spreadsheet (CSV)",
-      "keywords": ["csv", "excel", "google sheets", "export", "spreadsheet"],
+      "keywords": [
+        "csv",
+        "excel",
+        "google sheets",
+        "export",
+        "spreadsheet"
+      ],
       "body": [
         "Settings › Data › **Export to CSV** creates a zip file with three tables: **workouts.csv** (one row per finished set), **measurements.csv** and **nutrition.csv**.",
         "",
@@ -559,13 +938,22 @@
         "",
         "Spreadsheets are for viewing and can **not** be restored. To keep your data for a new phone, use Back up data."
       ],
-      "links": ["settings"]
+      "links": [
+        "settings"
+      ]
     },
     {
       "id": "data-import",
       "category": "data",
       "title": "Import your history from Hevy or Strong",
-      "keywords": ["hevy", "strong", "import", "switch app", "csv", "old history"],
+      "keywords": [
+        "hevy",
+        "strong",
+        "import",
+        "switch app",
+        "csv",
+        "old history"
+      ],
       "body": [
         "Logged workouts in Hevy or Strong? Bring the whole history to FitViet:",
         "",
@@ -579,13 +967,21 @@
         "",
         "Imported workouts are marked as logged later, and your history, records, charts and badges update."
       ],
-      "links": ["import"]
+      "links": [
+        "import"
+      ]
     },
     {
       "id": "data-health-connect",
       "category": "data",
       "title": "Connect Health Connect",
-      "keywords": ["health connect", "samsung health", "google fit", "sync", "weight"],
+      "keywords": [
+        "health connect",
+        "samsung health",
+        "google fit",
+        "sync",
+        "weight"
+      ],
       "body": [
         "Health Connect lets other health apps (Samsung Health, Google Fit…) see your workouts and weight. It's **off by default**; turn it on in Settings › Connections › **Connect Health Connect**.",
         "",
@@ -595,13 +991,23 @@
         "",
         "Turning it off doesn't delete data already written; you manage it in Health Connect. Workouts deleted in FitViet aren't removed from Health Connect automatically yet."
       ],
-      "links": ["health_connect"]
+      "links": [
+        "health_connect"
+      ]
     },
     {
       "id": "data-privacy",
       "category": "data",
       "title": "Where is my data kept, and is it sent anywhere?",
-      "keywords": ["privacy", "data", "internet", "ads", "free", "account", "safe"],
+      "keywords": [
+        "privacy",
+        "data",
+        "internet",
+        "ads",
+        "free",
+        "account",
+        "safe"
+      ],
       "body": [
         "All your data lives on your phone. FitViet has **no account, no server, no ads**, and not even permission to access the Internet.",
         "",
@@ -614,13 +1020,21 @@
         "",
         "Every feature in the app is free, nothing is behind a paywall. Full details are in the Privacy policy."
       ],
-      "links": ["privacy"]
+      "links": [
+        "privacy"
+      ]
     },
     {
       "id": "data-crash",
       "category": "data",
       "title": "Crash reports",
-      "keywords": ["crash report", "crash", "app stopped", "error", "email"],
+      "keywords": [
+        "crash report",
+        "crash",
+        "app stopped",
+        "error",
+        "email"
+      ],
       "body": [
         "If FitViet stops unexpectedly, it asks you right after: **Send by email** or **Don't send**.",
         "",
@@ -630,19 +1044,28 @@
         "",
         "Don't want to be asked? Turn off Settings › Privacy › **Send crash reports**."
       ],
-      "links": ["settings"]
+      "links": [
+        "settings"
+      ]
     },
     {
       "id": "data-reset",
       "category": "data",
       "title": "Delete all your data",
-      "keywords": ["reset", "delete data", "start over", "erase"],
+      "keywords": [
+        "reset",
+        "delete data",
+        "start over",
+        "erase"
+      ],
       "body": [
         "Settings › Data › **Reset app** permanently deletes workouts, plans, meal plans, food log, measurements, progress photos, reminders and personal settings on this phone, then takes you back to setup.",
         "",
         "It can't be undone, so **back up first** if you might want it later. Uninstalling the app also deletes its data on the phone."
       ],
-      "links": ["settings"]
+      "links": [
+        "settings"
+      ]
     }
   ]
 }

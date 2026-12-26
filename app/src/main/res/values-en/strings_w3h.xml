@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W3-H: smart workout reminders and app shortcuts. Kind and concrete; no guilt. -->
+<resources>
+    <string name="w3h_notif_session_title">Today: %1$s</string>
+    <plurals name="w3h_notif_session_body">
+        <item quantity="one">About %1$d min · %2$d exercise. Start whenever you\'re ready.</item>
+        <item quantity="other">About %1$d min · %2$d exercises. Start whenever you\'re ready.</item>
+    </plurals>
+    <string name="w3h_notif_session_body_short">Today\'s workout is ready.</string>
+    <plurals name="w3h_notif_week_nudge">
+        <item quantity="one">%1$d more session to hit your weekly goal.</item>
+        <item quantity="other">%1$d more sessions to hit your weekly goal.</item>
+    </plurals>
+    <string name="w3h_notif_week_met">You\'ve already hit this week\'s goal, so today is a bonus.</string>
+    <string name="w3h_notif_resume_title">%1$s is still open</string>
+    <plurals name="w3h_notif_resume_body">
+        <item quantity="one">You logged %1$d set. Pick it back up when it suits you.</item>
+        <item quantity="other">You logged %1$d sets. Pick it back up when it suits you.</item>
+    </plurals>
+    <plurals name="w3h_notif_week_title">
+        <item quantity="one">%1$d session to hit your week</item>
+        <item quantity="other">%1$d sessions to hit your week</item>
+    </plurals>
+    <string name="w3h_notif_week_rest_body">Today is a planned rest day. If you feel up to it, a short session gets you to your weekly goal.</string>
+    <string name="w3h_notif_action_start">Start</string>
+    <string name="w3h_notif_action_resume">Resume</string>
+    <string name="w3h_notif_action_later">Tomorrow</string>
+
+    <string name="w3h_shortcut_today_short">Today</string>
+    <string name="w3h_shortcut_today_long">Start today\'s workout</string>
+    <string name="w3h_shortcut_resume_short">Resume</string>
+    <string name="w3h_shortcut_resume_long">Resume open workout</string>
+    <string name="w3h_shortcut_empty_short">Empty</string>
+    <string name="w3h_shortcut_empty_long">Empty workout</string>
+    <string name="w3h_shortcut_meal_short">Log meal</string>
+    <string name="w3h_shortcut_meal_long">Log a meal</string>
+    <string name="w3h_shortcut_weight_short">Weight</string>
+    <string name="w3h_shortcut_weight_long">Update weight</string>
+
+    <string name="w3h_how_title">How FitViet reminds you</string>
+    <string name="w3h_how_daily">At most one notification a day, with today\'s session and how long it takes.</string>
+    <string name="w3h_how_quiet">No reminder once you\'ve trained, while on a break, or on a planned rest day.</string>
+    <string name="w3h_how_week">Late in the week, a gentle count of sessions left if your goal is still within reach.</string>
+    <string name="w3h_how_send_test">Send a test notification</string>
+    <string name="w3h_test_sent">Sent. Pull down the notification shade to see it.</string>
+    <string name="w3h_test_blocked">Couldn\'t send: notifications are off for FitViet.</string>
+    <string name="w3h_test_quiet_trained">You\'ve trained today, so FitViet won\'t remind you again.</string>
+    <string name="w3h_test_quiet_paused">You\'re on a break, so FitViet stays quiet until you\'re back.</string>
+    <string name="w3h_test_quiet_rest">Today is a planned rest day, so FitViet lets you rest.</string>
+    <string name="w3h_test_failed">Couldn\'t send the test notification. Please try again.</string>
+
+    <string name="w3h_suggest_eyebrow">SUGGESTED FROM YOUR TRAINING</string>
+    <string name="w3h_suggest_reason">You usually start training around %1$s on %2$s.</string>
+    <string name="w3h_suggest_title">Remind you at %1$s?</string>
+    <plurals name="w3h_suggest_basis">
+        <item quantity="one">Based on your last %1$d session.</item>
+        <item quantity="other">Based on your last %1$d sessions.</item>
+    </plurals>
+    <string name="w3h_suggest_apply">Use suggestion</string>
+    <string name="w3h_suggest_dismiss">Not now</string>
+    <string name="w3h_suggest_applied">Reminder added for %1$s.</string>
+    <string name="w3h_days_separator">,\u0020</string>
+
+    <string name="w3h_empty_title">No reminders yet</string>
+    <string name="w3h_empty_body">Pick the time you usually train and FitViet will nudge you with today\'s session.</string>
+    <string name="w3h_empty_action">Add a reminder</string>
+
+    <string name="w3h_quiet_hint">22:00 to 06:00 are quiet hours. FitViet still reminds you because you chose this time.</string>
+
+    <string name="w3h_permission_title">Let FitViet remind you</string>
+    <string name="w3h_permission_body">For reminders to work, Android needs your permission to show notifications. FitViet only uses it for workout reminders and the live workout, never ads.</string>
+    <string name="w3h_permission_allow">Allow notifications</string>
+    <string name="w3h_permission_later">Not now</string>
+
+    <string name="w3h_state_on_cd">Reminder on. Tap to turn off.</string>
+    <string name="w3h_state_off_cd">Reminder off. Tap to turn on.</string>
+    <string name="w3h_state_snoozed_cd">Snoozed for today. Tap to turn the reminder off.</string>
+</resources>

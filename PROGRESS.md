@@ -3455,12 +3455,42 @@ Versions checked against Google Maven / Maven Central metadata and the AGP 9.5 r
   ever, only if the launcher supports `requestPinAppWidget` and no widget is placed.
 - Strings `strings_w2a.xml` (vi + en); prefs `widgets.xml` (invite shown, preview stamp).
 
+## W2-I — Giáo án: thẻ, chi tiết, bắt đầu/chuyển, nhận tệp (branch `r2-programs`)
+
+- **Stable preset keys**: `ProgramPreset.key` is the identity of a built-in program; all display copy
+  (title, description, "hợp với ai", "vì sao", custom split label) is looked up by key in
+  `ui/programs/ProgramCopy.kt` (`PROGRAM_COPY`). `titleVi` is now only the frozen *storage* title that
+  existing rows carry; `ProgramPresets.forTitle/keyOf` map it (plus optional `legacyTitles`) back to the key.
+  `ProgramPresetsTest` pins all 15 shipped storage titles → keys. Vietnamese titles first:
+  "Đẩy · Kéo · Chân 6 buổi", "Thân trên · Thân dưới 4 buổi", "Sức mạnh thân trên · dưới 4 buổi",
+  "Sức mạnh và cơ bắp (PHUL)" (new `w2i_program_*_title` strings; old ones in strings.xml are unused now).
+- **Cards** (`ProgramCard.kt`): no "MIỄN PHÍ" badge; body-map thumbnail of the program's first generated
+  week (`ProgramPreviewBuilder.focus`), title, "hợp với ai", one fact line (level bars · buổi/tuần · tuần ·
+  dụng cụ). The program the active plan came from is marked "Đang theo" and listed first
+  (`data/preferences/ProgramPreferences.kt`, prefs `programs.xml`, matched by plan/program uuids).
+  A card tap opens the detail; it no longer generates a plan.
+- **Detail** (`ProgramDetailScreen`, route `programs/detail/{programId}`): hero with stats, who/why,
+  muscles worked, 4-week roadmap (week tabs with set volume, deload marked, expandable sessions), sample
+  session, share file. Sticky CTA: Bắt đầu / Chuyển sang / Mở lịch tháng (+ "Bắt đầu lại từ tuần 1").
+  `ProgramStartSheet` spells out the switch: current plan (split, week, sessions done) stops; history stays.
+- **Files**: `ProgramTransfer` writes `schemaVersion` (2) and `presetKey`; `inspect()` tells
+  invalid / newer-version / valid. `util/readProgramFile` adds size (1 MB) and unreadable checks;
+  `findDuplicateProgram` + `nextCopyTitle` back the "Bạn đã có giáo án này" dialog. Exports are
+  `*.fitviet.json`. Import preview route `programs/import?uri=…` (`ProgramImportScreen`), reached from
+  "Nhập tệp" and from other apps via VIEW (application/json; octet-stream named *.fitviet.json) and SEND
+  filters on MainActivity, handled by `ProgramFileIntentEffect` (one line in `FitVietNavHost`).
+  Sample files for manual checks: `docs/qa/program-files/`.
+- **Monthly plan**: header with progress, current week outlined, deload chip, dates, done/today states,
+  regenerate month/week now asks first; day detail with 48dp swap buttons. `ProgramsListScreen.kt` split
+  into `ProgramsPlanCards.kt` / `ProgramsSearch.kt` / `ProgramCard.kt`.
+- Strings `strings_w2i.xml` (vi + en). Screenshots `docs/ui/r2-programs/`.
+
 ## W3-E: Trợ giúp, Có gì mới, góp ý (round 2, 2026-12-27, `r2-help`)
 
 Screenshots (MuMu, dark/light): `docs/ui/r2-help/`.
 
 - **Help center** (`ui/help/`, routes `help`, `help/category/{id}`, `help/article/{id}`, `help/changelog`, registered by
-  `HelpGraph.register` from the nav host): 38 articles in 8 topics, offline, in `assets/help/help_{vi,en}.json` (body =
+  `HelpGraph.register` from the nav host): 39 articles in 8 topics, offline, in `assets/help/help_{vi,en}.json` (body =
   array of lines, markdown-lite: paragraphs, `- ` bullets, `1. ` steps, `## ` headings, `**bold**`). Written against
   master's real behaviour (each article was checked against the code and strings; limits are stated, e.g. custom
   exercises can't be edited yet, photos aren't in the backup file). Accent-insensitive, prefix-matching search

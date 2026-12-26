@@ -65,7 +65,7 @@ class HelpContentAssetsTest {
     fun `the help covers every feature area on master`() {
         // One article per feature the help center promises to explain (W3-E brief).
         val required = listOf(
-            "start-setup", "workout-start", "workout-logging", "workout-rest", "workout-live", "workout-warmup-plates",
+            "start-setup", "start-shortcuts", "workout-start", "workout-logging", "workout-rest", "workout-live", "workout-warmup-plates",
             "workout-superset", "workout-free-backdated", "workout-templates", "plan-monthly", "plan-programs",
             "library-browse", "library-custom", "nutrition-log", "nutrition-targets", "progress-hub", "progress-1rm",
             "progress-body", "streak-week", "streak-pause", "motivation-achievements", "motivation-recaps",
