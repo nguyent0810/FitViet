@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W2-A "Hôm nay" widget (TodayWidgetReceiver): 4x2 by default, resizes down to 2x2. No periodic
+     update: WidgetSync redraws on data changes and MidnightRefreshWorker at the day change. -->
+<!-- previewLayout / targetCell* are read on Android 12+; older launchers use minWidth/previewImage. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="UnusedAttribute"
+    android:description="@string/w2a_today_widget_description"
+    android:initialLayout="@layout/glance_default_loading_layout"
+    android:minWidth="250dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="110dp"
+    android:previewLayout="@layout/w2a_preview_today"
+    android:previewImage="@drawable/w2a_preview_today"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen" />

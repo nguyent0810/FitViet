@@ -256,6 +256,7 @@ fun SessionFinishedContent(uiState: WorkoutUiState, onBackToHome: () -> Unit, on
                     modifier = Modifier.weight(1f),
                 )
             }
+            com.fitviet.app.widget.WidgetPinInvite(modifier = Modifier.padding(top = 16.dp)) // W2-A, shown once
             HrPrimaryActionButton(
                 text = stringResource(R.string.workout_back_to_home),
                 onClick = onBackToHome,
