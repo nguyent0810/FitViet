@@ -36,10 +36,9 @@ import com.fitviet.app.domain.SplitTemplate
 import com.fitviet.app.domain.TrainingGoal
 import com.fitviet.app.ui.common.pressScale
 import com.fitviet.app.ui.theme.Dimens
-import com.fitviet.app.ui.theme.HrBody
+import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
-import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.PillShape
 import java.time.LocalDate
@@ -113,8 +112,8 @@ fun GenerateSheet(
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(text = stringResource(R.string.quick_generate_title), fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, color = HrColors.TextHi)
-                Text(text = stringResource(R.string.quick_generate_subtitle), fontFamily = HrBody, fontSize = 13.sp, color = HrColors.TextLow)
+                Text(text = stringResource(R.string.quick_generate_title), style = HrType.headlineM, color = HrColors.TextHi)
+                Text(text = stringResource(R.string.quick_generate_subtitle), style = HrType.bodyS, color = HrColors.TextLow)
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -163,16 +162,13 @@ fun GenerateSheet(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = stringResource(R.string.quick_generate_split_readonly, splitLabel),
-                        fontFamily = HrBody,
-                        fontSize = 12.sp,
+                        style = HrType.bodyXS,
                         color = HrColors.TextLow,
                         modifier = Modifier.weight(1f, fill = false),
                     )
                     Text(
                         text = " · ${stringResource(R.string.quick_generate_change_split)}",
-                        fontFamily = HrBody,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 12.sp,
+                        style = HrType.labelXS,
                         color = HrColors.Accent,
                         modifier = Modifier
                             .heightIn(min = Dimens.MinTouchTarget)
@@ -196,9 +192,7 @@ fun GenerateSheet(
                         if (uiState.isGenerating) R.string.quick_generate_generating else R.string.quick_generate_cta_with_month,
                         targetMonth,
                     ),
-                    fontFamily = HrDisplay,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 17.sp,
+                    style = HrType.titleS,
                     color = HrColors.OnAccent,
                 )
             }
@@ -208,7 +202,7 @@ fun GenerateSheet(
 
 @Composable
 private fun SectionLabel(text: String) {
-    Text(text = text, fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 1.sp, color = HrColors.TextLow)
+    Text(text = text, style = HrType.overline, letterSpacing = 1.sp, color = HrColors.TextLow)
 }
 
 @Composable
@@ -225,9 +219,8 @@ private fun SheetPill(label: String, selected: Boolean, onClick: () -> Unit, mod
     ) {
         Text(
             text = label,
-            fontFamily = HrBody,
+            style = HrType.bodyS,
             fontWeight = FontWeight.Bold,
-            fontSize = 13.sp,
             color = if (selected) HrColors.OnAccent else HrColors.TextMid,
         )
     }
@@ -245,8 +238,8 @@ private fun SplitCard(title: String, subtitle: String, selected: Boolean, onClic
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Text(text = title, fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = HrColors.TextHi)
-        Text(text = subtitle, fontFamily = HrBody, fontSize = 12.sp, color = HrColors.TextLow)
+        Text(text = title, style = HrType.bodyM, fontWeight = FontWeight.Bold, color = HrColors.TextHi)
+        Text(text = subtitle, style = HrType.bodyXS, color = HrColors.TextLow)
     }
 }
 

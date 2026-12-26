@@ -343,7 +343,7 @@ private fun SingleRowCard(label: String, onClick: () -> Unit) {
             .background(HrColors.Surface)
             .border(1.dp, HrColors.Border, HrShapes.CardSmall),
     ) {
-        SettingsRow(label = label, value = "›", onClick = onClick, showDivider = false)
+        SettingsRow(label = label, value = "", onClick = onClick, showDivider = false, chevron = true)
     }
 }
 

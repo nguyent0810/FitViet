@@ -27,17 +27,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.fitviet.app.R
 import com.fitviet.app.data.local.DatabaseCompatibility
 import com.fitviet.app.ui.common.HrMessenger
 import com.fitviet.app.ui.common.HrSnackbarOverlay
 import com.fitviet.app.ui.common.LocalHrMessenger
 import com.fitviet.app.ui.common.pressScale
-import com.fitviet.app.ui.theme.HrBody
+import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
-import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
 
 /**
@@ -63,18 +61,15 @@ fun DatabaseNewerScreen(problem: DatabaseCompatibility.NewerThanApp) {
             ) {
                 Text(
                     text = stringResource(R.string.db_newer_title),
-                    fontFamily = HrDisplay,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 24.sp,
+                    style = HrType.headlineM,
                     color = HrColors.TextHi,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.semantics { heading() },
                 )
                 Text(
                     text = stringResource(R.string.db_newer_body, problem.foundVersion, problem.supportedVersion),
-                    fontFamily = HrBody,
-                    fontSize = 15.sp,
-                    lineHeight = 22.sp,
+                    style = HrType.labelL,
+                    fontWeight = FontWeight.Normal,
                     color = HrColors.TextMid,
                     textAlign = TextAlign.Center,
                 )
@@ -90,9 +85,7 @@ fun DatabaseNewerScreen(problem: DatabaseCompatibility.NewerThanApp) {
                 ) {
                     Text(
                         text = stringResource(R.string.db_newer_open_store),
-                        fontFamily = HrBody,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp,
+                        style = HrType.button,
                         color = HrColors.OnAccent,
                     )
                 }

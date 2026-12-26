@@ -103,6 +103,7 @@ import kotlin.math.absoluteValue
 import java.time.LocalDate
 import com.fitviet.app.ui.common.TestTags
 import androidx.compose.ui.platform.testTag
+import com.fitviet.app.ui.common.HrChevron
 
 private val DAYS_PER_WEEK_OPTIONS = 2..5
 private const val STEP_COUNT = OnboardingViewModel.LAST_STEP + 1
@@ -470,7 +471,7 @@ private fun SummaryRow(@StringRes label: Int, value: String, onEdit: () -> Unit)
         Text(text = stringResource(label), style = HrType.overline, color = HrColors.TextLow, modifier = Modifier.weight(1f))
         Text(text = value, style = HrType.labelM, color = HrColors.TextHi)
         Spacer(Modifier.width(8.dp))
-        Text(text = "›", style = HrType.bodyL, color = HrColors.TextFaint, modifier = Modifier.clearAndSetSemantics { })
+        HrChevron(color = HrColors.TextFaint)
     }
 }
 

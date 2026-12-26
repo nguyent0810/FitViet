@@ -103,6 +103,7 @@ internal fun DataSection(
                 },
                 valueColor = if (operation == DataOperation.Backup) HrColors.Accent else HrColors.TextLow,
                 onClick = onBackup.takeUnless { isBusy },
+                chevron = !isBusy,
             )
             SettingsRow(
                 label = stringResource(R.string.settings_restore_row),
@@ -111,6 +112,7 @@ internal fun DataSection(
                 ),
                 valueColor = if (operation == DataOperation.Restore) HrColors.Accent else HrColors.TextLow,
                 onClick = onRestore.takeUnless { isBusy },
+                chevron = !isBusy,
             )
             SettingsRow(
                 label = stringResource(R.string.data_export_csv_row),
@@ -119,6 +121,7 @@ internal fun DataSection(
                 ),
                 valueColor = if (operation == DataOperation.CsvExport) HrColors.Accent else HrColors.TextLow,
                 onClick = onExportCsv.takeUnless { isBusy },
+                chevron = !isBusy,
                 showDivider = onImport != null,
             )
             if (onImport != null) {
@@ -126,6 +129,7 @@ internal fun DataSection(
                     label = stringResource(R.string.import_row),
                     value = stringResource(R.string.import_row_value),
                     onClick = onImport.takeUnless { isBusy },
+                    chevron = !isBusy,
                     showDivider = false,
                 )
             }

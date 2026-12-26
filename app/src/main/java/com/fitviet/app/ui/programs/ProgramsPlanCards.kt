@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fitviet.app.R
 import com.fitviet.app.domain.TodayMonthlyPlanCard
+import com.fitviet.app.ui.common.HrChevron
 import com.fitviet.app.ui.common.pressScale
 import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
@@ -193,13 +194,16 @@ internal fun PlanTodayCard(card: TodayMonthlyPlanCard, dayOfPlan: Int?, onStart:
                     .padding(horizontal = 18.dp, vertical = 12.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    text = stringResource(R.string.programs_today_cta),
-                    style = HrType.labelM.copy(fontWeight = FontWeight.Bold),
-                    color = HrColors.OnAccent,
-                    maxLines = 1,
-                    softWrap = false,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = stringResource(R.string.programs_today_cta),
+                        style = HrType.labelM.copy(fontWeight = FontWeight.Bold),
+                        color = HrColors.OnAccent,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                    HrChevron(color = HrColors.OnAccent)
+                }
             }
         }
     }

@@ -29,17 +29,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.MeasurementEntity
 import com.fitviet.app.domain.BodyMetric
 import com.fitviet.app.ui.theme.Dimens
-import com.fitviet.app.ui.theme.HrBody
+import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.ui.theme.HrColors
-import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
 import java.time.LocalDate
 
@@ -61,9 +58,9 @@ fun MeasurementHistorySheet(
             modifier = Modifier.padding(horizontal = Dimens.ScreenPaddingHorizontal, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(text = stringResource(R.string.profile_history_title), fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = HrColors.TextHi)
+            Text(text = stringResource(R.string.profile_history_title), style = HrType.titleM, color = HrColors.TextHi)
             if (history.isEmpty()) {
-                Text(text = stringResource(R.string.profile_history_empty), fontFamily = HrBody, fontSize = 13.sp, color = HrColors.TextLow)
+                Text(text = stringResource(R.string.profile_history_empty), style = HrType.bodyS, color = HrColors.TextLow)
             } else {
                 Column(
                     modifier = Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState()),
@@ -130,14 +127,12 @@ private fun MeasurementHistoryRow(
         ) {
             Text(
                 text = "${date.dayOfMonth}/${date.monthValue}/${date.year}",
-                fontFamily = HrBody,
-                fontSize = 14.sp,
+                style = HrType.bodyM,
                 color = HrColors.TextHi,
             )
             Text(
                 text = summary,
-                fontFamily = HrBody,
-                fontSize = 11.sp,
+                style = HrType.bodyXS,
                 color = HrColors.TextLow,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -159,6 +154,6 @@ private fun HistoryActionButton(label: String, color: Color, onClick: () -> Unit
             .padding(horizontal = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text = label, fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = color)
+        Text(text = label, style = HrType.overline, color = color)
     }
 }

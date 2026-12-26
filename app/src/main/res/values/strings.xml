@@ -79,7 +79,7 @@
     <string name="programs_generate_cta_title">Tạo lịch tháng tự động</string>
     <string name="programs_generate_cta_body">Không cần tự chọn bài tập — Hit &amp; Run lên lịch cả tháng cho bạn</string>
     <string name="programs_generate_cta_button">Tạo ngay</string>
-    <string name="dashboard_view_monthly_plan">Xem lịch tháng ›</string>
+    <string name="dashboard_view_monthly_plan">Xem lịch tháng</string>
 
     <!-- "Hit & Run" (Gate 63+) — Regenerate UI -->
     <string name="monthly_plan_detail_title">Lịch tháng</string>
@@ -240,10 +240,10 @@
     <string name="programs_plan_sessions_completed">%1$d/%2$d buổi hoàn thành</string>
     <string name="programs_today_label_with_day">HÔM NAY · NGÀY %1$d</string>
     <string name="programs_today_label">HÔM NAY</string>
-    <string name="programs_today_cta">TẬP ›</string>
+    <string name="programs_today_cta">TẬP</string>
     <string name="programs_upcoming_day_label">%1$s · NGÀY %2$d</string>
     <string name="programs_upcoming_hint">Chạm một ngày để xem chi tiết</string>
-    <string name="programs_view_full_month">Xem cả tháng ›</string>
+    <string name="programs_view_full_month">Xem cả tháng</string>
     <string name="programs_library_title">Thư viện bài tập</string>
     <string name="programs_library_subtitle">Tra cứu theo nhóm cơ, kỹ thuật</string>
     <string name="split_custom_title">Tuỳ chỉnh</string>
@@ -421,7 +421,7 @@
     <!-- 1f Diary & stats -->
     <string name="diary_title">Nhật ký tập luyện</string>
     <string name="progress_title">Tiến độ</string>
-    <string name="progress_open_measurements">Số đo cơ thể ›</string>
+    <string name="progress_open_measurements">Số đo cơ thể</string>
     <string name="diary_hint_trained">%1$s · %2$s — đã tập · %3$s, %4$s kg</string>
     <string name="diary_hint_rest">%1$s · Ngày nghỉ</string>
     <string name="diary_hint_today_pending">%1$s · Hôm nay — chưa tập</string>
@@ -456,7 +456,7 @@
     <string name="diary_movement_type_compound">Bài tổng hợp (Compound)</string>
     <string name="diary_movement_type_isolation">Bài cô lập (Isolation)</string>
     <string name="diary_movement_type_sets">%1$d set</string>
-    <string name="diary_open_weekly_recap">Tổng kết tuần ›</string>
+    <string name="diary_open_weekly_recap">Tổng kết tuần</string>
 
     <!-- Weekly Recap (Gate D3) -->
     <string name="weekly_recap_title">Tổng kết tuần</string>
@@ -683,9 +683,9 @@
     <string name="settings_set_style_ascending">Tăng dần</string>
     <string name="settings_set_style_ascending_desc">Mỗi set nặng hơn và ít rep hơn, ví dụ 50 × 15, 55 × 11, 60 × 8, 65 × 5. Tạ nhẹ có thể giữ nguyên vài set.</string>
     <string name="settings_section_data">DỮ LIỆU</string>
-    <string name="settings_backup_value">Lưu ra tệp ›</string>
+    <string name="settings_backup_value">Lưu ra tệp</string>
     <string name="settings_restore_row">Khôi phục từ bản sao lưu</string>
-    <string name="settings_restore_value">Chọn tệp ›</string>
+    <string name="settings_restore_value">Chọn tệp</string>
     <string name="settings_data_hint">Bản sao lưu là một tệp chứa toàn bộ dữ liệu của bạn. Hãy cất tệp ở nơi an toàn, ví dụ Google Drive, để chuyển sang máy khác hoặc phòng khi mất máy.</string>
     <string name="settings_restore_confirm_title">Khôi phục dữ liệu?</string>
     <string name="settings_restore_confirm_body">Toàn bộ dữ liệu hiện có trên máy sẽ được thay bằng dữ liệu trong bản sao lưu và không thể hoàn tác. Ứng dụng sẽ tự khởi động lại.</string>
@@ -719,7 +719,7 @@
     <string name="reminders_next_tomorrow">Lần tới: ngày mai %1$s</string>
     <string name="reminders_next_weekday">Lần tới: %1$s %2$s</string>
     <string name="reminders_no_days_hint">Chọn ít nhất một ngày để nhận nhắc nhở.</string>
-    <string name="settings_reminders_value">%1$d lịch ›</string>
+    <string name="settings_reminders_value">%1$d lịch</string>
     <string name="settings_profile_row">Hồ sơ &amp; ảnh đại diện</string>
     <string name="settings_reset_button">Đặt lại ứng dụng</string>
     <string name="settings_reset_confirm_title">Đặt lại ứng dụng?</string>

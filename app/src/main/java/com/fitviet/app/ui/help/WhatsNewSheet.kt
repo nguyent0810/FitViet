@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.fitviet.app.R
+import com.fitviet.app.ui.common.HrChevron
 import com.fitviet.app.ui.common.LocalHrMessenger
 import com.fitviet.app.ui.common.rememberReducedMotion
 import com.fitviet.app.ui.icons.FitVietIcons
@@ -214,12 +215,10 @@ internal fun HighlightRow(highlight: Highlight, onOpenLink: (HelpLink) -> Unit, 
             Text(text = highlight.title, style = HrType.labelL, color = HrColors.TextHi)
             Text(text = highlight.body, style = HrType.bodyS, color = HrColors.TextMid)
             if (link != null && !compact) {
-                Text(
-                    text = stringResource(R.string.help_changelog_try) + " ›",
-                    style = HrType.labelS,
-                    color = HrColors.Accent,
-                    modifier = Modifier.padding(top = 2.dp),
-                )
+                Row(modifier = Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(text = stringResource(R.string.help_changelog_try), style = HrType.labelS, color = HrColors.Accent)
+                    HrChevron(color = HrColors.Accent, size = 14.dp)
+                }
             }
         }
         if (link != null && compact) {

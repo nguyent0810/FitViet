@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- W1-D: Settings › Dữ liệu, CSV export, backup reminder. -->
 <resources>
-    <string name="data_backup_value_last">Lần cuối %1$s ›</string>
+    <string name="data_backup_value_last">Lần cuối %1$s</string>
     <string name="data_backup_value_busy">Đang lưu…</string>
     <string name="data_restore_value_busy">Đang kiểm tra…</string>
     <string name="data_export_csv_row">Xuất bảng tính (CSV)</string>
-    <string name="data_export_csv_value">Excel, Sheets ›</string>
+    <string name="data_export_csv_value">Excel, Sheets</string>
     <string name="data_export_csv_busy">Đang xuất…</string>
     <string name="data_export_csv_success">Đã xuất bảng tính. Buổi tập: %1$d, số đo: %2$d, món ăn: %3$d</string>
     <string name="data_export_csv_success_empty">Đã xuất tệp mẫu. Chưa có buổi tập, số đo hay món ăn nào.</string>
