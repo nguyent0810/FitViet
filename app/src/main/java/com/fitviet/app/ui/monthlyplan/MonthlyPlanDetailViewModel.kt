@@ -26,9 +26,15 @@ data class MonthlyPlanDayUi(
     val sessionType: String?,
     val isRestDay: Boolean,
     val isLocked: Boolean,
+    /** W2-I — a logged session exists for this day. */
+    val isCompleted: Boolean = false,
+    val isToday: Boolean = false,
 )
 
-data class MonthlyPlanWeekUi(val weekId: Long, val weekIndex: Int, val phase: PlanPhase, val days: List<MonthlyPlanDayUi>)
+data class MonthlyPlanWeekUi(val weekId: Long, val weekIndex: Int, val phase: PlanPhase, val days: List<MonthlyPlanDayUi>) {
+    /** W2-I — today falls in this week. */
+    val isCurrent: Boolean get() = days.any { it.isToday }
+}
 
 data class MonthlyPlanDetailUiState(
     val isLoading: Boolean = true,
@@ -38,6 +44,9 @@ data class MonthlyPlanDetailUiState(
     val planId: Long? = null,
     val splitTemplate: SplitTemplate? = null,
     val weeks: List<MonthlyPlanWeekUi> = emptyList(),
+    /** W2-I — header progress. */
+    val completedSessions: Int = 0,
+    val totalSessions: Int = 0,
     val isRegeneratingMonth: Boolean = false,
     val regeneratingWeekIds: Set<Long> = emptySet(),
     /** Set right after a regenerate action returns [RegenerateResult.Locked] (whole target was
@@ -62,12 +71,16 @@ class MonthlyPlanDetailViewModel(private val repository: MonthlyPlanRepository) 
                     repository.observeWeeksForPlan(planId),
                     repository.observeDaysForPlan(planId),
                     repository.observeLockedDayIds(planId),
-                ) { plan, weeks, days, lockedDayIds ->
+                    repository.observeCompletedDayIds(planId),
+                ) { plan, weeks, days, lockedDayIds, completedDayIds ->
                     val daysByWeekId = days.groupBy { it.monthlyPlanWeekId }
+                    val todayEpochDay = LocalDate.now().toEpochDay()
                     MonthlyPlanDetailUiState(
                         isLoading = false,
                         planId = planId,
                         splitTemplate = plan?.let { SplitTemplate.valueOf(it.splitTemplate) },
+                        completedSessions = days.count { !it.isRestDay && it.id in completedDayIds },
+                        totalSessions = days.count { !it.isRestDay },
                         weeks = weeks.sortedBy { it.weekIndex }.map { week ->
                             MonthlyPlanWeekUi(
                                 weekId = week.id,
@@ -81,6 +94,8 @@ class MonthlyPlanDetailViewModel(private val repository: MonthlyPlanRepository) 
                                         sessionType = day.sessionType,
                                         isRestDay = day.isRestDay,
                                         isLocked = day.id in lockedDayIds,
+                                        isCompleted = day.id in completedDayIds,
+                                        isToday = day.effectiveEpochDay == todayEpochDay,
                                     )
                                 },
                             )

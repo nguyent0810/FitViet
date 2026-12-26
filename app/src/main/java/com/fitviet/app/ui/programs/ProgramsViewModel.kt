@@ -10,16 +10,15 @@ import com.fitviet.app.data.local.entity.MonthlyPlanDayEntity
 import com.fitviet.app.data.local.entity.MonthlyPlanEntity
 import com.fitviet.app.data.local.entity.MonthlyPlanWeekEntity
 import com.fitviet.app.data.local.entity.ProgramEntity
+import com.fitviet.app.data.preferences.StartedProgramStore
 import com.fitviet.app.data.repository.ExerciseRepository
-import com.fitviet.app.data.repository.ImportProgramResult
 import com.fitviet.app.data.repository.MonthlyPlanRepository
-import com.fitviet.app.data.repository.MonthlyPlanUserChoices
-import com.fitviet.app.data.repository.OnboardingRepository
 import com.fitviet.app.data.repository.ProgramRepository
-import com.fitviet.app.domain.ExerciseDifficulty
 import com.fitviet.app.domain.MonthlyPlanProgress
 import com.fitviet.app.domain.MonthlyPlanProgressSummary
+import com.fitviet.app.domain.MuscleRegion
 import com.fitviet.app.domain.ProgramPresets
+import com.fitviet.app.domain.ProgramPreviewBuilder
 import com.fitviet.app.domain.SplitTemplate
 import com.fitviet.app.domain.TodayMonthlyPlanCard
 import com.fitviet.app.util.VietnameseText
@@ -28,6 +27,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -37,8 +37,11 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.withContext
 
 /** Filter chip tag; null means "Tất cả" (no tag filter). */
 data class ProgramFilter(@StringRes val labelRes: Int, val tag: String?)
@@ -55,18 +58,36 @@ val PROGRAM_FILTERS = listOf(
 data class ProgramsUiState(
     val searchQuery: String = "",
     val selectedFilterIndex: Int = 0,
-    val visiblePrograms: List<ProgramEntity> = emptyList(),
+    /** Programs matching the selected filter chip. The text query is applied by the screen, which
+     * matches the *displayed* (localized) title too — see [matchesProgramQuery]. */
+    val programs: List<ProgramCardUi> = emptyList(),
+    /** False until the program list has loaded once, so the screen shows a skeleton, not "no results". */
+    val isLoaded: Boolean = false,
     /** Only populated while actively searching — the placeholder text says "Tìm giáo án, bài tập…". */
     val matchingExercises: List<ExerciseEntity> = emptyList(),
-    /** Redesign Gate 2b — whether generating from a program card would replace an already-active
-     * monthly plan, so the screen can gate the destructive action behind a confirm dialog (see
-     * `ProgramsListScreen`'s own doc) instead of a bare tap silently discarding it. */
+    /** Redesign Gate 2b — whether generating would replace an already-active monthly plan, so the
+     * "Tạo lịch tháng tự động" entry point asks first. */
     val hasActivePlan: Boolean = false,
-    val isGenerating: Boolean = false,
     /** Redesign Phase 3a — the Kế hoạch tab's progress/today/upcoming-days card cluster. Null with
      * no active plan (the tab falls back to its empty-state CTA instead). */
     val activePlan: ActivePlanUi? = null,
 )
+
+/** W2-I — one program card: the program, how hard it works each muscle (0..4, empty until the
+ * exercise catalog has loaded) and whether the active plan was started from it. */
+data class ProgramCardUi(
+    val program: ProgramEntity,
+    val focus: Map<MuscleRegion, Int>,
+    val isActive: Boolean,
+)
+
+/** W2-I — accent-insensitive, any word order; [texts] are what the card shows (localized title,
+ * audience) plus the stored title, so "day keo chan" finds "Đẩy · Kéo · Chân 6 buổi". */
+fun matchesProgramQuery(query: String, texts: List<String>): Boolean {
+    if (query.isBlank()) return true
+    val haystack = texts.joinToString(" ") { VietnameseText.normalize(it) }
+    return VietnameseText.matches(haystack, query)
+}
 
 /** Redesign Phase 3a. */
 data class ActivePlanUi(
@@ -97,15 +118,11 @@ data class UpcomingDayUi(
     val sessionType: String?,
 )
 
-/** Output of [ProgramsViewModel]'s first 5-source `combine{}` — chained with [ProgramsViewModel
- * .isGenerating] via a 6th, separate `.combine()` since kotlinx.coroutines has no typed
- * `combine{}` overload past 5 flows (same idiom as [com.fitviet.app.data.repository
- * .DashboardRepository]'s own `Stage1Data`). */
 private data class ProgramsStage1(
     val programs: List<ProgramEntity>,
     val query: String,
     val filterIndex: Int,
-    val exercises: List<ExerciseEntity>,
+    val exercises: List<ExerciseEntity>?,
     val activePlanId: Long?,
 )
 
@@ -126,21 +143,39 @@ private data class PlanStage(
 class ProgramsViewModel(
     private val programRepository: ProgramRepository,
     private val monthlyPlanRepository: MonthlyPlanRepository,
-    private val onboardingRepository: OnboardingRepository,
     private val exerciseRepository: ExerciseRepository,
+    private val startedProgramStore: StartedProgramStore,
     private val databaseReady: Deferred<Unit>,
 ) : ViewModel() {
     private val searchQuery = MutableStateFlow("")
     private val selectedFilterIndex = MutableStateFlow(0)
-    private val isGenerating = MutableStateFlow(false)
 
     // Awaits seeding first — a one-shot read taken before the async seed transaction commits
     // would otherwise emit an empty exercise list once and never refresh (unlike the programs
     // Flow above, which is Room-observed and updates on its own).
-    private val allExercises = flow {
+    private val allExercises = flow<List<ExerciseEntity>?> {
         databaseReady.await()
         emit(exerciseRepository.getAll())
-    }
+    }.onStart { emit(null) }
+
+    /** W2-I — per-program muscle focus for the cards' body maps: each program's first generated
+     * week, built off the main thread once the catalog is in. Recomputed only when the program list
+     * or catalog changes, never per keystroke. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val focusByProgramId = combine(programRepository.observeAll(), allExercises) { programs, catalog -> programs to catalog }
+        .mapLatest { (programs, catalog) ->
+            if (catalog.isNullOrEmpty()) {
+                emptyMap()
+            } else {
+                withContext(Dispatchers.Default) {
+                    programs.associate { program ->
+                        val params = ProgramPresets.paramsFor(program, userEquipmentProfile = null, catalog = catalog)
+                        program.id to (ProgramPreviewBuilder.build(params, catalog, today)?.focus ?: emptyMap())
+                    }
+                }
+            }
+        }
+        .onStart { emit(emptyMap()) }
 
     // Recomputed once per ViewModel instance rather than a full day-ticker (see
     // com.fitviet.app.data.repository.DayTicker) — this tab isn't a long-lived background
@@ -181,27 +216,32 @@ class ProgramsViewModel(
         // properly (e.g. caching the last non-null PlanStage across resubscribes).
         .onStart { emit(null) }
 
+    private val programsFlow = programRepository.observeAll().map<List<ProgramEntity>, List<ProgramEntity>?> { it }.onStart { emit(null) }
+
     val uiState: StateFlow<ProgramsUiState> = combine(
-        programRepository.observeAll(),
+        programsFlow,
         searchQuery,
         selectedFilterIndex,
         allExercises,
         activePlanIdFlow,
     ) { programs, query, filterIndex, exercises, activePlanId ->
-        ProgramsStage1(programs, query, filterIndex, exercises, activePlanId)
+        programs?.let { ProgramsStage1(it, query, filterIndex, exercises, activePlanId) }
     }.combine(planFlow) { stage1, planStage -> stage1 to planStage }
-        .combine(isGenerating) { (stage1, planStage), generating ->
+        .combine(focusByProgramId) { pair, focus -> Triple(pair.first, pair.second, focus) }
+        .combine(startedProgramStore.started) { (stage1, planStage, focus), started ->
+            if (stage1 == null) return@combine ProgramsUiState()
             val tag = PROGRAM_FILTERS[stage1.filterIndex].tag
-            // Accent-insensitive ("giam mo" finds "Giảm mỡ"); exercises also match their English name.
+            val activeProgramUuid = started?.takeIf { planStage != null && it.planUuid == planStage.plan.uuid }?.programUuid
+            val cards = stage1.programs
+                .filter { tag == null || it.tags.contains(tag) }
+                .map { ProgramCardUi(it, focus[it.id].orEmpty(), isActive = it.uuid == activeProgramUuid) }
+                // The program you're on comes first: it is the one you came back to look at.
+                .sortedByDescending { it.isActive }
             val normalizedQuery = VietnameseText.normalize(stage1.query)
-            val visiblePrograms = stage1.programs.filter { program ->
-                (tag == null || program.tags.contains(tag)) &&
-                    (normalizedQuery.isBlank() || VietnameseText.normalize(program.titleVi).contains(normalizedQuery))
-            }
             val matchingExercises = if (normalizedQuery.isBlank()) {
                 emptyList()
             } else {
-                stage1.exercises.filter {
+                stage1.exercises.orEmpty().filter {
                     VietnameseText.normalize(it.nameVi).contains(normalizedQuery) ||
                         VietnameseText.normalize(it.nameEn).contains(normalizedQuery)
                 }
@@ -209,10 +249,10 @@ class ProgramsViewModel(
             ProgramsUiState(
                 searchQuery = stage1.query,
                 selectedFilterIndex = stage1.filterIndex,
-                visiblePrograms = visiblePrograms,
+                programs = cards,
+                isLoaded = true,
                 matchingExercises = matchingExercises,
                 hasActivePlan = stage1.activePlanId != null,
-                isGenerating = generating,
                 activePlan = planStage?.let(::toActivePlanUi),
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProgramsUiState())
@@ -256,64 +296,16 @@ class ProgramsViewModel(
         selectedFilterIndex.value = index
     }
 
-    /** Feature #1 — parses [json] (read from a user-picked file) as a FitViet program export and
-     * inserts it as a new program if valid. See [ProgramRepository.importProgram]. */
-    suspend fun importProgram(json: String): ImportProgramResult = programRepository.importProgram(json)
-
-    /** Feature #1, redesign Gate 2b — the JSON text to share for [programId] via the Android share
-     * sheet (moved here from the retired Weekly Schedule screen; see [ProgramRepository
-     * .exportProgram]'s own doc for the null case). */
-    suspend fun exportProgram(programId: Long): String? = programRepository.exportProgram(programId)
-
-    /** Redesign Gate 2b, P1-8 — [program]'s primary "commit" action: generates a real
-     * [com.fitviet.app.data.local.entity.MonthlyPlanEntity] from the program's parameter set
-     * ([ProgramPresets.paramsFor]: the built-in preset matched by title, or the values stored on an
-     * imported program) rather than running the program's own day/exercise rows (see
-     * [ProgramEntity]'s doc). The equipment profile is the stricter of the program's and the user's
-     * onboarding answer: a home-only user tapping a gym program still gets home exercises, and a
-     * bodyweight program stays bodyweight for a gym user. Days are coerced into the generator's 2..6
-     * range (an imported file only validates `> 0`). [MonthlyPlanUserChoices.totalWeeks] stays at 4
-     * whatever [ProgramEntity.durationWeeks] says (the generator supports 4 or 5). Same
-     * await-then-navigate/double-tap guard as QuickGenerateViewModel.generate. */
-    suspend fun generateFromProgram(program: ProgramEntity): Boolean {
-        databaseReady.await()
-        if (isGenerating.value) return false
-        isGenerating.value = true
-        return try {
-            val params = ProgramPresets.paramsFor(
-                program = program,
-                userEquipmentProfile = onboardingRepository.getSelections().equipmentProfile,
-                catalog = exerciseRepository.getAll(),
-            )
-            monthlyPlanRepository.generate(
-                MonthlyPlanUserChoices(
-                    goal = params.goal,
-                    level = params.level,
-                    splitTemplate = params.splitTemplate,
-                    daysPerWeek = params.daysPerWeek,
-                    customSplitDays = params.customSplitDays,
-                    equipmentProfile = params.equipmentProfile,
-                    sessionDurationTargetMinutes = params.sessionDurationTargetMinutes,
-                    exclusionExerciseIds = params.exclusionExerciseIds,
-                ),
-                LocalDate.now(),
-            )
-            true
-        } finally {
-            isGenerating.value = false
-        }
-    }
-
     class Factory(
         private val programRepository: ProgramRepository,
         private val monthlyPlanRepository: MonthlyPlanRepository,
-        private val onboardingRepository: OnboardingRepository,
         private val exerciseRepository: ExerciseRepository,
+        private val startedProgramStore: StartedProgramStore,
         private val databaseReady: Deferred<Unit>,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            ProgramsViewModel(programRepository, monthlyPlanRepository, onboardingRepository, exerciseRepository, databaseReady) as T
+            ProgramsViewModel(programRepository, monthlyPlanRepository, exerciseRepository, startedProgramStore, databaseReady) as T
     }
 }
 
