@@ -62,7 +62,8 @@ import java.util.Locale
 
 /**
  * W1-D — Settings › Dữ liệu: everything about the user's data in one place. A backup reminder (only
- * when due), the file actions (backup, restore, CSV export),
+ * when due), the file actions (backup, restore, CSV export, and the Hevy/Strong import when
+ * [onImport] is given),
  * a short "where is my data" explainer, and the destructive reset at the bottom.
  */
 @Composable
@@ -75,6 +76,7 @@ internal fun DataSection(
     onExportCsv: () -> Unit,
     onSnoozeReminder: () -> Unit,
     onReset: () -> Unit,
+    onImport: (() -> Unit)? = null,
 ) {
     val isBusy = operation != null
     val reducedMotion = rememberReducedMotion()
@@ -117,8 +119,16 @@ internal fun DataSection(
                 ),
                 valueColor = if (operation == DataOperation.CsvExport) HrColors.Accent else HrColors.TextLow,
                 onClick = onExportCsv.takeUnless { isBusy },
-                showDivider = false,
+                showDivider = onImport != null,
             )
+            if (onImport != null) {
+                SettingsRow(
+                    label = stringResource(R.string.import_row),
+                    value = stringResource(R.string.import_row_value),
+                    onClick = onImport.takeUnless { isBusy },
+                    showDivider = false,
+                )
+            }
         }
         WhereIsMyDataCard(reducedMotion = reducedMotion)
         ResetDataRow(onClick = onReset)

@@ -1,0 +1,14 @@
+"title","start_time","end_time","description","exercise_title","superset_id","exercise_notes","set_index","set_type","weight_kg","reps","distance_km","duration_seconds","rpe"
+"Push A","12 Sep 2026, 18:02","12 Sep 2026, 19:10","Felt strong, ""good"" day","Bench Press (Barbell)",,"",0,"warmup",40,10,,,
+"Push A","12 Sep 2026, 18:02","12 Sep 2026, 19:10","Felt strong, ""good"" day","Bench Press (Barbell)",,"",1,"normal",70,8,,,8
+"Push A","12 Sep 2026, 18:02","12 Sep 2026, 19:10","Felt strong, ""good"" day","Bench Press (Barbell)",,"",2,"normal",72.5,6,,,9
+"Push A","12 Sep 2026, 18:02","12 Sep 2026, 19:10","Felt strong, ""good"" day","Lateral Raise (Dumbbell)",,"",0,"normal",10,15,,,
+"Push A","12 Sep 2026, 18:02","12 Sep 2026, 19:10","Felt strong, ""good"" day","Triceps Rope Pushdown",,"",0,"dropset",25,12,,,
+"Push A","12 Sep 2026, 18:02","12 Sep 2026, 19:10","Felt strong, ""good"" day","Treadmill",,"",0,"normal",,,2.5,900,
+"Pull A","14 Sep 2026, 07:30","14 Sep 2026, 08:25","","Lat Pulldown (Cable)",,"",0,"normal",55,10,,,
+"Pull A","14 Sep 2026, 07:30","14 Sep 2026, 08:25","","Lat Pulldown (Cable)",,"",1,"normal",55,9,,,
+"Pull A","14 Sep 2026, 07:30","14 Sep 2026, 08:25","","Pull Up",,"",0,"normal",,8,,,
+"Pull A","14 Sep 2026, 07:30","14 Sep 2026, 08:25","","Zercher Carry Variation",,"",0,"normal",30,5,,,
+"Legs","16 Sep 2026, 18:15","16 Sep 2026, 19:20","Chân hơi mỏi","Squat (Barbell)",,"",0,"normal",100,5,,,
+"Legs","16 Sep 2026, 18:15","16 Sep 2026, 19:20","Chân hơi mỏi","Leg Press (Machine)",,"",0,"normal",160,12,,,
+"Legs","16 Sep 2026, 18:15","16 Sep 2026, 19:20","Chân hơi mỏi","Romanian Deadlift (Barbell)",,"",0,"normal",80,10,,,

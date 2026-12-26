@@ -37,6 +37,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
 import com.fitviet.app.data.backup.BackupManager
@@ -76,6 +78,7 @@ fun SettingsScreen(
     onThemeModeChange: (ThemeMode) -> Unit = {},
     healthConnectEnabled: Boolean = false,
     onOpenHealthConnect: () -> Unit = {},
+    onOpenImport: (() -> Unit)? = null,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val dataOperation by viewModel.dataOperation.collectAsStateWithLifecycle()
@@ -113,6 +116,8 @@ fun SettingsScreen(
     LaunchedEffect(uiState.resetComplete) {
         if (uiState.resetComplete) onResetComplete()
     }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshBackupReminder() }
 
     LaunchedEffect(backupEvent) {
         val event = backupEvent ?: return@LaunchedEffect
@@ -235,6 +240,7 @@ fun SettingsScreen(
             },
             onSnoozeReminder = viewModel::snoozeBackupReminder,
             onReset = viewModel::requestReset,
+            onImport = onOpenImport,
         )
 
         SectionLabel(text = stringResource(R.string.legal_section))

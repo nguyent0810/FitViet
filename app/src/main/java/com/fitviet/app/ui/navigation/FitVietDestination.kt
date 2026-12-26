@@ -85,6 +85,9 @@ sealed class FitVietDestination(val route: String) {
     /** P1-10 — Settings › Kết nối Health Connect. */
     data object HealthConnect : FitVietDestination("settings/health-connect")
 
+    /** W3-G — Settings › Dữ liệu › Nhập từ Hevy hoặc Strong. */
+    data object DataImport : FitVietDestination("settings/import")
+
 
     /** "Ghi công nội dung / Content credits": licences and authors of the bundled exercise illustrations
      * and fonts (see `ui/credits/CreditsScreen.kt`). */

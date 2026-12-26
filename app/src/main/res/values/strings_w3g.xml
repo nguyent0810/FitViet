@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W3-G: import workout history from Hevy / Strong CSV. -->
+<resources>
+    <string name="import_row">Nhập từ Hevy hoặc Strong</string>
+    <string name="import_row_value">Tệp CSV ›</string>
+    <string name="import_title">Nhập lịch sử tập</string>
+    <string name="import_intro_title">Mang lịch sử tập sang FitViet</string>
+    <string name="import_intro_body">Đã ghi tập ở Hevy hoặc Strong? Nhập tệp xuất của app đó để giữ nguyên các buổi tập, mức tạ và kỷ lục cũ.</string>
+    <string name="import_step_1">Trong Hevy hoặc Strong, mở Cài đặt và chọn xuất dữ liệu (Export data) ra tệp CSV.</string>
+    <string name="import_step_2">Lưu tệp vào máy hoặc Google Drive.</string>
+    <string name="import_step_3">Chọn tệp ở đây, xem lại cách khớp bài tập rồi nhập.</string>
+    <string name="import_note_duplicates">Nhập lại cùng một tệp không tạo buổi tập trùng.</string>
+    <string name="import_note_cardio">Chỉ nhập set có số lần. Cardio tính theo quãng đường hay thời gian sẽ được bỏ qua.</string>
+    <string name="import_pick_file">Chọn tệp CSV</string>
+    <string name="import_reading">Đang đọc tệp…</string>
+
+    <string name="import_failed_unknown_title">Không nhận ra tệp này</string>
+    <string name="import_failed_unknown_body">FitViet đọc được tệp CSV xuất từ Hevy hoặc Strong. Hãy kiểm tra bạn đã chọn đúng tệp buổi tập.</string>
+    <string name="import_failed_empty_title">Tệp không có buổi tập nào</string>
+    <string name="import_failed_empty_body">Tệp đúng định dạng nhưng không có set nào có số lần để nhập.</string>
+    <string name="import_failed_large_title">Tệp quá lớn</string>
+    <string name="import_failed_large_body">Tệp lớn hơn 25 MB. Tệp xuất buổi tập thường nhỏ hơn nhiều, hãy kiểm tra lại.</string>
+    <string name="import_failed_io_title">Không đọc được tệp</string>
+    <string name="import_failed_io_body">Hãy thử lại, hoặc tải tệp về máy trước rồi chọn lại.</string>
+    <string name="import_pick_other">Chọn tệp khác</string>
+
+    <string name="import_summary_from">Từ %1$s</string>
+    <string name="import_summary_workouts">buổi tập mới</string>
+    <string name="import_summary_sets">set</string>
+    <string name="import_summary_exercises">bài tập</string>
+    <string name="import_summary_range">%1$s – %2$s</string>
+    <string name="import_summary_duplicates">Đã có trong FitViet, sẽ bỏ qua: %1$d</string>
+    <string name="import_summary_skipped_rows">Dòng không có số lần (cardio, giữ thời gian), sẽ không nhập: %1$d</string>
+    <string name="import_unit_title">Đơn vị cân trong tệp</string>
+    <string name="import_unit_from_file">Theo tệp. FitViet lưu bằng kg và tự đổi nếu cần.</string>
+    <string name="import_unit_unknown">Tệp không ghi đơn vị. Chọn đơn vị bạn đã dùng trong app cũ.</string>
+    <string name="import_unit_kg">kg</string>
+    <string name="import_unit_lb">lb</string>
+    <string name="import_section_review">CẦN BẠN XEM · %1$d</string>
+    <string name="import_section_matched">ĐÃ KHỚP · %1$d</string>
+    <string name="import_review_hint">Các bài này chưa có tên giống hẳn trong thư viện. Chạm để chọn bài khác, tạo bài riêng hoặc bỏ qua.</string>
+    <string name="import_show_matched">Xem các bài đã khớp</string>
+    <string name="import_hide_matched">Ẩn các bài đã khớp</string>
+    <plurals name="import_item_sets">
+        <item quantity="other">%1$d set</item>
+    </plurals>
+    <string name="import_choice_create">Tạo bài riêng</string>
+    <string name="import_choice_skip">Bỏ qua</string>
+    <string name="import_choice_suggested">Gợi ý</string>
+    <plurals name="import_cta">
+        <item quantity="other">Nhập %1$d buổi tập</item>
+    </plurals>
+    <string name="import_cta_nothing">Không có buổi tập mới</string>
+    <string name="import_importing">Đang nhập…</string>
+    <string name="import_failed_write">Không nhập được. Dữ liệu của bạn chưa bị thay đổi, hãy thử lại.</string>
+    <string name="import_default_title">Buổi tập đã nhập</string>
+
+    <string name="import_picker_create_desc">Thêm vào thư viện với tên này. Bạn có thể sửa nhóm cơ sau.</string>
+    <string name="import_picker_skip_desc">Không nhập các set của bài này.</string>
+    <string name="import_picker_search">Tìm trong thư viện</string>
+    <string name="import_picker_empty">Không tìm thấy bài nào</string>
+
+    <plurals name="import_done_title">
+        <item quantity="other">Đã nhập %1$d buổi tập</item>
+    </plurals>
+    <string name="import_done_sets">Set đã nhập: %1$d</string>
+    <string name="import_done_created">Bài tập mới tạo: %1$d</string>
+    <string name="import_done_duplicates">Buổi đã có, bỏ qua: %1$d</string>
+    <string name="import_done_body">Lịch sử, kỷ lục và biểu đồ đã cập nhật. Các buổi này được đánh dấu là ghi bù.</string>
+    <string name="import_done_cta">Xong</string>
+</resources>
