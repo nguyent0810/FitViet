@@ -66,10 +66,10 @@ import com.fitviet.app.domain.ProgramDifficulty
 import com.fitviet.app.domain.SplitTemplate
 import com.fitviet.app.domain.TodayMonthlyPlanCard
 import com.fitviet.app.ui.common.HrAutoShrinkText
-import com.fitviet.app.ui.common.HrIcons
 import com.fitviet.app.ui.common.HrSelectableChip
 import com.fitviet.app.ui.common.pressScale
 import com.fitviet.app.ui.common.tiltOnDrag
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.quickgenerate.GenerateSheet
 import com.fitviet.app.ui.quickgenerate.QuickGenerateViewModel
 import com.fitviet.app.ui.theme.Dimens
@@ -791,7 +791,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
                             .clickable(role = Role.Button, onClick = { onQueryChange("") }),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(imageVector = HrIcons.Close, contentDescription = null, tint = HrColors.TextLow, modifier = Modifier.size(16.dp))
+                        Icon(imageVector = FitVietIcons.Close, contentDescription = null, tint = HrColors.TextLow, modifier = Modifier.size(16.dp))
                     }
                 } else {
                     // Keeps the text's right inset identical whether or not the clear button shows.

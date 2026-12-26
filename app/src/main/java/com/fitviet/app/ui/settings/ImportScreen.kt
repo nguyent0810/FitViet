@@ -70,9 +70,9 @@ import com.fitviet.app.data.importer.WeightUnit
 import com.fitviet.app.ui.common.HrBackChip
 import com.fitviet.app.ui.common.HrEmptyState
 import com.fitviet.app.ui.common.HrErrorState
-import com.fitviet.app.ui.common.HrIcons
 import com.fitviet.app.ui.common.LocalHrMessenger
 import com.fitviet.app.ui.common.rememberReducedMotion
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
@@ -228,7 +228,7 @@ private fun StepRow(number: Int, text: String) {
 @Composable
 private fun NoteRow(text: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(horizontal = 4.dp)) {
-        Icon(imageVector = HrIcons.Check, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(16.dp).padding(top = 2.dp))
+        Icon(imageVector = FitVietIcons.Check, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(16.dp).padding(top = 2.dp))
         Text(text = text, style = HrType.bodyS, color = HrColors.TextLow, modifier = Modifier.weight(1f))
     }
 }
@@ -612,7 +612,7 @@ private fun PickerOption(title: String, description: String?, selected: Boolean,
             if (description != null) Text(text = description, style = HrType.bodyXS, color = HrColors.TextLow)
         }
         if (badge != null) Text(text = badge, style = HrType.caption, color = HrColors.Accent)
-        if (selected) Icon(imageVector = HrIcons.Check, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(18.dp))
+        if (selected) Icon(imageVector = FitVietIcons.Check, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(18.dp))
     }
 }
 
@@ -652,7 +652,7 @@ private fun DoneStep(done: ImportUiState.Done, onDone: () -> Unit) {
             HrEmptyState(
                 title = pluralStringResource(R.plurals.import_done_title, r.sessions, r.sessions),
                 body = stringResource(R.string.import_done_body),
-                icon = HrIcons.Check,
+                icon = FitVietIcons.Check,
             )
             Column(
                 modifier = Modifier

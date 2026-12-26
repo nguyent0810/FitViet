@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- P1-13: only the `benchmark` build type (what :macrobenchmark measures) is profileable from the
+     shell, so Macrobenchmark can record system traces of a non-debuggable build. Release builds
+     are not. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <profileable
+            android:shell="true"
+            tools:targetApi="29" />
+    </application>
+</manifest>

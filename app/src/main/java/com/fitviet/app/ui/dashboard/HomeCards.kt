@@ -60,6 +60,7 @@ import com.fitviet.app.domain.WeekDayCellState
 import com.fitviet.app.domain.WeeklyRing
 import com.fitviet.app.domain.avatarInitials
 import com.fitviet.app.ui.common.rememberReducedMotion
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.profile.AvatarStyle
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
@@ -69,21 +70,20 @@ import com.fitviet.app.util.formatCompactKg
 import com.fitviet.app.util.longLabelRes
 import com.fitviet.app.util.shortLabelRes
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 /** Home header: date line, a greeting phrased for the time of day, and the profile avatar
  * (initials, or a person glyph while no name is set — never a "?"). */
 @Composable
-internal fun HomeHeader(now: LocalDateTime, displayName: String, avatarId: Int, onAvatarClick: () -> Unit) {
+internal fun HomeHeader(today: LocalDate, period: DayPeriod, displayName: String, avatarId: Int, onAvatarClick: () -> Unit) {
+    // P1-13: takes the date and day period, not a LocalDateTime: `now` differs on every
+    // recomposition of Home, which made this header recompose with every card update.
     val name = displayName.trim()
-    val period = DayPeriod.of(now.toLocalTime())
     val greeting = if (name.isEmpty()) {
         stringResource(period.greetingRes())
     } else {
         stringResource(period.greetingNamedRes(), name)
     }
-    val today = now.toLocalDate()
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
             Text(
@@ -138,7 +138,7 @@ private fun HomeAvatar(name: String, avatarId: Int, onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         if (initials.isEmpty()) {
-            Icon(imageVector = HomeIcons.Person, contentDescription = null, tint = style.content, modifier = Modifier.size(24.dp))
+            Icon(imageVector = FitVietIcons.Person, contentDescription = null, tint = style.content, modifier = Modifier.size(24.dp))
         } else {
             Text(text = initials, style = if (initials.length > 1) HrType.titleS else HrType.titleM, color = style.content, maxLines = 1)
         }
@@ -184,7 +184,7 @@ internal fun WeeklyProgressCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(text = stringResource(R.string.w3_home_see_progress), style = HrType.labelS, color = HrColors.Accent)
-                Icon(imageVector = HomeIcons.Chevron, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(16.dp))
+                Icon(imageVector = FitVietIcons.ChevronRight, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(16.dp))
             }
         }
 
@@ -203,7 +203,7 @@ internal fun WeeklyProgressCard(
                 )
                 Row(modifier = Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     val mod = Modifier.weight(1f).fillMaxHeight()
-                    MiniStat(value = streakDays.toString(), label = stringResource(R.string.dashboard_stat_streak), icon = HomeIcons.Flame, modifier = mod, accent = streakDays > 0)
+                    MiniStat(value = streakDays.toString(), label = stringResource(R.string.dashboard_stat_streak), icon = FitVietIcons.Flame, modifier = mod, accent = streakDays > 0)
                     MiniStat(value = prCount.toString(), label = stringResource(R.string.dashboard_stat_pr), modifier = mod)
                     MiniStat(value = formatCompactKg(volumeKg), label = stringResource(R.string.dashboard_stat_volume_this_week), modifier = mod)
                 }
@@ -408,7 +408,7 @@ internal fun NutritionMiniCard(summary: KcalSummary, onClick: () -> Unit) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(modifier = Modifier.size(36.dp).clip(CircleShape).background(HrColors.SurfaceAccent), contentAlignment = Alignment.Center) {
-                Icon(imageVector = HomeIcons.Bowl, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(20.dp))
+                Icon(imageVector = FitVietIcons.Bowl, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(20.dp))
             }
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
@@ -473,11 +473,11 @@ internal fun ReminderRow(upcoming: UpcomingReminder?, today: LocalDate, onClick:
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(imageVector = HomeIcons.Bell, contentDescription = null, tint = if (upcoming != null) HrColors.Accent else HrColors.TextLow, modifier = Modifier.size(22.dp))
+        Icon(imageVector = FitVietIcons.Bell, contentDescription = null, tint = if (upcoming != null) HrColors.Accent else HrColors.TextLow, modifier = Modifier.size(22.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(text = text, style = HrType.labelM, color = HrColors.TextHi)
             if (label.isNotEmpty()) Text(text = label, style = HrType.bodyXS, color = HrColors.TextLow, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Icon(imageVector = HomeIcons.Chevron, contentDescription = null, tint = HrColors.TextFaint, modifier = Modifier.size(18.dp))
+        Icon(imageVector = FitVietIcons.ChevronRight, contentDescription = null, tint = HrColors.TextFaint, modifier = Modifier.size(18.dp))
     }
 }

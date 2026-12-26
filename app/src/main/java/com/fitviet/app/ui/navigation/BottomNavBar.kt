@@ -40,28 +40,35 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fitviet.app.R
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.PillShape
 
-private data class NavItem(val destination: FitVietDestination, @StringRes val labelRes: Int, val icon: ImageVector)
+// [selectedIcon] is the duotone variant of [icon], shown while the tab is selected.
+private data class NavItem(
+    val destination: FitVietDestination,
+    @StringRes val labelRes: Int,
+    val icon: ImageVector,
+    val selectedIcon: ImageVector,
+)
 
 private val NAV_ITEMS_LEFT = listOf(
-    NavItem(FitVietDestination.Home, R.string.nav_home, NavIcons.Home),
-    NavItem(FitVietDestination.Programs, R.string.nav_programs, NavIcons.Plan),
+    NavItem(FitVietDestination.Home, R.string.nav_home, FitVietIcons.Home, FitVietIcons.HomeSelected),
+    NavItem(FitVietDestination.Programs, R.string.nav_programs, FitVietIcons.Plan, FitVietIcons.PlanSelected),
 )
 // Redesign Phase 3b — Handbook dropped from here (see FitVietDestination.BOTTOM_NAV_ROUTES' own
 // doc): reachable via the Kế hoạch tab's "Thư viện bài tập" row instead, per the mock's own "6 mục
 // → 4 tab + TẬP" nav consolidation. Back to 2/2 with NAV_ITEMS_LEFT, which incidentally resolves
 // the centering compromise the old 2-vs-3 split forced (see the Row below).
 private val NAV_ITEMS_RIGHT = listOf(
-    NavItem(FitVietDestination.Nutrition, R.string.nav_nutrition, NavIcons.Nutrition),
+    NavItem(FitVietDestination.Nutrition, R.string.nav_nutrition, FitVietIcons.Nutrition, FitVietIcons.NutritionSelected),
     // The 4th tab used to be Community, a local-only feed seeded with fake posts. It is hidden
     // until it has a real backend (the screen and its route still exist, unreachable from the UI);
     // the slot now opens the training diary as "Tiến độ" (progress).
-    NavItem(FitVietDestination.Diary, R.string.nav_progress, NavIcons.Progress),
+    NavItem(FitVietDestination.Diary, R.string.nav_progress, FitVietIcons.Progress, FitVietIcons.ProgressSelected),
 )
 
 // The bar's own content height, excluding the system navigation-bar inset below it. A floor, not a
@@ -166,7 +173,7 @@ private fun RowScope.NavItemView(item: NavItem, selected: Boolean, onClick: () -
                 .background(color = if (selected) HrColors.Accent else Color.Transparent, shape = PillShape),
         )
         Icon(
-            imageVector = item.icon,
+            imageVector = if (selected) item.selectedIcon else item.icon,
             // Decorative — the label right below it is this tab's accessible name.
             contentDescription = null,
             tint = tint,

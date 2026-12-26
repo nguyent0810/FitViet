@@ -45,9 +45,9 @@ import com.fitviet.app.R
 import com.fitviet.app.data.export.BackupReminder
 import com.fitviet.app.data.export.ExportLabels
 import com.fitviet.app.domain.MealSlot
-import com.fitviet.app.ui.common.HrIcons
 import com.fitviet.app.ui.common.SettingsRow
 import com.fitviet.app.ui.common.rememberReducedMotion
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Danger
 import com.fitviet.app.ui.theme.DangerBorder
 import com.fitviet.app.ui.theme.DangerSurfaceSelected
@@ -152,7 +152,7 @@ private fun BackupReminderCard(reminder: BackupReminder, enabled: Boolean, onBac
                 modifier = Modifier.size(36.dp).clip(CircleShape).background(HrColors.Bg),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(imageVector = HrIcons.Alert, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(18.dp))
+                Icon(imageVector = FitVietIcons.Alert, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(18.dp))
             }
             Column(modifier = Modifier.weight(1f).semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
@@ -211,7 +211,7 @@ private fun WhereIsMyDataCard(reducedMotion: Boolean) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Icon(imageVector = HrIcons.Tray, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(18.dp))
+            Icon(imageVector = FitVietIcons.Tray, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(18.dp))
             Text(
                 text = stringResource(R.string.data_where_title),
                 style = HrType.labelL,

@@ -33,6 +33,7 @@ import com.fitviet.app.domain.ManualEntryValidator
 import com.fitviet.app.domain.MealEntryType
 import com.fitviet.app.domain.MealSlot
 import com.fitviet.app.domain.NutritionTotals
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrType
@@ -140,7 +141,7 @@ fun EntryEditSheet(
                 }
             }
             FoodLogOutlineAction(
-                icon = FoodLogIcons.Trash,
+                icon = FitVietIcons.Trash,
                 text = stringResource(R.string.food_log_delete_entry),
                 onClick = { onDelete(meal) },
                 modifier = Modifier.fillMaxWidth(),

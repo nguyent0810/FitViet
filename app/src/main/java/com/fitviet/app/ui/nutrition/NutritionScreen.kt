@@ -88,6 +88,7 @@ import com.fitviet.app.ui.common.HrMessageKind
 import com.fitviet.app.ui.common.LocalHrMessenger
 import com.fitviet.app.ui.common.pressScale
 import com.fitviet.app.ui.common.rememberReducedMotion
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
@@ -202,6 +203,7 @@ fun NutritionScreen(
                         HrEmptyState(
                             title = stringResource(if (uiState.isToday) R.string.food_log_day_empty_title else R.string.food_log_day_empty_title_past),
                             body = stringResource(R.string.food_log_day_empty_body),
+                            icon = FitVietIcons.Bowl,
                             compact = true,
                         )
                     }
@@ -311,7 +313,7 @@ private fun DaySwitcher(
             .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        FoodLogIconButton(FoodLogIcons.ChevronLeft, stringResource(R.string.food_log_prev_day_cd), onPrevious, tint = HrColors.TextHi)
+        FoodLogIconButton(FitVietIcons.ChevronLeft, stringResource(R.string.food_log_prev_day_cd), onPrevious, tint = HrColors.TextHi)
         Row(
             modifier = Modifier
                 .weight(1f)
@@ -322,7 +324,7 @@ private fun DaySwitcher(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(FoodLogIcons.Calendar, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(18.dp))
+            Icon(FitVietIcons.Calendar, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(18.dp))
             Column(modifier = Modifier.padding(start = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(text = title, style = HrType.labelL, color = HrColors.TextHi, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (showSubtitle) {
@@ -343,7 +345,7 @@ private fun DaySwitcher(
             )
         }
         FoodLogIconButton(
-            FoodLogIcons.ChevronRight,
+            FitVietIcons.ChevronRight,
             stringResource(R.string.food_log_next_day_cd),
             onNext,
             tint = HrColors.TextHi,
@@ -601,7 +603,7 @@ private fun QuickAddButton(onClick: () -> Unit) {
                 .background(HrColors.OnAccent.copy(alpha = 0.12f)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(FoodLogIcons.Plus, contentDescription = null, tint = HrColors.OnAccent, modifier = Modifier.size(20.dp))
+            Icon(FitVietIcons.Plus, contentDescription = null, tint = HrColors.OnAccent, modifier = Modifier.size(20.dp))
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(text = stringResource(R.string.food_log_quick_add), style = HrType.button, color = HrColors.OnAccent)
@@ -613,7 +615,7 @@ private fun QuickAddButton(onClick: () -> Unit) {
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        Icon(FoodLogIcons.Search, contentDescription = null, tint = HrColors.OnAccent, modifier = Modifier.size(20.dp))
+        Icon(FitVietIcons.Search, contentDescription = null, tint = HrColors.OnAccent, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -654,7 +656,7 @@ private fun SlotCard(
                 }
             }
             FoodLogIconButton(
-                icon = FoodLogIcons.Plus,
+                icon = FitVietIcons.Plus,
                 contentDescription = stringResource(R.string.food_log_add_to_slot_cd, slotLabel.lowercase()),
                 onClick = onAdd,
                 tint = HrColors.Accent,
@@ -712,7 +714,7 @@ private fun RepeatChip(summary: PreviousSlotSummary, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Icon(FoodLogIcons.Repeat, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(15.dp))
+            Icon(FitVietIcons.Repeat, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(15.dp))
             Text(
                 text = stringResource(R.string.food_log_repeat_chip, summary.count, formatVi(summary.kcal)),
                 style = HrType.labelXS,
@@ -756,7 +758,7 @@ private fun EntryRow(meal: MealEntity, unit: String?, onOpen: () -> Unit, onDele
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(text = deleteLabel, style = HrType.labelS, color = HrColors.Danger)
-                Icon(FoodLogIcons.Trash, contentDescription = null, tint = HrColors.Danger, modifier = Modifier.padding(start = 8.dp).size(20.dp))
+                Icon(FitVietIcons.Trash, contentDescription = null, tint = HrColors.Danger, modifier = Modifier.padding(start = 8.dp).size(20.dp))
             }
         },
     ) {
@@ -818,6 +820,6 @@ private fun LibraryLinkRow(onClick: () -> Unit) {
                 modifier = Modifier.padding(top = 2.dp),
             )
         }
-        Icon(FoodLogIcons.ChevronRight, contentDescription = null, tint = HrColors.TextFaint, modifier = Modifier.size(20.dp))
+        Icon(FitVietIcons.ChevronRight, contentDescription = null, tint = HrColors.TextFaint, modifier = Modifier.size(20.dp))
     }
 }

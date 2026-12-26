@@ -64,6 +64,7 @@ import com.fitviet.app.ui.common.HrAutoShrinkText
 import com.fitviet.app.ui.common.HrSelectableChip
 import com.fitviet.app.ui.common.pressScale
 import com.fitviet.app.ui.common.tiltOnDrag
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.profile.AvatarStyle
 import com.fitviet.app.ui.profile.MonogramAvatar
 import com.fitviet.app.ui.profile.avatarInitial
@@ -85,6 +86,7 @@ import com.fitviet.app.util.shortLabelRes
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
+import com.fitviet.app.domain.DayPeriod
 import com.fitviet.app.domain.KcalSummary
 import com.fitviet.app.domain.WeeklyRing
 import java.time.ZoneId
@@ -176,7 +178,13 @@ fun DashboardScreen(
             .padding(start = HrDimens.ScreenPaddingHorizontal, end = HrDimens.ScreenPaddingHorizontal, top = 16.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(HrDimens.CardGapVertical),
     ) {
-        HomeHeader(now = now, displayName = uiState.displayName, avatarId = uiState.avatarId, onAvatarClick = onOpenProfile)
+        HomeHeader(
+            today = now.toLocalDate(),
+            period = DayPeriod.of(now.toLocalTime()),
+            displayName = uiState.displayName,
+            avatarId = uiState.avatarId,
+            onAvatarClick = onOpenProfile,
+        )
 
         val monthlyPlanCard = uiState.todayMonthlyPlanCard
         val resumable = uiState.resumableWorkout
@@ -222,10 +230,10 @@ fun DashboardScreen(
 
         QuickActionsRow(
             actions = listOf(
-                QuickAction(HomeIcons.Play, R.string.w3_home_quick_empty, onQuickEmptyWorkout),
-                QuickAction(HomeIcons.CalendarPast, R.string.w3_home_quick_backdated, onQuickBackdatedWorkout),
-                QuickAction(HomeIcons.Bowl, R.string.w3_home_quick_meal, onQuickLogMeal),
-                QuickAction(HomeIcons.Scale, R.string.w3_home_quick_weight, onQuickUpdateWeight),
+                QuickAction(FitVietIcons.Play, R.string.w3_home_quick_empty, onQuickEmptyWorkout),
+                QuickAction(FitVietIcons.CalendarPast, R.string.w3_home_quick_backdated, onQuickBackdatedWorkout),
+                QuickAction(FitVietIcons.Bowl, R.string.w3_home_quick_meal, onQuickLogMeal),
+                QuickAction(FitVietIcons.Scale, R.string.w3_home_quick_weight, onQuickUpdateWeight),
             ),
         )
 

@@ -77,6 +77,7 @@ import com.fitviet.app.ui.common.RangePills
 import com.fitviet.app.ui.common.entranceFade
 import com.fitviet.app.ui.common.pressScale
 import com.fitviet.app.ui.common.rememberReducedMotion
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.profile.MetricChips
 import com.fitviet.app.ui.profile.MetricLineChart
 import com.fitviet.app.ui.profile.MetricReadingGrid
@@ -136,6 +137,7 @@ fun DiaryScreen(
                 HrEmptyState(
                     title = stringResource(R.string.diary_empty_title),
                     body = stringResource(R.string.progress_empty_body),
+                    icon = FitVietIcons.Progress,
                     actionLabel = stringResource(R.string.diary_empty_action),
                     onAction = onStartWorkout,
                     modifier = Modifier.card(),

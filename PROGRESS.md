@@ -3037,6 +3037,47 @@ Screenshots (MuMu, light/dark): `docs/ui/w3-progress-health/`.
 - **Known limits**: a soft-deleted session is not removed from Health Connect (measurement deletes are); no photo
   pose picker yet; Health Connect permission/write flows are unit-tested only (no HC on the emulator).
 
+## W4: crash reports (P1-15) and performance (P1-13) (2026-12-26)
+
+Screenshots (MuMu): `docs/ui/w4-acra-perf/`. Measurements: `docs/perf/2026-12-26-baseline.md`.
+Maintainer steps (mailbox, retrace, Play data safety): `docs/release.md`.
+
+- **Crash reports (ACRA 5.13.1, `acra-dialog` + `acra-mail`, no network).** `CrashReporting.init` runs in
+  `FitVietApp.attachBaseContext`; in ACRA's `:acra` process `onCreate` stops right after (no database,
+  reminders or Health Connect). After a crash `crash/CrashReportActivity` (ACRA `reportDialogClass`, Compose,
+  saved theme, app language via AppCompat) asks "Gửi qua email" / "Không gửi"; sending opens the email app
+  with the report as plain text in the body; on a phone without an email app it says so and only offers
+  "Đóng" (report deleted). "Không gửi" deletes the report. Report fields: `CrashReporting.REPORT_FIELDS` only (no
+  SharedPreferences, logcat, ids, file paths; `CrashReportPreferencesTest` guards `FORBIDDEN_FIELDS`).
+  ACRA's AutoService processor dependency is excluded (it broke R8 and added Guava).
+  The merged manifest has **no `android.permission.INTERNET`** (`aapt2 dump permissions`).
+- **OWNER MUST SET** `crash_report_email` (`res/values/strings_w4_acra_perf.xml`), currently the placeholder
+  `crash-reports@fitviet.invalid`.
+- **Settings › Quyền riêng tư › Gửi báo cáo lỗi** (`CrashReportPreferences`, `crash_reporting.xml`, ACRA's
+  own `acra.enable` key so ACRA follows it live): on (default) = ask after each crash, off = never.
+  Privacy policy (in-app + `docs/privacy-policy.md`) has a "Báo cáo lỗi" section.
+- **Splash** (`core-splashscreen` 1.2.0): `Theme.FitViet.Starting.{Dark,Light,System}`; manifest uses Dark
+  (the default theme); on Android 13+ MainActivity calls `setSplashScreenTheme` so the next launch matches the
+  theme chosen in Settings. Held while `databaseReady` is pending, at most 500 ms.
+- **Seed gating** (`data/local/seed/SeedGate`): `DatabaseSeeder.seedIfNeeded()` skips the whole catalog diff
+  and the 277 KB food JSON parse while the stamp (seed revision + food dataset `version` + package
+  `lastUpdateTime`) matches and programs/exercises exist. Restoring a backup clears the stamp
+  (`FitVietDatabase.open`); `seed_state.xml` is excluded from cloud backup. Bump `version` in
+  `vn_foods.json` when editing it, or `SeedGate.SEED_REVISION` when seeding logic must re-run.
+- **Fonts:** `FitVietTypography` (Material defaults for dialogs/sheets) now uses Archivo (`HrBody`); Be
+  Vietnam Pro (5 files) and Anton were deleted with their OFL texts and credits entries.
+- **Baseline profile + benchmarks:** `:baselineprofile` (androidx.baselineprofile 1.4.1, generator for the
+  `nonMinifiedRelease` variant under package `com.fitviet.app.baselineprofile`) and `:macrobenchmark`
+  (cold start to Home, scroll Programs, scroll exercise library, open Nutrition quick-add) against the
+  new `benchmark` build type (release + R8, debug-signed, package `com.fitviet.app.benchmark`,
+  profileable). The generated profile is committed in `app/src/release/generated/baselineProfiles/`
+  (generated on the rooted MuMu emulator, Android 12; covers start-up, Home, Programs, Nutrition and
+  Progress, not yet the exercise library and quick-add) and also used by the benchmark build type.
+  On MuMu the cold-start benchmark cannot drop caches, so `tools/perf/coldstart.sh` measures it by hand.
+  Always run them with `ANDROID_SERIAL=<serial>`.
+- **Recomposition:** `HomeHeader` takes date + day period instead of a fresh `LocalDateTime` (it recomposed
+  on every Home update); `compose_stability.conf` declares the java.time value types stable.
+
 ## R2 W1-D: CSV export and Settings › Dữ liệu; W3-G: import from Hevy / Strong (2026-12-26)
 
 Screenshots (MuMu, dark/light, one English) and a real exported zip: `docs/ui/r2-w1d/`.

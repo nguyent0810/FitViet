@@ -65,6 +65,7 @@ import com.fitviet.app.ui.common.LoadingSkeleton
 import com.fitviet.app.ui.common.LocalHrMessenger
 import com.fitviet.app.ui.common.HrMessageKind
 import com.fitviet.app.ui.common.rememberReducedMotion
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
@@ -390,7 +391,7 @@ private fun WorkoutHeader(uiState: WorkoutUiState, onOpenList: () -> Unit, onExi
                     maxLines = 1,
                 )
             }
-            IconTapTarget(icon = WorkoutIcons.ListIcon, description = stringResource(R.string.wp_open_exercise_list), onClick = onOpenList)
+            IconTapTarget(icon = FitVietIcons.List, description = stringResource(R.string.wp_open_exercise_list), onClick = onOpenList)
             Box(
                 modifier = Modifier
                     .heightIn(min = Dimens.MinTouchTarget)
@@ -452,7 +453,7 @@ private fun LivePrBanner(pr: LivePr?, onShown: (Int) -> Unit, modifier: Modifier
                 .semantics { liveRegion = LiveRegionMode.Assertive },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(WorkoutIcons.Trophy, contentDescription = null, tint = HrColors.OnAccent, modifier = Modifier.size(26.dp))
+            Icon(FitVietIcons.Trophy, contentDescription = null, tint = HrColors.OnAccent, modifier = Modifier.size(26.dp))
             Column(modifier = Modifier.padding(start = 12.dp)) {
                 Text(stringResource(R.string.wp_live_pr_title), style = HrType.overline, color = HrColors.OnAccent)
                 Text(

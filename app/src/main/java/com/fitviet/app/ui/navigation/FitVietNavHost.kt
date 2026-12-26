@@ -450,6 +450,8 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     onOpenImport = { navController.navigate(FitVietDestination.DataImport.route) },
                     themeMode = container.themePreferences.mode.collectAsStateWithLifecycle().value,
                     onThemeModeChange = container.themePreferences::setMode,
+                    crashReportsEnabled = container.crashReportPreferences.mode.collectAsStateWithLifecycle().value.catchesCrashes,
+                    onCrashReportsChange = container.crashReportPreferences::setEnabled,
                 )
             }
             composable(FitVietDestination.DataImport.route) {
