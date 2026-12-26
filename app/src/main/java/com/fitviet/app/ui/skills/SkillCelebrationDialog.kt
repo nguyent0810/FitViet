@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -146,7 +147,7 @@ internal fun SkillCelebrationDialog(
                 Text(text = title, style = HrType.headlineL, color = HrColors.TextHi, textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
                 Text(text = body, style = HrType.bodyM, color = HrColors.TextMid, textAlign = TextAlign.Center)
                 if (celebration.others > 0) {
-                    Text(text = stringResource(R.string.w3f_celebrate_more, celebration.others), style = HrType.bodyS, color = HrColors.TextLow, textAlign = TextAlign.Center)
+                    Text(text = pluralStringResource(R.plurals.w3f_celebrate_more, celebration.others, celebration.others), style = HrType.bodyS, color = HrColors.TextLow, textAlign = TextAlign.Center)
                 }
             }
             SkillPrimaryButton(

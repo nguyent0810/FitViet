@@ -40,7 +40,6 @@
     <string name="w3f_a11y_expanded">expanded</string>
     <string name="w3f_a11y_collapsed">collapsed</string>
     <string name="w3f_tree_complete">Path complete</string>
-    <string name="w3f_progress_a11y">%1$d percent</string>
     <string name="w3f_step_a11y">%1$s, %2$s, %3$s, %4$s</string>
     <string name="w3f_tree_a11y">%1$s, %2$s, %3$d of %4$d steps done</string>
 
@@ -59,7 +58,10 @@
     <string name="w3f_celebrate_body">%1$s · %2$s. Next step unlocked: %3$s (%4$s).</string>
     <string name="w3f_how_to_short">How to</string>
     <string name="w3f_celebrate_tree_body">You worked through all %1$d steps. This badge is yours, earned in your own training log.</string>
-    <string name="w3f_celebrate_more">and %1$d more steps from your log</string>
+    <plurals name="w3f_celebrate_more">
+        <item quantity="one">and %1$d more step from your log</item>
+        <item quantity="other">and %1$d more steps from your log</item>
+    </plurals>
     <string name="w3f_celebrate_next">See the next step</string>
     <string name="w3f_celebrate_view_tree">Open path</string>
     <string name="w3f_celebrate_close">Later</string>

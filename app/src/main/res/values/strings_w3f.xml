@@ -40,7 +40,6 @@
     <string name="w3f_a11y_expanded">đang mở</string>
     <string name="w3f_a11y_collapsed">đang thu gọn</string>
     <string name="w3f_tree_complete">Hoàn thành lộ trình</string>
-    <string name="w3f_progress_a11y">%1$d phần trăm</string>
     <string name="w3f_step_a11y">%1$s, %2$s, %3$s, %4$s</string>
     <string name="w3f_tree_a11y">%1$s, %2$s, đã xong %3$d trên %4$d bậc</string>
 
@@ -59,7 +58,9 @@
     <string name="w3f_celebrate_body">%1$s · %2$s. Bậc tiếp theo đã mở: %3$s (%4$s).</string>
     <string name="w3f_how_to_short">Cách tập</string>
     <string name="w3f_celebrate_tree_body">Bạn đã đi hết %1$d bậc. Huy hiệu này là của bạn, từ chính nhật ký tập.</string>
-    <string name="w3f_celebrate_more">và %1$d bậc khác từ nhật ký của bạn</string>
+    <plurals name="w3f_celebrate_more">
+        <item quantity="other">và %1$d bậc khác từ nhật ký của bạn</item>
+    </plurals>
     <string name="w3f_celebrate_next">Xem bậc tiếp theo</string>
     <string name="w3f_celebrate_view_tree">Xem lộ trình</string>
     <string name="w3f_celebrate_close">Để sau</string>
