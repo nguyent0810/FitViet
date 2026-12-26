@@ -3253,3 +3253,51 @@ Screenshots (MuMu, dark/light): `docs/ui/r2-w1c/`.
   only, < 80 % of target), deload week ahead. One hint at a time, each with one action, "hide for today".
   Hidden entirely when nothing applies. Gated by the existing `showRecommendationCard` setting.
 - New strings: `res/values*/strings_w1c.xml`. New icons in `FitVietIcons`: Shield, Pause, Spark.
+
+## W1-0: toolchain upgrade (round 2, 2026-12-27)
+
+Versions checked against Google Maven / Maven Central metadata and the AGP 9.5 release notes on 2026-12-26.
+
+| | before | after | note |
+|---|---|---|---|
+| AGP | 8.7.2 | 9.5.3 | built-in Kotlin: `kotlin-android` plugin and `kotlinOptions` removed; jvmTarget follows `compileOptions` (17) |
+| Gradle wrapper | 8.10.2 | 9.9.4 | AGP 9.5 needs ≥ 9.6.0; `distributionSha256Sum` pinned |
+| Kotlin (KGP, Compose compiler) | 2.1.0 | 2.5.0 | KGP is aligned through the Compose compiler plugin |
+| KSP | 2.1.0-1.0.29 | 2.3.16 | KSP2, versioned on its own; the old KSP1 "Missing analysis API method" noise is gone |
+| compileSdk | 35 | 37.2 | `compileSdk { version = release(37) { minorApiLevel = 2 } }`; Compose 1.13 needs 37.1+, core-ktx 1.20 / ACRA 5.14 need 37 |
+| targetSdk | 35 | 36 | see Android 16 notes below |
+| Compose BOM | 2024.12.01 | 2026.12.00 | Compose 1.13.1, material3 1.5.0 |
+| core-ktx / appcompat / activity | 1.15.0 / 1.7.0 / 1.9.3 | 1.20.0 / 1.8.0 / 1.13.1 | |
+| lifecycle / navigation / Room | 2.8.7 / 2.8.5 / 2.6.1 | 2.11.1 / 2.10.2 / 2.8.5 | schema unchanged (v28), migration tests green |
+| Health Connect | 1.1.0-beta01 | 1.1.0 | stable |
+| ACRA | 5.13.1 | 5.14.2 | still mail + dialog only |
+| coroutines | 1.9.0 | 1.11.0 | |
+| benchmark / baselineprofile plugin | 1.4.1 | 1.5.0 | uiautomator 2.4.1, test runner 1.7.0, ext-junit 1.3.0, espresso 3.7.0 |
+
+- **Android 16 (targetSdk 36)**: the app has no `windowOptOutEdgeToEdgeEnforcement`, no `onBackPressed` /
+  `KEYCODE_BACK` overrides (back is handled by Compose `BackHandler` and NavHost, which use the
+  predictive-back-aware dispatcher), no orientation/resizability/aspect-ratio locks, no `BODY_SENSORS`, no
+  `scheduleAtFixedRate`, no `elegantTextHeight`. Nothing needed opting out. On Android 16+ devices the
+  system predictive-back animations (back-to-home, cross-activity) now show by default; not testable on the
+  Android 12 MuMu instance.
+- **Lint**: the new Compose lint checks raised 4 errors, fixed in code: `NonObservableLocale` (DataSection,
+  ImportScreen now fall back to `Locale.ROOT` instead of `Locale.getDefault()` when the configuration has no
+  locale) and `LocalContextGetResourceValueCall` (ProgramsListScreen reads strings through
+  `LocalResources`). `lint-baseline.xml` was not regenerated: IDs did not change, and regenerating would
+  have hidden ~70 warnings that exist on master today (UnusedResources, PluralsCandidate) plus new advisory
+  checks (UseKtx, ExifInterface, ApplySharedPref, OldTargetApi).
+- **R8**: the "error occurred when parsing kotlin metadata" warning no longer appears.
+- **Release APK** (unsigned, same source = master 60a33db): 11,324,454 → 11,486,194 bytes (+161,740, +1.4 %).
+  dex +267 KB (newer Compose/AndroidX), resources.arsc −95 KB, res −18 KB. Merged manifest still has no
+  `android.permission.INTERNET`; the permission list is unchanged.
+- **Screens**: Home (top and scrolled) and the workout player, dark and light, built from the same source
+  with the old and the new toolchain, are pixel-identical outside the status bar (scrolled shots differ
+  only by fling distance, the workout shots by the running stepper animation). New shots:
+  `docs/ui/r2-w10/`.
+- **Deprecations left for the owning areas** (warnings, not errors): `rememberModalBottomSheetState`
+  (16 sheets; replacement `rememberBottomSheetState(Hidden, setOf(Hidden, Expanded))`), value-based
+  `BasicTextField` (8 fields; state-based migration changes input behaviour, needs its own pass),
+  `rememberSwipeToDismissBoxState(confirmValueChange)` in NutritionScreen, `launch(NonCancellable)` in
+  WorkoutViewModel, `fallbackToDestructiveMigrationFrom(vararg)` in FitVietDatabase, `Locale(String)` in the
+  debug TypeTestRoomActivity.
+- CI installs `platforms;android-37.2` and `build-tools;36.0.0`.
