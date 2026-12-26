@@ -3724,3 +3724,7 @@ Scope: every package except `ui/workout`, `ui/exercise`, `ui/nutrition`. No sche
   outside comments in the swept packages, except listed data keys), instrumented `ui/CraftSemanticsTest`
   (every clickable in SettingsRow/HrTextLink/About/ProgramCard has a label and a ≥ 48 dp touch target).
 - Maestro 06 now expects the Home snackbar instead of landing on Profile; 07 matches the row values without "›".
+- Screenshots: `docs/ui/r2-craft-rest/` (before_*/after_*; type room at font scale 1.0/1.3/2.0, Home, Programs,
+  Progress, Profile, Settings, About, program detail, Home weight check-in, both themes for the after set).
+  Not run here (shared emulator busy with another agent's Maestro runs): `CraftSemanticsTest` on device and
+  Maestro 01/03/04/06/07.
