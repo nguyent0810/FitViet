@@ -5,7 +5,10 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.fitviet.app.data.local.entity.WorkoutSessionEntity
 import com.fitviet.app.data.repository.DiaryRepository
+import com.fitviet.app.domain.ActivityHeatmap
+import com.fitviet.app.domain.ActivityHeatmapCalculator
 import com.fitviet.app.domain.CalendarDayCell
+import com.fitviet.app.domain.ProgressSession
 import com.fitviet.app.domain.WorkoutCalendarCalculator
 import java.time.Instant
 import java.time.LocalDate
@@ -22,6 +25,8 @@ data class WorkoutCalendarUiState(
     val days: List<CalendarDayCell> = emptyList(),
     val selectedDate: LocalDate? = null,
     val selectedDaySessions: List<WorkoutSessionEntity> = emptyList(),
+    /** W2-H — the 52-week heat calendar under the month grid; null until the first read. */
+    val heatmap: ActivityHeatmap? = null,
 )
 
 class WorkoutCalendarViewModel(repository: DiaryRepository) : ViewModel() {
@@ -44,6 +49,10 @@ class WorkoutCalendarViewModel(repository: DiaryRepository) : ViewModel() {
             days = WorkoutCalendarCalculator.grid(currentMonth, sessionsByDate.keys),
             selectedDate = selected,
             selectedDaySessions = selected?.let { sessionsByDate[it] } ?: emptyList(),
+            heatmap = ActivityHeatmapCalculator.build(
+                sessionsByDate.flatMap { (date, list) -> list.map { ProgressSession(date, it.totalVolumeKg, it.durationSeconds) } },
+                LocalDate.now(zone),
+            ),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WorkoutCalendarUiState())
 

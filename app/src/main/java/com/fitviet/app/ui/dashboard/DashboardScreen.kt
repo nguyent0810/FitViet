@@ -169,6 +169,8 @@ fun DashboardScreen(
     // W1-C — coach card actions: an exercise's detail (stalled lift) and a muscle group's exercises.
     onOpenExercise: (exerciseId: Long) -> Unit = {},
     onOpenMuscleGroup: (muscleGroupCode: String) -> Unit = {},
+    /** W2-B/W2-C — a ready recap or new badges; renders nothing when there is neither. */
+    highlightCard: @Composable () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     // Not `remember`ed: recomputed each recomposition (including the ones the repository's
@@ -250,6 +252,8 @@ fun DashboardScreen(
                 },
             )
         }
+
+        highlightCard()
 
         // W1-C — one coach hint from the user's own data (hidden when none applies).
         AnimatedVisibility(

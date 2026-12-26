@@ -476,6 +476,7 @@ private fun MusclesTabContent(exercise: ExerciseEntity) {
             InfoChip(text = exercise.primaryMuscle, highlighted = true)
             exercise.secondaryMuscles.forEach { InfoChip(text = it, highlighted = false) }
         }
+        com.fitviet.app.ui.common.musclemap.ExerciseMuscleMap(exercise.primaryMuscle, exercise.secondaryMuscles, exercise.muscleGroupCode)
         MuscleInvolvementCard(exercise = exercise)
     }
 }

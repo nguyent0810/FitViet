@@ -14,6 +14,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -29,6 +31,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -73,7 +76,14 @@ import com.fitviet.app.domain.TrendBucket
 import com.fitviet.app.domain.TrendBucketSize
 import com.fitviet.app.domain.WeekSummary
 import com.fitviet.app.ui.common.HrEmptyState
+import com.fitviet.app.ui.share.RecordShareSheet
+import com.fitviet.app.ui.share.SharePr
+import com.fitviet.app.ui.share.ShareIcons
 import com.fitviet.app.ui.common.RangePills
+import com.fitviet.app.ui.common.charts.ChartScale
+import com.fitviet.app.ui.common.charts.HrBarChart
+import com.fitviet.app.ui.common.charts.HrLineChart
+import com.fitviet.app.ui.common.charts.HrSparkline
 import com.fitviet.app.ui.common.entranceFade
 import com.fitviet.app.ui.common.pressScale
 import com.fitviet.app.ui.common.rememberReducedMotion
@@ -123,6 +133,8 @@ fun DiaryScreen(
     onOpenPhotos: () -> Unit,
     loadThumbnail: suspend (String) -> Bitmap?,
     onStartWorkout: () -> Unit = {},
+    /** W2-B/W2-C entry row (Thành tựu · Tổng kết), shown under this week's card. */
+    highlights: @Composable () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -153,6 +165,8 @@ fun DiaryScreen(
             }
             if (state.hasAnySession) {
                 item(key = "week") { ThisWeekCard(summary = state.weekSummary, onOpenWeeklyRecap = onOpenWeeklyRecap) }
+                item(key = "highlights") { highlights() }
+                item(key = "heat") { HeatCalendarCard(heatmap = state.heatmap, selectedDate = state.selectedHeatDate, onSelectDay = viewModel::selectHeatDay) }
                 item(key = "volume") {
                     VolumeTrendCard(
                         buckets = state.volumeTrend,
@@ -160,8 +174,17 @@ fun DiaryScreen(
                         onSelect = viewModel::selectBucket,
                     )
                 }
-                item(key = "records") { PersonalRecordsCard(records = state.personalRecords, onOpenExercise = onOpenExercise) }
-                item(key = "muscles") { MuscleBalanceCard(workload = state.muscleWorkload, heat = state.muscleHeat, leastTrained = state.leastTrained) }
+                item(key = "records") { PersonalRecordsCard(records = state.personalRecords, weekStreak = state.weekSummary.weekStreak, onOpenExercise = onOpenExercise) }
+                item(key = "muscles") {
+                    MuscleMapCard(
+                        data = state.muscleMap,
+                        mode = state.muscleMapMode,
+                        onModeChange = viewModel::selectMuscleMapMode,
+                        selected = state.selectedRegion,
+                        onSelect = viewModel::selectRegion,
+                        onOpenExercise = onOpenExercise,
+                    )
+                }
             } else {
                 item(key = "training_empty") {
                     HrEmptyState(
@@ -207,7 +230,7 @@ private fun Modifier.card(): Modifier = this
     .border(1.dp, HrColors.Border, HrShapes.CardRegular)
 
 @Composable
-private fun CardColumn(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+internal fun CardColumn(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -219,11 +242,12 @@ private fun CardColumn(modifier: Modifier = Modifier, content: @Composable () ->
             .padding(start = Dimens.CardPaddingLarge, end = Dimens.CardPaddingLarge, top = 8.dp, bottom = Dimens.CardPaddingLarge)
             .animateContentSize(),
         verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) { content() }
+        content = content,
+    )
 }
 
 @Composable
-private fun CardTitle(text: String, modifier: Modifier = Modifier, trailing: @Composable (() -> Unit)? = null) {
+internal fun CardTitle(text: String, modifier: Modifier = Modifier, trailing: @Composable (() -> Unit)? = null) {
     Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = text,
@@ -383,7 +407,8 @@ private fun bucketLabel(bucket: TrendBucket): String = when (bucket.size) {
 private fun VolumeTrendCard(buckets: List<TrendBucket>, selectedIndex: Int, onSelect: (Int) -> Unit) {
     val selected = buckets.getOrNull(selectedIndex)
     val total = buckets.sumOf { it.volumeKg }
-    val haptics = LocalHapticFeedback.current
+    val values = buckets.map { it.volumeKg }
+    val labels = buckets.map { bucketLabel(it) }
     CardColumn {
         CardTitle(text = stringResource(R.string.progress_volume_title))
         if (selected != null) {
@@ -397,72 +422,32 @@ private fun VolumeTrendCard(buckets: List<TrendBucket>, selectedIndex: Int, onSe
                 )
             }
         }
-        val maxVolume = buckets.maxOfOrNull { it.volumeKg }?.takeIf { it > 0 } ?: 1.0
         val average = if (buckets.isEmpty()) 0.0 else total / buckets.size
         val best = buckets.maxByOrNull { it.volumeKg }
+        // W2-H: one sentence that says what the chart means, for the selected bucket vs the others.
+        val insight = selected?.let { sel ->
+            val others = values.filterIndexed { i, _ -> i != selectedIndex }
+            val pct = ChartScale.percentVsAverage(sel.volumeKg, others)
+            when {
+                pct == null || sel.volumeKg <= 0 -> null
+                pct >= 5 -> stringResource(R.string.w2h_volume_above, bucketLabel(sel), pct)
+                pct <= -5 -> stringResource(R.string.w2h_volume_below, bucketLabel(sel), -pct)
+                else -> stringResource(R.string.w2h_volume_level, bucketLabel(sel))
+            }
+        }
         val description = if (best != null && best.volumeKg > 0) {
-            stringResource(R.string.progress_volume_cd, buckets.size, formatVi(total), bucketLabel(best), formatVi(best.volumeKg))
+            stringResource(R.string.progress_volume_cd, buckets.size, formatVi(total), bucketLabel(best), formatVi(best.volumeKg)) + (insight?.let { " $it" } ?: "")
         } else {
             stringResource(R.string.progress_volume_cd_empty)
         }
-        val accent = HrColors.Accent
-        val dim = HrColors.BarDim
-        val guide = HrColors.TextFaint
-        val reducedMotion = rememberReducedMotion()
-        val growth = remember(buckets.size) { Animatable(if (reducedMotion) 1f else 0f) }
-        LaunchedEffect(buckets.size, reducedMotion) {
-            if (reducedMotion) growth.snapTo(1f) else growth.animateTo(1f, tween(700))
-        }
-        val grow = growth.value
-        Canvas(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(132.dp)
-                .semantics { contentDescription = description }
-                .pointerInput(buckets.size) {
-                    detectTapGestures { offset ->
-                        if (buckets.isEmpty()) return@detectTapGestures
-                        val index = (offset.x / (size.width / buckets.size)).toInt().coerceIn(0, buckets.lastIndex)
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        onSelect(index)
-                    }
-                },
-        ) {
-            if (buckets.isEmpty()) return@Canvas
-            val slot = size.width / buckets.size
-            val barWidth = (slot * 0.62f).coerceAtMost(28.dp.toPx())
-            val radius = CornerRadius(minOf(barWidth / 2, 6.dp.toPx()))
-            buckets.forEachIndexed { index, bucket ->
-                val fraction = if (bucket.volumeKg <= 0) 0.02f else (bucket.volumeKg / maxVolume).toFloat().coerceIn(0.04f, 1f)
-                val h = size.height * fraction * grow
-                drawRoundRect(
-                    color = if (index == selectedIndex) accent else dim,
-                    topLeft = Offset(index * slot + (slot - barWidth) / 2, size.height - h),
-                    size = Size(barWidth, h),
-                    cornerRadius = radius,
-                )
-            }
-            if (average > 0) {
-                val y = size.height - size.height * (average / maxVolume).toFloat()
-                drawLine(guide, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f)))
-            }
-        }
-        // Axis labels: every bucket when few, otherwise first / middle / last.
-        Row(modifier = Modifier.fillMaxWidth()) {
-            val labelled = if (buckets.size <= 6) buckets.indices.toSet() else setOf(0, buckets.lastIndex / 2, buckets.lastIndex)
-            buckets.forEachIndexed { index, bucket ->
-                Text(
-                    text = if (index in labelled) bucketLabel(bucket) else "",
-                    style = HrType.caption,
-                    color = if (index == selectedIndex) HrColors.Accent else HrColors.TextFaint,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Visible,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
+        HrBarChart(
+            values = values,
+            xLabels = labels,
+            selectedIndex = selectedIndex,
+            onSelect = onSelect,
+            description = description,
+        )
+        if (insight != null) InsightLine(text = insight)
         Text(
             text = stringResource(R.string.progress_volume_footer, formatVi(total), formatVi(average)),
             style = HrType.bodyXS,
@@ -471,25 +456,92 @@ private fun VolumeTrendCard(buckets: List<TrendBucket>, selectedIndex: Int, onSe
     }
 }
 
+/** The one-sentence conclusion under a chart (W2-H). */
+@Composable
+private fun InsightLine(text: String, accent: Boolean = false) {
+    Text(
+        text = text,
+        style = HrType.bodyS,
+        color = if (accent) HrColors.Accent else HrColors.TextMid,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(HrShapes.ButtonSmall)
+            .background(HrColors.SurfaceInput)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+    )
+}
+
 // ---------------------------------------------------------------- Records
 
 @Composable
-private fun PersonalRecordsCard(records: List<PersonalRecordTrend>, onOpenExercise: (Long) -> Unit) {
+private fun PersonalRecordsCard(records: List<PersonalRecordTrend>, weekStreak: Int, onOpenExercise: (Long) -> Unit) {
+    // The record whose share card is open; null = sheet closed.
+    var sharing by remember { mutableStateOf<PersonalRecordTrend?>(null) }
+    sharing?.let { record ->
+        RecordShareSheet(
+            record = SharePr(exerciseName = record.name, weightKg = record.maxWeightKg),
+            date = record.points.lastOrNull()?.date ?: java.time.LocalDate.now(),
+            weekStreak = weekStreak,
+            onDismiss = { sharing = null },
+        )
+    }
     CardColumn {
         CardTitle(text = stringResource(R.string.diary_pr_title))
         if (records.isEmpty()) {
             Text(text = stringResource(R.string.diary_pr_empty), style = HrType.bodyS, color = HrColors.TextLow)
         } else {
             Text(text = stringResource(R.string.progress_pr_hint), style = HrType.bodyXS, color = HrColors.TextLow)
+            records.filter { it.points.size >= 3 }.maxByOrNull { it.points.size }?.let { FeaturedRecordChart(it) }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                records.forEach { record -> PersonalRecordRow(record = record, onClick = { onOpenExercise(record.exerciseId) }) }
+                records.forEach { record -> PersonalRecordRow(record = record, onClick = { onOpenExercise(record.exerciseId) }, onShare = { sharing = record }) }
             }
         }
     }
 }
 
+/** W2-H — the most-trained lift's estimated-1RM line, its best point labelled on the chart. */
 @Composable
-private fun PersonalRecordRow(record: PersonalRecordTrend, onClick: () -> Unit) {
+private fun FeaturedRecordChart(record: PersonalRecordTrend) {
+    val values = record.points.map { it.e1rmKg }
+    val best = values.indices.maxByOrNull { values[it] } ?: return
+    val change = values.last() - values.first()
+    val insight = when {
+        change > 0.05 -> stringResource(R.string.w2h_pr_up, record.name, formatOneDecimal(change))
+        change < -0.05 -> stringResource(R.string.w2h_pr_down, record.name, formatOneDecimal(-change))
+        else -> stringResource(R.string.w2h_pr_flat, record.name)
+    }
+    val description = stringResource(
+        R.string.w2h_pr_chart_cd,
+        record.name,
+        pluralStringResource(R.plurals.progress_sessions_count, values.size, values.size),
+        formatOneDecimal(values.first()),
+        formatOneDecimal(values.last()),
+        formatOneDecimal(values[best]),
+    ) + " " + insight
+    val first = record.points.first().date
+    val last = record.points.last().date
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = stringResource(R.string.w2h_pr_chart_title, record.name),
+            style = HrType.labelM,
+            color = HrColors.TextHi,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        HrLineChart(
+            values = values,
+            startLabel = stringResource(R.string.w2h_short_date, first.dayOfMonth, first.monthValue),
+            endLabel = stringResource(R.string.w2h_short_date, last.dayOfMonth, last.monthValue),
+            description = description,
+            prIndex = best,
+            prLabel = stringResource(R.string.w2h_pr_label, formatOneDecimal(values[best])),
+        )
+        InsightLine(text = insight, accent = change > 0.05)
+    }
+}
+
+@Composable
+private fun PersonalRecordRow(record: PersonalRecordTrend, onClick: () -> Unit, onShare: () -> Unit) {
     val change = record.e1rmChangeKg
     val changeText = when {
         change == null -> null
@@ -507,7 +559,7 @@ private fun PersonalRecordRow(record: PersonalRecordTrend, onClick: () -> Unit) 
             .semantics(mergeDescendants = true) {}
             .padding(horizontal = 4.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(text = record.name, style = HrType.labelM, color = HrColors.TextHi, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -538,111 +590,21 @@ private fun PersonalRecordRow(record: PersonalRecordTrend, onClick: () -> Unit) 
         }
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(text = stringResource(R.string.progress_kg, formatOneDecimal(record.maxWeightKg)), style = HrType.titleS, color = HrColors.Accent, maxLines = 1)
-            Sparkline(values = record.points.map { it.e1rmKg }, modifier = Modifier.width(56.dp).height(18.dp))
+            HrSparkline(values = record.points.map { it.e1rmKg }, modifier = Modifier.width(56.dp).height(18.dp))
         }
-    }
-}
-
-@Composable
-private fun Sparkline(values: List<Double>, modifier: Modifier = Modifier) {
-    val accent = HrColors.Accent
-    val dim = HrColors.BarDim
-    Canvas(modifier = modifier.clearAndSetSemantics { }) {
-        if (values.size < 2) {
-            drawLine(dim, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
-            return@Canvas
+        val shareLabel = stringResource(R.string.w2h_share_record)
+        Box(
+            modifier = Modifier
+                // Bleeds into the card's end padding so the record text keeps its room.
+                .offset(x = 10.dp)
+                .size(Dimens.MinTouchTarget)
+                .clip(CircleShape)
+                .clickable(role = Role.Button, onClickLabel = shareLabel, onClick = onShare)
+                .semantics { contentDescription = shareLabel },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(ShareIcons.Share, contentDescription = null, tint = HrColors.TextLow, modifier = Modifier.size(18.dp))
         }
-        val min = values.min()
-        val max = values.max()
-        val span = (max - min).takeIf { it > 0.01 } ?: 1.0
-        val step = size.width / (values.size - 1)
-        val pad = 3.dp.toPx()
-        val points = values.mapIndexed { i, v ->
-            Offset(i * step, pad + (size.height - 2 * pad) * (1f - ((v - min) / span).toFloat().let { if (max - min <= 0.01) 0.5f else it }))
-        }
-        for (i in 1 until points.size) drawLine(accent, points[i - 1], points[i], strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
-        drawCircle(accent, radius = 3.dp.toPx(), center = points.last())
-    }
-}
-
-// ---------------------------------------------------------------- Muscle balance
-
-@Composable
-private fun MuscleBalanceCard(workload: List<MuscleGroupWorkload>, heat: Map<MuscleGroup, Float>, leastTrained: MuscleGroup?) {
-    CardColumn {
-        CardTitle(text = stringResource(R.string.progress_muscle_title))
-        val trained = workload.any { it.setCount > 0 }
-        if (!trained) {
-            Text(text = stringResource(R.string.progress_muscle_empty), style = HrType.bodyS, color = HrColors.TextLow)
-        } else {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                workload.chunked(4).forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        row.forEach { entry -> MuscleHeatTile(entry, heat[entry.muscleGroup] ?: 0f, Modifier.weight(1f)) }
-                        repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
-                    }
-                }
-            }
-            HeatLegend()
-            if (leastTrained != null) {
-                Text(
-                    text = stringResource(R.string.progress_muscle_least, stringResource(leastTrained.labelRes())),
-                    style = HrType.bodyS,
-                    color = HrColors.TextMid,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(HrShapes.ButtonSmall)
-                        .background(HrColors.SurfaceInput)
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun MuscleHeatTile(entry: MuscleGroupWorkload, heat: Float, modifier: Modifier = Modifier) {
-    val hot = heat >= 0.6f
-    Column(
-        modifier = modifier
-            .clip(HrShapes.ButtonSmall)
-            .background(HrColors.SurfaceInput)
-            .background(HrColors.AccentFill.copy(alpha = if (entry.setCount == 0) 0f else 0.12f + 0.68f * heat))
-            .border(1.dp, if (entry.setCount == 0) HrColors.Border else HrColors.BorderAccentDim, HrShapes.ButtonSmall)
-            .semantics(mergeDescendants = true) {}
-            .padding(vertical = 10.dp, horizontal = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            text = stringResource(entry.muscleGroup.labelRes()),
-            style = HrType.labelXS,
-            color = if (hot) HrColors.OnAccent else HrColors.TextHi,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = pluralStringResource(R.plurals.progress_sets_count, entry.setCount, entry.setCount),
-            style = HrType.caption,
-            color = if (hot) HrColors.OnAccent else HrColors.TextLow,
-            maxLines = 1,
-        )
-    }
-}
-
-@Composable
-private fun HeatLegend() {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.clearAndSetSemantics { }) {
-        Text(text = stringResource(R.string.progress_muscle_legend_low), style = HrType.caption, color = HrColors.TextFaint)
-        listOf(0.12f, 0.35f, 0.58f, 0.8f).forEach { alpha ->
-            Box(
-                Modifier
-                    .size(width = 18.dp, height = 8.dp)
-                    .clip(CircleShape)
-                    .background(HrColors.SurfaceInput)
-                    .background(HrColors.AccentFill.copy(alpha = alpha)),
-            )
-        }
-        Text(text = stringResource(R.string.progress_muscle_legend_high), style = HrType.caption, color = HrColors.TextFaint)
     }
 }
 

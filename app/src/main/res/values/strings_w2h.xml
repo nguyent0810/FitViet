@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W2-H: heat calendar, shared charts, muscle map. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="w2h_decimal_separator">,</string>
+
+    <!-- Heat calendar -->
+    <string name="w2h_heat_title">Lịch tập 52 tuần</string>
+    <string name="w2h_heat_day_mon">T2</string>
+    <string name="w2h_heat_day_wed">T4</string>
+    <string name="w2h_heat_day_fri">T6</string>
+    <string-array name="w2h_month_short" tools:ignore="Typos">
+        <item>Th1</item>
+        <item>Th2</item>
+        <item>Th3</item>
+        <item>Th4</item>
+        <item>Th5</item>
+        <item>Th6</item>
+        <item>Th7</item>
+        <item>Th8</item>
+        <item>Th9</item>
+        <item>Th10</item>
+        <item>Th11</item>
+        <item>Th12</item>
+    </string-array>
+    <string name="w2h_legend_less">Ít</string>
+    <string name="w2h_legend_more">Nhiều</string>
+    <plurals name="w2h_heat_active_days">
+        <item quantity="other">%d ngày tập trong 52 tuần qua.</item>
+    </plurals>
+    <plurals name="w2h_days">
+        <item quantity="other">%d ngày</item>
+    </plurals>
+    <string name="w2h_heat_busiest">Dày nhất là %1$s (%2$s).</string>
+    <string name="w2h_month_year">tháng %1$d/%2$d</string>
+    <plurals name="w2h_heat_week_run">
+        <item quantity="other">Chuỗi dài nhất: %d tuần liền có tập.</item>
+    </plurals>
+    <string name="w2h_heat_empty">Chưa có buổi nào trong 52 tuần qua. Mỗi buổi tập sẽ tô một ô ở đây.</string>
+    <string name="w2h_heat_hint">Chạm một ô để xem ngày đó.</string>
+    <string name="w2h_heat_cd">Lịch tập 52 tuần, ô càng đậm là ngày tập càng nặng. %1$s</string>
+    <string name="w2h_heat_day_date">%1$s, %2$d/%3$d/%4$d</string>
+    <plurals name="w2h_heat_day_sessions">
+        <item quantity="other">%d buổi</item>
+    </plurals>
+    <string name="w2h_heat_day_rest">Ngày nghỉ</string>
+
+    <!-- Volume chart insight -->
+    <string name="w2h_volume_above">%1$s cao hơn mức trung bình %2$d%%.</string>
+    <string name="w2h_volume_below">%1$s thấp hơn mức trung bình %2$d%%.</string>
+    <string name="w2h_volume_level">%1$s ngang mức trung bình.</string>
+
+    <!-- Muscle map -->
+    <string name="w2h_map_front">Trước</string>
+    <string name="w2h_map_back">Sau</string>
+    <string name="w2h_mode_sets">Số set</string>
+    <string name="w2h_mode_recency">Lần tập gần nhất</string>
+    <string name="w2h_legend_sets_low">Ít set</string>
+    <string name="w2h_legend_sets_high">Nhiều set</string>
+    <string name="w2h_legend_recency_low">Lâu rồi</string>
+    <string name="w2h_legend_recency_high">Vừa tập</string>
+    <string name="w2h_map_hint">Chạm vào một cơ để xem các bài đã tập.</string>
+    <string name="w2h_map_cd">Sơ đồ cơ, mặt trước và mặt sau. %1$s</string>
+    <string name="w2h_muscle_top">%1$s được tập nhiều nhất (%2$s).</string>
+    <string name="w2h_muscle_gap">Chưa tập trong khoảng này: %1$s.</string>
+    <string name="w2h_muscle_all_done">Mọi nhóm cơ đều đã có set. Rất cân đối.</string>
+    <string name="w2h_muscle_stale">Lâu chưa tập: %1$s.</string>
+    <string name="w2h_muscle_fresh">Bạn đã tập mọi nhóm cơ trong tuần qua.</string>
+    <string name="w2h_list_separator">",\u0020"</string>
+    <plurals name="w2h_and_more">
+        <item quantity="other">%1$s và %2$d cơ khác</item>
+    </plurals>
+    <string name="w2h_show_all_muscles">Xem tất cả nhóm cơ (%1$d)</string>
+    <string name="w2h_show_fewer_muscles">Thu gọn</string>
+
+    <string name="w2h_recency_today">hôm nay hoặc hôm qua</string>
+    <string name="w2h_recency_2_3">2–3 ngày trước</string>
+    <string name="w2h_recency_4_7">4–7 ngày trước</string>
+    <string name="w2h_recency_week">hơn một tuần trước</string>
+    <string name="w2h_recency_none">chưa tập trong khoảng này</string>
+    <string name="w2h_region_state_cd">%1$s: %2$s, lần cuối %3$s</string>
+    <string name="w2h_region_last">Lần cuối: %1$s</string>
+    <string name="w2h_region_exercises">Bài đã tập</string>
+    <string name="w2h_region_untrained">Chưa có set nào cho cơ này trong khoảng đang xem.</string>
+    <string name="w2h_region_open_exercise">Mở bài tập</string>
+    <string name="w2h_region_close">Bỏ chọn</string>
+    <string name="w2h_exercise_deleted">Bài tập đã xoá</string>
+
+    <!-- Exercise detail -->
+    <string name="w2h_exercise_map_title">Cơ được tác động</string>
+    <string name="w2h_exercise_primary">Chính</string>
+    <string name="w2h_exercise_secondary">Phụ</string>
+    <string name="w2h_exercise_map_cd">Sơ đồ cơ. Cơ chính: %1$s. Cơ phụ: %2$s.</string>
+    <string name="w2h_none">không có</string>
+
+    <!-- Muscle names on the map -->
+    <string name="w2h_region_chest">Ngực</string>
+    <string name="w2h_region_front_delts">Vai trước</string>
+    <string name="w2h_region_side_delts">Vai giữa</string>
+    <string name="w2h_region_rear_delts">Vai sau</string>
+    <string name="w2h_region_traps">Cầu vai</string>
+    <string name="w2h_region_lats">Xô</string>
+    <string name="w2h_region_mid_back">Lưng giữa</string>
+    <string name="w2h_region_lower_back">Lưng dưới</string>
+    <string name="w2h_region_biceps">Tay trước</string>
+    <string name="w2h_region_triceps">Tay sau</string>
+    <string name="w2h_region_forearms">Cẳng tay</string>
+    <string name="w2h_region_abs">Bụng</string>
+    <string name="w2h_region_obliques">Bụng chéo</string>
+    <string name="w2h_region_glutes">Mông</string>
+    <string name="w2h_region_quads">Đùi trước</string>
+    <string name="w2h_region_hamstrings">Đùi sau</string>
+    <string name="w2h_region_adductors">Đùi trong</string>
+    <string name="w2h_region_calves">Bắp chân</string>
+
+    <!-- Featured e1RM line on the records card -->
+    <string name="w2h_pr_chart_title">%1$s · 1RM ước tính</string>
+    <string name="w2h_pr_label">PR %1$s kg</string>
+    <string name="w2h_short_date">%1$d/%2$d</string>
+    <string name="w2h_pr_chart_cd">Biểu đồ 1RM ước tính của %1$s qua %2$s, từ %3$s kg đến %4$s kg, cao nhất %5$s kg.</string>
+    <string name="w2h_pr_up">1RM ước tính của %1$s tăng %2$s kg trong khoảng này.</string>
+    <string name="w2h_pr_down">1RM ước tính của %1$s giảm %2$s kg trong khoảng này.</string>
+    <string name="w2h_pr_flat">1RM ước tính của %1$s giữ nguyên trong khoảng này.</string>
+    <string name="w2h_share_record">Chia sẻ kỷ lục</string>
+</resources>

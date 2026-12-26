@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W2-C Monthly and yearly recap. -->
+<resources>
+    <string name="w2c_hub_title">Recaps</string>
+    <string name="w2c_hub_subtitle">Look back on each month and your whole year</string>
+    <string name="w2c_year_title">Your %d</string>
+    <string name="w2c_year_hub_body">Year in review, free like everything else.</string>
+    <string name="w2c_month_title">%1$s/%2$d</string>
+    <string name="w2c_open">View</string>
+    <string name="w2c_new">New</string>
+    <string name="w2c_months_header">By month</string>
+    <string name="w2c_empty_title">No recaps yet</string>
+    <string name="w2c_empty_next">This month\'s recap opens on %s.</string>
+    <string name="w2c_empty_no_session">Log your first workout and the monthly recap appears at the start of next month.</string>
+    <string name="w2c_year_rule">The year in review opens from 15 December to the end of January, once the year has at least 10 workouts.</string>
+
+    <string name="w2c_entry_title">Recaps</string>
+    <string name="w2c_entry_value_year">Your %d is ready</string>
+    <string name="w2c_entry_value_month">%s is ready</string>
+    <string name="w2c_entry_value_default">Months and years</string>
+    <string name="w2c_home_year_title">Your %d in review is ready</string>
+    <string name="w2c_home_month_title">Your %s recap is ready</string>
+    <string name="w2c_home_body">One minute to look back on what you achieved.</string>
+    <string name="w2c_home_action">View now</string>
+
+    <string name="w2c_close">Close recap</string>
+    <string name="w2c_share_page">Share</string>
+    <string name="w2c_share_chooser">Share recap</string>
+    <string name="w2c_share_failed">Couldn\'t create the recap image. Please try again.</string>
+    <string name="w2c_prev_page">Previous page</string>
+    <string name="w2c_next_page">Next page</string>
+    <string name="w2c_page_of">Page %1$d of %2$d</string>
+    <string name="w2c_brand_footer">FitViet · free workout log</string>
+    <string name="w2c_replay">Watch again</string>
+
+    <string name="w2c_period_month">%1$s %2$d</string>
+    <string name="w2c_period_year">%d</string>
+    <string name="w2c_period_week">Week %1$s – %2$s</string>
+    <string name="w2c_cover_month">Your %s</string>
+    <string name="w2c_cover_year">Your %d</string>
+    <string name="w2c_cover_week">Your week</string>
+    <string name="w2c_cover_eyebrow">Recap</string>
+    <string name="w2c_in_progress">So far</string>
+    <string name="w2c_vs_previous_more_month">%d more than last month</string>
+    <string name="w2c_vs_previous_more_year">%d more than last year</string>
+    <string name="w2c_vs_previous_more_week">%d more than last week</string>
+    <string name="w2c_vs_previous_same">As steady as last time</string>
+    <string name="w2c_vs_previous_first">The first period you logged. A great start.</string>
+
+    <string name="w2c_volume_eyebrow">Volume</string>
+    <string name="w2c_volume_label">kg lifted</string>
+    <string name="w2c_volume_comparison">About %s</string>
+    <string name="w2c_reps_label">bodyweight reps</string>
+    <string name="w2c_bodyweight_body">No weights needed: your body is the equipment.</string>
+    <string name="w2c_volume_per_session">%s kg per workout on average</string>
+    <string name="w2c_summary_top">Top exercise: %s</string>
+    <string name="w2c_sets_meta">%s sets done</string>
+
+    <string name="w2c_rhythm_eyebrow">Rhythm</string>
+    <string name="w2c_best_week">Best week</string>
+    <string name="w2c_best_month">Best month</string>
+    <string name="w2c_best_day">Best day</string>
+    <string name="w2c_streak_none">Hit your weekly goal to start a streak</string>
+
+    <string name="w2c_top_eyebrow">Favourite exercises</string>
+    <string name="w2c_top_title">The three you came back to most</string>
+
+    <string name="w2c_pr_eyebrow">Biggest record</string>
+    <string name="w2c_pr_gain">+%s kg over your old best</string>
+
+    <string name="w2c_habit_eyebrow">Habits</string>
+    <string name="w2c_muscle_title">Favourite muscle group</string>
+    <string name="w2c_muscle_share">%d%% of sets</string>
+    <string name="w2c_time_title">Favourite time</string>
+    <string name="w2c_time_value">Usually trains in the %s</string>
+    <string name="w2c_weekday_value">Most common day: %s</string>
+    <string name="w2c_day_part_dawn">early morning</string>
+    <string name="w2c_day_part_morning">morning</string>
+    <string name="w2c_day_part_noon">midday</string>
+    <string name="w2c_day_part_afternoon">afternoon</string>
+    <string name="w2c_day_part_evening">evening</string>
+    <string name="w2c_day_part_night">late night</string>
+
+    <string name="w2c_persona_eyebrow">Your title</string>
+    <string name="w2c_persona_dawn_title">Dawn warrior</string>
+    <string name="w2c_persona_dawn_body">Most workouts started before 8 a.m. The city was asleep; you were done.</string>
+    <string name="w2c_persona_night_title">Iron night owl</string>
+    <string name="w2c_persona_night_body">The evening gym is yours: most workouts started at 8 p.m. or later.</string>
+    <string name="w2c_persona_records_title">Record hunter</string>
+    <string name="w2c_persona_records_body">Records kept falling: %d times you beat yourself.</string>
+    <string name="w2c_persona_steady_title">Rock steady</string>
+    <string name="w2c_persona_steady_body">Almost every week on goal. Consistency is a superpower.</string>
+    <string name="w2c_persona_legs_title">Never skips leg day</string>
+    <string name="w2c_persona_legs_body">Legs and glutes got the most sets. Those legs earned it.</string>
+    <string name="w2c_persona_upper_title">Upper-body architect</string>
+    <string name="w2c_persona_upper_body">Chest, back, shoulders and arms got the most work.</string>
+    <string name="w2c_persona_bodyweight_title">Bodyweight artist</string>
+    <string name="w2c_persona_bodyweight_body">No weights needed: your body is the equipment.</string>
+    <string name="w2c_persona_balanced_title">All-rounder</string>
+    <string name="w2c_persona_balanced_body">Evenly spread, no muscle group left out. A sensible schedule.</string>
+    <string name="w2c_persona_warming_title">Finding the rhythm</string>
+    <string name="w2c_persona_warming_body">The first workouts are the hardest, and you got through them.</string>
+
+    <string name="w2c_summary_eyebrow">The big picture</string>
+    <string name="w2c_summary_sessions">Workouts</string>
+    <string name="w2c_summary_volume">Volume</string>
+    <string name="w2c_summary_hours">Hours</string>
+    <string name="w2c_summary_records">Records</string>
+    <string name="w2c_summary_streak">Week streak</string>
+    <string name="w2c_summary_reps">Reps</string>
+    <string name="w2c_tonnes">%s t</string>
+    <plurals name="w2c_thing_scooter">
+        <item quantity="one">%d scooter</item>
+        <item quantity="other">%d scooters</item>
+    </plurals>
+    <plurals name="w2c_thing_elephant">
+        <item quantity="one">%d elephant</item>
+        <item quantity="other">%d elephants</item>
+    </plurals>
+    <plurals name="w2c_thing_bus">
+        <item quantity="one">%d city bus</item>
+        <item quantity="other">%d city buses</item>
+    </plurals>
+    <plurals name="w2c_thing_rail_car">
+        <item quantity="one">%d railway carriage</item>
+        <item quantity="other">%d railway carriages</item>
+    </plurals>
+    <plurals name="w2c_thing_blue_whale">
+        <item quantity="one">%d blue whale</item>
+        <item quantity="other">%d blue whales</item>
+    </plurals>
+    <plurals name="w2c_thing_jumbo_jet">
+        <item quantity="one">%d Boeing 747</item>
+        <item quantity="other">%d Boeing 747s</item>
+    </plurals>
+    <plurals name="w2c_count_workouts">
+        <item quantity="one">%d workout</item>
+        <item quantity="other">%d workouts</item>
+    </plurals>
+    <plurals name="w2c_count_sets">
+        <item quantity="one">%d set</item>
+        <item quantity="other">%d sets</item>
+    </plurals>
+    <plurals name="w2c_count_training_days">
+        <item quantity="one">%d training day</item>
+        <item quantity="other">%d training days</item>
+    </plurals>
+    <plurals name="w2c_count_hours_on_floor">
+        <item quantity="one">%s hour on the floor</item>
+        <item quantity="other">%s hours on the floor</item>
+    </plurals>
+    <plurals name="w2c_sessions_label">
+        <item quantity="one">workout</item>
+        <item quantity="other">workouts</item>
+    </plurals>
+    <plurals name="w2c_vs_previous_less">
+        <item quantity="one">Last time: %d workout. This one still counts.</item>
+        <item quantity="other">Last time: %d workouts. This one still counts.</item>
+    </plurals>
+    <plurals name="w2c_streak_line">
+        <item quantity="one">Longest streak: %d week on goal</item>
+        <item quantity="other">Longest streak: %d weeks on goal</item>
+    </plurals>
+    <plurals name="w2c_pr_count">
+        <item quantity="one">%d personal record this period</item>
+        <item quantity="other">%d personal records this period</item>
+    </plurals>
+</resources>

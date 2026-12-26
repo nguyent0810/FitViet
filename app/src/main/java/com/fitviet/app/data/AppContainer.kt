@@ -153,6 +153,7 @@ class AppContainer(
         measurementDao = database.measurementDao(),
         progressPhotoDao = database.progressPhotoDao(),
         weekStreakRepository = weekStreakRepository,
+        exerciseDao = database.exerciseDao(),
     )
     val communityRepository = CommunityRepository(database.communityPostDao(), database.settingsDao())
     val handbookRepository = HandbookRepository(database.exerciseDao(), database.foodDao())
@@ -169,6 +170,7 @@ class AppContainer(
         preferenceResets = listOf(
             { streakPreferences.reset() },
             { goalPreferences.weightGain = false },
+            { highlightsPreferences.reset() },
         ),
     )
     /** Health-notice acknowledgement (SharedPreferences, not Room; survives "Reset app"). */
@@ -202,6 +204,19 @@ class AppContainer(
         recipeIngredientDao = database.recipeIngredientDao(),
         recipeVariantDao = database.recipeVariantDao(),
         foodDao = database.foodDao(),
+    )
+
+    /** W2-B/W2-C — badge unlock days, seen badges and opened recaps (SharedPreferences `highlights.xml`). */
+    val highlightsPreferences = com.fitviet.app.data.highlights.HighlightsPreferences(context)
+    /** W2-B/W2-C — badges and monthly/yearly recaps, derived from the training log. */
+    val highlightsRepository = com.fitviet.app.data.highlights.HighlightsRepository(
+        workoutSessionDao = database.workoutSessionDao(),
+        setLogDao = database.setLogDao(),
+        exerciseDao = database.exerciseDao(),
+        mealDao = database.mealDao(),
+        measurementDao = database.measurementDao(),
+        weekStreakRepository = weekStreakRepository,
+        preferences = highlightsPreferences,
     )
 
     /** Drives [com.fitviet.app.util.LocaleController] from the persisted 1i language setting — a

@@ -3391,6 +3391,37 @@ Versions checked against Google Maven / Maven Central metadata and the AGP 9.5 r
   navigation back stack is not restored after process death today; fixing that belongs to the navigation
   owner. With the process alive the tap returns to the workout screen.
 
+## W2-B Thành tựu and W2-C Tổng kết tháng/năm (round 2, 2026-12-27)
+
+- **Data, no schema change.** `data/highlights/HighlightsRepository` reads the training log through existing
+  queries only (completed sessions, `observeCompletedSetBreakdown(0)` — warm-ups and deleted rows already
+  excluded — exercises, meals, measurements, week-streak goal/pauses) into one pure `domain/recap/TrainingHistory`.
+  Sets are matched to their session by the session's `completedAt`, which the breakdown query carries.
+  `HighlightsPreferences` (`highlights.xml`) keeps badge unlock days, seen badges and opened recaps; it is cleared
+  by "Đặt lại ứng dụng" and, like the streak preferences, not part of the database backup (unlock days are a
+  cache of what history proves and come back after a restore).
+- **Badges** (`domain/achievements`): 33 badges in 5 groups (Bền bỉ, Khối lượng, Kỷ lục, Thói quen, Dấu mốc).
+  `AchievementEngine` is pure and deterministic, so existing history is backfilled with the real unlock day
+  (week-streak days found by binary search over the same `WeekStreak.compute` Home uses). Rules that guard
+  against unearned badges: a session counts only with ≥ 1 counted set; time-of-day badges ignore BACKDATED
+  sessions (their clock time is a guess, and Hevy/Strong imports are BACKDATED); body-weight ratio badges need a
+  weigh-in on/before the lift (or ≤ 30 days after) and only count the seed barbell lifts by their stable `nameVi`;
+  Tết uses a lookup table (`LunarNewYear`, 2015–2040). A stored unlock day is kept stable, but a badge is shown
+  unlocked only while history still proves it.
+- **Recaps** (`domain/recap`): `RecapEngine.build(history, period)` for week/month/year; records are judged
+  against the whole history. `RecapSchedule`: a month from the 1st of the next month; the year from 15/12 to
+  31/1 with ≥ 10 real sessions; Home promotes the in-season year, else last month during days 1–7, until opened.
+- **UI**: `ui/achievements` (Compose-drawn medallions: silhouette per group, tier adds rims/dotted ring/spark and
+  warms lime towards gold; grid, detail sheet, 4:5 share card), `ui/recap` (hub, 6–8 page story: tap right/left,
+  swipe, ‹ › buttons and TalkBack custom actions; count-up and entrance skip under reduced motion; 9:16 share
+  image per page). Share images are laid out on a 360 dp canvas rendered at exactly 1080 px off screen
+  (`OffscreenShareCard`), and go through `HighlightImageSharer` (today: share sheet with ClipData thumbnail and
+  EXTRA_TITLE) so the shared `ui/share` utility can replace it in one place.
+- **Entry points**: Progress tab card (Thành tựu · Tổng kết), Home highlight card (ready recap, else new badges),
+  `highlightsGraph(...)` registered with one line in the nav host. For the finish screen (W2-D):
+  `HighlightsRepository.observeBoard().newItems` lists unlocked-but-unseen badges.
+- **Not done here**: the weekly recap screen (`ui/diary/WeeklyRecap*`) still has its own card; moving it onto
+  `RecapEngine` + the story is left for whoever owns that screen next, to avoid colliding with the share-card work.
 ## W2-A: home-screen widgets "Hôm nay" and "Tuần này" (round 2, 2026-12-27)
 
 - **Glance 1.2.0** (newest stable) + WorkManager 2.12.0, all code in `widget/`.
