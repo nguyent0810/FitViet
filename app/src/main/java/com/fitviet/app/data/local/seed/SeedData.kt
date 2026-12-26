@@ -1,7 +1,5 @@
 package com.fitviet.app.data.local.seed
 
-import com.fitviet.app.data.local.entity.CommunityPostEntity
-import com.fitviet.app.data.local.entity.CommunityPostType
 import com.fitviet.app.data.local.entity.ExerciseEntity
 import com.fitviet.app.data.local.entity.FoodEntity
 import com.fitviet.app.data.local.entity.ProgramEntity
@@ -4559,39 +4557,6 @@ object SeedData {
             ),
             ProgramDaySeed(dayOfWeek = 6, titleVi = "Nghỉ", isRestDay = true),
             ProgramDaySeed(dayOfWeek = 7, titleVi = "Nghỉ", isRestDay = true),
-        ),
-    )
-
-    /** The 3 demo posts from 1h — content, like counts, and comment counts verbatim from the prototype. */
-    val communityPosts = listOf(
-        CommunityPostEntity(
-            authorInitial = "H",
-            authorName = "Hùng Trần",
-            timeLabel = "2 giờ trước · Tiến bộ",
-            postType = CommunityPostType.PROGRESS,
-            bodyText = "Sau 8 tuần theo giáo án 5×5, deadlift từ 80kg lên 110kg. Kiên trì là có kết quả anh em ơi!",
-            badgeText = "PR MỚI · DEADLIFT 110KG",
-            baseLikeCount = 48,
-            commentCount = 12,
-        ),
-        CommunityPostEntity(
-            authorInitial = "L",
-            authorName = "Lan Phạm",
-            timeLabel = "5 giờ trước · Hỏi đáp",
-            postType = CommunityPostType.QA,
-            bodyText = "Mới tập được 2 tuần, đau nhức cơ sau buổi chân thì có nên nghỉ hẳn không hay tập nhẹ?",
-            hasBestAnswerMarker = true,
-            baseLikeCount = 15,
-            commentCount = 23,
-        ),
-        CommunityPostEntity(
-            authorInitial = "T",
-            authorName = "Tuấn Vũ",
-            timeLabel = "Hôm qua · Chia sẻ",
-            postType = CommunityPostType.SHARE,
-            bodyText = "Chia sẻ thực đơn 2.400 kcal toàn món Việt dễ nấu cho anh em tăng cơ, ai cần mình gửi chi tiết.",
-            baseLikeCount = 96,
-            commentCount = 41,
         ),
     )
 }

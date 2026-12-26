@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.fitviet.app.ui.common.hrStrokeIcon
 
 /**
- * The four bottom-nav tab icons. Hand-authored 24dp line icons (see [hrStrokeIcon]) kept to
+ * The bottom-nav tab icons. Hand-authored 24dp line icons (see [hrStrokeIcon]) kept to
  * straight segments plus the odd arc/curve so each is trivially well-formed; tinted at the call
  * site (accent when selected, low-emphasis text colour when idle).
  */
@@ -63,7 +63,24 @@ internal object NavIcons {
         }
     }
 
-    /** Two people: one in front (full head + shoulders), one behind to the right. */
+    /** Rising line chart over a baseline — the progress tab. */
+    val Progress: ImageVector by lazy {
+        hrStrokeIcon("NavProgress") {
+            moveTo(4f, 4.5f)
+            lineTo(4f, 19.5f)
+            lineTo(20f, 19.5f)
+            moveTo(7.5f, 15.5f)
+            lineTo(11f, 11.5f)
+            lineTo(14f, 14f)
+            lineTo(19.5f, 7.5f)
+            moveTo(16f, 7.5f)
+            lineTo(19.5f, 7.5f)
+            lineTo(19.5f, 11f)
+        }
+    }
+
+    /** Community tab icon — unused while the Community tab is hidden (no real backend yet).
+     * Two people: one in front (full head + shoulders), one behind to the right. */
     val Community: ImageVector by lazy {
         hrStrokeIcon("NavCommunity") {
             // Front person — head as two half-circle arcs, then shoulders.

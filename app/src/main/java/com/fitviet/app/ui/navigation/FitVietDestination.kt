@@ -7,6 +7,8 @@ sealed class FitVietDestination(val route: String) {
     data object Home : FitVietDestination("home")
     data object Programs : FitVietDestination("programs")
     data object Nutrition : FitVietDestination("nutrition")
+    /** Hidden: no UI navigates here while the community feed has no real backend. The route is
+     * kept registered so the feature can come back without re-plumbing. */
     data object Community : FitVietDestination("community")
 
     /** [monthlyPlanDayId] is optional — absent for the free-standing entry points (bottom-nav FAB,
@@ -36,6 +38,7 @@ sealed class FitVietDestination(val route: String) {
         fun createRoute(exerciseId: Long) = "exercises/$exerciseId"
     }
 
+    /** The "Tiến độ" (progress) bottom-nav tab: training diary, weekly recap, calendar. */
     data object Diary : FitVietDestination("diary")
 
     data object WorkoutCalendar : FitVietDestination("diary/calendar")
@@ -119,5 +122,5 @@ val BOTTOM_NAV_ROUTES = setOf(
     FitVietDestination.Home.route,
     FitVietDestination.Programs.route,
     FitVietDestination.Nutrition.route,
-    FitVietDestination.Community.route,
+    FitVietDestination.Diary.route,
 )

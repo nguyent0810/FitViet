@@ -342,17 +342,16 @@ private fun NotificationsSection(reminderCount: Int, onOpenReminders: () -> Unit
 @Composable
 private fun DisplaySection(settings: SettingsEntity, viewModel: SettingsViewModel) {
     SettingsCard {
+        // English is labelled "Beta": some content (program names, tags) is still Vietnamese only.
         SettingsRow(
             label = stringResource(R.string.profile_settings_language),
-            value = stringResource(if (settings.languageIsEnglish) R.string.profile_lang_en else R.string.profile_lang_vi) + " ›",
+            value = stringResource(if (settings.languageIsEnglish) R.string.profile_lang_en_beta else R.string.profile_lang_vi) + " ›",
             onClick = viewModel::cycleLanguage,
-        )
-        SettingsRow(
-            label = stringResource(R.string.profile_settings_units),
-            value = stringResource(if (settings.useImperialUnits) R.string.profile_unit_imperial else R.string.profile_unit_metric) + " ›",
-            onClick = viewModel::cycleUnits,
             showDivider = false,
         )
+        // The kg/cm ⇄ lb/in row is hidden: units are only applied on the Profile screen, so
+        // switching would show mixed units across the app. Profile shows metric until units are
+        // applied everywhere (see ProfileScreen's IMPERIAL_UNITS_ENABLED).
     }
 }
 

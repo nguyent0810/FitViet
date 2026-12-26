@@ -653,12 +653,8 @@ private fun openFirstAvailable(context: Context, vararg intents: Intent) {
     }
 }
 
-/** Matches `LockedListItem.kt`'s own `dashedBorder` idiom (same [PathEffect] approach) — this
- * screen's "+ Thêm giờ nhắc" add-row is the mock's own second dashed-border spot, so this is a
- * second, separately-scoped copy of that small modifier rather than a shared extraction: neither
- * call site is large enough on its own to justify promoting it out of the file that actually needs
- * it, and [LockedListItem]'s own copy is `private` inside a component this app doesn't wire up
- * live yet (Gate 36's own doc: "unused-by-design"). */
+/** A dashed outline drawn with a [PathEffect] — this screen's "+ Thêm giờ nhắc" add-row is the
+ * mock's dashed-border spot. Scoped to this file since nothing else needs it. */
 private fun Modifier.dashedBorder(width: Dp, color: Color, shape: Shape): Modifier = drawWithContent {
     drawContent()
     val outline = shape.createOutline(size, layoutDirection, this)

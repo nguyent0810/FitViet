@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -73,7 +74,12 @@ import java.time.ZoneId
  *    right below them.
  */
 @Composable
-fun DiaryScreen(viewModel: DiaryViewModel, onBack: () -> Unit, onOpenCalendar: () -> Unit, onOpenWeeklyRecap: () -> Unit) {
+fun DiaryScreen(
+    viewModel: DiaryViewModel,
+    onOpenCalendar: () -> Unit,
+    onOpenWeeklyRecap: () -> Unit,
+    onOpenMeasurements: () -> Unit,
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     Column(
@@ -89,20 +95,15 @@ fun DiaryScreen(viewModel: DiaryViewModel, onBack: () -> Unit, onOpenCalendar: (
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(
-                    modifier = Modifier
-                        .size(Dimens.MinTouchTarget)
-                        .clip(HrShapes.ButtonSmall)
-                        .background(HrColors.Surface)
-                        .border(1.dp, HrColors.Border, HrShapes.ButtonSmall)
-                        .clickable(onClick = onBack),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(text = "‹", fontFamily = HrBody, fontSize = 18.sp, color = HrColors.TextMid)
-                }
-                Text(text = stringResource(R.string.diary_title), fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, color = HrColors.TextHi)
-            }
+            // A bottom-nav tab ("Tiến độ") since the Community tab was hidden, so no back chip.
+            Text(
+                text = stringResource(R.string.progress_title),
+                fontFamily = HrDisplay,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 22.sp,
+                color = HrColors.TextHi,
+                modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp),
+            )
             Box(
                 modifier = Modifier
                     .heightIn(min = Dimens.MinTouchTarget)
@@ -129,6 +130,7 @@ fun DiaryScreen(viewModel: DiaryViewModel, onBack: () -> Unit, onOpenCalendar: (
                 sessions = uiState.allCompletedSessions,
                 hasAnySession = hasAnySession,
             )
+            ProgressLinkRow(label = stringResource(R.string.progress_open_measurements), onClick = onOpenMeasurements)
             if (!hasAnySession) {
                 DiaryEmptyCard()
             } else {
@@ -549,5 +551,24 @@ private fun RecentSessionsCard(sessions: List<WorkoutSessionEntity>, onOpenCalen
                 }
             }
         }
+    }
+}
+
+/** A full-width "label ›" link card, used for the Progress tab's jump to body measurements (they
+ * live on the Profile screen with their own history sheet). */
+@Composable
+private fun ProgressLinkRow(label: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = Dimens.MinTouchTarget)
+            .clip(HrShapes.CardSmall)
+            .background(HrColors.Surface)
+            .border(1.dp, HrColors.Border, HrShapes.CardSmall)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 15.dp, vertical = 13.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Text(text = label, fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = HrColors.TextHi)
     }
 }

@@ -8,6 +8,7 @@
     <string name="nav_workout_fab">TẬP</string>
     <string name="nav_nutrition">Dinh dưỡng</string>
     <string name="nav_community">Cộng đồng</string>
+    <string name="nav_progress">Tiến độ</string>
     <string name="nav_workout_fab_cd">Bắt đầu buổi tập</string>
     <string name="common_back">Quay lại</string>
     <string name="common_clear_search">Xoá nội dung tìm kiếm</string>
@@ -300,8 +301,11 @@
     <string name="workout_session_finished_subtitle_streak_only">Chuỗi %1$d ngày liên tiếp</string>
     <string name="workout_session_finished_note">PR mới được lưu vào nhật ký</string>
     <string name="workout_back_to_home">Về Hôm nay</string>
-    <string name="workout_share_button">Chia sẻ lên Cộng đồng</string>
-    <string name="workout_share_button_done">Đã chia sẻ ✓</string>
+    <string name="workout_share_button">Chia sẻ buổi tập</string>
+    <string name="workout_share_chooser_title">Chia sẻ buổi tập</string>
+    <string name="workout_share_text_headline">Vừa hoàn thành buổi tập: %1$s 💪</string>
+    <string name="workout_share_text_stats">%1$d set · %2$s kg · %3$s · ~%4$d kcal</string>
+    <string name="workout_share_text_footer">Tập cùng FitViet</string>
     <string name="workout_weight_kg">%1$s kg</string>
 
     <!-- Redesign Gate 6c — Share composer -->
@@ -392,6 +396,8 @@
 
     <!-- 1f Diary & stats -->
     <string name="diary_title">Nhật ký tập luyện</string>
+    <string name="progress_title">Tiến độ</string>
+    <string name="progress_open_measurements">Số đo cơ thể ›</string>
     <string name="diary_hint_trained">%1$s · %2$s — đã tập · %3$s, %4$s kg</string>
     <string name="diary_hint_rest">%1$s · Ngày nghỉ</string>
     <string name="diary_hint_today_pending">%1$s · Hôm nay — chưa tập</string>
@@ -579,11 +585,12 @@
     <string name="profile_settings_language">Ngôn ngữ</string>
     <string name="profile_lang_vi">Tiếng Việt</string>
     <string name="profile_lang_en">English</string>
+    <string name="profile_lang_en_beta">English (Beta)</string>
     <string name="profile_settings_backup">Sao lưu dữ liệu</string>
     <string name="profile_settings_units">Đơn vị</string>
     <string name="profile_unit_metric">kg / cm</string>
     <string name="profile_unit_imperial">lb / in</string>
-    <string name="profile_donate_title">Ứng dụng miễn phí 100%</string>
+    <string name="profile_donate_title" formatted="false">Ứng dụng miễn phí 100%</string>
     <string name="profile_donate_body">Không quảng cáo, không thu phí. Nếu app hữu ích, bạn có thể ủng hộ để duy trì máy chủ và phát triển tính năng mới.</string>
     <string name="profile_donate_cta">Ủng hộ dự án</string>
     <string name="profile_donated_title">Cảm ơn bạn đã ủng hộ!</string>
@@ -640,10 +647,6 @@
     <string name="exercise_difficulty_beginner">Mới bắt đầu</string>
     <string name="exercise_difficulty_intermediate">Trung cấp</string>
     <string name="exercise_difficulty_advanced">Nâng cao</string>
-
-    <!-- ui/common — LockedListItem (Gate 36, ships unused by design) -->
-    <string name="locked_item_requires_upgrade">Cần nâng cấp</string>
-    <string name="locked_item_not_yet_unlocked">Chưa mở khoá</string>
 
     <!-- ui/settings — SettingsScreen (Gate 37) -->
     <string name="settings_title">Cài đặt</string>

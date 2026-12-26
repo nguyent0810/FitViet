@@ -67,7 +67,7 @@ fun WorkoutScreen(
     // Back leaves the way their own button does (straight to Home, not to whatever was underneath).
     // Deliberately NOT intercepted while loading / AwaitingPlanGeneration: nothing to lose there,
     // and swallowing Back on a loading screen would only trap the user. The dialogs and sheets
-    // below (exit confirm, technique picker, share composer, value entry) run in their own windows
+    // below (exit confirm, technique picker, value entry) run in their own windows
     // and consume Back themselves while open, so these handlers never fight them.
     BackHandler(enabled = isInSession) { showExitConfirm = true }
     BackHandler(enabled = isTerminalScreen) { onFinishToHome() }
@@ -179,7 +179,7 @@ fun WorkoutScreen(
                 )
             }
             WorkoutPhase.SupersetBlockDone -> SupersetBlockDoneContent(uiState = uiState, viewModel = viewModel)
-            WorkoutPhase.SessionFinished -> SessionFinishedContent(uiState = uiState, onBackToHome = onFinishToHome, onShare = viewModel::openShareComposer)
+            WorkoutPhase.SessionFinished -> SessionFinishedContent(uiState = uiState, onBackToHome = onFinishToHome)
         }
     }
 
@@ -191,15 +191,8 @@ fun WorkoutScreen(
         )
     }
 
-    if (uiState.isShareComposerOpen) {
-        ShareComposerOverlay(
-            uiState = uiState,
-            onTextChange = viewModel::updateShareComposerText,
-            onSelectCategory = viewModel::selectShareComposerCategory,
-            onSubmit = viewModel::submitShareComposer,
-            onDismiss = viewModel::closeShareComposer,
-        )
-    }
+    // The share-to-Community composer (ShareComposerOverlay) is no longer opened from here: the
+    // finished screen shares through the Android share sheet while Community has no real backend.
 
     // Doesn't color its confirm button Danger — that token is reserved for genuinely permanent
     // data loss (Settings' full-app reset). Losing an in-progress, unsaved workout is real but

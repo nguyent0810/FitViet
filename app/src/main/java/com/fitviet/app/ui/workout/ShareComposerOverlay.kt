@@ -48,6 +48,9 @@ import com.fitviet.app.util.formatMinutesSeconds
 import com.fitviet.app.util.formatVi
 import java.time.LocalDate
 
+// Unreachable for now: nothing opens this composer since the Community feed was hidden (it was a
+// local-only feed with no backend). Kept with WorkoutViewModel's share-composer state so posting
+// can come back once Community has a real backend.
 /**
  * Redesign Gate 6c — the share composer, per the mock's own literal markup (`FitViet Redesign Hit
  * & Run.dc.html` lines ~721-748, "SHARE COMPOSER"). A real full-screen [Dialog] (not an inline

@@ -47,9 +47,7 @@ private val TECHNIQUE_OPTIONS = listOf(
 /** Redesign Gate 4c — token swap only, same reasoning as `SupersetScreens.kt`'s own doc: opened
  * only from that dead (production-unreachable) superset flow, kept compiling and visually
  * consistent with the rest of the app rather than restructured. The selection dot is a small
- * Hr-token inline `Box`, not the shared `ui/onboarding.SelectionDot` (which hardcodes the legacy
- * green) — onboarding itself is outside this gate's scope, and duplicating an 18dp circle locally
- * was simpler than adding color parameters to a composable used elsewhere. */
+ * Hr-token inline `Box`. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TechniquePickerSheet(
