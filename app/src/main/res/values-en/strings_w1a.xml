@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_card_sheet_title">Share workout</string>
+    <string name="share_card_close">Close</string>
+    <string name="share_card_chooser_title">Share workout image</string>
+    <string name="share_card_share">Share image</string>
+    <string name="share_card_save">Save image</string>
+    <string name="share_card_share_as_text">Send as text</string>
+    <string name="share_card_saved">Saved to your gallery (Pictures › FitViet)</string>
+    <string name="share_card_failed">Couldn\'t create the image. Please try again.</string>
+    <string name="share_card_no_target">No app on this phone can receive images.</string>
+    <string name="share_card_pr_needs_record">Needs a record in this session</string>
+    <string name="share_card_preview_description">Share card preview: %1$s template, %2$s, %3$s background</string>
+    <string name="share_template_summary">Summary</string>
+    <string name="share_template_pr">Record</string>
+    <string name="share_template_minimal">Minimal</string>
+    <string name="share_ratio_story">9:16 · Story</string>
+    <string name="share_ratio_post">4:5 · Post</string>
+    <string name="share_theme_dark">Dark</string>
+    <string name="share_theme_light">Light</string>
+
+    <string name="share_card_date_pattern">EEEE, MMM d, yyyy</string>
+    <string name="share_card_tagline">Free lifting log</string>
+    <string name="share_card_done">WORKOUT DONE</string>
+    <string name="share_card_pr_heading">NEW RECORD</string>
+    <string name="share_card_pr_inline">Record: %1$s %2$s</string>
+    <string name="share_card_kg_total">kg total volume</string>
+    <string name="share_card_reps_total">total reps</string>
+    <string name="share_card_kg_unit">kg</string>
+    <string name="share_card_reps_unit">reps</string>
+    <string name="share_card_minutes">min</string>
+    <string name="share_card_sets">sets</string>
+    <string name="share_card_reps">reps</string>
+    <string name="share_card_streak_weeks">week streak</string>
+    <string name="share_card_minutes_value">%1$d min</string>
+    <string name="share_card_kg_value">%1$s kg</string>
+    <string name="share_card_streak_value">%1$d-week streak</string>
+
+    <plurals name="share_card_pr_more">
+        <item quantity="one">+%1$d more record</item>
+        <item quantity="other">+%1$d more records</item>
+    </plurals>
+
+    <plurals name="share_card_sets_value">
+        <item quantity="one">%1$d set</item>
+        <item quantity="other">%1$d sets</item>
+    </plurals>
+
+    <plurals name="share_card_reps_value">
+        <item quantity="one">%1$d rep</item>
+        <item quantity="other">%1$d reps</item>
+    </plurals>
+</resources>
