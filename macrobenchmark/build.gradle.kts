@@ -5,16 +5,18 @@
 // Results: macrobenchmark/build/outputs/connected_android_test_additional_output/.
 plugins {
     alias(libs.plugins.android.test)
-    alias(libs.plugins.kotlin.android)
 }
 
 android {
     namespace = "com.fitviet.macrobenchmark"
-    compileSdk = 35
+    // Compose 1.13 (BOM 2026.12) needs compile SDK 37.1 or later; 37.2 is the newest stable platform.
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         minSdk = 28
-        targetSdk = 35
+        targetSdk = 36
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Emulators give unreliable absolute numbers; allow them for smoke runs and say so in the
         // results (docs/perf/). Official numbers come from a real device.
@@ -33,10 +35,6 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    kotlinOptions {
-        jvmTarget = "17"
     }
 
     targetProjectPath = ":app"

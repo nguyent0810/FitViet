@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     // P1-13: consumes the baseline profile produced by :baselineprofile (see baselineprofile/).
@@ -34,12 +33,15 @@ val ciVersionCode = releaseValue("FITVIET_VERSION_CODE")?.let { raw ->
 
 android {
     namespace = "com.fitviet.app"
-    compileSdk = 35
+    // Compose 1.13 (BOM 2026.12) needs compile SDK 37.1 or later; 37.2 is the newest stable platform.
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "com.fitviet.app"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = ciVersionCode ?: fallbackVersionCode
         versionName = "0.1.0"
 
@@ -84,16 +86,12 @@ android {
     // The generated profile lives in the release source set; the benchmark build type measures the
     // same code, so it ships the same profile (BaselineProfileMode.Require in :macrobenchmark).
     sourceSets.getByName("benchmark") {
-        baselineProfiles.srcDir("src/release/generated/baselineProfiles")
+        baselineProfiles.directories += "src/release/generated/baselineProfiles"
     }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    kotlinOptions {
-        jvmTarget = "17"
     }
 
     buildFeatures {

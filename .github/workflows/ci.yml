@@ -24,17 +24,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # AGP 8.7 needs JDK 17+; the app compiles to Java 17 bytecode.
+      # AGP 9.5 needs JDK 17+; the app compiles to Java 17 bytecode.
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
       # The action's default package list still includes the removed 'tools' package, which makes
-      # sdkmanager exit 1; list only what the build needs.
+      # sdkmanager exit 1; list only what the build needs. compileSdk is 37.2 (Compose 1.13 needs
+      # 37.1+); build-tools 36.0.0 is AGP 9.5's default.
       - uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          packages: 'platform-tools platforms;android-37.2 build-tools;36.0.0'
 
       # Caches the Gradle distribution, dependencies and build cache. Only builds on master write
       # the cache; pull requests read it.
