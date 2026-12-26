@@ -73,76 +73,6 @@
     </issue>
     <issue
         id="PluralsCandidate"
-        message="Formatting %d followed by words (&quot;sets&quot;): This should probably be a plural rather than a string"
-        errorLine1="    &lt;string name=&quot;dashboard_muscle_balance_sets&quot;>%1$d sets&lt;/string>"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values-en/strings.xml"
-            line="160"
-            column="5"/>
-    </issue>
-    <issue
-        id="PluralsCandidate"
-        message="Formatting %d followed by words (&quot;set&quot;): This should probably be a plural rather than a string"
-        errorLine1="    &lt;string name=&quot;dashboard_muscle_balance_sets&quot;>%1$d set&lt;/string>"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="165"
-            column="5"/>
-    </issue>
-    <issue
-        id="PluralsCandidate"
-        message="Formatting %d followed by words (&quot;ngày&quot;): This should probably be a plural rather than a string"
-        errorLine1="    &lt;string name=&quot;recommendation_streak_praise&quot;>Chuỗi %1$d ngày liên tiếp — giữ vững phong độ nhé!&lt;/string>"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="172"
-            column="5"/>
-    </issue>
-    <issue
-        id="PluralsCandidate"
-        message="Formatting %d followed by words (&quot;ngày&quot;): This should probably be a plural rather than a string"
-        errorLine1="    &lt;string name=&quot;streak_milestone_badge&quot;>Cột mốc %1$d ngày&lt;/string>"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="183"
-            column="5"/>
-    </issue>
-    <issue
-        id="PluralsCandidate"
-        message="Formatting %d followed by words (&quot;exercises&quot;): This should probably be a plural rather than a string"
-        errorLine1="    &lt;string name=&quot;programs_import_success_with_skipped&quot;>Imported program \&quot;%1$s\&quot; (%2$d exercises not in your library were skipped).&lt;/string>"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values-en/strings.xml"
-            line="198"
-            column="5"/>
-    </issue>
-    <issue
-        id="PluralsCandidate"
-        message="Formatting %d followed by words (&quot;tuần&quot;): This should probably be a plural rather than a string"
-        errorLine1="    &lt;string name=&quot;programs_card_meta&quot;>%1$d tuần · %2$d buổi/tuần · %3$s · %4$s&lt;/string>"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="198"
-            column="5"/>
-    </issue>
-    <issue
-        id="PluralsCandidate"
-        message="Formatting %d followed by words (&quot;bài&quot;): This should probably be a plural rather than a string"
-        errorLine1="    &lt;string name=&quot;programs_import_success_with_skipped&quot;>Đã nhập giáo án \&quot;%1$s\&quot; (%2$d bài tập không có trong thư viện đã bị bỏ qua).&lt;/string>"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="203"
-            column="5"/>
-    </issue>
-    <issue
-        id="PluralsCandidate"
         message="Formatting %d followed by words (&quot;sessions&quot;): This should probably be a plural rather than a string"
         errorLine1="    &lt;string name=&quot;programs_plan_sessions_completed&quot;>%1$d/%2$d sessions done&lt;/string>"
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
@@ -159,16 +89,6 @@
         <location
             file="src/main/res/values/strings.xml"
             line="222"
-            column="5"/>
-    </issue>
-    <issue
-        id="PluralsCandidate"
-        message="Formatting %d followed by words (&quot;reps&quot;): This should probably be a plural rather than a string"
-        errorLine1="    &lt;string name=&quot;workout_set_done_row&quot;>Set %1$d · %2$s kg × %3$d reps&lt;/string>"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values-en/strings.xml"
-            line="246"
             column="5"/>
     </issue>
     <issue
@@ -283,26 +203,6 @@
     </issue>
     <issue
         id="PluralsCandidate"
-        message="Formatting %d followed by words (&quot;sets&quot;): This should probably be a plural rather than a string"
-        errorLine1="    &lt;string name=&quot;diary_movement_type_sets&quot;>%1$d sets&lt;/string>"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values-en/strings.xml"
-            line="408"
-            column="5"/>
-    </issue>
-    <issue
-        id="PluralsCandidate"
-        message="Formatting %d followed by words (&quot;set&quot;): This should probably be a plural rather than a string"
-        errorLine1="    &lt;string name=&quot;diary_movement_type_sets&quot;>%1$d set&lt;/string>"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="428"
-            column="5"/>
-    </issue>
-    <issue
-        id="PluralsCandidate"
         message="Formatting %d followed by words (&quot;kcal&quot;): This should probably be a plural rather than a string"
         errorLine1="    &lt;string name=&quot;nutrition_template_meta&quot;>%1$d kcal/day · %2$dg protein · %3$d meals&lt;/string>"
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
@@ -353,32 +253,12 @@
     </issue>
     <issue
         id="PluralsCandidate"
-        message="Formatting %d followed by words (&quot;exercises&quot;): This should probably be a plural rather than a string"
-        errorLine1="    &lt;string name=&quot;handbook_muscle_group_exercise_count&quot;>%1$d exercises&lt;/string>"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values-en/strings.xml"
-            line="614"
-            column="5"/>
-    </issue>
-    <issue
-        id="PluralsCandidate"
         message="Formatting %d followed by words (&quot;kcal&quot;): This should probably be a plural rather than a string"
         errorLine1="    &lt;string name=&quot;handbook_food_kcal&quot;>%1$d kcal/100g&lt;/string>"
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
             line="634"
-            column="5"/>
-    </issue>
-    <issue
-        id="PluralsCandidate"
-        message="Formatting %d followed by words (&quot;bài&quot;): This should probably be a plural rather than a string"
-        errorLine1="    &lt;string name=&quot;handbook_muscle_group_exercise_count&quot;>%1$d bài tập&lt;/string>"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="636"
             column="5"/>
     </issue>
     <issue
