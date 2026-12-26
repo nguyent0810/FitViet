@@ -238,7 +238,7 @@
     <string name="workout_entry_confirm">OK</string>
     <string name="workout_entry_cancel">Cancel</string>
     <string name="workout_exit_confirm_title">Exit workout?</string>
-    <string name="workout_exit_confirm_body">Your progress on this workout won\'t be saved. You can start over anytime.</string>
+    <string name="workout_exit_confirm_body">Sets you\'ve finished are kept. Open today\'s workout again to continue from the next set.</string>
     <string name="workout_exit_confirm_yes">Exit</string>
     <string name="workout_exit_confirm_cancel">Keep training</string>
     <string name="workout_header_line">%1$s · Exercise %2$d/%3$d · %4$s</string>

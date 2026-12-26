@@ -244,7 +244,7 @@
     <string name="workout_entry_confirm">Xong</string>
     <string name="workout_entry_cancel">Huỷ</string>
     <string name="workout_exit_confirm_title">Thoát buổi tập?</string>
-    <string name="workout_exit_confirm_body">Tiến trình buổi tập hiện tại sẽ không được lưu. Bạn có thể bắt đầu lại từ đầu bất cứ lúc nào.</string>
+    <string name="workout_exit_confirm_body">Các set bạn đã xong vẫn được lưu. Mở lại buổi tập hôm nay để tập tiếp từ set kế tiếp.</string>
     <string name="workout_exit_confirm_yes">Thoát</string>
     <string name="workout_exit_confirm_cancel">Tiếp tục tập</string>
     <!-- Redesign Gate 4a-ii — the mock's single-line header: day title · block progress · running
