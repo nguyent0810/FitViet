@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -46,7 +47,6 @@ import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.ui.theme.premiumShadow
-import com.fitviet.app.util.formatOneDecimalVi
 import com.fitviet.app.util.labelRes
 
 /** W2-C — every recap the user can open: this season's year in review, then finished months. */
@@ -207,7 +207,8 @@ private fun NewPill() {
 
 @Composable
 private fun entryMeta(entry: RecapEntry): String = if (entry.volumeKg > 0) {
-    stringResource(R.string.w2c_entry_meta, entry.sessions, stringResource(R.string.w2c_tonnes, formatOneDecimalVi(entry.volumeKg / 1000.0)))
+    pluralStringResource(R.plurals.w2c_count_workouts, entry.sessions, entry.sessions) + " · " +
+        stringResource(R.string.w2c_tonnes, formatNumber(entry.volumeKg / 1000.0, uiLocale(), 1))
 } else {
-    stringResource(R.string.w2c_entry_meta_sessions, entry.sessions)
+    pluralStringResource(R.plurals.w2c_count_workouts, entry.sessions, entry.sessions)
 }

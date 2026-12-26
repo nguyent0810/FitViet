@@ -2,8 +2,6 @@
 <!-- W2-B Thành tựu (badges). -->
 <resources>
     <string name="w2b_title">Thành tựu</string>
-    <string name="w2b_subtitle">%1$d/%2$d huy hiệu</string>
-    <string name="w2b_hero_title">Đã mở %1$d trên %2$d huy hiệu</string>
     <string name="w2b_hero_body">Mỗi huy hiệu đến từ buổi tập và nhật ký thật của bạn. Không điểm, không cấp, không bảng xếp hạng.</string>
     <string name="w2b_hero_empty_title">Huy hiệu đầu tiên đang chờ</string>
     <string name="w2b_hero_empty_body">Hoàn thành một buổi tập để mở huy hiệu đầu tiên.</string>
@@ -21,8 +19,6 @@
     <string name="w2b_badge_a11y_locked">%1$s, chưa đạt, %2$s</string>
     <string name="w2b_badge_a11y_new">mới</string>
     <string name="w2b_open_detail">Xem chi tiết</string>
-    <string name="w2b_volume_comparison">Khoảng %s</string>
-    <string name="w2b_how_to">Cách đạt</string>
 
     <!-- Groups -->
     <string name="w2b_group_consistency">Bền bỉ</string>
@@ -44,9 +40,7 @@
 
     <!-- Entry points -->
     <string name="w2b_entry_title">Thành tựu</string>
-    <string name="w2b_entry_value">%1$d/%2$d huy hiệu</string>
     <string name="w2b_home_new_title">Huy hiệu mới</string>
-    <string name="w2b_home_new_more">%1$s và %2$d huy hiệu khác</string>
     <string name="w2b_home_new_action">Xem huy hiệu</string>
 
     <!-- Badges: name + how to earn -->
@@ -120,4 +114,16 @@
     <string name="w2b_badge_tet_desc">Tập một buổi trong ba ngày đầu Tết Nguyên đán.</string>
     <string name="w2b_badge_one_year_name">Tròn một năm</string>
     <string name="w2b_badge_one_year_desc">Vẫn tập sau một năm kể từ buổi đầu tiên.</string>
+    <plurals name="w2b_subtitle">
+        <item quantity="other">%1$d/%2$d huy hiệu</item>
+    </plurals>
+    <plurals name="w2b_hero_title">
+        <item quantity="other">Đã mở %1$d trên %2$d huy hiệu</item>
+    </plurals>
+    <plurals name="w2b_entry_value">
+        <item quantity="other">%1$d/%2$d huy hiệu</item>
+    </plurals>
+    <plurals name="w2b_home_new_more">
+        <item quantity="other">%1$s và %2$d huy hiệu khác</item>
+    </plurals>
 </resources>

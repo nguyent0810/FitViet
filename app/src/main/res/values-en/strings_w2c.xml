@@ -6,10 +6,7 @@
     <string name="w2c_year_title">Your %d</string>
     <string name="w2c_year_hub_body">Year in review, free like everything else.</string>
     <string name="w2c_month_title">%1$s/%2$d</string>
-    <string name="w2c_entry_meta">%1$d workouts · %2$s</string>
-    <string name="w2c_entry_meta_sessions">%d workouts</string>
     <string name="w2c_open">View</string>
-    <string name="w2c_seen">Seen</string>
     <string name="w2c_new">New</string>
     <string name="w2c_months_header">By month</string>
     <string name="w2c_empty_title">No recaps yet</string>
@@ -33,7 +30,6 @@
     <string name="w2c_prev_page">Previous page</string>
     <string name="w2c_next_page">Next page</string>
     <string name="w2c_page_of">Page %1$d of %2$d</string>
-    <string name="w2c_tap_hint">Tap the right edge to continue</string>
     <string name="w2c_brand_footer">FitViet · free workout log</string>
     <string name="w2c_replay">Watch again</string>
 
@@ -45,40 +41,32 @@
     <string name="w2c_cover_week">Your week</string>
     <string name="w2c_cover_eyebrow">Recap</string>
     <string name="w2c_in_progress">So far</string>
-
-    <string name="w2c_sessions_label">workouts</string>
-    <string name="w2c_sessions_meta">%1$d training days · %2$s hours on the floor</string>
-    <string name="w2c_sessions_meta_no_time">%d training days</string>
     <string name="w2c_vs_previous_more_month">%d more than last month</string>
     <string name="w2c_vs_previous_more_year">%d more than last year</string>
     <string name="w2c_vs_previous_more_week">%d more than last week</string>
     <string name="w2c_vs_previous_same">As steady as last time</string>
     <string name="w2c_vs_previous_first">The first period you logged. A great start.</string>
-    <string name="w2c_vs_previous_less">Last time: %d workouts. This one still counts.</string>
 
     <string name="w2c_volume_eyebrow">Volume</string>
     <string name="w2c_volume_label">kg lifted</string>
     <string name="w2c_volume_comparison">About %s</string>
     <string name="w2c_reps_label">bodyweight reps</string>
     <string name="w2c_bodyweight_body">No weights needed: your body is the equipment.</string>
-    <string name="w2c_sets_meta">%d sets done</string>
+    <string name="w2c_volume_per_session">%s kg per workout on average</string>
+    <string name="w2c_summary_top">Top exercise: %s</string>
+    <string name="w2c_sets_meta">%s sets done</string>
 
     <string name="w2c_rhythm_eyebrow">Rhythm</string>
     <string name="w2c_best_week">Best week</string>
     <string name="w2c_best_month">Best month</string>
     <string name="w2c_best_day">Best day</string>
-    <string name="w2c_best_bucket_meta">%d workouts</string>
-    <string name="w2c_streak_line">Longest streak: %d weeks on goal</string>
     <string name="w2c_streak_none">Hit your weekly goal to start a streak</string>
-    <string name="w2c_week_short">%s</string>
 
     <string name="w2c_top_eyebrow">Favourite exercises</string>
     <string name="w2c_top_title">The three you came back to most</string>
-    <string name="w2c_top_meta">%1$d workouts · %2$d sets</string>
 
     <string name="w2c_pr_eyebrow">Biggest record</string>
     <string name="w2c_pr_gain">+%s kg over your old best</string>
-    <string name="w2c_pr_count">%d personal records this period</string>
 
     <string name="w2c_habit_eyebrow">Habits</string>
     <string name="w2c_muscle_title">Favourite muscle group</string>
@@ -144,5 +132,37 @@
     <plurals name="w2c_thing_jumbo_jet">
         <item quantity="one">%d Boeing 747</item>
         <item quantity="other">%d Boeing 747s</item>
+    </plurals>
+    <plurals name="w2c_count_workouts">
+        <item quantity="one">%d workout</item>
+        <item quantity="other">%d workouts</item>
+    </plurals>
+    <plurals name="w2c_count_sets">
+        <item quantity="one">%d set</item>
+        <item quantity="other">%d sets</item>
+    </plurals>
+    <plurals name="w2c_count_training_days">
+        <item quantity="one">%d training day</item>
+        <item quantity="other">%d training days</item>
+    </plurals>
+    <plurals name="w2c_count_hours_on_floor">
+        <item quantity="one">%s hour on the floor</item>
+        <item quantity="other">%s hours on the floor</item>
+    </plurals>
+    <plurals name="w2c_sessions_label">
+        <item quantity="one">workout</item>
+        <item quantity="other">workouts</item>
+    </plurals>
+    <plurals name="w2c_vs_previous_less">
+        <item quantity="one">Last time: %d workout. This one still counts.</item>
+        <item quantity="other">Last time: %d workouts. This one still counts.</item>
+    </plurals>
+    <plurals name="w2c_streak_line">
+        <item quantity="one">Longest streak: %d week on goal</item>
+        <item quantity="other">Longest streak: %d weeks on goal</item>
+    </plurals>
+    <plurals name="w2c_pr_count">
+        <item quantity="one">%d personal record this period</item>
+        <item quantity="other">%d personal records this period</item>
     </plurals>
 </resources>

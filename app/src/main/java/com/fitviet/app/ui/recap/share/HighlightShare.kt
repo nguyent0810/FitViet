@@ -98,7 +98,11 @@ fun OffscreenShareCard(capture: ShareCardCapture, heightPx: Int, content: @Compo
                 .wrapContentSize(align = Alignment.TopStart, unbounded = true)
                 .requiredSize(widthDp, heightDp)
                 .drawWithContent {
-                    capture.layer.record(this, layoutDirection, IntSize(SHARE_WIDTH_PX, heightPx)) { this@drawWithContent.drawContent() }
+                    // DrawScope's own `GraphicsLayer.record(size)` swaps this scope's canvas for the
+                    // layer's while the block runs, so drawContent() lands in the layer and nothing is
+                    // drawn on screen. (The 3-argument overload would hand the block a fresh scope and
+                    // drawContent() would still paint the window.)
+                    with(capture.layer) { record(size = IntSize(SHARE_WIDTH_PX, heightPx)) { this@drawWithContent.drawContent() } }
                 },
         ) {
             CompositionLocalProvider(LocalDensity provides cardDensity) { content() }

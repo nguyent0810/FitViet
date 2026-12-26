@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -26,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -98,27 +100,34 @@ class HighlightsEntryViewModel(repository: HighlightsRepository) : ViewModel() {
 }
 
 /**
- * The Progress tab's entry: two tiles side by side, "Thành tựu 12/33" and "Tổng kết" (naming the
- * recap that is ready). A dot marks badges or a recap not seen yet.
+ * The Progress tab's entry: one card, two rows, "Thành tựu · 25/33 huy hiệu" and "Tổng kết" (naming
+ * the recap that is ready). A lime dot marks badges or a recap not seen yet. Rows, not side-by-side
+ * tiles, so long labels and large font sizes never truncate.
  */
 @Composable
 fun ProgressHighlightsRow(repository: HighlightsRepository, onOpenAchievements: () -> Unit, onOpenRecaps: () -> Unit) {
     val viewModel: HighlightsEntryViewModel = viewModel(factory = HighlightsEntryViewModel.Factory(repository))
     val state by viewModel.entry.collectAsStateWithLifecycle()
     if (!state.isLoaded) return
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        EntryTile(
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(HrShapes.CardRegular)
+            .background(HrColors.Surface)
+            .border(1.dp, HrColors.Border, HrShapes.CardRegular),
+    ) {
+        EntryRow(
             title = stringResource(R.string.w2b_entry_title),
-            value = stringResource(R.string.w2b_entry_value, state.unlocked, state.total),
+            value = pluralStringResource(R.plurals.w2b_entry_value, state.total, state.unlocked, state.total),
             dot = state.hasNewBadges,
             onClick = onOpenAchievements,
-            modifier = Modifier.weight(1f),
         ) {
             val showcase = state.showcaseId?.let { AchievementCatalog.byId(it) }
-            AchievementBadge(achievement = showcase ?: AchievementCatalog.ALL.first(), unlocked = showcase != null, progress = 0f, size = 40.dp, showRing = false)
+            AchievementBadge(achievement = showcase ?: AchievementCatalog.ALL.first(), unlocked = showcase != null, progress = 0f, size = 44.dp, showRing = false)
         }
+        Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(1.dp).background(HrColors.Border))
         val ready = state.readyRecap
-        EntryTile(
+        EntryRow(
             title = stringResource(R.string.w2c_entry_title),
             value = when (ready?.kind) {
                 RecapKind.YEAR -> stringResource(R.string.w2c_entry_value_year, ready.start.year)
@@ -127,45 +136,34 @@ fun ProgressHighlightsRow(repository: HighlightsRepository, onOpenAchievements: 
             },
             dot = state.readyRecapIsNew,
             onClick = onOpenRecaps,
-            modifier = Modifier.weight(1f),
         ) {
-            Box(Modifier.size(36.dp).clip(HrShapes.ButtonSmall).background(HrColors.SurfaceAccent), contentAlignment = Alignment.Center) {
-                Icon(imageVector = FitVietIcons.Calendar, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(20.dp))
+            Box(Modifier.size(44.dp).clip(HrShapes.CardSmall).background(HrColors.SurfaceAccent), contentAlignment = Alignment.Center) {
+                Icon(imageVector = FitVietIcons.Calendar, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(22.dp))
             }
         }
     }
 }
 
 @Composable
-private fun EntryTile(
-    title: String,
-    value: String,
-    dot: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    leading: @Composable () -> Unit,
-) {
+private fun EntryRow(title: String, value: String, dot: Boolean, onClick: () -> Unit, leading: @Composable () -> Unit) {
     val newLabel = stringResource(R.string.w2b_badge_a11y_new)
     Row(
-        modifier = modifier
+        modifier = Modifier
+            .fillMaxWidth()
             .heightIn(min = 64.dp)
-            .clip(HrShapes.CardRegular)
-            .background(HrColors.Surface)
-            .border(1.dp, HrColors.Border, HrShapes.CardRegular)
             .pressScale(enabled = true, role = Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = "$title, $value" + if (dot) ", $newLabel" else "" }
-            .padding(horizontal = 12.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Box(modifier = Modifier.clearAndSetSemantics { }) { leading() }
         Column(modifier = Modifier.weight(1f).clearAndSetSemantics { }) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(text = title, style = HrType.labelM, color = HrColors.TextHi, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                if (dot) Box(Modifier.size(8.dp).clip(HrShapes.ButtonCta).background(HrColors.AccentFill))
-            }
-            Text(text = value, style = HrType.caption, color = HrColors.TextLow, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(text = title, style = HrType.labelL, color = HrColors.TextHi)
+            Text(text = value, style = HrType.bodyS, color = HrColors.TextLow)
         }
+        if (dot) Box(Modifier.size(8.dp).clip(HrShapes.ButtonCta).background(HrColors.AccentFill).clearAndSetSemantics { })
+        Icon(imageVector = FitVietIcons.ChevronRight, contentDescription = null, tint = HrColors.TextLow, modifier = Modifier.size(20.dp).clearAndSetSemantics { })
     }
 }
 
@@ -201,7 +199,7 @@ fun HomeHighlightCard(repository: HighlightsRepository, onOpenRecap: (RecapPerio
                 val firstName = stringResource(first.nameRes())
                 HighlightCardLayout(
                     title = stringResource(R.string.w2b_home_new_title),
-                    body = if (badges.size > 1) stringResource(R.string.w2b_home_new_more, firstName, badges.size - 1) else firstName,
+                    body = if (badges.size > 1) pluralStringResource(R.plurals.w2b_home_new_more, badges.size - 1, firstName, badges.size - 1) else firstName,
                     action = stringResource(R.string.w2b_home_new_action),
                     onClick = onOpenAchievements,
                 ) {

@@ -7,10 +7,7 @@
     <string name="w2c_year_title">Năm %d của bạn</string>
     <string name="w2c_year_hub_body">Tổng kết năm, miễn phí như mọi thứ khác.</string>
     <string name="w2c_month_title">%1$s/%2$d</string>
-    <string name="w2c_entry_meta">%1$d buổi · %2$s</string>
-    <string name="w2c_entry_meta_sessions">%d buổi</string>
     <string name="w2c_open">Xem</string>
-    <string name="w2c_seen">Đã xem</string>
     <string name="w2c_new">Mới</string>
     <string name="w2c_months_header">Theo tháng</string>
     <string name="w2c_empty_title">Chưa có tổng kết nào</string>
@@ -36,7 +33,6 @@
     <string name="w2c_prev_page">Trang trước</string>
     <string name="w2c_next_page">Trang sau</string>
     <string name="w2c_page_of">Trang %1$d trên %2$d</string>
-    <string name="w2c_tap_hint">Chạm cạnh phải để xem tiếp</string>
     <string name="w2c_brand_footer">FitViet · nhật ký tập miễn phí</string>
     <string name="w2c_replay">Xem lại từ đầu</string>
 
@@ -51,15 +47,11 @@
     <string name="w2c_in_progress">Tính đến hôm nay</string>
 
     <!-- Page 1: sessions -->
-    <string name="w2c_sessions_label">buổi tập</string>
-    <string name="w2c_sessions_meta">%1$d ngày có tập · %2$s giờ trên sàn</string>
-    <string name="w2c_sessions_meta_no_time">%d ngày có tập</string>
     <string name="w2c_vs_previous_more_month">Nhiều hơn tháng trước %d buổi</string>
     <string name="w2c_vs_previous_more_year">Nhiều hơn năm trước %d buổi</string>
     <string name="w2c_vs_previous_more_week">Nhiều hơn tuần trước %d buổi</string>
     <string name="w2c_vs_previous_same">Đều như kỳ trước</string>
     <string name="w2c_vs_previous_first">Kỳ đầu tiên bạn ghi lại. Khởi đầu đẹp.</string>
-    <string name="w2c_vs_previous_less">Kỳ trước %d buổi. Kỳ này vẫn là một kỳ đáng nhớ.</string>
 
     <!-- Page 2: volume -->
     <string name="w2c_volume_eyebrow">Khối lượng</string>
@@ -67,27 +59,24 @@
     <string name="w2c_volume_comparison">Nặng khoảng %s</string>
     <string name="w2c_reps_label">rep bằng sức nặng cơ thể</string>
     <string name="w2c_bodyweight_body">Không cần tạ, cơ thể là dụng cụ của bạn.</string>
-    <string name="w2c_sets_meta">%d set đã xong</string>
+    <string name="w2c_volume_per_session">Trung bình %s kg mỗi buổi</string>
+    <string name="w2c_summary_top">Bài ruột: %s</string>
+    <string name="w2c_sets_meta">%s set đã xong</string>
 
     <!-- Page 3: rhythm -->
     <string name="w2c_rhythm_eyebrow">Nhịp tập</string>
     <string name="w2c_best_week">Tuần sung nhất</string>
     <string name="w2c_best_month">Tháng sung nhất</string>
     <string name="w2c_best_day">Ngày sung nhất</string>
-    <string name="w2c_best_bucket_meta">%d buổi</string>
-    <string name="w2c_streak_line">Chuỗi tuần dài nhất: %d tuần đạt mục tiêu</string>
     <string name="w2c_streak_none">Đạt mục tiêu tuần để bắt đầu một chuỗi</string>
-    <string name="w2c_week_short">%s</string>
 
     <!-- Page 4: top exercises -->
     <string name="w2c_top_eyebrow">Bài tập ruột</string>
     <string name="w2c_top_title">Ba bài bạn quay lại nhiều nhất</string>
-    <string name="w2c_top_meta">%1$d buổi · %2$d set</string>
 
     <!-- Page 5: records -->
     <string name="w2c_pr_eyebrow">Kỷ lục lớn nhất</string>
     <string name="w2c_pr_gain">+%s kg so với mức cũ</string>
-    <string name="w2c_pr_count">%d kỷ lục cá nhân trong kỳ này</string>
 
     <!-- Page 6: habits -->
     <string name="w2c_habit_eyebrow">Thói quen</string>
@@ -152,5 +141,29 @@
     </plurals>
     <plurals name="w2c_thing_jumbo_jet">
         <item quantity="other">%d chiếc Boeing 747</item>
+    </plurals>
+    <plurals name="w2c_count_workouts">
+        <item quantity="other">%d buổi</item>
+    </plurals>
+    <plurals name="w2c_count_sets">
+        <item quantity="other">%d set</item>
+    </plurals>
+    <plurals name="w2c_count_training_days">
+        <item quantity="other">%d ngày có tập</item>
+    </plurals>
+    <plurals name="w2c_count_hours_on_floor">
+        <item quantity="other">%s giờ trên sàn</item>
+    </plurals>
+    <plurals name="w2c_sessions_label">
+        <item quantity="other">buổi tập</item>
+    </plurals>
+    <plurals name="w2c_vs_previous_less">
+        <item quantity="other">Kỳ trước %d buổi. Kỳ này vẫn là một kỳ đáng nhớ.</item>
+    </plurals>
+    <plurals name="w2c_streak_line">
+        <item quantity="other">Chuỗi tuần dài nhất: %d tuần đạt mục tiêu</item>
+    </plurals>
+    <plurals name="w2c_pr_count">
+        <item quantity="other">%d kỷ lục cá nhân trong kỳ này</item>
     </plurals>
 </resources>

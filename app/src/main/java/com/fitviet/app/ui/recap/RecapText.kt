@@ -101,3 +101,15 @@ internal fun exerciseName(info: ExerciseInfo?): String {
     if (info == null) return ""
     return if (isEnglishUi() && info.nameEn.isNotBlank()) info.nameEn else info.nameVi
 }
+
+/** Numbers in the app language's style ("492.135" in Vietnamese, "492,135" in English), up to
+ * [maxFractionDigits] decimals and no trailing zeros. */
+internal fun formatNumber(value: Double, locale: Locale, maxFractionDigits: Int = 0): String =
+    java.text.NumberFormat.getNumberInstance(locale).apply {
+        maximumFractionDigits = maxFractionDigits
+        minimumFractionDigits = 0
+    }.format(value)
+
+@Composable
+@ReadOnlyComposable
+internal fun uiLocale(): Locale = LocalConfiguration.current.locales[0] ?: Locale.ROOT

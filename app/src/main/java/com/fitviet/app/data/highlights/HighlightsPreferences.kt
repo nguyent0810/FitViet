@@ -1,6 +1,7 @@
 package com.fitviet.app.data.highlights
 
 import android.content.Context
+import androidx.core.content.edit
 import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -89,9 +90,7 @@ private class SharedPreferencesHighlightsStore(context: Context) : HighlightsSto
     override fun read(key: String): String? = prefs.getString(key, null)
 
     override fun write(values: Map<String, String?>) {
-        val editor = prefs.edit()
-        values.forEach { (key, value) -> if (value == null) editor.remove(key) else editor.putString(key, value) }
-        editor.apply()
+        prefs.edit { values.forEach { (key, value) -> if (value == null) remove(key) else putString(key, value) } }
     }
 
     private companion object {

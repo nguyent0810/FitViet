@@ -115,9 +115,9 @@ fun RecapStoryScreen(
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun RecapStory(recap: Recap, today: LocalDate, onClose: () -> Unit, sharer: HighlightImageSharer) {
+fun RecapStory(recap: Recap, today: LocalDate, onClose: () -> Unit, sharer: HighlightImageSharer, initialPage: Int = 0) {
     val pages = remember(recap) { recapPages(recap) }
-    val pagerState = rememberPagerState(pageCount = { pages.size })
+    val pagerState = rememberPagerState(initialPage = initialPage.coerceIn(0, pages.lastIndex)) { pages.size }
     val scope = rememberCoroutineScope()
     val reducedMotion = rememberReducedMotion()
     val haptics = LocalHapticFeedback.current

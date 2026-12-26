@@ -1,6 +1,7 @@
 package com.fitviet.app.ui.recap
 
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
@@ -19,6 +20,7 @@ import com.fitviet.app.domain.recap.StreakInputs
 import com.fitviet.app.domain.recap.TrainedSession
 import com.fitviet.app.domain.recap.TrainingHistory
 import com.fitviet.app.ui.common.HrFeedbackProvider
+import com.fitviet.app.ui.recap.share.HighlightImageSharer
 import java.time.LocalDate
 import java.time.YearMonth
 import org.junit.Assert.assertEquals
@@ -65,9 +67,12 @@ class RecapStoryTest {
         val shared = mutableListOf<Shared>()
         rule.setContent {
             HrFeedbackProvider {
-                RecapStory(recap = recap, today = LocalDate.of(2026, 12, 27), onClose = {}) { image, fileName, title ->
-                    shared += Shared(image.width, image.height, fileName, title)
-                }
+                RecapStory(
+                    recap = recap,
+                    today = LocalDate.of(2026, 12, 27),
+                    onClose = {},
+                    sharer = HighlightImageSharer { image, fileName, title -> shared += Shared(image.width, image.height, fileName, title) },
+                )
             }
         }
         val pageOf = { page: Int ->
@@ -94,7 +99,7 @@ class RecapStoryTest {
         var closed = false
         rule.setContent {
             HrFeedbackProvider {
-                RecapStory(recap = recap, today = LocalDate.of(2026, 12, 27), onClose = { closed = true }) { _, _, _ -> }
+                RecapStory(recap = recap, today = LocalDate.of(2026, 12, 27), onClose = { closed = true }, sharer = HighlightImageSharer { _, _, _ -> })
             }
         }
         val pageOf = { page: Int ->
@@ -122,4 +127,4 @@ class RecapStoryTest {
 }
 
 private fun androidx.compose.ui.test.SemanticsNodeInteraction.assertStateDescription(expected: String) =
-    assert(androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription, expected))
+    this.assert(androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription, expected))

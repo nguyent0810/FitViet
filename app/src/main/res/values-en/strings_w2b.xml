@@ -2,8 +2,6 @@
 <!-- W2-B Achievements (badges). -->
 <resources>
     <string name="w2b_title">Achievements</string>
-    <string name="w2b_subtitle">%1$d/%2$d badges</string>
-    <string name="w2b_hero_title">%1$d of %2$d badges unlocked</string>
     <string name="w2b_hero_body">Every badge comes from your real workouts and logs. No points, no levels, no leaderboards.</string>
     <string name="w2b_hero_empty_title">Your first badge is waiting</string>
     <string name="w2b_hero_empty_body">Finish one workout to unlock your first badge.</string>
@@ -21,8 +19,6 @@
     <string name="w2b_badge_a11y_locked">%1$s, locked, %2$s</string>
     <string name="w2b_badge_a11y_new">new</string>
     <string name="w2b_open_detail">View details</string>
-    <string name="w2b_volume_comparison">About %s</string>
-    <string name="w2b_how_to">How to earn</string>
 
     <string name="w2b_group_consistency">Consistency</string>
     <string name="w2b_group_volume">Volume</string>
@@ -41,9 +37,7 @@
     <string name="w2b_needs_body_weight">Log your body weight to measure</string>
 
     <string name="w2b_entry_title">Achievements</string>
-    <string name="w2b_entry_value">%1$d/%2$d badges</string>
     <string name="w2b_home_new_title">New badge</string>
-    <string name="w2b_home_new_more">%1$s and %2$d more</string>
     <string name="w2b_home_new_action">See badges</string>
 
     <string name="w2b_badge_streak_2_name">In the groove</string>
@@ -116,4 +110,20 @@
     <string name="w2b_badge_tet_desc">Work out on one of the first three days of Lunar New Year.</string>
     <string name="w2b_badge_one_year_name">One year in</string>
     <string name="w2b_badge_one_year_desc">Still training a year after your first workout.</string>
+    <plurals name="w2b_subtitle">
+        <item quantity="one">%1$d/%2$d badge</item>
+        <item quantity="other">%1$d/%2$d badges</item>
+    </plurals>
+    <plurals name="w2b_hero_title">
+        <item quantity="one">%1$d of %2$d badge unlocked</item>
+        <item quantity="other">%1$d of %2$d badges unlocked</item>
+    </plurals>
+    <plurals name="w2b_entry_value">
+        <item quantity="one">%1$d/%2$d badge</item>
+        <item quantity="other">%1$d/%2$d badges</item>
+    </plurals>
+    <plurals name="w2b_home_new_more">
+        <item quantity="one">%1$s and %2$d more</item>
+        <item quantity="other">%1$s and %2$d more</item>
+    </plurals>
 </resources>

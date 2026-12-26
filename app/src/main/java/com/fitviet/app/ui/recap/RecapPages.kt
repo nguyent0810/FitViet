@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -33,11 +34,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fitviet.app.R
@@ -50,12 +54,9 @@ import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.HrType
-import com.fitviet.app.util.formatOneDecimalVi
-import com.fitviet.app.util.formatVi
 import com.fitviet.app.util.labelRes
 import com.fitviet.app.util.longLabelRes
 import com.fitviet.app.util.shortLabelRes
-import java.time.temporal.ChronoUnit
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -167,16 +168,30 @@ private fun Eyebrow(text: String, color: Color, progress: Float) {
 @Composable
 private fun currentUiLocale(): java.util.Locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0] ?: java.util.Locale.ROOT
 
+/**
+ * The page's hero number: 1.6× the largest numeric tier, shrunk only as far as needed so the final
+ * value fits on one line (measured once on [finalText], so the count-up never changes the size).
+ * Read out as [finalText] by TalkBack, never as the in-between count.
+ */
 @Composable
 private fun BigNumber(text: String, finalText: String, color: Color, progress: Float, index: Int, style: TextStyle = HrType.numericXL) {
-    Text(
-        text = text,
-        style = style,
-        color = color,
-        maxLines = 1,
-        modifier = Modifier.reveal(progress, index).clearAndSetSemantics { contentDescription = finalText },
-    )
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth().reveal(progress, index).clearAndSetSemantics { contentDescription = finalText }) {
+        val maxWidthPx = constraints.maxWidth
+        val fitted = remember(finalText, maxWidthPx, style, density) {
+            var size = style.fontSize * STORY_NUMBER_SCALE
+            val floor = style.fontSize * 0.8f
+            while (size > floor && measurer.measure(finalText, style.copy(fontSize = size)).size.width > maxWidthPx) {
+                size *= 0.92f
+            }
+            style.copy(fontSize = size, lineHeight = size * 1.05f)
+        }
+        Text(text = text, style = fitted, color = color, maxLines = 1, softWrap = false)
+    }
 }
+
+private const val STORY_NUMBER_SCALE = 1.6f
 
 @Composable
 private fun Chip(text: String, color: Color, background: Color, progress: Float, index: Int) {
@@ -194,21 +209,29 @@ private fun Chip(text: String, color: Color, background: Color, progress: Float,
 
 @Composable
 private fun ColumnScope.CoverPage(recap: Recap, p: Float, inProgress: Boolean, ink: Color, inkSoft: Color, accent: Color) {
-    val eyebrow = stringResource(R.string.w2c_cover_eyebrow) + " · " + periodLabel(recap.period) +
-        if (inProgress) " · " + stringResource(R.string.w2c_in_progress) else ""
+    val loc = uiLocale()
+    // The title names the month or year; the eyebrow adds the year for months (share images have no
+    // chrome to say it) and "so far" while the period is still running.
+    val parts = listOfNotNull(
+        stringResource(R.string.w2c_cover_eyebrow),
+        recap.period.start.year.toString().takeIf { recap.period.kind != RecapKind.YEAR },
+        stringResource(R.string.w2c_in_progress).takeIf { inProgress },
+    )
+    val eyebrow = parts.joinToString(" · ")
     Eyebrow(eyebrow, accent, p)
     Spacer(Modifier.height(14.dp))
     Text(text = coverTitle(recap.period), style = HrType.displayS, color = ink, modifier = Modifier.reveal(p, 1))
     Spacer(Modifier.weight(1f))
-    BigNumber(formatVi((recap.sessions * countUp(p)).roundToInt()), formatVi(recap.sessions), accent, p, 2)
-    Text(text = stringResource(R.string.w2c_sessions_label), style = HrType.titleL, color = ink, modifier = Modifier.reveal(p, 2))
+    BigNumber(formatNumber((recap.sessions * countUp(p)).roundToInt().toDouble(), loc), formatNumber(recap.sessions.toDouble(), loc), accent, p, 2)
+    Text(text = pluralStringResource(R.plurals.w2c_sessions_label, recap.sessions), style = HrType.titleL, color = ink, modifier = Modifier.reveal(p, 2))
     Spacer(Modifier.height(10.dp))
     val hours = recap.totalMinutes / 60.0
     Text(
         text = if (recap.totalMinutes > 0) {
-            stringResource(R.string.w2c_sessions_meta, recap.activeDays, formatOneDecimalVi(hours))
+            pluralStringResource(R.plurals.w2c_count_training_days, recap.activeDays, recap.activeDays) + " · " +
+                pluralStringResource(R.plurals.w2c_count_hours_on_floor, hours.roundToInt(), formatNumber(hours, loc, 1))
         } else {
-            stringResource(R.string.w2c_sessions_meta_no_time, recap.activeDays)
+            pluralStringResource(R.plurals.w2c_count_training_days, recap.activeDays, recap.activeDays)
         },
         style = HrType.bodyM,
         color = inkSoft,
@@ -227,7 +250,7 @@ private fun ColumnScope.CoverPage(recap: Recap, p: Float, inProgress: Boolean, i
             diff,
         )
         diff == 0 -> stringResource(R.string.w2c_vs_previous_same)
-        else -> stringResource(R.string.w2c_vs_previous_less, recap.previousSessions)
+        else -> pluralStringResource(R.plurals.w2c_vs_previous_less, recap.previousSessions, recap.previousSessions)
     }
     Chip(comparison, accent, HrColors.Surface.copy(alpha = 0.6f), p, 4)
     Spacer(Modifier.weight(0.4f))
@@ -235,15 +258,16 @@ private fun ColumnScope.CoverPage(recap: Recap, p: Float, inProgress: Boolean, i
 
 @Composable
 private fun ColumnScope.VolumePage(recap: Recap, p: Float, ink: Color, inkSoft: Color, accent: Color) {
+    val loc = uiLocale()
     Eyebrow(stringResource(R.string.w2c_volume_eyebrow), accent, p)
     Spacer(Modifier.weight(0.6f))
     if (recap.isBodyweightOnly) {
-        BigNumber(formatVi((recap.totalReps * countUp(p)).roundToInt()), formatVi(recap.totalReps), accent, p, 1)
+        BigNumber(formatNumber((recap.totalReps * countUp(p)).roundToInt().toDouble(), loc), formatNumber(recap.totalReps.toDouble(), loc), accent, p, 1)
         Text(text = stringResource(R.string.w2c_reps_label), style = HrType.titleL, color = ink, modifier = Modifier.reveal(p, 1))
         Spacer(Modifier.height(16.dp))
         Text(text = stringResource(R.string.w2c_bodyweight_body), style = HrType.bodyL, color = inkSoft, modifier = Modifier.reveal(p, 2))
     } else {
-        BigNumber(formatVi(recap.totalVolumeKg * countUp(p)), formatVi(recap.totalVolumeKg) + " kg", accent, p, 1)
+        BigNumber(formatNumber(recap.totalVolumeKg * countUp(p), loc), formatNumber(recap.totalVolumeKg, loc) + " kg", accent, p, 1)
         Text(text = stringResource(R.string.w2c_volume_label), style = HrType.titleL, color = ink, modifier = Modifier.reveal(p, 1))
         val comparison = VolumeComparisons.of(recap.totalVolumeKg)
         if (comparison != null) {
@@ -265,7 +289,15 @@ private fun ColumnScope.VolumePage(recap: Recap, p: Float, ink: Color, inkSoft: 
         }
     }
     Spacer(Modifier.height(20.dp))
-    Text(text = stringResource(R.string.w2c_sets_meta, recap.totalSets), style = HrType.bodyM, color = inkSoft, modifier = Modifier.reveal(p, 3))
+    Text(text = stringResource(R.string.w2c_sets_meta, formatNumber(recap.totalSets.toDouble(), loc)), style = HrType.bodyM, color = inkSoft, modifier = Modifier.reveal(p, 3))
+    if (!recap.isBodyweightOnly && recap.sessions > 0) {
+        Text(
+            text = stringResource(R.string.w2c_volume_per_session, formatNumber(recap.totalVolumeKg / recap.sessions, loc)),
+            style = HrType.bodyM,
+            color = inkSoft,
+            modifier = Modifier.reveal(p, 3),
+        )
+    }
     Spacer(Modifier.weight(1f))
 }
 
@@ -302,7 +334,7 @@ private fun ColumnScope.RhythmPage(recap: Recap, p: Float, ink: Color, inkSoft: 
             RecapKind.WEEK -> stringResource(best.start.dayOfWeek.longLabelRes())
         }
         Text(text = bestLabel, style = HrType.displayS, color = ink, modifier = Modifier.reveal(p, 1))
-        Text(text = stringResource(R.string.w2c_best_bucket_meta, best.sessions), style = HrType.titleM, color = accent, modifier = Modifier.reveal(p, 2))
+        Text(text = pluralStringResource(R.plurals.w2c_count_workouts, best.sessions, best.sessions), style = HrType.titleM, color = accent, modifier = Modifier.reveal(p, 2))
     }
     Spacer(Modifier.height(28.dp))
     RhythmChart(recap, p, accent, inkSoft, modifier = Modifier.reveal(p, 3))
@@ -310,7 +342,7 @@ private fun ColumnScope.RhythmPage(recap: Recap, p: Float, ink: Color, inkSoft: 
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.reveal(p, 4)) {
         Icon(imageVector = FitVietIcons.Flame, contentDescription = null, tint = accent, modifier = Modifier.size(22.dp))
         Text(
-            text = if (recap.longestWeekStreak > 0) stringResource(R.string.w2c_streak_line, recap.longestWeekStreak) else stringResource(R.string.w2c_streak_none),
+            text = if (recap.longestWeekStreak > 0) pluralStringResource(R.plurals.w2c_streak_line, recap.longestWeekStreak, recap.longestWeekStreak) else stringResource(R.string.w2c_streak_none),
             style = HrType.bodyL,
             color = ink,
         )
@@ -389,7 +421,7 @@ private fun ColumnScope.TopPage(recap: Recap, p: Float, ink: Color, inkSoft: Col
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(text = stringResource(R.string.w2c_top_meta, tally.sessions, tally.sets), style = HrType.bodyS, color = inkSoft)
+                Text(text = pluralStringResource(R.plurals.w2c_count_workouts, tally.sessions, tally.sessions) + " · " + pluralStringResource(R.plurals.w2c_count_sets, tally.sets, tally.sets), style = HrType.bodyS, color = inkSoft)
             }
         }
     }
@@ -398,6 +430,7 @@ private fun ColumnScope.TopPage(recap: Recap, p: Float, ink: Color, inkSoft: Col
 
 @Composable
 private fun ColumnScope.RecordPage(recap: Recap, p: Float, ink: Color, inkSoft: Color, accent: Color) {
+    val loc = uiLocale()
     val pr = recap.biggestPr ?: return
     Eyebrow(stringResource(R.string.w2c_pr_eyebrow), accent, p)
     Spacer(Modifier.weight(0.5f))
@@ -413,13 +446,13 @@ private fun ColumnScope.RecordPage(recap: Recap, p: Float, ink: Color, inkSoft: 
     )
     Spacer(Modifier.height(8.dp))
     val weight = pr.weightKg * countUp(p)
-    BigNumber("${formatOneDecimalVi(weight)} kg", "${formatOneDecimalVi(pr.weightKg)} kg", accent, p, 2)
+    BigNumber("${formatNumber(weight, loc, 1)} kg", "${formatNumber(pr.weightKg, loc, 1)} kg", accent, p, 2)
     Spacer(Modifier.height(12.dp))
     if (pr.gainKg > 0 && pr.previousBestKg > 0) {
-        Chip(stringResource(R.string.w2c_pr_gain, formatOneDecimalVi(pr.gainKg)), accent, HrColors.Surface.copy(alpha = 0.6f), p, 3)
+        Chip(stringResource(R.string.w2c_pr_gain, formatNumber(pr.gainKg, loc, 1)), accent, HrColors.Surface.copy(alpha = 0.6f), p, 3)
         Spacer(Modifier.height(16.dp))
     }
-    Text(text = stringResource(R.string.w2c_pr_count, recap.prCount), style = HrType.bodyL, color = inkSoft, modifier = Modifier.reveal(p, 4))
+    Text(text = pluralStringResource(R.plurals.w2c_pr_count, recap.prCount, recap.prCount), style = HrType.bodyL, color = inkSoft, modifier = Modifier.reveal(p, 4))
     Spacer(Modifier.weight(1f))
 }
 
@@ -480,6 +513,7 @@ private fun ColumnScope.PersonaPage(recap: Recap, p: Float, ink: Color, inkSoft:
 
 @Composable
 private fun ColumnScope.SummaryPage(recap: Recap, p: Float, ink: Color, inkSoft: Color, accent: Color) {
+    val loc = uiLocale()
     Eyebrow(stringResource(R.string.w2c_summary_eyebrow) + " · " + periodLabel(recap.period), accent, p)
     Spacer(Modifier.height(12.dp))
     Text(text = coverTitle(recap.period), style = HrType.headlineL, color = ink, modifier = Modifier.reveal(p, 1))
@@ -489,15 +523,15 @@ private fun ColumnScope.SummaryPage(recap: Recap, p: Float, ink: Color, inkSoft:
     }
     Spacer(Modifier.height(24.dp))
     val tiles = buildList {
-        add(stringResource(R.string.w2c_summary_sessions) to formatVi(recap.sessions))
+        add(stringResource(R.string.w2c_summary_sessions) to formatNumber(recap.sessions.toDouble(), loc))
         if (recap.isBodyweightOnly) {
-            add(stringResource(R.string.w2c_summary_reps) to formatVi(recap.totalReps))
+            add(stringResource(R.string.w2c_summary_reps) to formatNumber(recap.totalReps.toDouble(), loc))
         } else {
-            add(stringResource(R.string.w2c_summary_volume) to stringResource(R.string.w2c_tonnes, formatOneDecimalVi(recap.totalVolumeKg / 1000.0)))
+            add(stringResource(R.string.w2c_summary_volume) to stringResource(R.string.w2c_tonnes, formatNumber(recap.totalVolumeKg / 1000.0, loc, 1)))
         }
-        if (recap.totalMinutes > 0) add(stringResource(R.string.w2c_summary_hours) to formatOneDecimalVi(recap.totalMinutes / 60.0))
-        add(stringResource(R.string.w2c_summary_records) to formatVi(recap.prCount))
-        add(stringResource(R.string.w2c_summary_streak) to formatVi(recap.longestWeekStreak))
+        if (recap.totalMinutes > 0) add(stringResource(R.string.w2c_summary_hours) to formatNumber(recap.totalMinutes / 60.0, loc, 0))
+        add(stringResource(R.string.w2c_summary_records) to formatNumber(recap.prCount.toDouble(), loc))
+        add(stringResource(R.string.w2c_summary_streak) to formatNumber(recap.longestWeekStreak.toDouble(), loc))
     }
     tiles.chunked(2).forEachIndexed { row, pair ->
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(bottom = 10.dp).reveal(p, 2 + row)) {
@@ -521,7 +555,7 @@ private fun ColumnScope.SummaryPage(recap: Recap, p: Float, ink: Color, inkSoft:
     recap.topExercises.firstOrNull()?.let { top ->
         Spacer(Modifier.height(6.dp))
         Text(
-            text = stringResource(R.string.w2c_top_eyebrow) + ": " + exerciseName(recap.exerciseInfo[top.exerciseId]),
+            text = stringResource(R.string.w2c_summary_top, exerciseName(recap.exerciseInfo[top.exerciseId])),
             style = HrType.bodyS,
             color = inkSoft,
             maxLines = 2,
@@ -544,6 +578,3 @@ internal fun rememberReveal(active: Boolean, reducedMotion: Boolean): Float {
     }
     return progress.value
 }
-
-/** Whether [recap]'s period is still running (the in-season year before 31 December). */
-internal fun Recap.isInProgress(today: java.time.LocalDate): Boolean = !today.isAfter(period.end) && ChronoUnit.DAYS.between(period.start, today) >= 0

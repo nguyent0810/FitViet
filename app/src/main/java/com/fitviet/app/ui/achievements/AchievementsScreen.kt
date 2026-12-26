@@ -29,6 +29,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -86,7 +88,7 @@ fun AchievementsScreen(
                 )
                 state.board?.let { board ->
                     Text(
-                        text = stringResource(R.string.w2b_subtitle, board.unlockedCount, board.total),
+                        text = pluralStringResource(R.plurals.w2b_subtitle, board.total, board.unlockedCount, board.total),
                         style = HrType.bodyXS,
                         color = HrColors.TextLow,
                     )
@@ -111,7 +113,7 @@ fun AchievementsScreen(
 @Composable
 internal fun AchievementsGrid(board: AchievementBoard, newOnOpen: Set<String>, onOpen: (AchievementItem) -> Unit) {
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 100.dp),
+        columns = GridCells.Adaptive(minSize = 96.dp),
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = Dimens.ScreenPaddingHorizontal, end = Dimens.ScreenPaddingHorizontal, bottom = 32.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -135,7 +137,7 @@ private fun LazyGridScope.fullWidth(key: String, content: @Composable () -> Unit
 @Composable
 private fun HeroCard(board: AchievementBoard, onOpen: (AchievementItem) -> Unit) {
     val latest = board.items.filter { it.isUnlocked }.maxByOrNull { it.unlockedOn!! }
-    val showcase = latest ?: board.items.first()
+    val showcase = latest ?: board.items.firstOrNull { it.achievement.id == "sessions_1" } ?: board.items.first()
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -148,7 +150,9 @@ private fun HeroCard(board: AchievementBoard, onOpen: (AchievementItem) -> Unit)
             .padding(Dimens.CardPaddingLarge),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        // Side by side normally; stacked at large font sizes so the text column keeps a usable width.
+        val stacked = LocalDensity.current.fontScale >= 1.5f
+        val heroBadge: @Composable () -> Unit = {
             AchievementBadge(
                 achievement = showcase.achievement,
                 unlocked = latest != null,
@@ -157,10 +161,12 @@ private fun HeroCard(board: AchievementBoard, onOpen: (AchievementItem) -> Unit)
                 showRing = latest == null,
                 modifier = Modifier.clearAndSetSemantics { },
             )
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        }
+        val heroText: @Composable (Modifier) -> Unit = { textModifier ->
+            Column(modifier = textModifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     text = if (latest != null) {
-                        stringResource(R.string.w2b_hero_title, board.unlockedCount, board.total)
+                        pluralStringResource(R.plurals.w2b_hero_title, board.total, board.unlockedCount, board.total)
                     } else {
                         stringResource(R.string.w2b_hero_empty_title)
                     },
@@ -172,6 +178,15 @@ private fun HeroCard(board: AchievementBoard, onOpen: (AchievementItem) -> Unit)
                     style = HrType.bodyS,
                     color = HrColors.TextMid,
                 )
+            }
+        }
+        if (stacked) {
+            heroBadge()
+            heroText(Modifier.fillMaxWidth())
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                heroBadge()
+                heroText(Modifier.weight(1f))
             }
         }
         board.nextUp?.let { next -> NextUpRow(item = next, onClick = { onOpen(next) }) }
@@ -307,7 +322,7 @@ private fun BadgeCell(item: AchievementItem, isNew: Boolean, onClick: () -> Unit
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.width(120.dp).clearAndSetSemantics { },
+            modifier = Modifier.fillMaxWidth().clearAndSetSemantics { },
         )
     }
 }
