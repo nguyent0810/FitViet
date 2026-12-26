@@ -48,6 +48,7 @@ import com.fitviet.app.data.backup.BackupResult
 import com.fitviet.app.data.local.entity.SettingsEntity
 import com.fitviet.app.ui.common.HrBackChip
 import com.fitviet.app.ui.common.SettingsRow
+import com.fitviet.app.ui.navigation.FitVietDestination
 import com.fitviet.app.ui.profile.displayNameOrFallback
 import com.fitviet.app.ui.theme.Danger
 import com.fitviet.app.ui.theme.DangerBorder
@@ -69,6 +70,7 @@ fun SettingsScreen(
     onOpenProfileEdit: () -> Unit,
     onResetComplete: () -> Unit,
     onOpenReminders: () -> Unit,
+    onOpenLegalPage: (route: String) -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isBackupBusy by viewModel.isBackupBusy.collectAsStateWithLifecycle()
@@ -163,6 +165,9 @@ fun SettingsScreen(
         )
 
         ResetAppRow(onClick = viewModel::requestReset)
+
+        SectionLabel(text = stringResource(R.string.legal_section))
+        LegalSection(onOpenLegalPage = onOpenLegalPage)
 
         Text(
             text = stringResource(R.string.settings_version, versionName),
@@ -352,6 +357,35 @@ private fun DisplaySection(settings: SettingsEntity, viewModel: SettingsViewMode
         // The kg/cm ⇄ lb/in row is hidden: units are only applied on the Profile screen, so
         // switching would show mixed units across the app. Profile shows metric until units are
         // applied everywhere (see ProfileScreen's IMPERIAL_UNITS_ENABLED).
+    }
+}
+
+/** P0-8 — Legal & About. Rows navigate by route so this screen needs no knowledge of the pages. */
+@Composable
+private fun LegalSection(onOpenLegalPage: (route: String) -> Unit) {
+    val open = stringResource(R.string.legal_row_open)
+    SettingsCard {
+        SettingsRow(
+            label = stringResource(R.string.legal_disclaimer_row),
+            value = open,
+            onClick = { onOpenLegalPage(FitVietDestination.MedicalDisclaimer.route) },
+        )
+        SettingsRow(
+            label = stringResource(R.string.legal_privacy_row),
+            value = open,
+            onClick = { onOpenLegalPage(FitVietDestination.PrivacyPolicy.route) },
+        )
+        SettingsRow(
+            label = stringResource(R.string.legal_credits_row),
+            value = open,
+            onClick = { onOpenLegalPage(FitVietDestination.Credits.route) },
+        )
+        SettingsRow(
+            label = stringResource(R.string.legal_about_row),
+            value = open,
+            onClick = { onOpenLegalPage(FitVietDestination.About.route) },
+            showDivider = false,
+        )
     }
 }
 

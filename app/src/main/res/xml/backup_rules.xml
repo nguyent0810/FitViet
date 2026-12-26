@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto Backup rules for Android 8.0-8.1 (android:fullBackupContent). Android 9-11 use
+     xml-v28/backup_rules.xml, Android 12+ use data_extraction_rules.xml (see there for the reasoning).
+     Android 8 cannot tell a cloud backup from a device-to-device transfer, so the database is left
+     out of both here: health data never goes to the cloud unencrypted. The manual backup file in
+     Settings > Data is the way to move data off these devices. -->
+<full-backup-content>
+    <exclude domain="database" path="." />
+    <exclude domain="sharedpref" path="reminder_alarms.xml" />
+</full-backup-content>

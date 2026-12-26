@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto Backup rules for Android 9-11 (android:fullBackupContent). Same policy as
+     data_extraction_rules.xml: the database goes along on a device-to-device transfer only, never to
+     the cloud backup. requireFlags is honoured from Android 9 on, which is why Android 8 has its own
+     stricter copy in xml/backup_rules.xml. Once any <include> is present only included data is
+     backed up, so the app's other folders are listed explicitly. -->
+<full-backup-content>
+    <include domain="file" path="." />
+    <include domain="sharedpref" path="." />
+    <exclude domain="sharedpref" path="reminder_alarms.xml" />
+    <include domain="database" path="." requireFlags="deviceToDeviceTransfer" />
+</full-backup-content>

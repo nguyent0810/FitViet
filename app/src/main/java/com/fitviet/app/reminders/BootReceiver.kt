@@ -36,6 +36,8 @@ class BootReceiver : BroadcastReceiver() {
             else -> return
         }
         val app = context.applicationContext as? FitVietApp ?: return
+        // A database from a newer app version is not opened (see FitVietApp): nothing to do.
+        if (!app.isDatabaseUsable) return
 
         val pendingResult = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {

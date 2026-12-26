@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Legal & About strings (privacy policy, health notice, about, credits stub, database-too-new
+     screen). Kept in their own file so other features appending to strings.xml do not conflict. -->
+<resources>
+    <string name="legal_section">PHÁP LÝ &amp; THÔNG TIN</string>
+    <string name="legal_disclaimer_row">Lưu ý sức khỏe</string>
+    <string name="legal_privacy_row">Chính sách quyền riêng tư</string>
+    <string name="legal_credits_row">Ghi công nội dung</string>
+    <string name="legal_about_row">Giới thiệu FitViet</string>
+    <string name="legal_row_open">Xem ›</string>
+    <string name="disclaimer_title">Lưu ý sức khỏe</string>
+    <string name="disclaimer_body">FitViet đưa ra kế hoạch tập luyện và gợi ý dinh dưỡng mang tính tham khảo chung. Đây không phải lời khuyên y khoa và không thay thế bác sĩ, chuyên gia dinh dưỡng hay huấn luyện viên.\n\nHãy hỏi ý kiến bác sĩ trước khi bắt đầu tập hoặc đổi chế độ ăn, nhất là khi bạn đang mang thai, có bệnh tim mạch, huyết áp, tiểu đường, chấn thương hay bệnh nền khác.\n\nDừng tập ngay nếu thấy đau ngực, chóng mặt, khó thở hoặc đau bất thường. Bạn tự quyết định mức tập phù hợp với cơ thể mình.</string>
+    <string name="disclaimer_acknowledge">Tôi đã hiểu</string>
+    <string name="disclaimer_back">Quay lại</string>
+    <string name="disclaimer_acknowledged_on">Bạn đã xác nhận lưu ý này.</string>
+    <string name="privacy_title">Quyền riêng tư</string>
+    <string name="privacy_effective">Có hiệu lực từ 26/12/2026</string>
+    <string name="privacy_summary_heading">Tóm tắt</string>
+    <string name="privacy_summary_body">Mọi dữ liệu của bạn nằm trên điện thoại này. FitViet không có tài khoản, không kết nối Internet (ứng dụng không có quyền truy cập Internet), không có quảng cáo, không phân tích hành vi và không gửi dữ liệu cho bất kỳ ai, kể cả nhà phát triển.</string>
+    <string name="privacy_data_heading">Dữ liệu được lưu</string>
+    <string name="privacy_data_body">• Hồ sơ: tên (không bắt buộc), mục tiêu, số buổi tập mỗi tuần, dụng cụ, ngôn ngữ và đơn vị.\n• Tập luyện: kế hoạch, buổi tập, từng set (mức tạ, số lần), kỷ lục cá nhân.\n• Dinh dưỡng: thực đơn, nhật ký ăn uống, món yêu thích.\n• Cơ thể: cân nặng và số đo. Đây là dữ liệu sức khỏe.\n• Lịch nhắc tập.\n\nDữ liệu nằm trong bộ nhớ riêng của ứng dụng, các ứng dụng khác không đọc được. Dữ liệu chưa được mã hóa riêng, nên hãy dùng khóa màn hình cho điện thoại.</string>
+    <string name="privacy_permissions_heading">Quyền ứng dụng dùng</string>
+    <string name="privacy_permissions_body">• Thông báo: để hiện lời nhắc tập.\n• Chạy sau khi khởi động máy: để đặt lại lời nhắc sau khi điện thoại khởi động lại.\n• Báo thức chính xác (không bắt buộc): để lời nhắc đến đúng giờ.\n\nFitViet không xin quyền Internet, vị trí, danh bạ, máy ảnh hay micro.</string>
+    <string name="privacy_backup_heading">Sao lưu và chia sẻ</string>
+    <string name="privacy_backup_body">• Sao lưu thủ công: Cài đặt › Dữ liệu › Sao lưu dữ liệu ghi toàn bộ dữ liệu vào một tệp ở nơi bạn chọn (ví dụ Google Drive). Tệp không được mã hóa, ai có tệp đều đọc được, nên hãy cất ở nơi an toàn.\n• Sao lưu tự động của Android: dữ liệu tập luyện, ăn uống và số đo KHÔNG được đưa lên bản sao lưu đám mây của Google. Chỉ vài cài đặt nhỏ (ví dụ việc bạn đã đọc lưu ý sức khỏe) có thể được sao lưu.\n• Chuyển sang máy mới: khi bạn chuyển dữ liệu trực tiếp từ máy cũ sang máy mới (qua cáp hoặc Wi-Fi lúc thiết lập máy), dữ liệu FitViet được chuyển theo trên Android 9 trở lên. Trên Android 8, hãy dùng tệp sao lưu thủ công.\n• Chia sẻ: khi bạn chủ động chia sẻ ảnh tổng kết tuần hay tệp giáo án, chỉ nội dung đó được gửi tới ứng dụng bạn chọn.</string>
+    <string name="privacy_delete_heading">Xóa dữ liệu</string>
+    <string name="privacy_delete_body">• Cài đặt › Đặt lại ứng dụng xóa vĩnh viễn buổi tập, kế hoạch, thực đơn, nhật ký ăn uống, số đo, lời nhắc và cài đặt cá nhân. Nội dung mẫu (bài tập, giáo án, món ăn) được giữ lại.\n• Gỡ cài đặt FitViet, hoặc vào Cài đặt Android › Ứng dụng › FitViet › Bộ nhớ › Xóa dữ liệu, sẽ xóa toàn bộ dữ liệu của ứng dụng trên máy.\n• Tệp sao lưu bạn đã tạo nằm ngoài ứng dụng: hãy tự xóa tệp đó.</string>
+    <string name="privacy_changes_heading">Thay đổi chính sách</string>
+    <string name="privacy_changes_body">Nếu sau này FitViet có tính năng gửi dữ liệu ra khỏi máy (ví dụ báo lỗi hay đồng bộ), chính sách này sẽ được cập nhật trước, và tính năng đó sẽ hỏi ý bạn trước khi bật.</string>
+    <string name="privacy_contact_heading">Liên hệ</string>
+    <string name="privacy_contact_body">Câu hỏi về quyền riêng tư: mở một issue tại github.com/nguyent0810/FitViet.</string>
+    <string name="about_title">Giới thiệu</string>
+    <string name="about_tagline">Tập gym và ăn uống kiểu Việt, ngay trên máy bạn.</string>
+    <string name="about_version">Phiên bản %1$s (bản dựng %2$d)</string>
+    <string name="about_body">FitViet tạo kế hoạch tập theo tháng, ghi lại từng set, gợi ý mức tạ và thực đơn món Việt. Ứng dụng miễn phí cho cộng đồng, không quảng cáo, không cần tài khoản và chạy hoàn toàn ngoại tuyến.</string>
+    <string name="about_offline_note">Dữ liệu của bạn chỉ nằm trên máy này.</string>
+    <string name="credits_title">Ghi công nội dung</string>
+    <string name="credits_fonts_heading">Phông chữ</string>
+    <string name="credits_fonts_intro">Các phông chữ sau được dùng theo Giấy phép SIL Open Font License 1.1.</string>
+    <string name="credits_license_show">Xem toàn văn giấy phép OFL 1.1</string>
+    <string name="credits_license_hide">Ẩn giấy phép</string>
+    <string name="db_newer_title">Cần cập nhật FitViet</string>
+    <string name="db_newer_body">Dữ liệu trên máy được tạo bởi một phiên bản FitViet mới hơn bản đang cài (dữ liệu phiên bản %1$d, bản này hỗ trợ đến %2$d). Để không mất dữ liệu, ứng dụng sẽ không mở dữ liệu đó.\n\nHãy cài lại phiên bản mới nhất. Không có dữ liệu nào bị xóa.</string>
+    <string name="db_newer_open_store">Mở cửa hàng ứng dụng</string>
+    <string name="db_newer_store_unavailable">Không tìm thấy cửa hàng ứng dụng trên máy.</string>
+</resources>

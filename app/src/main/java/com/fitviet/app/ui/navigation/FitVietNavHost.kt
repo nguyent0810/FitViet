@@ -16,6 +16,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -63,6 +66,11 @@ import com.fitviet.app.ui.nutrition.plan.PlanScreen
 import com.fitviet.app.ui.nutrition.plan.PlanViewModel
 import com.fitviet.app.ui.nutrition.recipedetail.RecipeDetailScreen
 import com.fitviet.app.ui.nutrition.recipedetail.RecipeDetailViewModel
+import com.fitviet.app.ui.legal.AboutScreen
+import com.fitviet.app.ui.legal.CreditsScreen
+import com.fitviet.app.ui.legal.MedicalDisclaimerDialog
+import com.fitviet.app.ui.legal.MedicalDisclaimerScreen
+import com.fitviet.app.ui.legal.PrivacyPolicyScreen
 import com.fitviet.app.ui.onboarding.OnboardingScreen
 import com.fitviet.app.ui.onboarding.OnboardingViewModel
 import com.fitviet.app.ui.profile.ProfileEditScreen
@@ -147,35 +155,49 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                 )
                 val coroutineScope = rememberCoroutineScope()
                 val onboardingContext = LocalContext.current
+                // P0-8: the health notice must be acknowledged once before the first plan is made.
+                val disclaimerAcknowledged by container.legalPreferences.disclaimerAcknowledged.collectAsStateWithLifecycle()
+                var showDisclaimer by rememberSaveable { mutableStateOf(false) }
+                // "Tạo plan & vào tập →" — await the write+generate before navigating (popUpTo
+                // below clears this screen's own ViewModel, which would cancel an in-flight
+                // write), then land straight in the live workout session for today, the exact
+                // same no-arg entry point the bottom-nav FAB uses — Gate 1d-i's today-anchored
+                // offsets guarantee the plan just generated always has a trainable day today.
+                val submitOnboarding: () -> Unit = {
+                    coroutineScope.launch {
+                        try {
+                            if (viewModel.submit()) {
+                                navController.navigate(FitVietDestination.Home.route) {
+                                    popUpTo(FitVietDestination.Onboarding.route) { inclusive = true }
+                                }
+                                navController.navigate(FitVietDestination.Workout.createRoute())
+                            }
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            Log.e("Onboarding", "submit() failed", e)
+                            Toast.makeText(
+                                onboardingContext,
+                                onboardingContext.getString(R.string.quick_generate_error, e.message ?: e.javaClass.simpleName),
+                                Toast.LENGTH_LONG,
+                            ).show()
+                        }
+                    }
+                }
                 OnboardingScreen(
                     viewModel = viewModel,
-                    // "Tạo plan & vào tập →" — await the write+generate before navigating (popUpTo
-                    // below clears this screen's own ViewModel, which would cancel an in-flight
-                    // write), then land straight in the live workout session for today, the exact
-                    // same no-arg entry point the bottom-nav FAB uses — Gate 1d-i's today-anchored
-                    // offsets guarantee the plan just generated always has a trainable day today.
-                    onSubmit = {
-                        coroutineScope.launch {
-                            try {
-                                if (viewModel.submit()) {
-                                    navController.navigate(FitVietDestination.Home.route) {
-                                        popUpTo(FitVietDestination.Onboarding.route) { inclusive = true }
-                                    }
-                                    navController.navigate(FitVietDestination.Workout.createRoute())
-                                }
-                            } catch (e: CancellationException) {
-                                throw e
-                            } catch (e: Exception) {
-                                Log.e("Onboarding", "submit() failed", e)
-                                Toast.makeText(
-                                    onboardingContext,
-                                    onboardingContext.getString(R.string.quick_generate_error, e.message ?: e.javaClass.simpleName),
-                                    Toast.LENGTH_LONG,
-                                ).show()
-                            }
-                        }
-                    },
+                    onSubmit = { if (disclaimerAcknowledged) submitOnboarding() else showDisclaimer = true },
                 )
+                if (showDisclaimer) {
+                    MedicalDisclaimerDialog(
+                        onAcknowledge = {
+                            container.legalPreferences.acknowledgeDisclaimer()
+                            showDisclaimer = false
+                            submitOnboarding()
+                        },
+                        onDismiss = { showDisclaimer = false },
+                    )
+                }
             }
             composable(FitVietDestination.Home.route) {
                 val viewModel: DashboardViewModel = viewModel(
@@ -402,7 +424,21 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                         }
                     },
                     onOpenReminders = { navController.navigate(FitVietDestination.Reminders.route) },
+                    onOpenLegalPage = { route -> navController.navigate(route) },
                 )
+            }
+            composable(FitVietDestination.PrivacyPolicy.route) {
+                PrivacyPolicyScreen(onBack = { navController.popBackStack() })
+            }
+            composable(FitVietDestination.About.route) {
+                AboutScreen(onBack = { navController.popBackStack() })
+            }
+            composable(FitVietDestination.MedicalDisclaimer.route) {
+                val acknowledged by container.legalPreferences.disclaimerAcknowledged.collectAsStateWithLifecycle()
+                MedicalDisclaimerScreen(acknowledged = acknowledged, onBack = { navController.popBackStack() })
+            }
+            composable(FitVietDestination.Credits.route) {
+                CreditsScreen(onBack = { navController.popBackStack() })
             }
             composable(FitVietDestination.Reminders.route) {
                 val viewModel: RemindersViewModel = viewModel(factory = RemindersViewModel.Factory(container.remindersRepository))

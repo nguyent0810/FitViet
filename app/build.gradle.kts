@@ -5,6 +5,31 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// Release signing and version code come from outside the repo, so no secret is ever committed.
+// Each value is read from an environment variable first (CI secrets), then from a Gradle property
+// (~/.gradle/gradle.properties or -P on the command line). Nothing set = an unsigned release build,
+// which is what CI produces on pull requests.
+//   FITVIET_KEYSTORE_PATH      path to the upload keystore (.jks)
+//   FITVIET_KEYSTORE_PASSWORD  keystore password
+//   FITVIET_KEY_ALIAS          key alias inside the keystore
+//   FITVIET_KEY_PASSWORD       key password (falls back to the keystore password)
+//   FITVIET_VERSION_CODE       integer version code, e.g. the CI run number
+fun releaseValue(name: String): String? =
+    System.getenv(name)?.takeIf { it.isNotBlank() }
+        ?: (project.findProperty(name) as String?)?.takeIf { it.isNotBlank() }
+
+val releaseKeystorePath = releaseValue("FITVIET_KEYSTORE_PATH")
+val releaseKeystorePassword = releaseValue("FITVIET_KEYSTORE_PASSWORD")
+val releaseKeyAlias = releaseValue("FITVIET_KEY_ALIAS")
+val releaseKeyPassword = releaseValue("FITVIET_KEY_PASSWORD") ?: releaseKeystorePassword
+val hasReleaseSigning = releaseKeystorePath != null && releaseKeystorePassword != null && releaseKeyAlias != null
+
+/** Last hand-set version code; CI overrides it with a strictly increasing run number. */
+val fallbackVersionCode = 1
+val ciVersionCode = releaseValue("FITVIET_VERSION_CODE")?.let { raw ->
+    raw.toIntOrNull()?.takeIf { it > 0 } ?: throw GradleException("FITVIET_VERSION_CODE must be a positive integer, was '$raw'")
+}
+
 android {
     namespace = "com.fitviet.app"
     compileSdk = 35
@@ -13,10 +38,21 @@ android {
         applicationId = "com.fitviet.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
+        versionCode = ciVersionCode ?: fallbackVersionCode
         versionName = "0.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(releaseKeystorePath!!)
+                storePassword = releaseKeystorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
     }
 
     buildTypes {
@@ -24,7 +60,9 @@ android {
             // R8: code shrinking + optimisation + obfuscation, then resource shrinking on top (which
             // requires minification). App-specific keep rules live in proguard-rules.pro; Room,
             // Compose, lifecycle, AppCompat and coroutines ship their own consumer rules.
-            // No signingConfig here on purpose — release artifacts are signed outside the repo.
+            // Signed only when the FITVIET_* signing values above are present; otherwise the
+            // release build is left unsigned (CI on pull requests, local checks).
+            if (hasReleaseSigning) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -42,6 +80,18 @@ android {
 
     buildFeatures {
         compose = true
+    }
+
+    // Warnings that existed when CI was introduced are recorded in lint-baseline.xml, so CI fails
+    // only on new errors. Regenerate it with `./gradlew updateLintBaseline` only to shrink it after
+    // fixing old issues, never to hide a new one.
+    lint {
+        baseline = file("lint-baseline.xml")
+        abortOnError = true
+        checkReleaseBuilds = true
+        // Reports that a library's bundled lint checks were built for an older lint. Not actionable
+        // here, and its message embeds machine-specific cache paths, so it cannot be baselined.
+        disable += "ObsoleteLintCustomCheck"
     }
 }
 
