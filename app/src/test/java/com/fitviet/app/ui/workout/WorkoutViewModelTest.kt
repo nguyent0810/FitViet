@@ -238,6 +238,23 @@ class WorkoutViewModelTest {
         }
     }
 
+    /** W1-B — records what the ViewModel sends to the live notification. */
+    private class FakeLiveSink : com.fitviet.app.workoutlive.WorkoutLiveSink {
+        val published = mutableListOf<com.fitviet.app.workoutlive.WorkoutLiveState>()
+        var clearCount = 0
+        var controls: com.fitviet.app.workoutlive.WorkoutRestControls? = null
+        val last: com.fitviet.app.workoutlive.WorkoutLiveState? get() = published.lastOrNull()
+        override fun publish(state: com.fitviet.app.workoutlive.WorkoutLiveState) {
+            published += state
+        }
+        override fun clear() {
+            clearCount++
+        }
+        override fun attachControls(owner: Any, controls: com.fitviet.app.workoutlive.WorkoutRestControls?) {
+            this.controls = controls
+        }
+    }
+
     /** Fakes the two Dao dependencies a real [CommunityRepository] is constructed with below — its
      * own logic (author-identity lookup, post construction) runs unmodified in tests, only the Room
      * layer underneath it is faked. */
@@ -414,6 +431,7 @@ class WorkoutViewModelTest {
         val wallClockMillis: () -> Long = { WALL_CLOCK_START_MILLIS },
         val restTimerAlarm: FakeRestTimerAlarm = FakeRestTimerAlarm(),
         val launch: WorkoutLaunch = WorkoutLaunch(),
+        val liveSink: FakeLiveSink = FakeLiveSink(),
     ) {
         val clock = FakeClock()
         val communityPostDao = FakeCommunityPostDao()
@@ -428,6 +446,7 @@ class WorkoutViewModelTest {
             currentTimeMillis = wallClockMillis,
             restTimerAlarm = restTimerAlarm,
             launch = launch,
+            liveSink = liveSink,
         )
 
         init {
@@ -2055,6 +2074,95 @@ class WorkoutViewModelTest {
         h.tick()
         h.viewModel.skipRest()
         assertEquals(cancelsBefore + 1, h.restTimerAlarm.cancelCount)
+        h.finish()
+    }
+
+    // ---- W1-B: live notification ----
+
+    @Test
+    fun `the live notification follows the session from the first set to the rest and back`() = runTest(testDispatcher) {
+        val h = Harness()
+        val working = h.liveSink.last as com.fitviet.app.workoutlive.WorkoutLiveState.Working
+        val current = working.current!!
+        assertEquals(SeedExerciseNames.BENCH_PRESS, current.exerciseNameVi)
+        assertEquals(1, current.setNumber)
+        assertEquals(4, current.setCount)
+        assertEquals(40.0, current.weightKg, 0.0)
+
+        val t0 = h.clock.now()
+        h.viewModel.completeCurrentSet()
+        testDispatcher.scheduler.runCurrent()
+        val resting = h.liveSink.last as com.fitviet.app.workoutlive.WorkoutLiveState.Resting
+        assertEquals(t0 + 60_000L, resting.restEndsAtElapsedMillis)
+        assertEquals(1, resting.doneSets)
+        assertEquals(2, resting.next!!.setNumber)
+
+        h.viewModel.addRest()
+        testDispatcher.scheduler.runCurrent()
+        assertEquals(t0 + 75_000L, (h.liveSink.last as com.fitviet.app.workoutlive.WorkoutLiveState.Resting).restEndsAtElapsedMillis)
+
+        h.tick()
+        h.skip()
+        val after = h.liveSink.last as com.fitviet.app.workoutlive.WorkoutLiveState.Working
+        assertEquals(2, after.current!!.setNumber)
+        h.finish()
+    }
+
+    @Test
+    fun `the live notification is not re-posted on every countdown tick`() = runTest(testDispatcher) {
+        val h = Harness()
+        h.complete()
+        val posts = h.liveSink.published.size
+        testDispatcher.scheduler.advanceTimeBy(10_000L)
+        testDispatcher.scheduler.runCurrent()
+        assertEquals(posts, h.liveSink.published.size)
+        h.finish()
+    }
+
+    @Test
+    fun `the notification actions drive the same rest timer as the screen`() = runTest(testDispatcher) {
+        val h = Harness()
+        val t0 = h.clock.now()
+        h.complete()
+        val controls = h.liveSink.controls!!
+        controls.addRestTime()
+        testDispatcher.scheduler.runCurrent()
+        assertEquals(t0 + 75_000L, h.restTimerAlarm.scheduled.last().first)
+        assertEquals(t0 + 75_000L, (h.liveSink.last as com.fitviet.app.workoutlive.WorkoutLiveState.Resting).restEndsAtElapsedMillis)
+
+        h.tick()
+        controls.skipRest()
+        testDispatcher.scheduler.runCurrent()
+        assertEquals(WorkoutPhase.StraightLog, h.viewModel.uiState.value.phase)
+        assertTrue(h.liveSink.last is com.fitviet.app.workoutlive.WorkoutLiveState.Working)
+
+        // Outside a rest the actions do nothing.
+        val phase = h.viewModel.uiState.value.phase
+        h.tick()
+        controls.skipRest()
+        controls.addRestTime()
+        assertEquals(phase, h.viewModel.uiState.value.phase)
+        h.finish()
+    }
+
+    @Test
+    fun `finishing the session clears the live notification`() = runTest(testDispatcher) {
+        val h = Harness()
+        h.complete()
+        val clearsBefore = h.liveSink.clearCount
+        h.viewModel.finishSessionNow()
+        testDispatcher.scheduler.runCurrent()
+        assertEquals(WorkoutPhase.SessionFinished, h.viewModel.uiState.value.phase)
+        assertEquals(clearsBefore + 1, h.liveSink.clearCount)
+        h.finish()
+    }
+
+    @Test
+    fun `a backdated session never shows a live notification`() = runTest(testDispatcher) {
+        val h = Harness(launch = WorkoutLaunch(WorkoutLaunchMode.BACKDATED))
+        h.viewModel.startBackdatedSession(WALL_CLOCK_START_MILLIS - 3_600_000L, 45)
+        testDispatcher.scheduler.runCurrent()
+        assertTrue(h.liveSink.published.isEmpty())
         h.finish()
     }
 

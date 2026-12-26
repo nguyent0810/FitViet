@@ -767,6 +767,7 @@ private fun WorkoutDestination(
             restTimerAlarm = container.restTimerAlarm,
             launch = workoutLaunch,
             labels = workoutLabels,
+            liveSink = container.workoutLiveSink,
         ),
     )
     WorkoutScreen(

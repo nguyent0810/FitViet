@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W1-B: the "buổi tập đang diễn ra" ongoing notification (workoutlive/). -->
+<resources>
+    <string name="w1b_live_channel_name">Buổi tập đang diễn ra</string>
+    <string name="w1b_live_channel_description">Bài đang tập và đồng hồ nghỉ, luôn ở khay thông báo trong lúc bạn tập. Không kêu, không rung.</string>
+    <string name="w1b_live_resting">Đang nghỉ</string>
+    <!-- %1$d set number, %2$d set count, %3$s load ("60 kg × 8"). -->
+    <string name="w1b_live_set_line">Set %1$d/%2$d · %3$s</string>
+    <string name="w1b_live_warmup_line">Khởi động %1$d/%2$d · %3$s</string>
+    <string name="w1b_live_round_line">Vòng %1$d/%2$d · %3$s</string>
+    <!-- %1$s weight, %2$d reps. -->
+    <string name="w1b_live_load">%1$s kg × %2$d</string>
+    <string name="w1b_live_load_bodyweight">%1$d lần</string>
+    <!-- %1$s next exercise, %2$s its set line. -->
+    <string name="w1b_live_rest_next">Tiếp theo: %1$s · %2$s</string>
+    <string name="w1b_live_rest_nothing_next">Sau đó: thêm bài hoặc kết thúc buổi</string>
+    <string name="w1b_live_sets_done">Đã xong %1$d/%2$d set</string>
+    <string name="w1b_live_empty_session">Thêm bài để bắt đầu</string>
+    <!-- Status-bar chip of a promoted notification (Android 16+), keep very short. -->
+    <string name="w1b_live_chip_set">Set %1$d/%2$d</string>
+    <string name="w1b_live_chip_round">Vòng %1$d/%2$d</string>
+    <string name="w1b_live_action_add">+15 giây</string>
+    <string name="w1b_live_action_skip">Bỏ qua</string>
+</resources>
