@@ -3,28 +3,21 @@ package com.fitviet.app.ui.handbook
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.fitviet.app.data.local.entity.ExerciseEntity
 import com.fitviet.app.data.repository.HandbookRepository
+import com.fitviet.app.domain.ExerciseLibraryQuery
 import com.fitviet.app.domain.MuscleGroup
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
+import com.fitviet.app.ui.exercise.ExerciseLibraryStateHolder
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 
-data class HandbookMuscleGroupUiState(val group: MuscleGroup, val exercises: List<ExerciseEntity> = emptyList())
-
-/** Gate E5 — one muscle group's exercises, reached by tapping its card on the Handbook's
- * Exercises tab. Reuses [HandbookRepository.observe] (same source [HandbookViewModel] reads),
- * just filtered to this one group — no new DAO query needed. */
-class HandbookMuscleGroupViewModel(group: MuscleGroup, repository: HandbookRepository) : ViewModel() {
-    val uiState: StateFlow<HandbookMuscleGroupUiState> = repository.observe()
-        .map { data ->
-            HandbookMuscleGroupUiState(
-                group = group,
-                exercises = data.exercises.filter { it.muscleGroupCode == group.name },
-            )
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HandbookMuscleGroupUiState(group = group))
+/** Gate E5 — one muscle group's exercises. W3: backed by the same library state holder as the
+ * Handbook's Exercises tab, with [group] fixed, so search, equipment/difficulty filters and sorting
+ * work here too. */
+class HandbookMuscleGroupViewModel(val group: MuscleGroup, repository: HandbookRepository) : ViewModel() {
+    val library = ExerciseLibraryStateHolder(
+        exercises = repository.observe().map { data -> data.exercises.filter { it.muscleGroupCode == group.name } },
+        scope = viewModelScope,
+        initialQuery = ExerciseLibraryQuery(muscleGroups = setOf(group)),
+    )
 
     class Factory(private val group: MuscleGroup, private val repository: HandbookRepository) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")

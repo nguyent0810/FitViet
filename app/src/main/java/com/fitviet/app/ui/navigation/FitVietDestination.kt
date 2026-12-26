@@ -81,6 +81,9 @@ sealed class FitVietDestination(val route: String) {
      * category (Gate 25, restructured Gate E5/E7). */
     data object Handbook : FitVietDestination("handbook")
 
+    /** P1-7 — "Tạo bài tập riêng" form, reached from the Handbook's Exercises tab. */
+    data object CustomExerciseNew : FitVietDestination("handbook/custom-exercise/new")
+
     /** Gate E5 — exercises within one muscle group, reached by tapping a group card on the
      * Handbook's Exercises tab. */
     data object HandbookMuscleGroup : FitVietDestination("handbook/muscle-group/{muscleGroupCode}") {

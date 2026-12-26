@@ -1,0 +1,2242 @@
+{
+ "167575": {
+  "description": "Ice creams, vanilla",
+  "dataType": "sr_legacy_food",
+  "kcal": 207.0,
+  "protein": 3.5,
+  "carb": 23.6,
+  "fat": 11.0,
+  "fiber": 0.7,
+  "alcohol": 0.0
+ },
+ "167742": {
+  "description": "Mollusks, scallop, (bay and sea), cooked, steamed",
+  "dataType": "sr_legacy_food",
+  "kcal": 111.0,
+  "protein": 20.54,
+  "carb": 5.41,
+  "fat": 0.84,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "167744": {
+  "description": "Mollusks, snail, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 90.0,
+  "protein": 16.1,
+  "carb": 2.0,
+  "fat": 1.4,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "167754": {
+  "description": "Pummelo, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 38.0,
+  "protein": 0.76,
+  "carb": 9.62,
+  "fat": 0.04,
+  "fiber": 1.0,
+  "alcohol": 0.0
+ },
+ "167759": {
+  "description": "Sapodilla, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 83.0,
+  "protein": 0.44,
+  "carb": 19.96,
+  "fat": 1.1,
+  "fiber": 5.3,
+  "alcohol": 0.0
+ },
+ "167762": {
+  "description": "Strawberries, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 32.0,
+  "protein": 0.67,
+  "carb": 7.68,
+  "fat": 0.3,
+  "fiber": 2.0,
+  "alcohol": 0.0
+ },
+ "167765": {
+  "description": "Watermelon, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 30.0,
+  "protein": 0.61,
+  "carb": 7.55,
+  "fat": 0.15,
+  "fiber": 0.4,
+  "alcohol": 0.0
+ },
+ "167811": {
+  "description": "Pork, fresh, backfat, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 812.0,
+  "protein": 2.92,
+  "carb": 0.0,
+  "fat": 88.69,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "167812": {
+  "description": "Pork, fresh, belly, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 518.0,
+  "protein": 9.34,
+  "carb": 0.0,
+  "fat": 53.01,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "167821": {
+  "description": "Pork, fresh, loin, whole, separable lean and fat, cooked, roasted",
+  "dataType": "sr_legacy_food",
+  "kcal": 248.0,
+  "protein": 27.09,
+  "carb": 0.0,
+  "fat": 14.65,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "167844": {
+  "description": "Pork, fresh, shoulder, whole, separable lean and fat, cooked, roasted",
+  "dataType": "sr_legacy_food",
+  "kcal": 292.0,
+  "protein": 23.28,
+  "carb": 0.0,
+  "fat": 21.39,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "167854": {
+  "description": "Pork, fresh, spareribs, separable lean and fat, cooked, braised",
+  "dataType": "sr_legacy_food",
+  "kcal": 397.0,
+  "protein": 29.06,
+  "carb": 0.0,
+  "fat": 30.3,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "167856": {
+  "description": "Pork, fresh, variety meats and by-products, chitterlings, cooked, simmered",
+  "dataType": "sr_legacy_food",
+  "kcal": 233.0,
+  "protein": 12.49,
+  "carb": 0.0,
+  "fat": 20.32,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "167858": {
+  "description": "Pork, fresh, variety meats and by-products, ears, frozen, cooked, simmered",
+  "dataType": "sr_legacy_food",
+  "kcal": 166.0,
+  "protein": 15.95,
+  "carb": 0.2,
+  "fat": 10.8,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "167863": {
+  "description": "Pork, fresh, variety meats and by-products, liver, cooked, braised",
+  "dataType": "sr_legacy_food",
+  "kcal": 165.0,
+  "protein": 26.02,
+  "carb": 3.76,
+  "fat": 4.4,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "167872": {
+  "description": "Pork, cured, ham, boneless, regular (approximately 11% fat), roasted",
+  "dataType": "sr_legacy_food",
+  "kcal": 178.0,
+  "protein": 22.62,
+  "carb": 0.0,
+  "fat": 9.02,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "167903": {
+  "description": "Pork, fresh, ground, cooked",
+  "dataType": "sr_legacy_food",
+  "kcal": 297.0,
+  "protein": 25.69,
+  "carb": 0.0,
+  "fat": 20.77,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "167961": {
+  "description": "Snacks, pork skins, plain",
+  "dataType": "sr_legacy_food",
+  "kcal": 544.0,
+  "protein": 61.3,
+  "carb": 0.0,
+  "fat": 31.3,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "168148": {
+  "description": "Frog legs, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 73.0,
+  "protein": 16.4,
+  "carb": 0.0,
+  "fat": 0.3,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "168156": {
+  "description": "Lime juice, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 25.0,
+  "protein": 0.42,
+  "carb": 8.42,
+  "fat": 0.07,
+  "fiber": 0.4,
+  "alcohol": 0.0
+ },
+ "168192": {
+  "description": "Durian, raw or frozen",
+  "dataType": "sr_legacy_food",
+  "kcal": 147.0,
+  "protein": 1.47,
+  "carb": 27.09,
+  "fat": 5.33,
+  "fiber": 3.8,
+  "alcohol": 0.0
+ },
+ "168230": {
+  "description": "Pork, fresh, loin, whole, separable lean only, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 143.0,
+  "protein": 21.43,
+  "carb": 0.0,
+  "fat": 5.66,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "168250": {
+  "description": "Pork, fresh, loin, tenderloin, separable lean only, cooked, roasted",
+  "dataType": "sr_legacy_food",
+  "kcal": 143.0,
+  "protein": 26.17,
+  "carb": 0.0,
+  "fat": 3.51,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "168268": {
+  "description": "Pork, fresh, variety meats and by-products, heart, cooked, braised",
+  "dataType": "sr_legacy_food",
+  "kcal": 148.0,
+  "protein": 23.6,
+  "carb": 0.4,
+  "fat": 5.05,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "168290": {
+  "description": "Pork, fresh, variety meats and by-products, feet, cooked, simmered",
+  "dataType": "sr_legacy_food",
+  "kcal": 238.0,
+  "protein": 21.94,
+  "carb": 0.0,
+  "fat": 16.05,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "168322": {
+  "description": "Pork, cured, bacon, pre-sliced, cooked, pan-fried",
+  "dataType": "sr_legacy_food",
+  "kcal": 468.0,
+  "protein": 33.92,
+  "carb": 1.7,
+  "fat": 35.09,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "168323": {
+  "description": "Pork, fresh, variety meats and by-products, stomach, cooked, simmered",
+  "dataType": "sr_legacy_food",
+  "kcal": 157.0,
+  "protein": 21.4,
+  "carb": 0.09,
+  "fat": 7.26,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "168394": {
+  "description": "Balsam-pear (bitter gourd), pods, cooked, boiled, drained, without salt",
+  "dataType": "sr_legacy_food",
+  "kcal": 19.0,
+  "protein": 0.84,
+  "carb": 4.32,
+  "fat": 0.18,
+  "fiber": 2.0,
+  "alcohol": 0.0
+ },
+ "168409": {
+  "description": "Cucumber, with peel, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 15.0,
+  "protein": 0.65,
+  "carb": 3.63,
+  "fat": 0.11,
+  "fiber": 0.5,
+  "alcohol": 0.0
+ },
+ "168411": {
+  "description": "Edamame, frozen, prepared",
+  "dataType": "sr_legacy_food",
+  "kcal": 121.0,
+  "protein": 11.91,
+  "carb": 8.91,
+  "fat": 5.2,
+  "fiber": 5.2,
+  "alcohol": 0.0
+ },
+ "168414": {
+  "description": "Gourd, dishcloth (towelgourd), raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 20.0,
+  "protein": 1.2,
+  "carb": 4.35,
+  "fat": 0.2,
+  "fiber": 1.1,
+  "alcohol": 0.0
+ },
+ "168425": {
+  "description": "Kohlrabi, cooked, boiled, drained, without salt",
+  "dataType": "sr_legacy_food",
+  "kcal": 29.0,
+  "protein": 1.8,
+  "carb": 6.69,
+  "fat": 0.11,
+  "fiber": 1.1,
+  "alcohol": 0.0
+ },
+ "168430": {
+  "description": "Lotus root, cooked, boiled, drained, without salt",
+  "dataType": "sr_legacy_food",
+  "kcal": 66.0,
+  "protein": 1.58,
+  "carb": 16.02,
+  "fat": 0.07,
+  "fiber": 3.1,
+  "alcohol": 0.0
+ },
+ "168437": {
+  "description": "Mushrooms, shiitake, cooked, without salt",
+  "dataType": "sr_legacy_food",
+  "kcal": 56.0,
+  "protein": 1.56,
+  "carb": 14.39,
+  "fat": 0.22,
+  "fiber": 2.1,
+  "alcohol": 0.0
+ },
+ "168449": {
+  "description": "Pumpkin, cooked, boiled, drained, without salt",
+  "dataType": "sr_legacy_food",
+  "kcal": 20.0,
+  "protein": 0.72,
+  "carb": 4.9,
+  "fat": 0.07,
+  "fiber": 1.1,
+  "alcohol": 0.0
+ },
+ "168451": {
+  "description": "Radishes, oriental, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 18.0,
+  "protein": 0.6,
+  "carb": 4.1,
+  "fat": 0.1,
+  "fiber": 1.6,
+  "alcohol": 0.0
+ },
+ "168458": {
+  "description": "Seaweed, laver, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 35.0,
+  "protein": 5.81,
+  "carb": 5.11,
+  "fat": 0.28,
+  "fiber": 0.3,
+  "alcohol": 0.0
+ },
+ "168462": {
+  "description": "Spinach, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 23.0,
+  "protein": 2.86,
+  "carb": 3.63,
+  "fat": 0.39,
+  "fiber": 2.2,
+  "alcohol": 0.0
+ },
+ "168463": {
+  "description": "Spinach, cooked, boiled, drained, without salt",
+  "dataType": "sr_legacy_food",
+  "kcal": 23.0,
+  "protein": 2.97,
+  "carb": 3.75,
+  "fat": 0.26,
+  "fiber": 2.4,
+  "alcohol": 0.0
+ },
+ "168465": {
+  "description": "Squash, summer, crookneck and straightneck, cooked, boiled, drained, without salt",
+  "dataType": "sr_legacy_food",
+  "kcal": 19.0,
+  "protein": 1.04,
+  "carb": 3.79,
+  "fat": 0.39,
+  "fiber": 1.1,
+  "alcohol": 0.0
+ },
+ "168482": {
+  "description": "Sweet potato, raw, unprepared (Includes foods for USDA's Food Distribution Program)",
+  "dataType": "sr_legacy_food",
+  "kcal": 86.0,
+  "protein": 1.57,
+  "carb": 20.12,
+  "fat": 0.05,
+  "fiber": 3.0,
+  "alcohol": 0.0
+ },
+ "168484": {
+  "description": "Sweet potato, cooked, boiled, without skin",
+  "dataType": "sr_legacy_food",
+  "kcal": 76.0,
+  "protein": 1.37,
+  "carb": 17.72,
+  "fat": 0.14,
+  "fiber": 2.5,
+  "alcohol": 0.0
+ },
+ "168486": {
+  "description": "Taro, cooked, without salt",
+  "dataType": "sr_legacy_food",
+  "kcal": 142.0,
+  "protein": 0.52,
+  "carb": 34.6,
+  "fat": 0.11,
+  "fiber": 5.1,
+  "alcohol": 0.0
+ },
+ "168510": {
+  "description": "Broccoli, cooked, boiled, drained, with salt",
+  "dataType": "sr_legacy_food",
+  "kcal": 35.0,
+  "protein": 2.38,
+  "carb": 7.18,
+  "fat": 0.41,
+  "fiber": 3.3,
+  "alcohol": 0.0
+ },
+ "168514": {
+  "description": "Cabbage, common, cooked, boiled, drained, with salt",
+  "dataType": "sr_legacy_food",
+  "kcal": 23.0,
+  "protein": 1.27,
+  "carb": 5.51,
+  "fat": 0.06,
+  "fiber": 1.9,
+  "alcohol": 0.0
+ },
+ "168558": {
+  "description": "Pickles, cucumber, dill or kosher dill",
+  "dataType": "sr_legacy_food",
+  "kcal": 12.0,
+  "protein": 0.5,
+  "carb": 2.41,
+  "fat": 0.3,
+  "fiber": 1.0,
+  "alcohol": 0.0
+ },
+ "168573": {
+  "description": "Lemon grass (citronella), raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 99.0,
+  "protein": 1.82,
+  "carb": 25.31,
+  "fat": 0.49,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "168611": {
+  "description": "Beef, flank, steak, separable lean only, trimmed to 0\" fat, choice, cooked, broiled",
+  "dataType": "sr_legacy_food",
+  "kcal": 194.0,
+  "protein": 27.82,
+  "carb": 0.0,
+  "fat": 8.32,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "168746": {
+  "description": "Alcoholic beverage, beer, regular, all",
+  "dataType": "sr_legacy_food",
+  "kcal": 43.0,
+  "protein": 0.46,
+  "carb": 3.55,
+  "fat": 0.0,
+  "fiber": 0.0,
+  "alcohol": 3.9
+ },
+ "168875": {
+  "description": "Rice, brown, medium-grain, cooked (Includes foods for USDA's Food Distribution Program)",
+  "dataType": "sr_legacy_food",
+  "kcal": 112.0,
+  "protein": 2.32,
+  "carb": 23.51,
+  "fat": 0.83,
+  "fiber": 1.8,
+  "alcohol": 0.0
+ },
+ "168877": {
+  "description": "Rice, white, long-grain, regular, raw, enriched",
+  "dataType": "sr_legacy_food",
+  "kcal": 365.0,
+  "protein": 7.13,
+  "carb": 79.95,
+  "fat": 0.66,
+  "fiber": 1.3,
+  "alcohol": 0.0
+ },
+ "168878": {
+  "description": "Rice, white, long-grain, regular, enriched, cooked",
+  "dataType": "sr_legacy_food",
+  "kcal": 130.0,
+  "protein": 2.69,
+  "carb": 28.17,
+  "fat": 0.28,
+  "fiber": 0.4,
+  "alcohol": 0.0
+ },
+ "168883": {
+  "description": "Rice, white, glutinous, unenriched, uncooked",
+  "dataType": "sr_legacy_food",
+  "kcal": 370.0,
+  "protein": 6.81,
+  "carb": 81.68,
+  "fat": 0.55,
+  "fiber": 2.8,
+  "alcohol": 0.0
+ },
+ "168894": {
+  "description": "Wheat flour, white, all-purpose, enriched, bleached",
+  "dataType": "sr_legacy_food",
+  "kcal": 364.0,
+  "protein": 10.33,
+  "carb": 76.31,
+  "fat": 0.98,
+  "fiber": 2.7,
+  "alcohol": 0.0
+ },
+ "168914": {
+  "description": "Rice noodles, cooked",
+  "dataType": "sr_legacy_food",
+  "kcal": 108.0,
+  "protein": 1.79,
+  "carb": 24.01,
+  "fat": 0.2,
+  "fiber": 1.0,
+  "alcohol": 0.0
+ },
+ "169086": {
+  "description": "Litchis, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 66.0,
+  "protein": 0.83,
+  "carb": 16.53,
+  "fat": 0.44,
+  "fiber": 1.3,
+  "alcohol": 0.0
+ },
+ "169089": {
+  "description": "Longans, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 60.0,
+  "protein": 1.31,
+  "carb": 15.14,
+  "fat": 0.1,
+  "fiber": 1.1,
+  "alcohol": 0.0
+ },
+ "169097": {
+  "description": "Oranges, raw, all commercial varieties",
+  "dataType": "sr_legacy_food",
+  "kcal": 47.0,
+  "protein": 0.94,
+  "carb": 11.75,
+  "fat": 0.12,
+  "fiber": 2.4,
+  "alcohol": 0.0
+ },
+ "169098": {
+  "description": "Orange juice, raw (Includes foods for USDA's Food Distribution Program)",
+  "dataType": "sr_legacy_food",
+  "kcal": 45.0,
+  "protein": 0.7,
+  "carb": 10.4,
+  "fat": 0.2,
+  "fiber": 0.2,
+  "alcohol": 0.0
+ },
+ "169108": {
+  "description": "Passion-fruit, (granadilla), purple, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 97.0,
+  "protein": 2.2,
+  "carb": 23.38,
+  "fat": 0.7,
+  "fiber": 10.4,
+  "alcohol": 0.0
+ },
+ "169124": {
+  "description": "Pineapple, raw, all varieties",
+  "dataType": "sr_legacy_food",
+  "kcal": 50.0,
+  "protein": 0.54,
+  "carb": 13.12,
+  "fat": 0.12,
+  "fiber": 1.4,
+  "alcohol": 0.0
+ },
+ "169141": {
+  "description": "Beans, snap, green, cooked, boiled, drained, without salt",
+  "dataType": "sr_legacy_food",
+  "kcal": 35.0,
+  "protein": 1.89,
+  "carb": 7.88,
+  "fat": 0.28,
+  "fiber": 3.2,
+  "alcohol": 0.0
+ },
+ "169211": {
+  "description": "Bamboo shoots, cooked, boiled, drained, without salt",
+  "dataType": "sr_legacy_food",
+  "kcal": 12.0,
+  "protein": 1.53,
+  "carb": 1.92,
+  "fat": 0.22,
+  "fiber": 1.0,
+  "alcohol": 0.0
+ },
+ "169229": {
+  "description": "Eggplant, cooked, boiled, drained, without salt",
+  "dataType": "sr_legacy_food",
+  "kcal": 35.0,
+  "protein": 0.83,
+  "carb": 8.73,
+  "fat": 0.23,
+  "fiber": 2.5,
+  "alcohol": 0.0
+ },
+ "169230": {
+  "description": "Garlic, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 149.0,
+  "protein": 6.36,
+  "carb": 33.06,
+  "fat": 0.5,
+  "fiber": 2.1,
+  "alcohol": 0.0
+ },
+ "169231": {
+  "description": "Ginger root, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 80.0,
+  "protein": 1.82,
+  "carb": 17.77,
+  "fat": 0.75,
+  "fiber": 2.0,
+  "alcohol": 0.0
+ },
+ "169237": {
+  "description": "Jew's ear, (pepeao), raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 25.0,
+  "protein": 0.48,
+  "carb": 6.75,
+  "fat": 0.04,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "169247": {
+  "description": "Lettuce, cos or romaine, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 17.0,
+  "protein": 1.23,
+  "carb": 3.29,
+  "fat": 0.3,
+  "fiber": 2.1,
+  "alcohol": 0.0
+ },
+ "169249": {
+  "description": "Lettuce, green leaf, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 15.0,
+  "protein": 1.36,
+  "carb": 2.87,
+  "fat": 0.15,
+  "fiber": 1.3,
+  "alcohol": 0.0
+ },
+ "169251": {
+  "description": "Mushrooms, white, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 22.0,
+  "protein": 3.09,
+  "carb": 3.26,
+  "fat": 0.34,
+  "fiber": 1.0,
+  "alcohol": 0.0
+ },
+ "169257": {
+  "description": "Mustard greens, cooked, boiled, drained, without salt",
+  "dataType": "sr_legacy_food",
+  "kcal": 26.0,
+  "protein": 2.56,
+  "carb": 4.51,
+  "fat": 0.47,
+  "fiber": 2.0,
+  "alcohol": 0.0
+ },
+ "169261": {
+  "description": "Okra, cooked, boiled, drained, without salt",
+  "dataType": "sr_legacy_food",
+  "kcal": 22.0,
+  "protein": 1.87,
+  "carb": 4.51,
+  "fat": 0.21,
+  "fiber": 2.5,
+  "alcohol": 0.0
+ },
+ "169301": {
+  "description": "Water convolvulus,raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 19.0,
+  "protein": 2.6,
+  "carb": 3.13,
+  "fat": 0.2,
+  "fiber": 2.1,
+  "alcohol": 0.0
+ },
+ "169302": {
+  "description": "Water convolvulus, cooked, boiled, drained, without salt",
+  "dataType": "sr_legacy_food",
+  "kcal": 20.0,
+  "protein": 2.08,
+  "carb": 3.7,
+  "fat": 0.24,
+  "fiber": 1.9,
+  "alcohol": 0.0
+ },
+ "169382": {
+  "description": "Mushrooms, enoki, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 37.0,
+  "protein": 2.66,
+  "carb": 7.81,
+  "fat": 0.29,
+  "fiber": 2.7,
+  "alcohol": 0.0
+ },
+ "169442": {
+  "description": "Beef, shank crosscuts, separable lean only, trimmed to 1/4\" fat, choice, cooked, simmered",
+  "dataType": "sr_legacy_food",
+  "kcal": 201.0,
+  "protein": 33.68,
+  "carb": 0.0,
+  "fat": 6.36,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "169543": {
+  "description": "Beef, tenderloin, steak, separable lean and fat, trimmed to 1/8\" fat, all grades, cooked, broiled",
+  "dataType": "sr_legacy_food",
+  "kcal": 267.0,
+  "protein": 26.46,
+  "carb": 0.0,
+  "fat": 17.12,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "169640": {
+  "description": "Honey",
+  "dataType": "sr_legacy_food",
+  "kcal": 304.0,
+  "protein": 0.3,
+  "carb": 82.4,
+  "fat": 0.0,
+  "fiber": 0.2,
+  "alcohol": 0.0
+ },
+ "169655": {
+  "description": "Sugars, granulated",
+  "dataType": "sr_legacy_food",
+  "kcal": 387.0,
+  "protein": 0.0,
+  "carb": 99.98,
+  "fat": 0.0,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "169698": {
+  "description": "Cornstarch",
+  "dataType": "sr_legacy_food",
+  "kcal": 381.0,
+  "protein": 0.26,
+  "carb": 91.27,
+  "fat": 0.05,
+  "fiber": 0.9,
+  "alcohol": 0.0
+ },
+ "169705": {
+  "description": "Oats (Includes foods for USDA's Food Distribution Program)",
+  "dataType": "sr_legacy_food",
+  "kcal": 389.0,
+  "protein": 16.89,
+  "carb": 66.27,
+  "fat": 6.9,
+  "fiber": 10.6,
+  "alcohol": 0.0
+ },
+ "169711": {
+  "description": "Rice, white, glutinous, unenriched, cooked",
+  "dataType": "sr_legacy_food",
+  "kcal": 97.0,
+  "protein": 2.02,
+  "carb": 21.09,
+  "fat": 0.19,
+  "fiber": 1.0,
+  "alcohol": 0.0
+ },
+ "169714": {
+  "description": "Rice flour, white, unenriched",
+  "dataType": "sr_legacy_food",
+  "kcal": 366.0,
+  "protein": 5.95,
+  "carb": 80.13,
+  "fat": 1.42,
+  "fiber": 2.4,
+  "alcohol": 0.0
+ },
+ "169717": {
+  "description": "Tapioca, pearl, dry",
+  "dataType": "sr_legacy_food",
+  "kcal": 358.0,
+  "protein": 0.19,
+  "carb": 88.69,
+  "fat": 0.02,
+  "fiber": 0.9,
+  "alcohol": 0.0
+ },
+ "169732": {
+  "description": "Noodles, egg, enriched, cooked",
+  "dataType": "sr_legacy_food",
+  "kcal": 138.0,
+  "protein": 4.54,
+  "carb": 25.16,
+  "fat": 2.07,
+  "fiber": 1.2,
+  "alcohol": 0.0
+ },
+ "169742": {
+  "description": "Rice noodles, dry",
+  "dataType": "sr_legacy_food",
+  "kcal": 364.0,
+  "protein": 5.95,
+  "carb": 80.18,
+  "fat": 0.56,
+  "fiber": 1.6,
+  "alcohol": 0.0
+ },
+ "169910": {
+  "description": "Mangos, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 60.0,
+  "protein": 0.82,
+  "carb": 14.98,
+  "fat": 0.38,
+  "fiber": 1.6,
+  "alcohol": 0.0
+ },
+ "169926": {
+  "description": "Papayas, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 43.0,
+  "protein": 0.47,
+  "carb": 10.82,
+  "fat": 0.26,
+  "fiber": 1.7,
+  "alcohol": 0.0
+ },
+ "169957": {
+  "description": "Mung beans, mature seeds, sprouted, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 30.0,
+  "protein": 3.04,
+  "carb": 5.94,
+  "fat": 0.18,
+  "fiber": 1.8,
+  "alcohol": 0.0
+ },
+ "169975": {
+  "description": "Cabbage, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 25.0,
+  "protein": 1.28,
+  "carb": 5.8,
+  "fat": 0.1,
+  "fiber": 2.5,
+  "alcohol": 0.0
+ },
+ "169985": {
+  "description": "Cassava, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 160.0,
+  "protein": 1.36,
+  "carb": 38.06,
+  "fat": 0.28,
+  "fiber": 1.8,
+  "alcohol": 0.0
+ },
+ "169988": {
+  "description": "Celery, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 14.0,
+  "protein": 0.69,
+  "carb": 2.97,
+  "fat": 0.17,
+  "fiber": 1.6,
+  "alcohol": 0.0
+ },
+ "169994": {
+  "description": "Chives, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 30.0,
+  "protein": 3.27,
+  "carb": 4.35,
+  "fat": 0.73,
+  "fiber": 2.5,
+  "alcohol": 0.0
+ },
+ "169997": {
+  "description": "Coriander (cilantro) leaves, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 23.0,
+  "protein": 2.13,
+  "carb": 3.67,
+  "fat": 0.52,
+  "fiber": 2.8,
+  "alcohol": 0.0
+ },
+ "169999": {
+  "description": "Corn, sweet, yellow, cooked, boiled, drained, without salt",
+  "dataType": "sr_legacy_food",
+  "kcal": 96.0,
+  "protein": 3.41,
+  "carb": 20.98,
+  "fat": 1.5,
+  "fiber": 2.4,
+  "alcohol": 0.0
+ },
+ "170000": {
+  "description": "Onions, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 40.0,
+  "protein": 1.1,
+  "carb": 9.34,
+  "fat": 0.1,
+  "fiber": 1.7,
+  "alcohol": 0.0
+ },
+ "170005": {
+  "description": "Onions, spring or scallions (includes tops and bulb), raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 32.0,
+  "protein": 1.83,
+  "carb": 7.34,
+  "fat": 0.19,
+  "fiber": 2.6,
+  "alcohol": 0.0
+ },
+ "170068": {
+  "description": "Watercress, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 11.0,
+  "protein": 2.3,
+  "carb": 1.29,
+  "fat": 0.1,
+  "fiber": 0.5,
+  "alcohol": 0.0
+ },
+ "170106": {
+  "description": "Peppers, hot chili, red, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 40.0,
+  "protein": 1.87,
+  "carb": 8.81,
+  "fat": 0.44,
+  "fiber": 1.5,
+  "alcohol": 0.0
+ },
+ "170150": {
+  "description": "Seeds, sesame seeds, whole, dried",
+  "dataType": "sr_legacy_food",
+  "kcal": 573.0,
+  "protein": 17.73,
+  "carb": 23.45,
+  "fat": 49.67,
+  "fiber": 11.8,
+  "alcohol": 0.0
+ },
+ "170169": {
+  "description": "Nuts, coconut meat, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 354.0,
+  "protein": 3.33,
+  "carb": 15.23,
+  "fat": 33.49,
+  "fiber": 9.0,
+  "alcohol": 0.0
+ },
+ "170173": {
+  "description": "Nuts, coconut milk, canned (liquid expressed from grated meat and water)",
+  "dataType": "sr_legacy_food",
+  "kcal": 197.0,
+  "protein": 2.02,
+  "carb": 2.81,
+  "fat": 21.33,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "170174": {
+  "description": "Nuts, coconut water (liquid from coconuts)",
+  "dataType": "sr_legacy_food",
+  "kcal": 19.0,
+  "protein": 0.72,
+  "carb": 3.71,
+  "fat": 0.2,
+  "fiber": 1.1,
+  "alcohol": 0.0
+ },
+ "170187": {
+  "description": "Nuts, walnuts, english",
+  "dataType": "sr_legacy_food",
+  "kcal": 654.0,
+  "protein": 15.23,
+  "carb": 13.71,
+  "fat": 65.21,
+  "fiber": 6.7,
+  "alcohol": 0.0
+ },
+ "170273": {
+  "description": "Chocolate, dark, 70-85% cacao solids",
+  "dataType": "sr_legacy_food",
+  "kcal": 598.0,
+  "protein": 7.79,
+  "carb": 45.9,
+  "fat": 42.63,
+  "fiber": 10.9,
+  "alcohol": 0.0
+ },
+ "170379": {
+  "description": "Broccoli, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 34.0,
+  "protein": 2.82,
+  "carb": 6.64,
+  "fat": 0.37,
+  "fiber": 2.6,
+  "alcohol": 0.0
+ },
+ "170391": {
+  "description": "Cabbage, chinese (pak-choi), cooked, boiled, drained, without salt",
+  "dataType": "sr_legacy_food",
+  "kcal": 12.0,
+  "protein": 1.56,
+  "carb": 1.78,
+  "fat": 0.16,
+  "fiber": 1.0,
+  "alcohol": 0.0
+ },
+ "170392": {
+  "description": "Cabbage, kimchi",
+  "dataType": "sr_legacy_food",
+  "kcal": 15.0,
+  "protein": 1.1,
+  "carb": 2.4,
+  "fat": 0.5,
+  "fiber": 1.6,
+  "alcohol": 0.0
+ },
+ "170393": {
+  "description": "Carrots, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 41.0,
+  "protein": 0.93,
+  "carb": 9.58,
+  "fat": 0.24,
+  "fiber": 2.8,
+  "alcohol": 0.0
+ },
+ "170403": {
+  "description": "Chayote, fruit, cooked, boiled, drained, without salt",
+  "dataType": "sr_legacy_food",
+  "kcal": 24.0,
+  "protein": 0.62,
+  "carb": 5.09,
+  "fat": 0.48,
+  "fiber": 2.8,
+  "alcohol": 0.0
+ },
+ "170420": {
+  "description": "Peas, green, cooked, boiled, drained, without salt",
+  "dataType": "sr_legacy_food",
+  "kcal": 84.0,
+  "protein": 5.36,
+  "carb": 15.63,
+  "fat": 0.22,
+  "fiber": 5.5,
+  "alcohol": 0.0
+ },
+ "170440": {
+  "description": "Potatoes, boiled, cooked without skin, flesh, without salt",
+  "dataType": "sr_legacy_food",
+  "kcal": 86.0,
+  "protein": 1.71,
+  "carb": 20.01,
+  "fat": 0.1,
+  "fiber": 1.8,
+  "alcohol": 0.0
+ },
+ "170457": {
+  "description": "Tomatoes, red, ripe, raw, year round average",
+  "dataType": "sr_legacy_food",
+  "kcal": 18.0,
+  "protein": 0.88,
+  "carb": 3.89,
+  "fat": 0.2,
+  "fiber": 1.2,
+  "alcohol": 0.0
+ },
+ "170562": {
+  "description": "Seeds, sunflower seed kernels, dried",
+  "dataType": "sr_legacy_food",
+  "kcal": 584.0,
+  "protein": 20.78,
+  "carb": 20.0,
+  "fat": 51.46,
+  "fiber": 8.6,
+  "alcohol": 0.0
+ },
+ "170567": {
+  "description": "Nuts, almonds",
+  "dataType": "sr_legacy_food",
+  "kcal": 579.0,
+  "protein": 21.15,
+  "carb": 21.55,
+  "fat": 49.93,
+  "fiber": 12.5,
+  "alcohol": 0.0
+ },
+ "170571": {
+  "description": "Nuts, cashew nuts, dry roasted, without salt added",
+  "dataType": "sr_legacy_food",
+  "kcal": 574.0,
+  "protein": 15.31,
+  "carb": 32.69,
+  "fat": 46.35,
+  "fiber": 3.0,
+  "alcohol": 0.0
+ },
+ "170598": {
+  "description": "Beef, variety meats and by-products, tongue, cooked, simmered",
+  "dataType": "sr_legacy_food",
+  "kcal": 284.0,
+  "protein": 19.29,
+  "carb": 0.0,
+  "fat": 22.3,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "170612": {
+  "description": "Beef, brisket, whole, separable lean only, trimmed to 0\" fat, all grades, cooked, braised",
+  "dataType": "sr_legacy_food",
+  "kcal": 218.0,
+  "protein": 29.75,
+  "carb": 0.0,
+  "fat": 10.08,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "170633": {
+  "description": "Beef, round, eye of round roast, boneless, separable lean only, trimmed to 0\" fat, all grades, cooked, roasted",
+  "dataType": "sr_legacy_food",
+  "kcal": 163.0,
+  "protein": 29.85,
+  "carb": 0.0,
+  "fat": 3.9,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "170845": {
+  "description": "Cheese, mozzarella, whole milk",
+  "dataType": "sr_legacy_food",
+  "kcal": 299.0,
+  "protein": 22.17,
+  "carb": 2.4,
+  "fat": 22.14,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "170859": {
+  "description": "Cream, fluid, heavy whipping",
+  "dataType": "sr_legacy_food",
+  "kcal": 340.0,
+  "protein": 2.84,
+  "carb": 2.84,
+  "fat": 36.08,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "170879": {
+  "description": "Milk, chocolate, fluid, commercial, whole, with added vitamin A and vitamin D",
+  "dataType": "sr_legacy_food",
+  "kcal": 83.0,
+  "protein": 3.17,
+  "carb": 10.34,
+  "fat": 3.39,
+  "fiber": 0.8,
+  "alcohol": 0.0
+ },
+ "170894": {
+  "description": "Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)",
+  "dataType": "sr_legacy_food",
+  "kcal": 59.0,
+  "protein": 10.19,
+  "carb": 3.6,
+  "fat": 0.39,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "171009": {
+  "description": "Salad dressing, mayonnaise, regular",
+  "dataType": "sr_legacy_food",
+  "kcal": 680.0,
+  "protein": 0.96,
+  "carb": 0.57,
+  "fat": 74.85,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "171061": {
+  "description": "Chicken, liver, all classes, cooked, simmered",
+  "dataType": "sr_legacy_food",
+  "kcal": 167.0,
+  "protein": 24.46,
+  "carb": 0.87,
+  "fat": 6.51,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "171065": {
+  "description": "Chicken, broilers or fryers, dark meat, meat and skin, cooked, roasted",
+  "dataType": "sr_legacy_food",
+  "kcal": 253.0,
+  "protein": 25.97,
+  "carb": 0.0,
+  "fat": 15.78,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "171117": {
+  "description": "Chicken, ground, crumbles, cooked, pan-browned",
+  "dataType": "sr_legacy_food",
+  "kcal": 189.0,
+  "protein": 23.28,
+  "carb": 0.0,
+  "fat": 10.92,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "171119": {
+  "description": "Chicken, feet, boiled",
+  "dataType": "sr_legacy_food",
+  "kcal": 215.0,
+  "protein": 19.4,
+  "carb": 0.2,
+  "fat": 14.6,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "171177": {
+  "description": "Soup, ramen noodle, any flavor, dry",
+  "dataType": "sr_legacy_food",
+  "kcal": 440.0,
+  "protein": 10.17,
+  "carb": 60.26,
+  "fat": 17.59,
+  "fiber": 2.9,
+  "alcohol": 0.0
+ },
+ "171254": {
+  "description": "Cheese spread, pasteurized process, American",
+  "dataType": "sr_legacy_food",
+  "kcal": 290.0,
+  "protein": 16.41,
+  "carb": 8.73,
+  "fat": 21.23,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "171263": {
+  "description": "Cream substitute, powdered",
+  "dataType": "sr_legacy_food",
+  "kcal": 529.0,
+  "protein": 2.48,
+  "carb": 59.29,
+  "fat": 32.92,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "171265": {
+  "description": "Milk, whole, 3.25% milkfat, with added vitamin D",
+  "dataType": "sr_legacy_food",
+  "kcal": 61.0,
+  "protein": 3.15,
+  "carb": 4.8,
+  "fat": 3.25,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "171269": {
+  "description": "Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim)",
+  "dataType": "sr_legacy_food",
+  "kcal": 34.0,
+  "protein": 3.37,
+  "carb": 4.96,
+  "fat": 0.08,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "171275": {
+  "description": "Milk, canned, condensed, sweetened",
+  "dataType": "sr_legacy_food",
+  "kcal": 321.0,
+  "protein": 7.91,
+  "carb": 54.4,
+  "fat": 8.7,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "171284": {
+  "description": "Yogurt, plain, whole milk",
+  "dataType": "sr_legacy_food",
+  "kcal": 61.0,
+  "protein": 3.47,
+  "carb": 4.66,
+  "fat": 3.25,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "171400": {
+  "description": "Fat, beef tallow",
+  "dataType": "sr_legacy_food",
+  "kcal": 902.0,
+  "protein": 0.0,
+  "carb": 0.0,
+  "fat": 100.0,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "171401": {
+  "description": "Lard",
+  "dataType": "sr_legacy_food",
+  "kcal": 902.0,
+  "protein": 0.0,
+  "carb": 0.0,
+  "fat": 100.0,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "171411": {
+  "description": "Oil, soybean, salad or cooking",
+  "dataType": "sr_legacy_food",
+  "kcal": 884.0,
+  "protein": 0.0,
+  "carb": 0.0,
+  "fat": 100.0,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "171413": {
+  "description": "Oil, olive, salad or cooking",
+  "dataType": "sr_legacy_food",
+  "kcal": 884.0,
+  "protein": 0.0,
+  "carb": 0.0,
+  "fat": 100.0,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "171450": {
+  "description": "Chicken, broilers or fryers, meat and skin, cooked, roasted",
+  "dataType": "sr_legacy_food",
+  "kcal": 239.0,
+  "protein": 27.3,
+  "carb": 0.0,
+  "fat": 13.6,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "171457": {
+  "description": "Chicken, gizzard, all classes, cooked, simmered",
+  "dataType": "sr_legacy_food",
+  "kcal": 154.0,
+  "protein": 30.39,
+  "carb": 0.0,
+  "fat": 2.68,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "171477": {
+  "description": "Chicken, broilers or fryers, breast, meat only, cooked, roasted",
+  "dataType": "sr_legacy_food",
+  "kcal": 165.0,
+  "protein": 31.02,
+  "carb": 0.0,
+  "fat": 3.57,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "171688": {
+  "description": "Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)",
+  "dataType": "sr_legacy_food",
+  "kcal": 52.0,
+  "protein": 0.26,
+  "carb": 13.81,
+  "fat": 0.17,
+  "fiber": 2.4,
+  "alcohol": 0.0
+ },
+ "171705": {
+  "description": "Avocados, raw, all commercial varieties",
+  "dataType": "sr_legacy_food",
+  "kcal": 160.0,
+  "protein": 2.0,
+  "carb": 8.53,
+  "fat": 14.66,
+  "fiber": 6.7,
+  "alcohol": 0.0
+ },
+ "171715": {
+  "description": "Carambola, (starfruit), raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 31.0,
+  "protein": 1.04,
+  "carb": 6.73,
+  "fat": 0.33,
+  "fiber": 2.8,
+  "alcohol": 0.0
+ },
+ "171793": {
+  "description": "Beef, ground, 90% lean meat / 10% fat, patty, cooked, pan-broiled",
+  "dataType": "sr_legacy_food",
+  "kcal": 204.0,
+  "protein": 25.21,
+  "carb": 0.0,
+  "fat": 10.68,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "171890": {
+  "description": "Beverages, coffee, brewed, prepared with tap water",
+  "dataType": "sr_legacy_food",
+  "kcal": 1.0,
+  "protein": 0.12,
+  "carb": 0.0,
+  "fat": 0.02,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "171891": {
+  "description": "Beverages, coffee, brewed, espresso, restaurant-prepared",
+  "dataType": "sr_legacy_food",
+  "kcal": 9.0,
+  "protein": 0.12,
+  "carb": 1.67,
+  "fat": 0.18,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "171917": {
+  "description": "Beverages, tea, green, brewed, regular",
+  "dataType": "sr_legacy_food",
+  "kcal": 1.0,
+  "protein": 0.22,
+  "carb": 0.0,
+  "fat": 0.0,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "171956": {
+  "description": "Fish, cod, Atlantic, cooked, dry heat",
+  "dataType": "sr_legacy_food",
+  "kcal": 105.0,
+  "protein": 22.83,
+  "carb": 0.0,
+  "fat": 0.86,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "171975": {
+  "description": "Mollusks, clam, mixed species, cooked, moist heat",
+  "dataType": "sr_legacy_food",
+  "kcal": 148.0,
+  "protein": 25.55,
+  "carb": 5.13,
+  "fat": 1.95,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "171980": {
+  "description": "Mollusks, oyster, eastern, wild, cooked, moist heat",
+  "dataType": "sr_legacy_food",
+  "kcal": 102.0,
+  "protein": 11.42,
+  "carb": 5.45,
+  "fat": 3.42,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "171982": {
+  "description": "Mollusks, squid, mixed species, cooked, fried",
+  "dataType": "sr_legacy_food",
+  "kcal": 175.0,
+  "protein": 17.94,
+  "carb": 7.79,
+  "fat": 7.48,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "171986": {
+  "description": "Fish, tuna, light, canned in water, without salt, drained solids",
+  "dataType": "sr_legacy_food",
+  "kcal": 116.0,
+  "protein": 25.51,
+  "carb": 0.0,
+  "fat": 0.82,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "171994": {
+  "description": "Fish, mackerel, Pacific and jack, mixed species, cooked, dry heat",
+  "dataType": "sr_legacy_food",
+  "kcal": 201.0,
+  "protein": 25.73,
+  "carb": 0.0,
+  "fat": 10.12,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "172183": {
+  "description": "Egg, white, raw, fresh",
+  "dataType": "sr_legacy_food",
+  "kcal": 52.0,
+  "protein": 10.9,
+  "carb": 0.73,
+  "fat": 0.17,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "172189": {
+  "description": "Egg, duck, whole, fresh, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 185.0,
+  "protein": 12.81,
+  "carb": 1.45,
+  "fat": 13.77,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "172191": {
+  "description": "Egg, quail, whole, fresh, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 158.0,
+  "protein": 13.05,
+  "carb": 0.41,
+  "fat": 11.09,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "172232": {
+  "description": "Basil, fresh",
+  "dataType": "sr_legacy_food",
+  "kcal": 23.0,
+  "protein": 3.15,
+  "carb": 2.65,
+  "fat": 0.64,
+  "fiber": 1.6,
+  "alcohol": 0.0
+ },
+ "172233": {
+  "description": "Dill weed, fresh",
+  "dataType": "sr_legacy_food",
+  "kcal": 43.0,
+  "protein": 3.46,
+  "carb": 7.02,
+  "fat": 1.12,
+  "fiber": 2.1,
+  "alcohol": 0.0
+ },
+ "172237": {
+  "description": "Vinegar, distilled",
+  "dataType": "sr_legacy_food",
+  "kcal": 18.0,
+  "protein": 0.0,
+  "carb": 0.04,
+  "fat": 0.0,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "172409": {
+  "description": "Duck, domesticated, meat and skin, cooked, roasted",
+  "dataType": "sr_legacy_food",
+  "kcal": 337.0,
+  "protein": 18.99,
+  "carb": 0.0,
+  "fat": 28.35,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "172411": {
+  "description": "Duck, domesticated, meat only, cooked, roasted",
+  "dataType": "sr_legacy_food",
+  "kcal": 201.0,
+  "protein": 23.48,
+  "carb": 0.0,
+  "fat": 11.2,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "172421": {
+  "description": "Lentils, mature seeds, cooked, boiled, without salt",
+  "dataType": "sr_legacy_food",
+  "kcal": 116.0,
+  "protein": 9.02,
+  "carb": 20.13,
+  "fat": 0.38,
+  "fiber": 7.9,
+  "alcohol": 0.0
+ },
+ "172446": {
+  "description": "Soymilk, original and vanilla, unfortified",
+  "dataType": "sr_legacy_food",
+  "kcal": 54.0,
+  "protein": 3.27,
+  "carb": 6.28,
+  "fat": 1.75,
+  "fiber": 0.6,
+  "alcohol": 0.0
+ },
+ "172448": {
+  "description": "Tofu, firm, prepared with calcium sulfate and magnesium chloride (nigari)",
+  "dataType": "sr_legacy_food",
+  "kcal": 78.0,
+  "protein": 9.04,
+  "carb": 2.85,
+  "fat": 4.17,
+  "fiber": 0.9,
+  "alcohol": 0.0
+ },
+ "172451": {
+  "description": "Tofu, fried",
+  "dataType": "sr_legacy_food",
+  "kcal": 270.0,
+  "protein": 18.82,
+  "carb": 8.86,
+  "fat": 20.18,
+  "fiber": 3.9,
+  "alcohol": 0.0
+ },
+ "172470": {
+  "description": "Peanut butter, smooth style, without salt",
+  "dataType": "sr_legacy_food",
+  "kcal": 598.0,
+  "protein": 22.21,
+  "carb": 22.31,
+  "fat": 51.36,
+  "fiber": 5.0,
+  "alcohol": 0.0
+ },
+ "172675": {
+  "description": "Bread, french or vienna (includes sourdough)",
+  "dataType": "sr_legacy_food",
+  "kcal": 272.0,
+  "protein": 10.75,
+  "carb": 51.88,
+  "fat": 2.42,
+  "fiber": 2.2,
+  "alcohol": 0.0
+ },
+ "172688": {
+  "description": "Bread, whole-wheat, commercially prepared",
+  "dataType": "sr_legacy_food",
+  "kcal": 252.0,
+  "protein": 12.45,
+  "carb": 42.71,
+  "fat": 3.5,
+  "fiber": 6.0,
+  "alcohol": 0.0
+ },
+ "172883": {
+  "description": "Soup, stock, beef, home-prepared",
+  "dataType": "sr_legacy_food",
+  "kcal": 13.0,
+  "protein": 1.97,
+  "carb": 1.2,
+  "fat": 0.09,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "172884": {
+  "description": "Soup, stock, chicken, home-prepared",
+  "dataType": "sr_legacy_food",
+  "kcal": 36.0,
+  "protein": 2.52,
+  "carb": 3.53,
+  "fat": 1.2,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "172885": {
+  "description": "Soup, stock, fish, home-prepared",
+  "dataType": "sr_legacy_food",
+  "kcal": 16.0,
+  "protein": 2.26,
+  "carb": 0.0,
+  "fat": 0.81,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "172886": {
+  "description": "Sauce, hoisin, ready-to-serve",
+  "dataType": "sr_legacy_food",
+  "kcal": 220.0,
+  "protein": 3.31,
+  "carb": 44.08,
+  "fat": 3.39,
+  "fiber": 2.8,
+  "alcohol": 0.0
+ },
+ "172930": {
+  "description": "Pate, liver, not specified, canned",
+  "dataType": "sr_legacy_food",
+  "kcal": 319.0,
+  "protein": 14.2,
+  "carb": 1.5,
+  "fat": 28.0,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "172964": {
+  "description": "Frankfurter, pork",
+  "dataType": "sr_legacy_food",
+  "kcal": 269.0,
+  "protein": 12.81,
+  "carb": 0.28,
+  "fat": 23.68,
+  "fiber": 0.1,
+  "alcohol": 0.0
+ },
+ "173044": {
+  "description": "Guavas, common, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 68.0,
+  "protein": 2.55,
+  "carb": 14.32,
+  "fat": 0.95,
+  "fiber": 5.4,
+  "alcohol": 0.0
+ },
+ "173161": {
+  "description": "Rice crackers",
+  "dataType": "sr_legacy_food",
+  "kcal": 416.0,
+  "protein": 10.0,
+  "carb": 82.64,
+  "fat": 5.0,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "173177": {
+  "description": "Beverages, Whey protein powder isolate",
+  "dataType": "sr_legacy_food",
+  "kcal": 359.0,
+  "protein": 58.14,
+  "carb": 29.07,
+  "fat": 1.16,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "173227": {
+  "description": "Beverages, tea, black, brewed, prepared with tap water",
+  "dataType": "sr_legacy_food",
+  "kcal": 1.0,
+  "protein": 0.0,
+  "carb": 0.3,
+  "fat": 0.0,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "173410": {
+  "description": "Butter, salted",
+  "dataType": "sr_legacy_food",
+  "kcal": 717.0,
+  "protein": 0.85,
+  "carb": 0.06,
+  "fat": 81.11,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "173414": {
+  "description": "Cheese, cheddar (Includes foods for USDA's Food Distribution Program)",
+  "dataType": "sr_legacy_food",
+  "kcal": 403.0,
+  "protein": 22.87,
+  "carb": 3.37,
+  "fat": 33.31,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "173423": {
+  "description": "Egg, whole, cooked, fried",
+  "dataType": "sr_legacy_food",
+  "kcal": 196.0,
+  "protein": 13.61,
+  "carb": 0.83,
+  "fat": 14.84,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "173424": {
+  "description": "Egg, whole, cooked, hard-boiled",
+  "dataType": "sr_legacy_food",
+  "kcal": 155.0,
+  "protein": 12.58,
+  "carb": 1.12,
+  "fat": 10.61,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "173468": {
+  "description": "Salt, table",
+  "dataType": "sr_legacy_food",
+  "kcal": 0.0,
+  "protein": 0.0,
+  "carb": 0.0,
+  "fat": 0.0,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "173475": {
+  "description": "Spearmint, fresh",
+  "dataType": "sr_legacy_food",
+  "kcal": 44.0,
+  "protein": 3.29,
+  "carb": 8.41,
+  "fat": 0.73,
+  "fiber": 6.8,
+  "alcohol": 0.0
+ },
+ "173564": {
+  "description": "Fat, chicken",
+  "dataType": "sr_legacy_food",
+  "kcal": 900.0,
+  "protein": 0.0,
+  "carb": 0.0,
+  "fat": 99.8,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "173612": {
+  "description": "Chicken, broilers or fryers, drumstick, meat and skin, cooked, roasted",
+  "dataType": "sr_legacy_food",
+  "kcal": 191.0,
+  "protein": 23.35,
+  "carb": 0.0,
+  "fat": 10.15,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "173630": {
+  "description": "Chicken, broilers or fryers, wing, meat and skin, cooked, roasted",
+  "dataType": "sr_legacy_food",
+  "kcal": 254.0,
+  "protein": 23.79,
+  "carb": 0.0,
+  "fat": 16.87,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "173647": {
+  "description": "Beverages, water, tap, drinking",
+  "dataType": "sr_legacy_food",
+  "kcal": 0.0,
+  "protein": 0.0,
+  "carb": 0.0,
+  "fat": 0.0,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "173699": {
+  "description": "Fish, snapper, mixed species, cooked, dry heat",
+  "dataType": "sr_legacy_food",
+  "kcal": 128.0,
+  "protein": 26.3,
+  "carb": 0.0,
+  "fat": 1.72,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "173728": {
+  "description": "Beans, adzuki, mature seeds, cooked, boiled, without salt",
+  "dataType": "sr_legacy_food",
+  "kcal": 128.0,
+  "protein": 7.52,
+  "carb": 24.77,
+  "fat": 0.1,
+  "fiber": 7.3,
+  "alcohol": 0.0
+ },
+ "173735": {
+  "description": "Beans, black, mature seeds, cooked, boiled, without salt",
+  "dataType": "sr_legacy_food",
+  "kcal": 132.0,
+  "protein": 8.86,
+  "carb": 23.71,
+  "fat": 0.54,
+  "fiber": 8.7,
+  "alcohol": 0.0
+ },
+ "173757": {
+  "description": "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt",
+  "dataType": "sr_legacy_food",
+  "kcal": 164.0,
+  "protein": 8.86,
+  "carb": 27.42,
+  "fat": 2.59,
+  "fiber": 7.6,
+  "alcohol": 0.0
+ },
+ "173806": {
+  "description": "Peanuts, all types, dry-roasted, without salt",
+  "dataType": "sr_legacy_food",
+  "kcal": 587.0,
+  "protein": 24.35,
+  "carb": 21.26,
+  "fat": 49.66,
+  "fiber": 8.4,
+  "alcohol": 0.0
+ },
+ "173856": {
+  "description": "Bologna, pork",
+  "dataType": "sr_legacy_food",
+  "kcal": 247.0,
+  "protein": 15.3,
+  "carb": 0.73,
+  "fat": 19.87,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "173944": {
+  "description": "Bananas, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 89.0,
+  "protein": 1.09,
+  "carb": 22.84,
+  "fat": 0.33,
+  "fiber": 2.6,
+  "alcohol": 0.0
+ },
+ "173998": {
+  "description": "Beef, round, eye of round roast, boneless, separable lean only, trimmed to 0\" fat, all grades, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 121.0,
+  "protein": 23.37,
+  "carb": 0.0,
+  "fat": 3.04,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "174030": {
+  "description": "Beef, ground, 90% lean meat / 10% fat, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 176.0,
+  "protein": 20.0,
+  "carb": 0.0,
+  "fat": 10.0,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "174182": {
+  "description": "Fish, anchovy, european, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 131.0,
+  "protein": 20.35,
+  "carb": 0.0,
+  "fat": 4.84,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "174185": {
+  "description": "Fish, carp, cooked, dry heat",
+  "dataType": "sr_legacy_food",
+  "kcal": 162.0,
+  "protein": 22.86,
+  "carb": 0.0,
+  "fat": 7.17,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "174186": {
+  "description": "Fish, catfish, channel, wild, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 95.0,
+  "protein": 16.38,
+  "carb": 0.0,
+  "fat": 2.82,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "174194": {
+  "description": "Fish, eel, mixed species, cooked, dry heat",
+  "dataType": "sr_legacy_food",
+  "kcal": 236.0,
+  "protein": 23.65,
+  "carb": 0.0,
+  "fat": 14.95,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "174205": {
+  "description": "Crustaceans, crab, blue, cooked, moist heat",
+  "dataType": "sr_legacy_food",
+  "kcal": 83.0,
+  "protein": 17.88,
+  "carb": 0.0,
+  "fat": 0.74,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "174217": {
+  "description": "Mollusks, mussel, blue, cooked, moist heat",
+  "dataType": "sr_legacy_food",
+  "kcal": 172.0,
+  "protein": 23.8,
+  "carb": 7.39,
+  "fat": 4.48,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "174223": {
+  "description": "Mollusks, squid, mixed species, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 92.0,
+  "protein": 15.58,
+  "carb": 3.08,
+  "fat": 1.38,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "174249": {
+  "description": "Mollusks, octopus, common, cooked, moist heat",
+  "dataType": "sr_legacy_food",
+  "kcal": 164.0,
+  "protein": 29.82,
+  "carb": 4.4,
+  "fat": 2.08,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "174257": {
+  "description": "Mung beans, mature seeds, cooked, boiled, without salt",
+  "dataType": "sr_legacy_food",
+  "kcal": 105.0,
+  "protein": 7.02,
+  "carb": 19.15,
+  "fat": 0.38,
+  "fiber": 7.6,
+  "alcohol": 0.0
+ },
+ "174258": {
+  "description": "Noodles, chinese, cellophane or long rice (mung beans), dehydrated",
+  "dataType": "sr_legacy_food",
+  "kcal": 351.0,
+  "protein": 0.16,
+  "carb": 86.09,
+  "fat": 0.06,
+  "fiber": 0.5,
+  "alcohol": 0.0
+ },
+ "174277": {
+  "description": "Soy sauce made from soy and wheat (shoyu)",
+  "dataType": "sr_legacy_food",
+  "kcal": 53.0,
+  "protein": 8.14,
+  "carb": 4.93,
+  "fat": 0.57,
+  "fiber": 0.8,
+  "alcohol": 0.0
+ },
+ "174529": {
+  "description": "Sauce, oyster, ready-to-serve",
+  "dataType": "sr_legacy_food",
+  "kcal": 51.0,
+  "protein": 1.35,
+  "carb": 10.92,
+  "fat": 0.25,
+  "fiber": 0.3,
+  "alcohol": 0.0
+ },
+ "174531": {
+  "description": "Sauce, fish, ready-to-serve",
+  "dataType": "sr_legacy_food",
+  "kcal": 35.0,
+  "protein": 5.06,
+  "carb": 3.64,
+  "fat": 0.01,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "174683": {
+  "description": "Grapes, red or green (European type, such as Thompson seedless), raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 69.0,
+  "protein": 0.72,
+  "carb": 18.1,
+  "fat": 0.16,
+  "fiber": 0.9,
+  "alcohol": 0.0
+ },
+ "174687": {
+  "description": "Jackfruit, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 95.0,
+  "protein": 1.72,
+  "carb": 23.25,
+  "fat": 0.64,
+  "fiber": 1.5,
+  "alcohol": 0.0
+ },
+ "174769": {
+  "description": "Beef, variety meats and by-products, tripe, cooked, simmered",
+  "dataType": "sr_legacy_food",
+  "kcal": 94.0,
+  "protein": 11.71,
+  "carb": 1.99,
+  "fat": 4.05,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "174852": {
+  "description": "Beverages, carbonated, cola, regular",
+  "dataType": "sr_legacy_food",
+  "kcal": 42.0,
+  "protein": 0.0,
+  "carb": 10.36,
+  "fat": 0.25,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "174924": {
+  "description": "Bread, white, commercially prepared (includes soft bread crumbs)",
+  "dataType": "sr_legacy_food",
+  "kcal": 266.0,
+  "protein": 8.85,
+  "carb": 49.42,
+  "fat": 3.33,
+  "fiber": 2.7,
+  "alcohol": 0.0
+ },
+ "175140": {
+  "description": "Fish, sardine, Pacific, canned in tomato sauce, drained solids with bone",
+  "dataType": "sr_legacy_food",
+  "kcal": 185.0,
+  "protein": 20.86,
+  "carb": 0.54,
+  "fat": 10.45,
+  "fiber": 0.1,
+  "alcohol": 0.0
+ },
+ "175166": {
+  "description": "Fish, catfish, channel, farmed, cooked, dry heat",
+  "dataType": "sr_legacy_food",
+  "kcal": 144.0,
+  "protein": 18.44,
+  "carb": 0.0,
+  "fat": 7.19,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "175167": {
+  "description": "Fish, salmon, Atlantic, farmed, raw",
+  "dataType": "sr_legacy_food",
+  "kcal": 208.0,
+  "protein": 20.42,
+  "carb": 0.0,
+  "fat": 13.42,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "175168": {
+  "description": "Fish, salmon, Atlantic, farmed, cooked, dry heat",
+  "dataType": "sr_legacy_food",
+  "kcal": 206.0,
+  "protein": 22.1,
+  "carb": 0.0,
+  "fat": 12.35,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "175177": {
+  "description": "Fish, tilapia, cooked, dry heat",
+  "dataType": "sr_legacy_food",
+  "kcal": 128.0,
+  "protein": 26.15,
+  "carb": 0.0,
+  "fat": 2.65,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "175180": {
+  "description": "Crustaceans, shrimp, cooked",
+  "dataType": "sr_legacy_food",
+  "kcal": 99.0,
+  "protein": 23.98,
+  "carb": 0.2,
+  "fat": 0.28,
+  "fiber": 0.0,
+  "alcohol": 0.0
+ },
+ "175194": {
+  "description": "Beans, kidney, red, mature seeds, cooked, boiled, without salt",
+  "dataType": "sr_legacy_food",
+  "kcal": 127.0,
+  "protein": 8.67,
+  "carb": 22.8,
+  "fat": 0.5,
+  "fiber": 7.4,
+  "alcohol": 0.0
+ }
+}

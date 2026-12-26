@@ -8,8 +8,7 @@ import com.fitviet.app.domain.MealPlanTemplateCodec
 import com.fitviet.app.domain.MealPlanTemplateDay
 import com.fitviet.app.domain.MovementType
 import com.fitviet.app.domain.MuscleGroup
-import com.fitviet.app.domain.SplitTemplate
-import com.fitviet.app.domain.TrainingGoal
+import com.fitviet.app.domain.ProgramPresets
 
 /** Stable lookup keys for exercises the workout flow (Gate 4) and generator reference by name. */
 object SeedExerciseNames {
@@ -189,52 +188,146 @@ object SeedExerciseNames {
     const val LEGS_SEATED_CALF_RAISE = "Nhón gót ngồi trên máy"
     const val LEGS_THIGH_ABDUCTOR = "Mở đùi trên máy"
     const val LEGS_THIGH_ADDUCTOR = "Khép đùi trên máy"
+
+    // P1-7 (2026-12-26) — library expansion to ~265 exercises, see [SeedExercisesExpansion].
+    // Gaps for a Vietnamese gym user: Smith/selectorized machines, cable and dumbbell variations,
+    // glute/leg accessories, bodyweight home work, core, mobility.
+    const val CHEST_SMITH_BENCH_PRESS = "Đẩy ngực máy Smith"
+    const val CHEST_SMITH_INCLINE_PRESS = "Đẩy ngực dốc lên máy Smith"
+    const val CHEST_INCLINE_MACHINE_PRESS = "Đẩy ngực dốc lên trên máy"
+    const val CHEST_DUMBBELL_PULLOVER = "Kéo tạ đơn qua đầu (Pullover)"
+    const val CHEST_LOW_CABLE_FLY = "Bay ngực cáp từ dưới lên"
+    const val CHEST_INCLINE_CABLE_FLY = "Bay ngực cáp ghế nghiêng"
+    const val CHEST_DECLINE_PUSHUP = "Hít đất gác chân cao"
+    const val CHEST_KNEE_PUSHUP = "Hít đất chống gối"
+    const val CHEST_BAND_FLY = "Ép ngực dây kháng lực"
+    const val CHEST_DUMBBELL_FLOOR_PRESS = "Đẩy ngực tạ đơn trên sàn"
+
+    const val BACK_STRAIGHT_ARM_PULLDOWN = "Kéo cáp tay thẳng"
+    const val BACK_UNDERHAND_PULLDOWN = "Kéo xô cáp ngửa tay"
+    const val BACK_SEATED_MACHINE_ROW = "Kéo lưng ngồi trên máy"
+    const val BACK_CHEST_SUPPORTED_DB_ROW = "Row tạ đơn tựa ghế nghiêng"
+    const val BACK_REVERSE_GRIP_BB_ROW = "Row tạ đòn ngửa tay"
+    const val BACK_DUMBBELL_DEADLIFT = "Deadlift tạ đơn"
+    const val BACK_GOOD_MORNING = "Good Morning tạ đòn"
+    const val BACK_SUPERMAN = "Siêu nhân (Superman)"
+    const val BACK_BALL_EXTENSION = "Ưỡn lưng trên bóng tập"
+    const val BACK_NEUTRAL_PULLUP = "Kéo xà tay song song"
+    const val BACK_CABLE_SHRUG = "Nhún vai cáp"
+    const val BACK_BAND_ROW = "Kéo dây kháng lực ngồi"
+    const val BACK_PRONE_YTW = "Nâng tay Y-T-W nằm sấp"
+    const val BACK_WIDE_GRIP_CABLE_ROW = "Kéo cáp ngồi tay rộng"
+
+    const val LEGS_HACK_SQUAT = "Hack squat trên máy"
+    const val LEGS_SMITH_SQUAT = "Squat máy Smith"
+    const val LEGS_BULGARIAN_SPLIT_SQUAT = "Squat Bulgaria tạ đơn"
+    const val LEGS_BODYWEIGHT_SQUAT = "Squat không tạ"
+    const val LEGS_JUMP_SQUAT = "Squat bật nhảy"
+    const val LEGS_BODYWEIGHT_REVERSE_LUNGE = "Lunge lùi không tạ"
+    const val LEGS_DB_REVERSE_LUNGE = "Lunge lùi tạ đơn"
+    const val LEGS_WALKING_LUNGE = "Lunge bước đi tạ đơn"
+    const val LEGS_DB_SQUAT = "Squat tạ đơn"
+    const val LEGS_DB_ROMANIAN_DEADLIFT = "Deadlift Romania tạ đơn"
+    const val LEGS_WALL_SIT = "Ngồi dựa tường"
+    const val LEGS_STANDING_LEG_CURL = "Gập đùi sau đứng trên máy"
+    const val LEGS_NARROW_LEG_PRESS = "Đạp đùi máy chân hẹp"
+    const val LEGS_LEG_PRESS_CALF_RAISE = "Nhón gót trên máy đạp đùi"
+    const val LEGS_DB_CALF_RAISE = "Nhón gót tạ đơn"
+    const val LEGS_SINGLE_LEG_CALF_RAISE = "Nhón gót một chân"
+    const val LEGS_DB_STEP_UP = "Bước lên bục tạ đơn"
+    const val LEGS_LATERAL_LUNGE = "Lunge ngang"
+    const val LEGS_DB_SUMO_SQUAT = "Squat sumo tạ đơn"
+
+    const val GLUTE_DB_HIP_THRUST = "Đẩy hông tạ đơn"
+    const val GLUTE_MACHINE_HIP_THRUST = "Đẩy hông trên máy"
+    const val GLUTE_CABLE_ABDUCTION = "Dạng hông cáp đứng"
+    const val GLUTE_BAND_LATERAL_WALK = "Bước ngang dây kháng lực"
+    const val GLUTE_FIRE_HYDRANT = "Nâng đùi ngang (Fire Hydrant)"
+    const val GLUTE_CLAMSHELL = "Mở gối nằm nghiêng (Clamshell)"
+    const val GLUTE_FROG_PUMP = "Cầu mông chân ếch (Frog Pump)"
+    const val GLUTE_SINGLE_LEG_RDL = "Deadlift một chân tạ đơn"
+    const val GLUTE_CURTSY_LUNGE = "Lunge chéo chân (Curtsy)"
+    const val GLUTE_45_BACK_EXTENSION = "Ưỡn hông ghế 45 độ (thiên mông)"
+    const val GLUTE_SEATED_BAND_ABDUCTION = "Mở đùi dây kháng lực ngồi"
+
+    const val DELT_MACHINE_SHOULDER_PRESS = "Đẩy vai trên máy"
+    const val DELT_CABLE_LATERAL_RAISE = "Nâng cáp sang ngang một tay"
+    const val DELT_REVERSE_PEC_DECK = "Bay ngược trên máy (vai sau)"
+    const val DELT_DB_UPRIGHT_ROW = "Kéo tạ đơn thẳng đứng"
+    const val DELT_CABLE_UPRIGHT_ROW = "Kéo cáp thẳng đứng"
+    const val DELT_LYING_REAR_RAISE = "Nâng tạ vai sau nằm sấp"
+    const val DELT_PIKE_PUSHUP = "Hít đất chữ V (Pike Push-up)"
+    const val DELT_BAND_PULL_APART = "Kéo giãn dây kháng lực"
+    const val DELT_CABLE_EXTERNAL_ROTATION = "Xoay vai ngoài với cáp"
+    const val DELT_BAND_LATERAL_RAISE = "Nâng dây kháng lực sang ngang"
+
+    const val BICEPS_ALTERNATING_DB_CURL = "Cuốn tạ đơn luân phiên"
+    const val BICEPS_CROSS_BODY_HAMMER_CURL = "Cuốn búa chéo người"
+    const val BICEPS_SPIDER_CURL = "Cuốn tay Spider"
+    const val BICEPS_CABLE_PREACHER_CURL = "Cuốn tay ghế Scott với cáp"
+    const val BICEPS_HIGH_CABLE_CURL = "Cuốn tay cáp cao"
+    const val BICEPS_DB_PREACHER_CURL = "Cuốn tạ đơn ghế Scott một tay"
+    const val BICEPS_BAND_CURL = "Cuốn tay dây kháng lực"
+    const val BICEPS_DRAG_CURL = "Cuốn tay kéo dọc thân (Drag Curl)"
+
+    const val TRICEPS_DIAMOND_PUSHUP = "Hít đất kim cương"
+    const val TRICEPS_SEATED_DB_OVERHEAD = "Đẩy tạ đơn tay sau qua đầu ngồi"
+    const val TRICEPS_SINGLE_ARM_CABLE_EXTENSION = "Duỗi cáp tay sau một tay"
+    const val TRICEPS_REVERSE_GRIP_PUSHDOWN = "Đẩy cáp tay sau ngửa tay"
+    const val TRICEPS_VBAR_PUSHDOWN = "Đẩy cáp tay sau thanh chữ V"
+    const val TRICEPS_JM_PRESS = "JM Press"
+    const val TRICEPS_BAND_PUSHDOWN = "Đẩy dây kháng lực tay sau"
+
+    const val ABS_LYING_LEG_RAISE = "Nâng chân nằm"
+    const val ABS_BENT_KNEE_HIP_RAISE = "Nâng hông gập gối"
+    const val ABS_CROSS_BODY_CRUNCH = "Gập bụng chéo"
+    const val ABS_DB_SIDE_BEND = "Nghiêng người tạ đơn"
+    const val ABS_BALL_CRUNCH = "Gập bụng trên bóng tập"
+    const val ABS_BALL_KNEE_TUCK = "Kéo gối trên bóng tập"
+    const val ABS_FLUTTER_KICKS = "Đá chân luân phiên (Flutter Kicks)"
+    const val ABS_MOUNTAIN_CLIMBER = "Leo núi (Mountain Climber)"
+    const val ABS_HOLLOW_HOLD = "Giữ thân thuyền (Hollow Hold)"
+    const val ABS_BIRD_DOG = "Bird Dog"
+    const val ABS_PALLOF_PRESS = "Pallof Press chống xoay"
+    const val ABS_CABLE_WOODCHOP = "Chặt gỗ với cáp (Woodchop)"
+    const val ABS_CAPTAINS_CHAIR_KNEE_RAISE = "Nâng gối trên xà kép"
+    const val ABS_PLANK_SHOULDER_TAP = "Plank chạm vai"
+
+    const val CARDIO_BURPEE = "Burpee"
+    const val CARDIO_JUMPING_JACK = "Bật nhảy dang tay chân (Jumping Jack)"
+    const val CARDIO_HIGH_KNEES = "Chạy nâng cao gối"
+    const val CARDIO_INCLINE_WALK = "Đi bộ dốc trên máy"
+    const val CARDIO_BATTLE_ROPE = "Đánh dây thừng (Battle Rope)"
+    const val CARDIO_SHADOW_BOXING = "Đấm gió (Shadow Boxing)"
+    const val CARDIO_AIR_BIKE_MACHINE = "Xe đạp gió (Air Bike)"
+
+    const val STRETCH_HIP_FLEXOR = "Giãn cơ gập hông quỳ gối"
+    const val STRETCH_PIGEON = "Tư thế bồ câu"
+    const val STRETCH_FIGURE_FOUR = "Giãn mông chéo chân nằm"
+    const val STRETCH_BUTTERFLY = "Giãn háng ngồi (Butterfly)"
+    const val STRETCH_COBRA = "Tư thế rắn hổ mang"
+    const val STRETCH_OPEN_BOOK = "Xoay ngực nằm nghiêng (Open Book)"
+    const val STRETCH_DOORWAY_CHEST = "Giãn ngực ở khung cửa"
+    const val STRETCH_ANKLE_CIRCLES = "Xoay cổ chân"
+    const val STRETCH_KNEE_CIRCLES = "Xoay gối"
+    const val STRETCH_DEEP_SQUAT_HOLD = "Ngồi xổm sâu giữ tư thế"
+    const val STRETCH_SHOULDER_DISLOCATE = "Xoay vai với gậy"
+    const val STRETCH_NECK_SIDE = "Giãn cổ nghiêng"
+
+    const val FUNC_KETTLEBELL_SWING = "Vung tạ ấm (Kettlebell Swing)"
+    const val FUNC_DB_THRUSTER = "Squat đẩy tạ đơn (Thruster)"
+    const val FUNC_MED_BALL_SLAM = "Đập bóng tạ (Ball Slam)"
+
+    const val FOREARM_DEAD_HANG = "Treo xà tĩnh (Dead Hang)"
+    const val FOREARM_REVERSE_PLATE_CURL = "Cuốn đĩa tạ úp tay"
 }
 
 /** Seed content sourced from `UI Handoff/FitViet Prototype v2.dc.html` (screens 1c, 1d, 1e, 1g, 1i, 2c). */
 object SeedData {
 
-    val programs = listOf(
-        ProgramEntity(
-            titleVi = "Tăng cơ toàn thân 8 tuần",
-            imageAsset = "fullbody-8-tuan.jpg",
-            durationWeeks = 8,
-            sessionsPerWeek = 4,
-            level = "Trung cấp",
-            equipment = "Phòng gym",
-            tags = listOf("Tăng cơ", "Phòng gym"),
-            goal = TrainingGoal.HYPERTROPHY.name,
-            splitTemplate = SplitTemplate.FULL_BODY.name,
-        ),
-        ProgramEntity(
-            titleVi = "Giảm mỡ 30 ngày tại nhà",
-            imageAsset = "giam-mo-30-ngay.jpg",
-            durationWeeks = 4,
-            sessionsPerWeek = 5,
-            level = "Mới bắt đầu",
-            equipment = "Không thiết bị",
-            tags = listOf("Giảm mỡ", "Tại nhà"),
-            // Fat-loss is a nutrition strategy (see NutritionGoal/TrainingGoal split, Gate 1b) —
-            // the training side is general fitness, same GENERAL_FITNESS a "Giảm mỡ" onboarding
-            // pick seeds. 5 sessions/week follows the generator's own days→split default rule.
-            goal = TrainingGoal.GENERAL_FITNESS.name,
-            splitTemplate = SplitTemplate.PPL.name,
-        ),
-        ProgramEntity(
-            titleVi = "Sức mạnh cơ bản 5×5",
-            imageAsset = "suc-manh-5x5.jpg",
-            durationWeeks = 12,
-            sessionsPerWeek = 3,
-            level = "Mọi trình độ",
-            equipment = "Tạ đòn",
-            tags = listOf("Tăng cơ", "Phòng gym"),
-            // The one seed program reachable only via STRENGTH — a classic 5×5 program (a real
-            // barbell method, e.g. StrongLifts/Starting Strength) is definitionally full-body,
-            // 3x/week, alternating compound lifts.
-            goal = TrainingGoal.STRENGTH.name,
-            splitTemplate = SplitTemplate.FULL_BODY.name,
-        ),
-    )
+    /** P1-8: every built-in program is a [ProgramPresets] parameter set (the first three are the
+     * original seed programs, unchanged). [DatabaseSeeder] inserts the ones missing by title. */
+    val programs: List<ProgramEntity> = ProgramPresets.all.map { it.toEntity() }
 
     val exercises = listOf(
         ExerciseEntity(
@@ -3712,11 +3805,16 @@ object SeedData {
             movementType = MovementType.ISOLATION.name,
             difficultyCode = ExerciseDifficulty.BEGINNER.name,
         ),
-    )
+    ) + SeedExercisesExpansion.exercises
 
     /** Handbook's (Gate 25) food reference — a simple static list (name, category, macros per
      * 100g), not tied to meal logging. Values are standard, widely-published nutrition figures
-     * (USDA-type reference ranges), not sourced from any single proprietary database. */
+     * (USDA-type reference ranges), not sourced from any single proprietary database.
+     *
+     * P1-6: every name here also exists in the bundled dataset (`assets/foods/vn_foods.json`,
+     * USDA FoodData Central values), which [DatabaseSeeder] applies first and which refreshes these
+     * rows in place on existing installs. This list stays as the fallback when the asset can't be
+     * read, and as the name catalogue [recipes] resolve against. */
     val foods = listOf(
         FoodEntity(
             nameVi = "Ức gà", nameEn = "Chicken breast", category = "Thịt",

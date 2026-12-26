@@ -1,5 +1,6 @@
 package com.fitviet.app.data.local.seed
 
+import android.util.Log
 import androidx.room.withTransaction
 import com.fitviet.app.data.local.FitVietDatabase
 import com.fitviet.app.data.local.entity.MealPlanTemplateEntity
@@ -10,6 +11,7 @@ import com.fitviet.app.data.local.entity.RecipeIngredientEntity
 import com.fitviet.app.data.local.entity.RecipeVariantEntity
 import com.fitviet.app.domain.FoodSource
 import com.fitviet.app.domain.MealPlanTemplateCodec
+import com.fitviet.app.domain.ProgramPresets
 import com.fitviet.app.domain.RecipeInstructionsCodec
 
 /**
@@ -23,19 +25,28 @@ import com.fitviet.app.domain.RecipeInstructionsCodec
  * an earlier app version (e.g. before Gate 4 added the superset exercises) would otherwise never
  * receive exercises added later, since [seedIfEmpty] only checks whether programs exist.
  */
-class DatabaseSeeder(private val database: FitVietDatabase) {
+class DatabaseSeeder(
+    private val database: FitVietDatabase,
+    /** Returns the bundled food dataset JSON ([BundledFood.ASSET_PATH]), or null when unavailable. */
+    private val bundledFoodsJson: () -> String? = { null },
+) {
 
     suspend fun seedIfEmpty() {
+        // Read and parse outside the transaction; a broken or missing asset must never block startup,
+        // the built-in [SeedData.foods] list still seeds the foods the seed recipes need.
+        val bundledFoods = runCatching { bundledFoodsJson()?.let(BundledFood::parseAll) }
+            .onFailure { Log.w("DatabaseSeeder", "Bundled food dataset could not be read", it) }
+            .getOrNull()
+            .orEmpty()
         database.withTransaction {
             seedMissingExercises()
+            seedBundledFoods(bundledFoods)
             seedMissingFoods()
 
             // Catalog content only. A fresh install starts with NO personal history: no logged
             // meals, body measurements or workout sessions are seeded (they used to be, which made
             // a brand-new user see a fake streak/volume/measurement history that wasn't theirs).
-            if (database.programDao().count() == 0) {
-                database.programDao().insertAll(SeedData.programs)
-            }
+            seedMissingPrograms()
 
             seedMissingProgramSchedules()
             seedMissingRecipes()
@@ -43,10 +54,27 @@ class DatabaseSeeder(private val database: FitVietDatabase) {
         }
     }
 
+    /** P1-8 — same by-title backfill as [seedMissingExercises]: an install seeded with the
+     * original three programs receives the newer ones too. Existing rows are never touched. */
+    private suspend fun seedMissingPrograms() {
+        val existingTitles = database.programDao().getAllOnce().map { it.titleVi }.toSet()
+        val missing = SeedData.programs.filter { it.titleVi !in existingTitles }
+        if (missing.isNotEmpty()) database.programDao().insertAll(missing)
+    }
+
     private suspend fun seedMissingExercises() {
         val existingNames = database.exerciseDao().getAllOnce().filterNot { it.isCustom }.map { it.nameVi }.toSet()
         val missing = SeedData.exercises.filter { it.nameVi !in existingNames }
         if (missing.isNotEmpty()) database.exerciseDao().insertAll(missing)
+    }
+
+    /** P1-6 — inserts new dataset foods and refreshes the values of existing seed rows with the same
+     * name, see [BundledFoodMerge]. Idempotent: a second run plans no writes. */
+    private suspend fun seedBundledFoods(bundled: List<BundledFood>) {
+        if (bundled.isEmpty()) return
+        val plan = BundledFoodMerge.plan(database.foodDao().getAllOnce(), bundled)
+        if (plan.inserts.isNotEmpty()) database.foodDao().insertAll(plan.inserts)
+        if (plan.updates.isNotEmpty()) database.foodDao().updateAll(plan.updates)
     }
 
     /** Same by-name backfill as [seedMissingExercises] — NOT a coarse "count() > 0" check
@@ -88,10 +116,15 @@ class DatabaseSeeder(private val database: FitVietDatabase) {
         if (existingPrograms.isEmpty()) return
         val exerciseIdByName = database.exerciseDao().getAllOnce().filterNot { it.isCustom }.associateBy({ it.nameVi }, { it.id })
 
+        val catalog = database.exerciseDao().getAllOnce().filterNot { it.isCustom }
         SeedData.programs.forEachIndexed { index, programSeed ->
             val program = existingPrograms.firstOrNull { it.titleVi == programSeed.titleVi } ?: return@forEachIndexed
             if (database.programDayDao().countForProgram(program.id) > 0) return@forEachIndexed
-            val days = SeedData.programSchedules.getOrNull(index) ?: return@forEachIndexed
+            // The original programs have hand-authored weeks; the P1-8 presets get the first week
+            // their own generator parameters produce, so "Xem trước" matches what tapping generates.
+            val days = SeedData.programSchedules.getOrNull(index)
+                ?: ProgramPresets.forTitle(programSeed.titleVi)?.let { ProgramPreviewWeek.build(it, catalog) }
+                ?: return@forEachIndexed
 
             days.forEach { daySeed ->
                 val dayId = database.programDayDao().insert(

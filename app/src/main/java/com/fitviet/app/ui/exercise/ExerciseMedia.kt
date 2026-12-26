@@ -166,6 +166,62 @@ private val EXERCISE_PHOTOS: Map<String, List<Int>> = mapOf(
     SeedExerciseNames.LEGS_SEATED_CALF_RAISE to listOf(R.drawable.ek_0279_relaxation, R.drawable.ek_0279_tension),
     SeedExerciseNames.LEGS_THIGH_ABDUCTOR to listOf(R.drawable.ek_0156_relaxation, R.drawable.ek_0156_tension),
     SeedExerciseNames.LEGS_THIGH_ADDUCTOR to listOf(R.drawable.ek_0157_relaxation, R.drawable.ek_0157_tension),
+    // P1-7 library expansion (tools/exercise-media/add_everkinetic.py, mapping.E_EXPANSION).
+    SeedExerciseNames.CHEST_SMITH_BENCH_PRESS to listOf(R.drawable.ek_0078_relaxation, R.drawable.ek_0078_tension),
+    SeedExerciseNames.CHEST_SMITH_INCLINE_PRESS to listOf(R.drawable.ek_0081_relaxation, R.drawable.ek_0081_tension),
+    SeedExerciseNames.CHEST_DUMBBELL_PULLOVER to listOf(R.drawable.ek_0079_relaxation, R.drawable.ek_0079_tension),
+    SeedExerciseNames.CHEST_INCLINE_CABLE_FLY to listOf(R.drawable.ek_0060_relaxation, R.drawable.ek_0060_tension),
+    SeedExerciseNames.CHEST_DECLINE_PUSHUP to listOf(R.drawable.ek_0075_relaxation, R.drawable.ek_0075_tension),
+    SeedExerciseNames.CHEST_BAND_FLY to listOf(R.drawable.ek_0050_relaxation, R.drawable.ek_0050_tension),
+    SeedExerciseNames.BACK_STRAIGHT_ARM_PULLDOWN to listOf(R.drawable.ek_0092_relaxation, R.drawable.ek_0092_tension),
+    SeedExerciseNames.BACK_UNDERHAND_PULLDOWN to listOf(R.drawable.ek_0093_relaxation, R.drawable.ek_0093_tension),
+    SeedExerciseNames.BACK_REVERSE_GRIP_BB_ROW to listOf(R.drawable.ek_0026_relaxation, R.drawable.ek_0026_tension),
+    SeedExerciseNames.BACK_DUMBBELL_DEADLIFT to listOf(R.drawable.ek_0107_relaxation, R.drawable.ek_0107_tension),
+    SeedExerciseNames.BACK_GOOD_MORNING to listOf(R.drawable.ek_0101_relaxation, R.drawable.ek_0101_tension),
+    SeedExerciseNames.BACK_SUPERMAN to listOf(R.drawable.ek_0105_relaxation, R.drawable.ek_0105_tension),
+    SeedExerciseNames.BACK_BALL_EXTENSION to listOf(R.drawable.ek_0104_relaxation, R.drawable.ek_0104_tension),
+    SeedExerciseNames.BACK_NEUTRAL_PULLUP to listOf(R.drawable.ek_0090_relaxation, R.drawable.ek_0090_tension),
+    SeedExerciseNames.BACK_CABLE_SHRUG to listOf(R.drawable.ek_0009_relaxation, R.drawable.ek_0009_tension),
+    SeedExerciseNames.BACK_WIDE_GRIP_CABLE_ROW to listOf(R.drawable.ek_0025_relaxation, R.drawable.ek_0025_tension),
+    SeedExerciseNames.LEGS_HACK_SQUAT to listOf(R.drawable.ek_0123_relaxation, R.drawable.ek_0123_tension),
+    SeedExerciseNames.LEGS_SMITH_SQUAT to listOf(R.drawable.ek_0124_relaxation, R.drawable.ek_0124_tension),
+    SeedExerciseNames.LEGS_DB_REVERSE_LUNGE to listOf(R.drawable.ek_0129_relaxation, R.drawable.ek_0129_tension),
+    SeedExerciseNames.LEGS_WALKING_LUNGE to listOf(R.drawable.ek_0121_relaxation, R.drawable.ek_0121_tension),
+    SeedExerciseNames.LEGS_DB_SQUAT to listOf(R.drawable.ek_0130_relaxation, R.drawable.ek_0130_tension),
+    SeedExerciseNames.LEGS_STANDING_LEG_CURL to listOf(R.drawable.ek_0120_relaxation, R.drawable.ek_0120_tension),
+    SeedExerciseNames.LEGS_NARROW_LEG_PRESS to listOf(R.drawable.ek_0143_relaxation, R.drawable.ek_0143_tension),
+    SeedExerciseNames.LEGS_LEG_PRESS_CALF_RAISE to listOf(R.drawable.ek_0273_relaxation, R.drawable.ek_0273_tension),
+    SeedExerciseNames.LEGS_DB_STEP_UP to listOf(R.drawable.ek_0137_relaxation, R.drawable.ek_0137_tension),
+    SeedExerciseNames.LEGS_DB_SUMO_SQUAT to listOf(R.drawable.ek_0152_relaxation, R.drawable.ek_0152_tension),
+    SeedExerciseNames.GLUTE_45_BACK_EXTENSION to listOf(R.drawable.ek_0103_relaxation, R.drawable.ek_0103_tension),
+    SeedExerciseNames.DELT_DB_UPRIGHT_ROW to listOf(R.drawable.ek_0016_relaxation, R.drawable.ek_0016_tension),
+    SeedExerciseNames.DELT_CABLE_UPRIGHT_ROW to listOf(R.drawable.ek_0015_relaxation, R.drawable.ek_0015_tension),
+    SeedExerciseNames.DELT_LYING_REAR_RAISE to listOf(R.drawable.ek_0023_relaxation, R.drawable.ek_0023_tension),
+    SeedExerciseNames.DELT_BAND_PULL_APART to listOf(R.drawable.ek_0020_relaxation, R.drawable.ek_0020_tension),
+    SeedExerciseNames.BICEPS_ALTERNATING_DB_CURL to listOf(R.drawable.ek_0223_relaxation, R.drawable.ek_0223_tension),
+    SeedExerciseNames.BICEPS_CROSS_BODY_HAMMER_CURL to listOf(R.drawable.ek_0221_relaxation, R.drawable.ek_0221_tension),
+    SeedExerciseNames.BICEPS_SPIDER_CURL to listOf(R.drawable.ek_0245_relaxation, R.drawable.ek_0245_tension),
+    SeedExerciseNames.BICEPS_CABLE_PREACHER_CURL to listOf(R.drawable.ek_0217_relaxation, R.drawable.ek_0217_tension),
+    SeedExerciseNames.BICEPS_HIGH_CABLE_CURL to listOf(R.drawable.ek_0229_relaxation, R.drawable.ek_0229_tension),
+    SeedExerciseNames.BICEPS_DB_PREACHER_CURL to listOf(R.drawable.ek_0237_relaxation, R.drawable.ek_0237_tension),
+    SeedExerciseNames.BICEPS_BAND_CURL to listOf(R.drawable.ek_0261_relaxation, R.drawable.ek_0261_tension),
+    SeedExerciseNames.BICEPS_DRAG_CURL to listOf(R.drawable.ek_0222_relaxation, R.drawable.ek_0222_tension),
+    SeedExerciseNames.TRICEPS_DIAMOND_PUSHUP to listOf(R.drawable.ek_0188_relaxation, R.drawable.ek_0188_tension),
+    SeedExerciseNames.TRICEPS_SEATED_DB_OVERHEAD to listOf(R.drawable.ek_0192_relaxation, R.drawable.ek_0192_tension),
+    SeedExerciseNames.TRICEPS_SINGLE_ARM_CABLE_EXTENSION to listOf(R.drawable.ek_0166_relaxation, R.drawable.ek_0166_tension),
+    SeedExerciseNames.TRICEPS_REVERSE_GRIP_PUSHDOWN to listOf(R.drawable.ek_0189_relaxation, R.drawable.ek_0189_tension),
+    SeedExerciseNames.TRICEPS_VBAR_PUSHDOWN to listOf(R.drawable.ek_0207_relaxation, R.drawable.ek_0207_tension),
+    SeedExerciseNames.TRICEPS_JM_PRESS to listOf(R.drawable.ek_0175_relaxation, R.drawable.ek_0175_tension),
+    SeedExerciseNames.ABS_LYING_LEG_RAISE to listOf(R.drawable.ek_0021_relaxation, R.drawable.ek_0021_tension),
+    SeedExerciseNames.ABS_BENT_KNEE_HIP_RAISE to listOf(R.drawable.ek_0287_relaxation, R.drawable.ek_0287_tension),
+    SeedExerciseNames.ABS_CROSS_BODY_CRUNCH to listOf(R.drawable.ek_0289_relaxation, R.drawable.ek_0289_tension),
+    SeedExerciseNames.ABS_DB_SIDE_BEND to listOf(R.drawable.ek_0294_relaxation, R.drawable.ek_0294_tension),
+    SeedExerciseNames.ABS_BALL_CRUNCH to listOf(R.drawable.ek_0295_relaxation, R.drawable.ek_0295_tension),
+    SeedExerciseNames.ABS_BALL_KNEE_TUCK to listOf(R.drawable.ek_0296_relaxation, R.drawable.ek_0296_tension),
+    SeedExerciseNames.ABS_FLUTTER_KICKS to listOf(R.drawable.ek_0116_relaxation, R.drawable.ek_0116_tension),
+    SeedExerciseNames.STRETCH_ANKLE_CIRCLES to listOf(R.drawable.ek_0270_relaxation, R.drawable.ek_0270_tension),
+    SeedExerciseNames.STRETCH_KNEE_CIRCLES to listOf(R.drawable.ek_0277_relaxation, R.drawable.ek_0277_tension),
+    SeedExerciseNames.FOREARM_REVERSE_PLATE_CURL to listOf(R.drawable.ek_0241_relaxation, R.drawable.ek_0241_tension),
 )
 
 fun exercisePhotosFor(nameVi: String): List<Int> = EXERCISE_PHOTOS[nameVi].orEmpty()
@@ -344,39 +400,25 @@ private fun rememberExercisePhotoFrames(photos: List<Int>, target: IntSize, leni
  *    the user has turned animations off — then the start-position frame is simply shown still.
  */
 @Composable
-fun ExerciseMediaBox(exercise: ExerciseEntity, modifier: Modifier = Modifier, height: Dp = 200.dp) {
+fun ExerciseMediaBox(
+    exercise: ExerciseEntity,
+    modifier: Modifier = Modifier,
+    height: Dp = 200.dp,
+    /** W3 — when set, shows that frame (0 = start, 1 = end) still instead of looping. */
+    pinnedFrame: Int? = null,
+) {
     val photos = exercisePhotosFor(exercise.nameVi)
     if (photos.isEmpty()) {
-        Box(
-            modifier = modifier
-                .fillMaxWidth()
-                .height(height)
-                .clip(HrShapes.CardRegular)
-                .background(HrColors.SurfaceAccent)
-                .border(1.dp, HrColors.Border, HrShapes.CardRegular),
-            contentAlignment = Alignment.Center,
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    text = exercise.nameVi.trim().take(1).uppercase(),
-                    fontFamily = HrDisplay,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 40.sp,
-                    color = HrColors.TextFaint,
-                )
-                Text(
-                    text = stringResource(R.string.exercise_media_no_illustration),
-                    fontFamily = HrBody,
-                    fontSize = 13.sp,
-                    color = HrColors.TextFaint,
-                )
-            }
-        }
+        ExercisePlaceholder(
+            exercise = exercise,
+            large = true,
+            modifier = modifier.fillMaxWidth().height(height).clip(HrShapes.CardRegular).border(1.dp, HrColors.Border, HrShapes.CardRegular),
+        )
     } else {
         var boxSize by remember { mutableStateOf(IntSize.Zero) }
         val frames = rememberExercisePhotoFrames(photos = photos, target = boxSize, lenient = false)
         val reducedMotion = rememberReducedMotion()
-        val animate = !reducedMotion && frames.size >= 2 && frames.all { it != null }
+        val animate = pinnedFrame == null && !reducedMotion && frames.size >= 2 && frames.all { it != null }
 
         var frameIndex by remember(exercise.nameVi) { mutableIntStateOf(0) }
         val lifecycleOwner = LocalLifecycleOwner.current
@@ -408,7 +450,7 @@ fun ExerciseMediaBox(exercise: ExerciseEntity, modifier: Modifier = Modifier, he
             // start, and only a fresh decode (null -> frame) gets the fade-in. After that, frame ->
             // frame is the technique loop.
             if (boxSize != IntSize.Zero) {
-                val shownFrame = frames.getOrNull(frameIndex) ?: frames.firstOrNull()
+                val shownFrame = frames.getOrNull(pinnedFrame ?: frameIndex) ?: frames.firstOrNull()
                 Crossfade(targetState = shownFrame, animationSpec = tween(EXERCISE_MEDIA_TRANSITION_MILLIS), label = "exerciseMediaFrame") { frame ->
                     if (frame != null) {
                         Image(
@@ -447,13 +489,7 @@ fun ExerciseThumbnail(exercise: ExerciseEntity, modifier: Modifier = Modifier, s
         contentAlignment = Alignment.Center,
     ) {
         if (photos.isEmpty()) {
-            Text(
-                text = exercise.nameVi.trim().take(1).uppercase(),
-                fontFamily = HrDisplay,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 18.sp,
-                color = HrColors.TextFaint,
-            )
+            ExercisePlaceholder(exercise = exercise, large = false, modifier = Modifier.fillMaxSize())
         } else {
             val sizePx = with(LocalDensity.current) { size.roundToPx() }
             val frame = rememberExercisePhotoFrames(photos = photos, target = IntSize(sizePx, sizePx), lenient = true).firstOrNull()

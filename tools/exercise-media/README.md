@@ -26,3 +26,17 @@ Provenance policy (see the report): only Everkinetic artwork (wger images credit
 Everkinetic series, wger.de's own drawings, or github.com/everkinetic/data) is accepted. Other wger user
 uploads are rejected even when they carry a CC licence, because many are copied from commercial sources.
 `ExerciseMediaCreditsTest` fails if an image ships without a credit entry.
+
+### Adding drawings for new exercises (P1-7)
+
+Exercises added after the first pass are mapped in `mapping.E_EXPANSION` (const -> Everkinetic id, match) and
+applied incrementally, without re-running the wger steps:
+
+```sh
+python -I $T/add_everkinetic.py list "$(pwd)" > $W/ek_urls.txt     # PNGs to download into $W/ekpng
+python -I $T/add_everkinetic.py build "$(pwd)" $W/ekpng $W/ekwebp > $W/kt_lines.txt
+# copy $W/ekwebp/*.webp to app/src/main/res/drawable-nodpi/ and paste kt_lines.txt into EXERCISE_PHOTOS
+```
+
+`build` converts like `convert.py`, adds/extends the entries in `assets/credits/exercise_media.json` and reuses
+files already shipped. Some Everkinetic ids have no PNG in the repository (0003, 0084, 0283); skip those.
