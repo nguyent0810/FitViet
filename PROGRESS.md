@@ -3615,3 +3615,37 @@ Screenshots (MuMu, dark/light): `docs/ui/r2-help/`.
   (sets kept, rest timer continues) — checked on MuMu with `wm size 1600x2560`.
 - **Not measured**: `dumpsys gfxinfo` jank numbers for tab switch / detail open — the shared emulator was in
   constant use by other agents; measure in W3-D's performance pass.
+## W3-B: craft sweep "dinh dưỡng" (round 2, 2026-12-27)
+
+- **Type**: every nutrition screen on `HrType` (library, weekly menu, swap sheet, recipe detail and calendar had
+  literal sizes down to 9 sp); `docs/qa/font-debt.txt` has no `ui/nutrition/` entries left. `NutritionSourceScanTest`
+  keeps the package free of literal `.sp`, hardcoded Vietnamese, `LocalHapticFeedback`, literal tween durations and
+  the deprecated sheet/swipe state APIs.
+- **Haptics** (`rememberHrHaptics()`): Confirm on add/save/swipe-delete/apply, Reject on validation errors, Tick on
+  every ± stepper and day switching, Segment on tabs/sizes/variants, ToggleOn/Off on favourites, LongPress on entry
+  long-press. **Motion**: ring/bars/sheet steps/swap candidate on `Motion` tokens (snap under reduced motion).
+- **APIs**: `SwipeToDismissBox(onDismiss = …)` + `rememberSwipeToDismissBoxState(positionalThreshold)`; sheets use
+  `rememberFullSheetState()` = `rememberBottomSheetState(Hidden, {Hidden, Expanded})` (same "always fully open").
+  `BasicTextField(value, onValueChange)` is still the deprecated overload (TextFieldState migration not done).
+- **Plurals**: `HrMessenger.showPlural(@PluralsRes, quantity, args…)`; plural resources for copy-day, repeat,
+  slot summary, repeat chip/row, search results, week card ("Copied 1 item to 24/12").
+- **Feedback for one-shot actions**: `domain/NutritionActionResult` + `runNutritionAction(busy) {}` → DONE (haptic +
+  success message) / BUSY (ignored) / FAILED (error with retry; exceptions no longer crash). Applied to library "+
+  Thêm" (was silent), template apply, generate/regenerate menu, recipe add, swap.
+- **States**: weekly menu and calendar have loading + empty (with action) states; recipe detail shows an error with
+  retry for a missing recipe (was an endless skeleton); library empty search has "Xoá tìm kiếm"; swap sheet loading /
+  empty; "Vừa với mục tiêu" only when the dish fits, otherwise how far over (calm copy).
+- **A11y/large font**: Tab/RadioButton semantics on pills, labelled icon steppers, calendar icon button with label,
+  48 dp everywhere (quick-add tabs were 42 dp, recipe steppers 32 dp, plan calendar 34 dp, template CTAs ~40 dp),
+  plan meal slots shown in the UI language; at font > 1.5 the summary ring stacks over the macro bars (macro values
+  wrapped "234/2 50g" before), body-profile fields stack (> 1.3), recipe stats go 2 × 2 and CTAs stack.
+  Instrumented `NutritionSemanticsTest` (labels + 48 dp at 1.0 and 2.0) passed 5/5 on MuMu.
+- **Copy**: Giàu đạm, Dùng thực đơn này, Thực đơn tuần/đang dùng, Nhập kcal (title = chip), no "macro"/"P · C"; footer
+  "Dữ liệu món Việt có sẵn trong máy · dùng được khi không có mạng"; English titles Weekly menu / Dishes & menus.
+- **Debug** `NutritionGalleryActivity` renders the real nutrition screens with `--es screen day|quickadd|library|recipe|plan|calendar
+  --es theme light --ef fontScale 2.0 --es tab plan --ez seed true --ez plan true`, no device-wide setting touched.
+- **Maestro 05**: waits for the "HOÀN TÁC" button (10 s `SnackbarDuration.Long`, every message with an action) and caps
+  the animation wait at 1.5 s instead of an open-ended `waitForAnimationToEnd`.
+- **Shots** `docs/ui/r2-craft-nutrition/` (before = master + gallery, after = this branch; dark + light, font 1.3/2.0).
+- Strings: `res/values*/strings_w3b.xml`; nutrition-only values edited in place in `strings.xml`, `strings_food_log.xml`,
+  `strings_w2j.xml`, `strings_session_nutrition.xml` (unused keys removed from the owned files).
