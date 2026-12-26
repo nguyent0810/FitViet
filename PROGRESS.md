@@ -2946,3 +2946,33 @@ Shared layer for the screen redesigns that follow. Screenshots (dark/light, font
   labels stop growing above 1.15× font scale.
 - **Exercise drawings** are re-inked per theme with a colour-matrix `ColorFilter`
   (`ui/exercise/IllustrationTint.kt`): light lines on a dark card in the dark theme.
+
+## W3: Onboarding, Home, exercise library and detail (2026-12-26)
+
+Screenshots (dark/light, font scale 1.3) are in `docs/ui/w3-home-onboarding/`.
+
+- **Onboarding** is four short steps (goal · where + days/week · experience + optional name · summary).
+  Every answer is pre-selected, so "Tiếp tục" ×3 and one tap still finish it. The level is now asked
+  (it was always BEGINNER) and goes to the first plan and Profile. The summary offers an optional body
+  profile through the shared `BodyProfileSheet` (saved after the answers, so targets are personal from
+  day one) and two CTAs: train now, or create the plan and train later. System Back goes one step back.
+  The medical-disclaimer dialog still runs from the nav host before the plan is created.
+- **Home** (`DashboardScreen` + `HomeCards.kt`): greeting by time of day (`DayPeriod`), an initials
+  avatar (person glyph when unnamed, never "?"), the unchanged resume/Today/empty hero, a weekly ring
+  (`WeeklyRing`: trailing-7-day sessions vs plan days/week), streak/PR/volume, quick actions, a
+  nutrition mini-card (`KcalSummary`, neutral colour when over) and the next reminder
+  (`nextUpcomingReminder`). The volume chart left Home. Quick actions use
+  `navigateFirstAvailable`: `workout/empty`, `workout/backdated` and `nutrition/quick-add` are picked
+  up automatically once registered; until then they open the workout FAB entry, the workout calendar
+  and the Nutrition tab.
+- **Exercise library** (Handbook › Bài tập and the per-group screen): `ExerciseLibraryStateHolder` +
+  pure `ExerciseLibrary` (accent-insensitive search via `VietnameseText`, muscle group / equipment
+  bucket (`EquipmentCategory.classify`, keyword match on the text *with* diacritics because "tạ đơn" and
+  "tạ đòn" normalize alike) / difficulty filters, four sorts). Exercises without a drawing show
+  `ExercisePlaceholder` (muscle-group pictogram + initials).
+- **Exercise detail**: frame switch (loop / start / end, `ExerciseMediaBox(pinnedFrame)`), "Lưu ý & lỗi
+  thường gặp" from `ExerciseGuide` (instruction lines starting with "Lỗi thường gặp:", "Lỗi:", "Sai lầm:",
+  "⚠" or a negative cue "Không/Tránh/Đừng …"; seed authors can use the "Lỗi thường gặp:" prefix), a
+  progress tab with PR tiles and an estimated-1RM chart (`ExerciseProgressSummary`, reps for bodyweight),
+  and "Bài thay thế" (`ExerciseLibrary.alternatives`).
+- New strings live in `res/values*/strings_w3_home.xml`.
