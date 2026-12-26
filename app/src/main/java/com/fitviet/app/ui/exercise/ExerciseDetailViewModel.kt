@@ -10,10 +10,14 @@ import com.fitviet.app.data.repository.MonthlyPlanRepository
 import com.fitviet.app.data.repository.WorkoutRepository
 import com.fitviet.app.data.repository.dayTicker
 import com.fitviet.app.domain.ExerciseHistoryEntry
+import com.fitviet.app.domain.ExerciseLibrary
+import com.fitviet.app.domain.ExerciseProgressSummary
 import com.fitviet.app.domain.TodayMonthlyPlanCard
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -56,6 +60,10 @@ data class ExerciseDetailUiState(
     val addMessage: AddToTodayMessage? = null,
     /** Feature #10 (Gate 46) — backs the "Tiến bộ" tab, newest first. */
     val history: List<ExerciseHistoryEntry> = emptyList(),
+    /** W3 — chart/PR summary derived from [history]. */
+    val progress: ExerciseProgressSummary = ExerciseProgressSummary.from(emptyList()),
+    /** W3 — "Bài thay thế": same muscle group, ranked by [ExerciseLibrary.alternatives]. */
+    val alternatives: List<ExerciseEntity> = emptyList(),
 )
 
 /**
@@ -109,14 +117,35 @@ class ExerciseDetailViewModel(
     // than a separate `viewModelScope.launch` so it composes into the same combine/stateIn shape
     // every other ViewModel in this codebase uses — `combine` tolerates this source completing
     // after its single emission, it just keeps using that last value for later combinations.
+    private data class ExerciseWithAlternatives(val exercise: ExerciseEntity?, val alternatives: List<ExerciseEntity>)
+
+    /** One-shot: the exercise plus its ranked swaps (the whole library is read once, off the main
+     * thread; a failure reading the library only drops the alternatives). */
+    private val exerciseAndAlternatives: Flow<ExerciseWithAlternatives> = flow {
+        val exercise = repository.getById(exerciseId)
+        emit(ExerciseWithAlternatives(exercise, emptyList()))
+        if (exercise != null) {
+            val alternatives = try {
+                withContext(Dispatchers.Default) { ExerciseLibrary.alternatives(exercise, ExerciseLibrary.index(repository.getAll())) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                emptyList()
+            }
+            if (alternatives.isNotEmpty()) emit(ExerciseWithAlternatives(exercise, alternatives))
+        }
+    }
+
     val uiState: StateFlow<ExerciseDetailUiState> = combine(
-        flow { emit(repository.getById(exerciseId)) },
+        exerciseAndAlternatives,
         workoutRepository.observeHistoryForExercise(exerciseId),
         todaySession,
         addState,
-    ) { exercise, history, today, add ->
+    ) { loaded, history, today, add ->
         ExerciseDetailUiState(
-            exercise = exercise,
+            exercise = loaded.exercise,
+            alternatives = loaded.alternatives,
+            progress = ExerciseProgressSummary.from(history),
             isLoading = false,
             canAddToToday = today.isTrainable,
             isInTodaySession = today.containsExercise,

@@ -108,6 +108,20 @@ fun CreditsScreen(onBack: () -> Unit) {
             }
         }
 
+        item(key = "food-data-title") { SectionTitle(stringResource(R.string.credits_section_food_data)) }
+        item(key = "food-data") {
+            CreditCard(onClick = { uriHandler.openSafely(USDA_FDC_URL) }) {
+                Text(text = USDA_FDC_NAME, fontFamily = HrBody, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = HrColors.TextHi)
+                Text(
+                    text = stringResource(R.string.credits_food_data_body),
+                    fontFamily = HrBody,
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp,
+                    color = HrColors.TextLow,
+                )
+            }
+        }
+
         item(key = "fonts-title") { SectionTitle(stringResource(R.string.credits_section_fonts)) }
         items(BUNDLED_FONTS, key = { "font-${it.name}" }) { font ->
             CreditCard(onClick = { uriHandler.openSafely(font.projectUrl) }) {
@@ -202,6 +216,10 @@ private fun CreditCard(onClick: () -> Unit, content: @Composable () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) { content() }
 }
+
+/** P1-6 — source of the nutrient values in the bundled food dataset (`assets/foods/vn_foods.json`). */
+private const val USDA_FDC_NAME = "USDA FoodData Central"
+private const val USDA_FDC_URL = "https://fdc.nal.usda.gov/"
 
 /** Opening a link must never crash the screen (no browser installed, malformed URL). */
 private fun UriHandler.openSafely(url: String) {

@@ -104,7 +104,7 @@ class ExerciseMediaCreditsTest {
         val exerciseNames = SeedExerciseNames::class.java.declaredFields
             .filter { it.type == String::class.java }
             .map { it.isAccessible = true; it.get(null) as String }
-        assertTrue(exerciseNames.size >= 155)
+        assertTrue(exerciseNames.size >= 250)
         val used = exerciseNames.flatMap { exercisePhotosFor(it) }.map { drawableNames.getValue(it) + ".webp" }.toSet()
         val credited = bundledCredits.files.map { it.file }.toSet()
         assertTrue("uncredited: ${used - credited}", credited.containsAll(used))

@@ -2946,3 +2946,93 @@ Shared layer for the screen redesigns that follow. Screenshots (dark/light, font
   labels stop growing above 1.15× font scale.
 - **Exercise drawings** are re-inked per theme with a colour-matrix `ColorFilter`
   (`ui/exercise/IllustrationTint.kt`): light lines on a dark card in the dark theme.
+
+## Exercise library and programs (P1-7, P1-8, 2026-12-26)
+
+No schema change.
+
+- **Library: 272 exercises** (155 + 117 in `data/local/seed/SeedExercisesExpansion*.kt`): Smith and
+  selectorized machines, cable and dumbbell variations, glute/leg accessories, bodyweight home work, core,
+  cardio and mobility. Names, steps and common mistakes are written in Vietnamese for the app (exercise choice
+  cross-checked against free-exercise-db text and the Everkinetic list; no third-party text copied). Common
+  mistakes are `instructions` entries prefixed `"Lỗi thường gặp: "` (`domain/ExerciseInstructions`); the detail
+  screen shows them in their own card. Seed exercises stay in Kotlin (not a JSON asset): the seeder, generator
+  and program seeds reference them through `SeedExerciseNames` constants checked at compile time, and the
+  seeder still matches by `nameVi`, so names are stable keys (append, never rename).
+  Note: duplicate-name checks are accent-sensitive on purpose ("tạ đơn" dumbbell vs "tạ đòn" barbell).
+- **Images: 141 exercises** have Everkinetic drawings (55 new, CC BY-SA 4.0), via
+  `tools/exercise-media/add_everkinetic.py`; credits and the mapping report are updated.
+- **Custom exercises:** `CustomExerciseRepository` (implemented by `RoomExerciseRepository`): create, edit, soft
+  delete with validation (`domain/CustomExerciseRules`). A minimal "Tạo bài tập riêng" form
+  (`ui/exercise/CustomExerciseScreen`, route `handbook/custom-exercise/new`) is the first card on the
+  Handbook's Exercises tab. No edit/delete UI yet.
+- **Programs: 15** (`domain/ProgramPresets`), each a parameter set for `MonthlyPlanGenerator`: split (incl. CUSTOM
+  day definitions for glute-focused and fat-loss circuits), days/week, goal, level, equipment profile, session
+  length and exclusions (joint-friendly drops ADVANCED and high-impact/heavy spinal lifts). The seeder inserts
+  programs missing by title and seeds each new program's preview week from its own generated plan. Tapping a
+  card generates from the preset (matched by title, so older rows of the first three programs use the new
+  parameters too) with the stricter of the program's and the user's equipment profile. Imported programs keep
+  using their stored values; an imported CUSTOM split falls back to the default split. Program titles,
+  descriptions, level and equipment labels are localized (`ui/programs/ProgramCopy.kt`); new "Người mới" filter;
+  program and exercise search is accent-insensitive.
+
+## W3: Onboarding, Home, exercise library and detail (2026-12-26)
+
+Screenshots (dark/light, font scale 1.3) are in `docs/ui/w3-home-onboarding/`.
+
+- **Onboarding** is four short steps (goal · where + days/week · experience + optional name · summary).
+  Every answer is pre-selected, so "Tiếp tục" ×3 and one tap still finish it. The level is now asked
+  (it was always BEGINNER) and goes to the first plan and Profile. The summary offers an optional body
+  profile through the shared `BodyProfileSheet` (saved after the answers, so targets are personal from
+  day one) and two CTAs: train now, or create the plan and train later. System Back goes one step back.
+  The medical-disclaimer dialog still runs from the nav host before the plan is created.
+- **Home** (`DashboardScreen` + `HomeCards.kt`): greeting by time of day (`DayPeriod`), an initials
+  avatar (person glyph when unnamed, never "?"), the unchanged resume/Today/empty hero, a weekly ring
+  (`WeeklyRing`: trailing-7-day sessions vs plan days/week), streak/PR/volume, quick actions, a
+  nutrition mini-card (`KcalSummary`, neutral colour when over) and the next reminder
+  (`nextUpcomingReminder`). The volume chart left Home. Quick actions use
+  `navigateFirstAvailable`: `workout/empty`, `workout/backdated` and `nutrition/quick-add` are picked
+  up automatically once registered; until then they open the workout FAB entry, the workout calendar
+  and the Nutrition tab.
+- **Exercise library** (Handbook › Bài tập and the per-group screen): `ExerciseLibraryStateHolder` +
+  pure `ExerciseLibrary` (accent-insensitive search via `VietnameseText`, muscle group / equipment
+  bucket (`EquipmentCategory.classify`, keyword match on the text *with* diacritics because "tạ đơn" and
+  "tạ đòn" normalize alike) / difficulty filters, four sorts). Exercises without a drawing show
+  `ExercisePlaceholder` (muscle-group pictogram + initials).
+- **Exercise detail**: frame switch (loop / start / end, `ExerciseMediaBox(pinnedFrame)`), one "Lưu ý & lỗi
+  thường gặp" card above the steps, fed by `ExerciseInstructions.split` (the single parser: lines prefixed
+  "Lỗi thường gặp: "), a progress tab with PR tiles and an estimated-1RM chart (`ExerciseProgressSummary`,
+  reps for bodyweight), and "Bài thay thế" (`ExerciseLibrary.alternatives`). The library keeps the
+  "+ Tạo bài tập riêng" entry as its first row (`ExerciseLibraryContent(onCreateCustom)`).
+- New strings live in `res/values*/strings_w3_home.xml`.
+
+## Progress hub, body measurements, progress photos, Health Connect (W3, 2026-12-26)
+
+Screenshots (MuMu, light/dark): `docs/ui/w3-progress-health/`.
+
+- **Tiến độ tab** (`ui/diary/DiaryScreen`, `data/repository/ProgressRepository`, `domain/ProgressStatsCalculator`,
+  `domain/ProgressRange`): one 4 tuần / 12 tuần / Tất cả selector drives this-week ring (sessions vs
+  `selectedDaysPerWeek`, volume, time, week streak), a tappable volume bar chart (monthly buckets past 26 weeks),
+  personal records with estimated-1RM sparkline and change (tap -> exercise detail), a muscle-balance heat grid
+  with a neglected-group hint, the body section and recent history. Set data is loaded only from the range start
+  (`observeCompletedSetBreakdown(sinceMillis)`, 0 for "all"). `DiaryRepository` still backs Weekly recap and Calendar.
+- **P1-9 measurements**: `domain/BodyMetric` (7 metrics, input ranges, per-metric latest/change, chart points).
+  The check-in sheet covers weight, body fat, chest, waist, hips, thigh, arm; Profile and the Progress body
+  section chart any metric. Editing a check-in updates the stored row (keeps `uuid`). Home's "Cập nhật cân nặng"
+  opens `profile/measure` (Profile with the sheet already up).
+- **Progress photos** (`data/photos/`, `ProgressPhotoRepository`, `ui/diary/ProgressPhotosScreen`, route
+  `diary/photos`): camera intent (FileProvider `cache/camera/`) or Photo Picker, no permissions. Images are
+  re-encoded (orientation applied, EXIF incl. GPS dropped; a gallery photo keeps its EXIF date) into
+  `filesDir/progress_photos/<uuid>.jpg` + `_thumb.jpg`. File first, row second; delete soft-deletes the row then
+  removes the file; orphans are swept at start. Cloud backup excludes the folder (Android 12+ keeps it on
+  device-to-device transfer, Android 8–11 excludes it entirely). The manual backup file has rows but no images.
+  "Reset app data" deletes the rows and the folder.
+- **P1-10 Health Connect** (`health/`, `ui/health/`, Settings › Kết nối): optional, off by default
+  (`health_connect.xml`). While on, `HealthConnectManager` mirrors finished sessions (`ExerciseSessionRecord`,
+  strength training) and weights from table observers; `clientRecordId` = row uuid, version = `updatedAt`, plus
+  watermarks, so writes are idempotent; every failure is a logged no-op. Optional 30-day weight import.
+  Handles missing/outdated HC (Play link; Android 9–13 reports "missing" as "update required", so the package is
+  checked), Android 14+, denied and revoked permissions. Rationale activity + Android 14 activity-alias declared.
+  Uses `connect-client 1.1.0-beta01`: 1.1.0 stable needs compileSdk 36 / AGP 8.9.1.
+- **Known limits**: a soft-deleted session is not removed from Health Connect (measurement deletes are); no photo
+  pose picker yet; Health Connect permission/write flows are unit-tested only (no HC on the emulator).

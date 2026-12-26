@@ -51,6 +51,9 @@ sealed class FitVietDestination(val route: String) {
 
     data object Profile : FitVietDestination("profile")
 
+    /** Profile with the measurement check-in sheet opened on arrival (Home's "Cập nhật cân nặng"). */
+    data object ProfileMeasure : FitVietDestination("profile/measure")
+
     /** Feature #1 (Gate 35) — reached from Profile's header avatar tap or its "Chỉnh sửa hồ sơ ›" row. */
     data object ProfileEdit : FitVietDestination("profile/edit")
 
@@ -76,6 +79,9 @@ sealed class FitVietDestination(val route: String) {
     /** Exercise library grouped by muscle group + a static food reference grouped by ingredient
      * category (Gate 25, restructured Gate E5/E7). */
     data object Handbook : FitVietDestination("handbook")
+
+    /** P1-7 — "Tạo bài tập riêng" form, reached from the Handbook's Exercises tab. */
+    data object CustomExerciseNew : FitVietDestination("handbook/custom-exercise/new")
 
     /** Gate E5 — exercises within one muscle group, reached by tapping a group card on the
      * Handbook's Exercises tab. */

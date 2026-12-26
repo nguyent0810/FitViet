@@ -112,7 +112,7 @@ class RecipeDetailViewModel(
         if (isAdding.value) return false
         isAdding.value = true
         return try {
-            nutritionRepository.addMeal(detail.nameVi, uiState.value.totals, slot)
+            nutritionRepository.addMeal(detail.nameVi, uiState.value.totals, slot, recipeId = recipeId, servings = uiState.value.servings.toDouble())
             true
         } finally {
             isAdding.value = false

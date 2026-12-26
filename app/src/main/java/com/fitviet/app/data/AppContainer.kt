@@ -5,6 +5,7 @@ import android.util.Log
 import com.fitviet.app.data.backup.BackupManager
 import com.fitviet.app.data.legal.LegalPreferences
 import com.fitviet.app.data.local.FitVietDatabase
+import com.fitviet.app.data.local.seed.BundledFood
 import com.fitviet.app.data.local.seed.DatabaseSeeder
 import com.fitviet.app.data.photos.ProgressPhotoStore
 import com.fitviet.app.data.preferences.ThemePreferences
@@ -90,7 +91,7 @@ class AppContainer(
         workoutSessionDao = database.workoutSessionDao(),
         setLogDao = database.setLogDao(),
     )
-    val nutritionRepository = NutritionRepository(database.mealDao(), database.settingsDao())
+    val nutritionRepository = NutritionRepository(database.mealDao(), database.settingsDao(), database.foodDao())
     /** P1-10 Health Connect: optional, off by default (SharedPreferences `health_connect.xml`). */
     val healthConnectPreferences = HealthConnectPreferences(context)
     private val healthConnectGateway = AndroidHealthConnectGateway(context)
@@ -169,7 +170,9 @@ class AppContainer(
      * P0-2 — also closes workout sessions abandoned for more than 12 hours (as ended early) and
      * deletes empty open sessions, before any screen can start or resume one. */
     val databaseReady: Deferred<Unit> = applicationScope.async {
-        DatabaseSeeder(database).seedIfEmpty()
+        DatabaseSeeder(database) {
+            context.applicationContext.assets.open(BundledFood.ASSET_PATH).bufferedReader().use { it.readText() }
+        }.seedIfEmpty()
         // Housekeeping only: a failure here must not block every screen that awaits this.
         runCatching { workoutRepository.closeStaleSessions(System.currentTimeMillis()) }
             .onFailure { Log.w("AppContainer", "Closing stale workout sessions failed", it) }
