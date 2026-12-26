@@ -18,7 +18,12 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.foundation.clickable
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -94,8 +99,14 @@ fun MuscleRegionChips(
     modifier: Modifier = Modifier,
 ) {
     val ramp = HeatRamp.colors(HrColors.palette)
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val ranked = data.ranked
+    // The selected muscle always stays visible, even when it is outside the collapsed top list.
+    val visible = if (expanded || ranked.size <= COLLAPSED_CHIPS) ranked else ranked.take(COLLAPSED_CHIPS).let { top ->
+        if (selected != null && top.none { it.region == selected }) top + ranked.filter { it.region == selected } else top
+    }
     FlowRow(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        data.ranked.forEach { load ->
+        visible.forEach { load ->
             val name = stringResource(load.region.labelRes())
             val sets = pluralStringResource(R.plurals.progress_sets_count, load.sets, load.sets)
             val recency = stringResource(data.recency(load.region).labelRes())
@@ -118,8 +129,28 @@ fun MuscleRegionChips(
                 Text(text = load.sets.toString(), style = HrType.labelS, color = HrColors.TextLow, maxLines = 1)
             }
         }
+        if (ranked.size > COLLAPSED_CHIPS) {
+            Box(
+                modifier = Modifier
+                    .heightIn(min = Dimens.MinTouchTarget)
+                    .clip(HrShapes.ButtonSmall)
+                    .clickable(role = Role.Button) { expanded = !expanded }
+                    .padding(horizontal = 10.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = if (expanded) stringResource(R.string.w2h_show_fewer_muscles) else stringResource(R.string.w2h_show_all_muscles, ranked.size),
+                    style = HrType.labelS,
+                    color = HrColors.Accent,
+                    maxLines = 1,
+                )
+            }
+        }
     }
 }
+
+/** Chips shown before "Xem tất cả nhóm cơ". */
+private const val COLLAPSED_CHIPS = 6
 
 /**
  * Exercise detail's map (W2-H): primary muscles in the full accent, secondary ones a step lighter,

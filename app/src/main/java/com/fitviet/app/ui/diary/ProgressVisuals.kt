@@ -213,7 +213,8 @@ private fun muscleInsight(data: MuscleMapData, mode: MuscleMapMode): String {
 @Composable
 private fun cappedList(regions: List<MuscleRegion>): String {
     val shown = regions.take(INSIGHT_NAME_LIMIT)
-    return regionList(shown) + if (regions.size > shown.size) "…" else ""
+    val rest = regions.size - shown.size
+    return if (rest > 0) pluralStringResource(R.plurals.w2h_and_more, rest, regionList(shown), rest) else regionList(shown)
 }
 
 /** Two-segment switch: "Số set" | "Lần tập gần nhất". */

@@ -77,6 +77,7 @@ import com.fitviet.app.ui.common.HrEmptyState
 import com.fitviet.app.ui.common.RangePills
 import com.fitviet.app.ui.common.charts.ChartScale
 import com.fitviet.app.ui.common.charts.HrBarChart
+import com.fitviet.app.ui.common.charts.HrLineChart
 import com.fitviet.app.ui.common.charts.HrSparkline
 import com.fitviet.app.ui.common.entranceFade
 import com.fitviet.app.ui.common.pressScale
@@ -472,10 +473,52 @@ private fun PersonalRecordsCard(records: List<PersonalRecordTrend>, onOpenExerci
             Text(text = stringResource(R.string.diary_pr_empty), style = HrType.bodyS, color = HrColors.TextLow)
         } else {
             Text(text = stringResource(R.string.progress_pr_hint), style = HrType.bodyXS, color = HrColors.TextLow)
+            records.filter { it.points.size >= 3 }.maxByOrNull { it.points.size }?.let { FeaturedRecordChart(it) }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 records.forEach { record -> PersonalRecordRow(record = record, onClick = { onOpenExercise(record.exerciseId) }) }
             }
         }
+    }
+}
+
+/** W2-H — the most-trained lift's estimated-1RM line, its best point labelled on the chart. */
+@Composable
+private fun FeaturedRecordChart(record: PersonalRecordTrend) {
+    val values = record.points.map { it.e1rmKg }
+    val best = values.indices.maxByOrNull { values[it] } ?: return
+    val change = values.last() - values.first()
+    val insight = when {
+        change > 0.05 -> stringResource(R.string.w2h_pr_up, record.name, formatOneDecimal(change))
+        change < -0.05 -> stringResource(R.string.w2h_pr_down, record.name, formatOneDecimal(-change))
+        else -> stringResource(R.string.w2h_pr_flat, record.name)
+    }
+    val description = stringResource(
+        R.string.w2h_pr_chart_cd,
+        record.name,
+        pluralStringResource(R.plurals.progress_sessions_count, values.size, values.size),
+        formatOneDecimal(values.first()),
+        formatOneDecimal(values.last()),
+        formatOneDecimal(values[best]),
+    ) + " " + insight
+    val first = record.points.first().date
+    val last = record.points.last().date
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = stringResource(R.string.w2h_pr_chart_title, record.name),
+            style = HrType.labelM,
+            color = HrColors.TextHi,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        HrLineChart(
+            values = values,
+            startLabel = stringResource(R.string.w2h_short_date, first.dayOfMonth, first.monthValue),
+            endLabel = stringResource(R.string.w2h_short_date, last.dayOfMonth, last.monthValue),
+            description = description,
+            prIndex = best,
+            prLabel = stringResource(R.string.w2h_pr_label, formatOneDecimal(values[best])),
+        )
+        InsightLine(text = insight, accent = change > 0.05)
     }
 }
 

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="w2h_decimal_separator">.</string>
 
     <string name="w2h_heat_title">52-week training calendar</string>
     <string name="w2h_heat_day_mon">Mon</string>
     <string name="w2h_heat_day_wed">Wed</string>
     <string name="w2h_heat_day_fri">Fri</string>
-    <string-array name="w2h_month_short">
+    <string-array name="w2h_month_short" tools:ignore="Typos">
         <item>Jan</item>
         <item>Feb</item>
         <item>Mar</item>
@@ -45,7 +45,6 @@
         <item quantity="other">%d sessions</item>
     </plurals>
     <string name="w2h_heat_day_rest">Rest day</string>
-    <string name="w2h_heat_day_open">Open in calendar</string>
 
     <string name="w2h_volume_above">%1$s is %2$d%% above your average.</string>
     <string name="w2h_volume_below">%1$s is %2$d%% below your average.</string>
@@ -66,21 +65,26 @@
     <string name="w2h_muscle_all_done">Every muscle group got sets. Nicely balanced.</string>
     <string name="w2h_muscle_stale">Not trained for a while: %1$s.</string>
     <string name="w2h_muscle_fresh">You trained every muscle group in the past week.</string>
-    <string name="w2h_list_separator">, </string>
+    <string name="w2h_list_separator">",\u0020"</string>
+    <plurals name="w2h_and_more">
+        <item quantity="one">%1$s and %2$d more</item>
+        <item quantity="other">%1$s and %2$d more</item>
+    </plurals>
+    <string name="w2h_show_all_muscles">Show all muscles (%1$d)</string>
+    <string name="w2h_show_fewer_muscles">Show fewer</string>
+
     <string name="w2h_recency_today">today or yesterday</string>
     <string name="w2h_recency_2_3">2–3 days ago</string>
     <string name="w2h_recency_4_7">4–7 days ago</string>
     <string name="w2h_recency_week">over a week ago</string>
     <string name="w2h_recency_none">not trained in this range</string>
     <string name="w2h_region_state_cd">%1$s: %2$s, last %3$s</string>
-    <string name="w2h_region_state_untrained_cd">%1$s: not trained in this range</string>
     <string name="w2h_region_last">Last trained: %1$s</string>
     <string name="w2h_region_exercises">Exercises done</string>
     <string name="w2h_region_untrained">No sets for this muscle in the selected range.</string>
     <string name="w2h_region_open_exercise">Open exercise</string>
     <string name="w2h_region_close">Clear selection</string>
     <string name="w2h_exercise_deleted">Deleted exercise</string>
-    <string name="w2h_untrained_title">Not trained</string>
 
     <string name="w2h_exercise_map_title">Muscles worked</string>
     <string name="w2h_exercise_primary">Primary</string>
@@ -106,4 +110,12 @@
     <string name="w2h_region_hamstrings">Hamstrings</string>
     <string name="w2h_region_adductors">Adductors</string>
     <string name="w2h_region_calves">Calves</string>
+
+    <string name="w2h_pr_chart_title">%1$s · estimated 1RM</string>
+    <string name="w2h_pr_label">PR %1$s kg</string>
+    <string name="w2h_short_date">%2$d/%1$d</string>
+    <string name="w2h_pr_chart_cd">Estimated 1RM for %1$s over %2$s, from %3$s kg to %4$s kg, best %5$s kg.</string>
+    <string name="w2h_pr_up">Your estimated 1RM on %1$s rose %2$s kg in this range.</string>
+    <string name="w2h_pr_down">Your estimated 1RM on %1$s fell %2$s kg in this range.</string>
+    <string name="w2h_pr_flat">Your estimated 1RM on %1$s held steady in this range.</string>
 </resources>

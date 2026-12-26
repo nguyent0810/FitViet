@@ -22,6 +22,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -91,7 +97,23 @@ fun HeatCalendar(
                     }
                 }
             }
-            Box(modifier = Modifier.weight(1f).horizontalScroll(scroll)) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    // Soft fade on the left edge while older weeks are scrolled out of view.
+                    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+                    .drawWithContent {
+                        drawContent()
+                        if (scroll.value > 0) {
+                            val fade = 28.dp.toPx()
+                            drawRect(
+                                brush = Brush.horizontalGradient(0f to Color.Transparent, fade / size.width to Color.Black),
+                                blendMode = BlendMode.DstIn,
+                            )
+                        }
+                    }
+                    .horizontalScroll(scroll),
+            ) {
                 Canvas(
                     modifier = Modifier
                         .testTag("heat_calendar")
@@ -144,7 +166,7 @@ fun HeatCalendar(
 
 /** "Ít ▢▢▢▢▢ Nhiều" — decorative; the summary sentence already says it. */
 @Composable
-fun HeatLegend(ramp: List<androidx.compose.ui.graphics.Color>, modifier: Modifier = Modifier, lowLabel: String? = null, highLabel: String? = null) {
+fun HeatLegend(ramp: List<Color>, modifier: Modifier = Modifier, lowLabel: String? = null, highLabel: String? = null) {
     Row(
         modifier = modifier.clearAndSetSemantics { },
         verticalAlignment = Alignment.CenterVertically,

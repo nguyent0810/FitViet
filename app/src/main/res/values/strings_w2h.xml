@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- W2-H: heat calendar, shared charts, muscle map. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="w2h_decimal_separator">,</string>
 
     <!-- Heat calendar -->
@@ -8,7 +8,7 @@
     <string name="w2h_heat_day_mon">T2</string>
     <string name="w2h_heat_day_wed">T4</string>
     <string name="w2h_heat_day_fri">T6</string>
-    <string-array name="w2h_month_short">
+    <string-array name="w2h_month_short" tools:ignore="Typos">
         <item>Th1</item>
         <item>Th2</item>
         <item>Th3</item>
@@ -43,7 +43,6 @@
         <item quantity="other">%d buổi</item>
     </plurals>
     <string name="w2h_heat_day_rest">Ngày nghỉ</string>
-    <string name="w2h_heat_day_open">Xem trong lịch</string>
 
     <!-- Volume chart insight -->
     <string name="w2h_volume_above">%1$s cao hơn mức trung bình %2$d%%.</string>
@@ -66,21 +65,25 @@
     <string name="w2h_muscle_all_done">Mọi nhóm cơ đều đã có set. Rất cân đối.</string>
     <string name="w2h_muscle_stale">Lâu chưa tập: %1$s.</string>
     <string name="w2h_muscle_fresh">Bạn đã tập mọi nhóm cơ trong tuần qua.</string>
-    <string name="w2h_list_separator">, </string>
+    <string name="w2h_list_separator">",\u0020"</string>
+    <plurals name="w2h_and_more">
+        <item quantity="other">%1$s và %2$d cơ khác</item>
+    </plurals>
+    <string name="w2h_show_all_muscles">Xem tất cả nhóm cơ (%1$d)</string>
+    <string name="w2h_show_fewer_muscles">Thu gọn</string>
+
     <string name="w2h_recency_today">hôm nay hoặc hôm qua</string>
     <string name="w2h_recency_2_3">2–3 ngày trước</string>
     <string name="w2h_recency_4_7">4–7 ngày trước</string>
     <string name="w2h_recency_week">hơn một tuần trước</string>
     <string name="w2h_recency_none">chưa tập trong khoảng này</string>
     <string name="w2h_region_state_cd">%1$s: %2$s, lần cuối %3$s</string>
-    <string name="w2h_region_state_untrained_cd">%1$s: chưa tập trong khoảng này</string>
     <string name="w2h_region_last">Lần cuối: %1$s</string>
     <string name="w2h_region_exercises">Bài đã tập</string>
     <string name="w2h_region_untrained">Chưa có set nào cho cơ này trong khoảng đang xem.</string>
     <string name="w2h_region_open_exercise">Mở bài tập</string>
     <string name="w2h_region_close">Bỏ chọn</string>
     <string name="w2h_exercise_deleted">Bài tập đã xoá</string>
-    <string name="w2h_untrained_title">Chưa tập</string>
 
     <!-- Exercise detail -->
     <string name="w2h_exercise_map_title">Cơ được tác động</string>
@@ -108,4 +111,13 @@
     <string name="w2h_region_hamstrings">Đùi sau</string>
     <string name="w2h_region_adductors">Đùi trong</string>
     <string name="w2h_region_calves">Bắp chân</string>
+
+    <!-- Featured e1RM line on the records card -->
+    <string name="w2h_pr_chart_title">%1$s · 1RM ước tính</string>
+    <string name="w2h_pr_label">PR %1$s kg</string>
+    <string name="w2h_short_date">%1$d/%2$d</string>
+    <string name="w2h_pr_chart_cd">Biểu đồ 1RM ước tính của %1$s qua %2$s, từ %3$s kg đến %4$s kg, cao nhất %5$s kg.</string>
+    <string name="w2h_pr_up">1RM ước tính của %1$s tăng %2$s kg trong khoảng này.</string>
+    <string name="w2h_pr_down">1RM ước tính của %1$s giảm %2$s kg trong khoảng này.</string>
+    <string name="w2h_pr_flat">1RM ước tính của %1$s giữ nguyên trong khoảng này.</string>
 </resources>

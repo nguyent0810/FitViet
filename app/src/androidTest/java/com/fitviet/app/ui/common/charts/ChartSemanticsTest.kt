@@ -1,6 +1,10 @@
 package com.fitviet.app.ui.common.charts
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.ui.Modifier
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -10,7 +14,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
@@ -58,11 +61,14 @@ class ChartSemanticsTest {
         val heatmap = ActivityHeatmapCalculator.build(listOf(ProgressSession(today, 1000.0, 3600)), today)
         var picked: LocalDate? = null
         rule.setContent {
-            HeatCalendar(heatmap = heatmap, selectedDate = null, onSelectDay = { picked = it }, description = "heat summary")
+            // Wide enough that nothing scrolls, so the tap lands on a known column.
+            Box(Modifier.wrapContentWidth(unbounded = true)) {
+                HeatCalendar(heatmap = heatmap, selectedDate = null, onSelectDay = { picked = it }, description = "heat summary", modifier = Modifier.width(1000.dp))
+            }
         }
         rule.onNodeWithContentDescription("heat summary").assertIsDisplayed()
-        // Today (Wednesday, row 2) sits in the last column (51), scrolled into view at the right edge.
-        rule.onNodeWithTag("heat_calendar").performTouchInput {
+        // Today (Wednesday, row 2) sits in the last column (51).
+        rule.onNodeWithTag("heat_calendar", useUnmergedTree = true).performTouchInput {
             val pitch = 16.dp.toPx()
             click(Offset(51 * pitch + 6.dp.toPx(), 18.dp.toPx() + 2 * pitch + 6.dp.toPx()))
         }
