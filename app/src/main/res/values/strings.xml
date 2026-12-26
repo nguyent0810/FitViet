@@ -50,15 +50,15 @@
 
     <!-- Split templates — QuickGenerateScreen's own picker (onboarding no longer asks about split) -->
     <string name="split_ppl_title">Đẩy · Kéo · Chân</string>
-    <string name="split_ppl_sub">Push – Pull – Legs: cân bằng, hợp 3 hoặc 6 buổi/tuần</string>
+    <string name="split_ppl_sub">Buổi đẩy, buổi kéo, buổi chân: cân bằng, hợp 3 hoặc 6 buổi/tuần</string>
     <string name="split_upper_lower_title">Thân trên · Thân dưới</string>
-    <string name="split_upper_lower_sub">Upper – Lower: mỗi nhóm cơ 2 lần/tuần với 4 buổi</string>
+    <string name="split_upper_lower_sub">Thân trên và thân dưới xen kẽ: mỗi nhóm cơ 2 lần/tuần với 4 buổi</string>
     <string name="split_bro_title">Chia nhóm cơ</string>
-    <string name="split_bro_sub">Bro split: mỗi ngày 1–2 nhóm cơ, tập sâu, pump tốt</string>
+    <string name="split_bro_sub">Mỗi ngày 1–2 nhóm cơ, tập sâu từng nhóm (kiểu bro split)</string>
     <string name="split_phul_title">Sức mạnh · Tăng cơ</string>
-    <string name="split_phul_sub">PHUL: buổi sức mạnh và buổi tăng cơ xen kẽ, hợp 4 buổi/tuần</string>
+    <string name="split_phul_sub">Buổi sức mạnh và buổi tăng cơ xen kẽ (PHUL), hợp 4 buổi/tuần</string>
     <string name="split_fullbody_title">Toàn thân</string>
-    <string name="split_fullbody_sub">Full body: tập toàn thân mỗi buổi, hợp người mới, 2–3 buổi/tuần</string>
+    <string name="split_fullbody_sub">Tập toàn thân mỗi buổi, hợp người mới, 2–3 buổi/tuần</string>
 
     <!-- "Hit &amp; Run" (Gate 63+) — Generate sheet (redesign Gate 3c: was a full-screen "Quick
          Generate" destination, now a bottom sheet — see GenerateSheet.kt's own doc). -->
@@ -190,15 +190,15 @@
     <string name="program_strength_5x5_desc">3 buổi mỗi tuần, ít bài nhưng nhiều hiệp nặng với các bài tạ đòn cơ bản. Tăng tạ đều mỗi tuần.</string>
     <string name="program_beginner_fullbody_3_title">Toàn thân cho người mới 3 buổi</string>
     <string name="program_beginner_fullbody_3_desc">Bắt đầu đúng cách: 3 buổi toàn thân với máy và tạ dễ học, khoảng 50 phút mỗi buổi.</string>
-    <string name="program_ppl_6_title">Push Pull Legs 6 buổi</string>
+    <string name="program_ppl_6_title">Đẩy · Kéo · Chân 6 buổi</string>
     <string name="program_ppl_6_desc">Đẩy, Kéo, Chân, mỗi nhóm cơ tập 2 lần một tuần. Khối lượng cao cho người tập lâu năm.</string>
-    <string name="program_upper_lower_4_title">Upper/Lower 4 buổi</string>
+    <string name="program_upper_lower_4_title">Thân trên · Thân dưới 4 buổi</string>
     <string name="program_upper_lower_4_desc">Thân trên và thân dưới xen kẽ, mỗi nhóm cơ 2 lần một tuần. Lịch cân bằng, dễ theo.</string>
     <string name="program_phul_4_title">PHUL: sức mạnh và cơ bắp</string>
     <string name="program_phul_4_desc">Mỗi tuần 2 buổi sức mạnh (tạ nặng, ít rep) và 2 buổi tăng cơ (nhiều rep hơn).</string>
     <string name="program_bro_split_5_title">Chia nhóm cơ 5 buổi</string>
     <string name="program_bro_split_5_desc">Mỗi buổi một nhóm cơ: ngực, lưng, chân, vai, tay. Kiểu chia buổi quen thuộc ở phòng gym.</string>
-    <string name="program_strength_upper_lower_4_title">Sức mạnh Upper/Lower 4 buổi</string>
+    <string name="program_strength_upper_lower_4_title">Sức mạnh thân trên · thân dưới 4 buổi</string>
     <string name="program_strength_upper_lower_4_desc">4 buổi thân trên, thân dưới xoay quanh các bài compound nặng, tăng tạ mỗi tuần.</string>
     <string name="program_glute_focus_4_title">Mông đùi săn chắc cho nữ</string>
     <string name="program_glute_focus_4_desc">3 buổi tập trung mông và đùi, 1 buổi thân trên: hip thrust, RDL, lunge và các bài phụ cho mông.</string>
