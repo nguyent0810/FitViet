@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
@@ -52,6 +53,7 @@ import com.fitviet.app.domain.FoodPortions
 import com.fitviet.app.domain.MealEntryType
 import com.fitviet.app.domain.MealSlot
 import com.fitviet.app.domain.NutritionTotals
+import com.fitviet.app.domain.PortionSize
 import com.fitviet.app.domain.formatAmount
 import com.fitviet.app.domain.parseAmountOrNull
 import com.fitviet.app.ui.common.HrSelectableChip
@@ -101,8 +103,13 @@ internal fun foodMeta(food: FoodEntity): String {
 
 /** How a logged entry's amount reads on the day view ("1,5 tô · 675 g", "120 g", "2 phần ăn"). */
 @Composable
-internal fun entryPortionLabel(meal: MealEntity, unit: String?): String = when (meal.entryType) {
+internal fun entryPortionLabel(meal: MealEntity, unit: String?, sized: Boolean = false): String = when (meal.entryType) {
     MealEntryType.FOOD.name -> when {
+        // W2-J — a sized dish logged as "Nhỏ"/"Lớn" reads "tô nhỏ · 338 g", not "0,75 tô".
+        sized && meal.grams != null && meal.servings != null && PortionSize.of(meal.servings) == PortionSize.SMALL ->
+            stringResource(R.string.w2j_entry_size_small, unit ?: stringResource(R.string.food_log_default_unit), formatVi(meal.grams))
+        sized && meal.grams != null && meal.servings != null && PortionSize.of(meal.servings) == PortionSize.LARGE ->
+            stringResource(R.string.w2j_entry_size_large, unit ?: stringResource(R.string.food_log_default_unit), formatVi(meal.grams))
         meal.servings != null && meal.grams != null -> stringResource(
             R.string.food_log_serving_with_grams,
             amountLabel(meal.servings),
@@ -324,6 +331,11 @@ internal fun PortionEditor(
     val isServings = portion is FoodPortion.Servings
     val unit = servingUnitLabel(food)
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (PortionSize.appliesTo(food)) {
+            PortionSizePicker(food = food, unit = unit, portion = portion) { size ->
+                onChange(PortionSize.portion(size), amountLabel(size.factor))
+            }
+        }
         if (hasServing) {
             Row(modifier = Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 HrSelectableChip(
@@ -454,4 +466,63 @@ private fun multiplierLabel(m: Double): String = when (m) {
     0.5 -> "½"
     1.5 -> "1½"
     else -> formatAmount(m)
+}
+
+/**
+ * W2-J — "Cỡ tô: Nhỏ / Vừa / Lớn", three big segments with the grams under each. Picking one sets the
+ * portion in servings; the stepper and the grams toggle below still fine-tune it.
+ */
+@Composable
+private fun PortionSizePicker(food: FoodEntity, unit: String, portion: FoodPortion, onPick: (PortionSize) -> Unit) {
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val selected = (portion as? FoodPortion.Servings)?.let { PortionSize.of(it.servings) }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(text = stringResource(R.string.w2j_size_label, unit), style = HrType.labelXS, color = HrColors.TextLow)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(HrShapes.CardSmall)
+                .background(HrColors.SurfaceInput)
+                .padding(3.dp)
+                .selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            PortionSize.entries.forEach { size ->
+                val isSelected = size == selected
+                val label = stringResource(size.labelRes())
+                val grams = formatVi(FoodPortions.grams(food, PortionSize.portion(size)))
+                val cd = stringResource(R.string.w2j_size_cd, label, grams)
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 56.dp)
+                        .clip(HrShapes.ButtonSmall)
+                        .background(if (isSelected) HrColors.AccentFill else HrColors.SurfaceInput)
+                        .selectable(selected = isSelected, role = Role.RadioButton) {
+                            haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick)
+                            onPick(size)
+                        }
+                        .semantics(mergeDescendants = true) { contentDescription = cd }
+                        .padding(vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Text(text = label, style = HrType.labelM, color = if (isSelected) HrColors.OnAccent else HrColors.TextHi, maxLines = 1)
+                    Text(
+                        text = stringResource(R.string.w2j_size_grams, grams),
+                        style = HrType.caption,
+                        color = if (isSelected) HrColors.OnAccent.copy(alpha = 0.75f) else HrColors.TextLow,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@StringRes
+private fun PortionSize.labelRes(): Int = when (this) {
+    PortionSize.SMALL -> R.string.w2j_size_small
+    PortionSize.MEDIUM -> R.string.w2j_size_medium
+    PortionSize.LARGE -> R.string.w2j_size_large
 }

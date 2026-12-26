@@ -132,6 +132,37 @@ object FoodPortions {
 }
 
 /**
+ * W2-J — "Nhỏ / Vừa / Lớn" for bowl and plate dishes (phở, bún, cơm đĩa, cháo, canh, a bowl of
+ * rice). The seed's serving is the medium size a Vietnamese eatery serves; the others are
+ * multipliers on it, logged as servings so the entry still reads "tô" and the grams stay editable.
+ * Factors: a small bowl is about three quarters of the standard, a large ("tô lớn"/"đặc biệt")
+ * about a third more.
+ */
+enum class PortionSize(val factor: Double) {
+    SMALL(0.75),
+    MEDIUM(1.0),
+    LARGE(1.3);
+
+    companion object {
+        /** Categories of the bundled dataset where the eatery size really varies. */
+        private val SIZED_CATEGORIES = setOf("Phở, bún, mì", "Cơm", "Xôi & cháo", "Canh, súp & lẩu", "Tinh bột")
+
+        /** Serving units that come in sizes: a bowl, a plate, a box. "1 phần (6 cuốn)" does not. */
+        private val SIZED_UNITS = setOf("tô", "bát", "chén", "đĩa", "dĩa", "hộp")
+
+        fun appliesTo(food: FoodEntity): Boolean =
+            FoodPortions.hasServing(food) &&
+                food.category in SIZED_CATEGORIES &&
+                FoodPortions.unitName(food.servingUnit)?.lowercase() in SIZED_UNITS
+
+        /** The size a servings amount matches exactly, if any (to highlight the chip). */
+        fun of(servings: Double): PortionSize? = entries.firstOrNull { kotlin.math.abs(it.factor - servings) < 1e-6 }
+
+        fun portion(size: PortionSize): FoodPortion = FoodPortion.Servings(size.factor)
+    }
+}
+
+/**
  * Accent-insensitive food search with a stable ranking: exact name, then name prefix, then every
  * query word starting a word of the name, then plain substring, then an English-name match. Inside a
  * tier favourites come first, then the most recently logged, then shorter (more generic) names.
@@ -371,6 +402,24 @@ object DayLog {
                     deletedAt = null,
                 )
             }
+
+    /**
+     * W2-J "Sao chép cả ngày": copies of every live entry of [source] for [targetDay], each kept in
+     * its own slot, with a new identity. Empty when the source day has nothing or is the target.
+     */
+    fun copyDay(source: List<MealEntity>, sourceDay: Long, targetDay: Long, nowMillis: Long): List<MealEntity> {
+        if (sourceDay == targetDay) return emptyList()
+        return source.filter { it.deletedAt == null && it.epochDay == sourceDay }
+            .map {
+                it.copy(
+                    id = 0,
+                    epochDay = targetDay,
+                    uuid = SyncIds.newUuid(),
+                    updatedAt = nowMillis,
+                    deletedAt = null,
+                )
+            }
+    }
 }
 
 /** kcal left for the day; negative when over the target. */

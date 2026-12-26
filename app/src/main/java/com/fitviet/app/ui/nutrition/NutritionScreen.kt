@@ -75,11 +75,12 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.MealEntity
+import com.fitviet.app.domain.KcalRingMode
+import com.fitviet.app.domain.KcalStatus
 import com.fitviet.app.domain.MealSlot
 import com.fitviet.app.domain.MealSlotGroup
 import com.fitviet.app.domain.NutritionTargets
 import com.fitviet.app.domain.NutritionTotals
-import com.fitviet.app.domain.remainingKcal
 import com.fitviet.app.ui.common.HrAutoShrinkText
 import com.fitviet.app.ui.common.HrEmptyState
 import com.fitviet.app.ui.common.HrErrorState
@@ -121,8 +122,18 @@ fun NutritionScreen(
     val messenger = LocalHrMessenger.current
     var quickAddSlot by remember { mutableStateOf<MealSlot?>(null) }
     var showDatePicker by remember { mutableStateOf(false) }
+    var showCopyPicker by remember { mutableStateOf(false) }
+    val haptics = LocalHapticFeedback.current
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshToday() }
+
+    // W2-J — Home's "Ghi bữa ăn" lands here with the quick-add sheet already open.
+    LaunchedEffect(viewModel) {
+        if (viewModel.consumeQuickAddRequest()) {
+            viewModel.resetQuickAdd()
+            quickAddSlot = viewModel.defaultSlot()
+        }
+    }
 
     LaunchedEffect(viewModel, messenger) {
         viewModel.events.collect { event ->
@@ -154,7 +165,16 @@ fun NutritionScreen(
                         onAction = { viewModel.undoRepeat(event.mealIds) },
                     )
                 }
+                is NutritionEvent.DayCopied -> messenger.show(
+                    R.string.w2j_copy_day_done,
+                    event.count,
+                    LocalDate.ofEpochDay(event.targetDay).format(DAY_MONTH),
+                    kind = HrMessageKind.Success,
+                    actionLabel = R.string.food_log_undo,
+                    onAction = { viewModel.undoCopy(event.mealIds, event.sourceDay) },
+                )
                 NutritionEvent.NothingToRepeat -> messenger.show(R.string.food_log_nothing_to_repeat)
+                NutritionEvent.NothingToCopy -> messenger.show(R.string.w2j_copy_day_empty)
                 NutritionEvent.Updated -> messenger.show(R.string.food_log_updated, kind = HrMessageKind.Success)
                 is NutritionEvent.FoodSaved -> Unit // the sheet moves straight on to the portion picker
                 NutritionEvent.FoodDeleted -> Unit
@@ -197,8 +217,19 @@ fun NutritionScreen(
             uiState.loadFailed -> item(key = "error") { HrErrorState(onRetry = viewModel::retry) }
             !uiState.isLoaded -> item(key = "loading") { HrLoading(modifier = Modifier.fillMaxWidth().height(220.dp)) }
             else -> {
-                item(key = "summary") { SummaryCard(totals = uiState.totals, targets = uiState.targets) }
-                item(key = "targets") { TargetsSourceRow(hasBodyProfile = uiState.hasBodyProfile, onClick = viewModel::openBodyProfileSheet) }
+                item(key = "summary") { SummaryCard(totals = uiState.totals, targets = uiState.targets, mode = uiState.ringMode) }
+                if (uiState.showProfilePrompt) {
+                    item(key = "prompt") {
+                        ProfilePromptCard(
+                            defaultKcal = uiState.targets.kcal,
+                            onStart = viewModel::openBodyProfileSheet,
+                            onLater = viewModel::dismissProfilePrompt,
+                            modifier = Modifier.animateItem(),
+                        )
+                    }
+                } else {
+                    item(key = "targets") { TargetsSourceRow(hasBodyProfile = uiState.hasBodyProfile, onClick = viewModel::openBodyProfileSheet) }
+                }
                 item(key = "quickadd") { QuickAddButton(onClick = { openQuickAdd(viewModel.defaultSlot()) }) }
                 if (uiState.isEmpty) {
                     item(key = "empty") {
@@ -215,11 +246,33 @@ fun NutritionScreen(
                         group = group,
                         previous = uiState.previousDay[group.slot],
                         foodUnits = uiState.foodUnits,
+                        sizedFoods = uiState.sizedFoods,
                         onAdd = { openQuickAdd(group.slot) },
                         onRepeat = { viewModel.repeatPreviousDay(group.slot) },
                         onOpenEntry = viewModel::openEntry,
                         onDeleteEntry = viewModel::removeMeal,
                     )
+                }
+                if (!uiState.isEmpty) {
+                    item(key = "copy-day") {
+                        FoodLogOutlineAction(
+                            icon = FitVietIcons.Repeat,
+                            text = stringResource(R.string.w2j_copy_day),
+                            onClick = { showCopyPicker = true },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+                uiState.week?.let { week ->
+                    item(key = "week") {
+                        NutritionWeekCard(
+                            week = week,
+                            selectedDay = uiState.epochDay,
+                            todayEpochDay = uiState.todayEpochDay,
+                            targets = uiState.targets,
+                            onSelectDay = viewModel::selectDay,
+                        )
+                    }
                 }
             }
         }
@@ -273,12 +326,30 @@ fun NutritionScreen(
         )
     }
 
+    if (showCopyPicker) {
+        // Default to the next day (or yesterday when copying today), never the source day itself.
+        val suggested = if (uiState.epochDay < uiState.todayEpochDay) uiState.epochDay + 1 else uiState.epochDay - 1
+        FoodLogDatePicker(
+            epochDay = suggested,
+            todayEpochDay = uiState.todayEpochDay,
+            excludedDay = uiState.epochDay,
+            title = stringResource(R.string.w2j_copy_day_pick_title),
+            confirmLabel = stringResource(R.string.w2j_copy_day_confirm),
+            onPick = { day ->
+                showCopyPicker = false
+                haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                viewModel.copyDayTo(day)
+            },
+            onDismiss = { showCopyPicker = false },
+        )
+    }
+
     uiState.bodyProfileForm?.let { form ->
         BodyProfileSheet(
             initial = form,
             onSave = viewModel::saveBodyProfile,
             onDismiss = viewModel::dismissBodyProfileSheet,
-            showSkip = uiState.isFirstBodyProfilePrompt,
+            showSkip = false,
         )
     }
 }
@@ -360,12 +431,22 @@ private val DAY_MONTH: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun FoodLogDatePicker(epochDay: Long, todayEpochDay: Long, onPick: (Long) -> Unit, onDismiss: () -> Unit) {
+private fun FoodLogDatePicker(
+    epochDay: Long,
+    todayEpochDay: Long,
+    onPick: (Long) -> Unit,
+    onDismiss: () -> Unit,
+    excludedDay: Long? = null,
+    title: String? = null,
+    confirmLabel: String? = null,
+) {
     val todayMillis = todayEpochDay * MILLIS_PER_DAY
+    val excludedMillis = excludedDay?.let { it * MILLIS_PER_DAY }
     val state = rememberDatePickerState(
         initialSelectedDateMillis = epochDay * MILLIS_PER_DAY,
         selectableDates = object : SelectableDates {
-            override fun isSelectableDate(utcTimeMillis: Long): Boolean = utcTimeMillis <= todayMillis
+            override fun isSelectableDate(utcTimeMillis: Long): Boolean =
+                utcTimeMillis <= todayMillis && (excludedMillis == null || utcTimeMillis / MILLIS_PER_DAY != excludedMillis / MILLIS_PER_DAY)
             override fun isSelectableYear(year: Int): Boolean = year <= LocalDate.ofEpochDay(todayEpochDay).year
         },
     )
@@ -393,7 +474,7 @@ private fun FoodLogDatePicker(epochDay: Long, todayEpochDay: Long, onPick: (Long
         colors = colors,
         confirmButton = {
             TextButton(onClick = { state.selectedDateMillis?.let { onPick(it / MILLIS_PER_DAY) } ?: onDismiss() }) {
-                Text(stringResource(R.string.food_log_date_ok), style = HrType.labelM, color = HrColors.Accent)
+                Text(confirmLabel ?: stringResource(R.string.food_log_date_ok), style = HrType.labelM, color = HrColors.Accent)
             }
         },
         dismissButton = {
@@ -402,7 +483,23 @@ private fun FoodLogDatePicker(epochDay: Long, todayEpochDay: Long, onPick: (Long
             }
         },
     ) {
-        DatePicker(state = state, colors = colors, showModeToggle = false)
+        if (title != null) {
+            DatePicker(
+                state = state,
+                colors = colors,
+                showModeToggle = false,
+                title = {
+                    Text(
+                        text = title,
+                        style = HrType.labelM,
+                        color = HrColors.TextLow,
+                        modifier = Modifier.padding(start = 24.dp, end = 12.dp, top = 16.dp),
+                    )
+                },
+            )
+        } else {
+            DatePicker(state = state, colors = colors, showModeToggle = false)
+        }
     }
 }
 
@@ -441,8 +538,10 @@ private val SummaryCardShape = RoundedCornerShape(20.dp)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SummaryCard(totals: NutritionTotals, targets: NutritionTargets) {
-    val remaining = totals.remainingKcal(targets)
+private fun SummaryCard(totals: NutritionTotals, targets: NutritionTargets, mode: KcalRingMode) {
+    val status = KcalStatus.of(totals, targets, mode)
+    // W2-J — no red here: going over is information, and in surplus mode it is the goal.
+    val neutral = status is KcalStatus.Over
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -453,7 +552,7 @@ private fun SummaryCard(totals: NutritionTotals, targets: NutritionTargets) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
-            KcalRing(kcal = totals.kcal, percent = totals.kcalPercent(targets), over = remaining < 0)
+            KcalRing(kcal = totals.kcal, percent = totals.kcalPercent(targets))
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 MacroBar(
                     label = stringResource(R.string.nutrition_macro_protein),
@@ -480,19 +579,24 @@ private fun SummaryCard(totals: NutritionTotals, targets: NutritionTargets) {
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(HrShapes.ButtonSmall)
-                .background(if (remaining < 0) HrColors.DangerSurface else HrColors.SurfaceAccent)
+                .background(if (neutral) HrColors.SurfaceInput else HrColors.SurfaceAccent)
                 .padding(horizontal = 12.dp, vertical = 9.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
-                text = if (remaining >= 0) {
-                    stringResource(R.string.food_log_remaining, formatVi(remaining))
-                } else {
-                    stringResource(R.string.food_log_over, formatVi(-remaining))
+                text = when (status) {
+                    is KcalStatus.Remaining -> stringResource(R.string.food_log_remaining, formatVi(status.kcal))
+                    is KcalStatus.Over -> stringResource(R.string.food_log_over, formatVi(status.kcal))
+                    is KcalStatus.Short -> stringResource(R.string.w2j_ring_short, formatVi(status.kcal))
+                    is KcalStatus.Reached -> if (status.extraKcal > 0) {
+                        stringResource(R.string.w2j_ring_reached_extra, formatVi(status.extraKcal))
+                    } else {
+                        stringResource(R.string.w2j_ring_reached)
+                    }
                 },
                 style = HrType.labelM,
-                color = if (remaining < 0) HrColors.Danger else HrColors.Accent,
+                color = if (neutral) HrColors.TextHi else HrColors.Accent,
             )
             Text(
                 text = stringResource(R.string.food_log_eaten_of, formatVi(totals.kcal), formatVi(targets.kcal)),
@@ -504,14 +608,14 @@ private fun SummaryCard(totals: NutritionTotals, targets: NutritionTargets) {
 }
 
 @Composable
-private fun KcalRing(kcal: Int, percent: Int, over: Boolean) {
+private fun KcalRing(kcal: Int, percent: Int) {
     val reducedMotion = rememberReducedMotion()
     val animatedPercent = remember { Animatable(0f) }
     LaunchedEffect(percent, reducedMotion) {
         animatedPercent.animateTo(percent.toFloat(), tween(durationMillis = if (reducedMotion) 0 else 700))
     }
     val track = HrColors.Border
-    val arc = if (over) HrColors.Danger else HrColors.Accent
+    val arc = HrColors.Accent
     Box(modifier = Modifier.size(104.dp), contentAlignment = Alignment.Center) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val strokeWidth = 11.dp.toPx()
@@ -629,6 +733,7 @@ private fun SlotCard(
     group: MealSlotGroup,
     previous: PreviousSlotSummary?,
     foodUnits: Map<Long, String>,
+    sizedFoods: Set<Long>,
     onAdd: () -> Unit,
     onRepeat: () -> Unit,
     onOpenEntry: (MealEntity) -> Unit,
@@ -689,6 +794,7 @@ private fun SlotCard(
                     EntryRow(
                         meal = meal,
                         unit = meal.foodId?.let { foodUnits[it] },
+                        sized = meal.foodId != null && meal.foodId in sizedFoods,
                         onOpen = { onOpenEntry(meal) },
                         onDelete = { onDeleteEntry(meal) },
                     )
@@ -730,7 +836,7 @@ private fun RepeatChip(summary: PreviousSlotSummary, onClick: () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
-private fun EntryRow(meal: MealEntity, unit: String?, onOpen: () -> Unit, onDelete: () -> Unit) {
+private fun EntryRow(meal: MealEntity, unit: String?, sized: Boolean, onOpen: () -> Unit, onDelete: () -> Unit) {
     val haptics = LocalHapticFeedback.current
     val currentOnDelete by rememberUpdatedState(onDelete)
     val dismissState = rememberSwipeToDismissBoxState(
@@ -745,7 +851,7 @@ private fun EntryRow(meal: MealEntity, unit: String?, onOpen: () -> Unit, onDele
         },
         positionalThreshold = { distance -> distance * 0.4f },
     )
-    val portion = entryPortionLabel(meal, unit)
+    val portion = entryPortionLabel(meal, unit, sized)
     val deleteLabel = stringResource(R.string.food_log_swipe_delete)
     val rowCd = stringResource(R.string.food_log_entry_cd, meal.nameVi, portion, formatVi(meal.kcal))
     SwipeToDismissBox(

@@ -218,7 +218,7 @@ fun OnboardingScreen(
         val initial = remember(uiState.bodyProfile, uiState.goal) {
             uiState.bodyProfile?.let {
                 BodyProfileForm.from(it.sex, it.birthYear, it.heightCm, it.weightKg, it.activityLevel, it.goal)
-            } ?: BodyProfileForm(goal = uiState.goal.nutritionGoal)
+            }?.copy(weightGain = uiState.goal.weightGain) ?: BodyProfileForm(goal = uiState.goal.nutritionGoal, weightGain = uiState.goal.weightGain)
         }
         BodyProfileSheet(
             initial = initial,

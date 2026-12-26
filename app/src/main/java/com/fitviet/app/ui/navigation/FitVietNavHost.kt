@@ -260,13 +260,10 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     // W3 quick actions.
                     onQuickEmptyWorkout = { navController.navigate(FitVietDestination.WorkoutEmpty.route) },
                     onQuickBackdatedWorkout = { navController.navigate(FitVietDestination.WorkoutBackdated.route) },
-                    // TODO(w3): `nutrition/quick-add` — the quick-add meal sheet; until then the Nutrition tab.
+                    // W2-J: the Nutrition tab opens with the quick-add sheet already up (one-shot request).
                     onQuickLogMeal = {
-                        if (navController.hasRoute("nutrition/quick-add")) {
-                            navController.navigate("nutrition/quick-add")
-                        } else {
-                            navController.navigateToTab(FitVietDestination.Nutrition)
-                        }
+                        com.fitviet.app.ui.nutrition.NutritionQuickAddRequest.request()
+                        navController.navigateToTab(FitVietDestination.Nutrition)
                     },
                     // Weight lives with the body measurements on Profile: open it with the
                     // check-in sheet already up, so logging weight is one tap from Home.
@@ -580,6 +577,7 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                         container.database.settingsDao(),
                         container.nutritionRepository,
                         container.database.measurementDao(),
+                        container.profileRepository::isWeightGainGoal,
                     ),
                 )
                 NutritionLibraryScreen(
@@ -703,11 +701,6 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
         }
     }
 }
-
-/** W3 — true when [route] is registered in the graph (lets Home's quick actions adopt a route the
- * moment another workstream adds it, without a code change here). */
-private fun NavHostController.hasRoute(route: String): Boolean =
-    graph.findNode(route) != null
 
 /** Bottom-nav tab switch: one saved back stack per tab, rooted at the graph's start destination. */
 private fun NavHostController.navigateToTab(destination: FitVietDestination) {

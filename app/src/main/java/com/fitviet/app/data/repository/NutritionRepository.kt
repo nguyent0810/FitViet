@@ -221,6 +221,20 @@ class NutritionRepository(
         return ids
     }
 
+    /** W2-J — entries of [fromEpochDay]..[toEpochDay] (inclusive), for the "Tuần này" card. */
+    fun observeRange(fromEpochDay: Long, toEpochDay: Long): Flow<List<MealEntity>> =
+        mealDao.observeForRange(fromEpochDay, toEpochDay)
+
+    /** W2-J "Sao chép cả ngày": copies every entry of [fromDay] into [toDay]. Returns the new rows'
+     * ids (empty when [fromDay] has nothing), for undo. */
+    suspend fun copyDay(fromDay: Long, toDay: Long): List<Long> {
+        val copies = DayLog.copyDay(mealDao.getForDay(fromDay), fromDay, toDay, clock())
+        if (copies.isEmpty()) return emptyList()
+        val ids = copies.map { mealDao.insert(it) }
+        copies.mapNotNull { it.foodId }.distinct().forEach { foodDao.markUsed(it, clock()) }
+        return ids
+    }
+
     /** Undo of [repeatPreviousDay]/bulk adds: soft-deletes the given entries. */
     suspend fun removeMeals(ids: List<Long>) {
         val now = clock()

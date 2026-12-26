@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="w2j_prompt_title">Personalise your calorie target</string>
+    <string name="w2j_prompt_body">You are on the default %1$s kcal. Add your height, weight and activity level for a number that fits you. It takes about 30 seconds.</string>
+    <string name="w2j_prompt_start">Start</string>
+    <string name="w2j_prompt_later">Later</string>
+
+    <string name="w2j_ring_short">%1$s kcal to go to reach it</string>
+    <string name="w2j_ring_reached">Target reached</string>
+    <string name="w2j_ring_reached_extra">Target reached · +%1$s kcal</string>
+
+    <string name="w2j_week_title_this">This week</string>
+    <string name="w2j_week_title_range">Week %1$s – %2$s</string>
+    <string name="w2j_week_logged">%1$d/%2$d days logged</string>
+    <string name="w2j_week_avg_kcal_label">Average calories</string>
+    <string name="w2j_week_avg_protein_label">Average protein</string>
+    <string name="w2j_week_avg_kcal">%1$s kcal</string>
+    <string name="w2j_week_avg_protein">%1$d g</string>
+    <string name="w2j_week_of_target">/ %1$s target</string>
+    <string name="w2j_week_of_target_g">/ %1$d g target</string>
+    <string name="w2j_week_none_value">–</string>
+    <string name="w2j_week_footnote">Days you didn\'t log don\'t count towards the average.</string>
+    <string name="w2j_week_day_cd">%1$s: %2$s kcal, %3$d g protein</string>
+    <string name="w2j_week_day_empty_cd">%1$s: not logged</string>
+    <string name="w2j_week_day_future_cd">%1$s: still to come</string>
+    <string name="w2j_week_summary_cd">%1$s. Logged %2$d of %3$d days, averaging %4$s kcal and %5$d grams of protein per logged day.</string>
+    <string name="w2j_week_summary_empty_cd">%1$s. No days logged yet.</string>
+
+    <string name="w2j_copy_day">Copy the whole day to another day</string>
+    <string name="w2j_copy_day_pick_title">Copy to which day?</string>
+    <string name="w2j_copy_day_confirm">Copy</string>
+    <string name="w2j_copy_day_done">Copied to %2$s (%1$d items)</string>
+    <string name="w2j_copy_day_empty">This day has nothing to copy yet</string>
+
+    <string name="w2j_size_label">%1$s size</string>
+    <string name="w2j_size_small">Small</string>
+    <string name="w2j_size_medium">Regular</string>
+    <string name="w2j_size_large">Large</string>
+    <string name="w2j_size_grams">%1$s g</string>
+    <string name="w2j_size_cd">%1$s, %2$s grams</string>
+    <string name="w2j_entry_size_small">small %1$s · %2$s g</string>
+    <string name="w2j_entry_size_large">large %1$s · %2$s g</string>
+</resources>

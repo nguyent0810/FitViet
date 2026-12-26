@@ -117,6 +117,8 @@ class NutritionLibraryViewModel(
     private val settingsDao: SettingsDao,
     private val nutritionRepository: NutritionRepository,
     private val measurementDao: MeasurementDao,
+    /** W2-J — the "Tăng cân" flag (ProfileRepository.isWeightGainGoal), for the fallback kcal. */
+    private val isWeightGainGoal: suspend () -> Boolean = { false },
 ) : ViewModel() {
     private val searchQuery = MutableStateFlow("")
     private val selectedTab = MutableStateFlow(LibraryTab.RECIPES)
@@ -142,7 +144,8 @@ class NutritionLibraryViewModel(
         wizardState.update {
             it.copy(
                 goal = goal,
-                kcalTarget = personalTargets?.kcal ?: NutritionTargetsCalculator.defaultKcalTarget(weightKg, goal),
+                kcalTarget = personalTargets?.kcal
+                    ?: NutritionTargetsCalculator.defaultKcalTarget(weightKg, goal, weightGain = isWeightGainGoal()),
                 proteinTargetG = personalTargets?.proteinG ?: NutritionTargetsCalculator.defaultProteinTargetG(weightKg),
             )
         }
@@ -355,10 +358,11 @@ class NutritionLibraryViewModel(
         private val settingsDao: SettingsDao,
         private val nutritionRepository: NutritionRepository,
         private val measurementDao: MeasurementDao,
+        private val isWeightGainGoal: suspend () -> Boolean = { false },
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            NutritionLibraryViewModel(recipeRepository, mealPlanRepository, settingsDao, nutritionRepository, measurementDao) as T
+            NutritionLibraryViewModel(recipeRepository, mealPlanRepository, settingsDao, nutritionRepository, measurementDao, isWeightGainGoal) as T
     }
 
     companion object {
