@@ -33,6 +33,7 @@ object TestTags {
     const val SET_SHEET_DONE = "workout_set_sheet_done"
     const val RPE_SWITCH = "workout_rpe_switch"
     const val WORKOUT_ADD_DROP = "workout_add_drop"
+    const val WORKOUT_REST_DROP = "workout_rest_drop"
     const val PROGRESSION_APPLY = "workout_progression_apply"
 
     const val NUTRITION_QUICK_ADD = "nutrition_quick_add"

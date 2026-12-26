@@ -271,6 +271,12 @@ internal fun SetTablePlayer(
                     onSubtract = viewModel::subtractRest,
                     onAdd = viewModel::addRest,
                     onSkip = viewModel::skipRest,
+                    onDropSet = logged.lastOrNull()?.takeIf { !it.isWarmup }?.let {
+                        {
+                            performSetHaptic(view)
+                            viewModel.addDropSet()
+                        }
+                    },
                 )
                 restHint()
             } else {
