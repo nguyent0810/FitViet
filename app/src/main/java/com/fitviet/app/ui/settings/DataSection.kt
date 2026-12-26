@@ -45,6 +45,8 @@ import com.fitviet.app.R
 import com.fitviet.app.data.export.BackupReminder
 import com.fitviet.app.data.export.ExportLabels
 import com.fitviet.app.domain.MealSlot
+import com.fitviet.app.domain.SetType
+import com.fitviet.app.ui.workout.nameRes
 import com.fitviet.app.ui.common.SettingsRow
 import com.fitviet.app.ui.common.rememberReducedMotion
 import com.fitviet.app.ui.icons.FitVietIcons
@@ -303,7 +305,9 @@ internal fun rememberExportLabels(): ExportLabels {
         MealSlot.DINNER to stringResource(R.string.food_log_slot_dinner),
         MealSlot.SNACK to stringResource(R.string.food_log_slot_snack),
     )
-    return remember(locale, workoutHeaders, slots) {
+    // W2-G: the CSV's set-type column.
+    val setTypes = SetType.entries.associateWith { stringResource(it.nameRes()) }
+    return remember(locale, workoutHeaders, slots, setTypes) {
         ExportLabels(
             workoutsFileName = workoutsFile,
             measurementsFileName = measurementsFile,
@@ -315,6 +319,7 @@ internal fun rememberExportLabels(): ExportLabels {
             no = no,
             decimalSeparator = DecimalFormatSymbols.getInstance(locale).decimalSeparator,
             mealSlotLabels = slots,
+            setTypeLabels = setTypes,
         )
     }
 }

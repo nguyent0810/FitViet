@@ -29,6 +29,9 @@
         <item>Số lần</item>
         <item>Khởi động</item>
         <item>Ghi chú buổi tập</item>
+        <item>Loại set</item>
+        <item>RPE</item>
+        <item>Ghi chú set</item>
     </string-array>
     <string-array name="data_export_measurement_headers">
         <item>Ngày</item>

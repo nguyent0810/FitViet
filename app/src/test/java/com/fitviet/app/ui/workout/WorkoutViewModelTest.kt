@@ -2300,6 +2300,286 @@ class WorkoutViewModelTest {
         h.finish()
     }
 
+
+    // ---- W2-G: set types (normal, warm-up, drop, to failure), RPE, notes, progression ----
+
+    private fun WorkoutViewModel.benchTypes() = uiState.value.currentStraight!!.plannedSets.map { it.type }
+
+    @Test
+    fun `a normal set counts toward volume, sets and live records and rests after it`() = runTest(testDispatcher) {
+        val h = Harness(workoutRepository = FakeWorkoutRepository().apply { personalBestByExercise[1L] = 35.0 })
+        try {
+            h.complete() // 40 x 8, NORMAL
+            val state = h.viewModel.uiState.value
+            assertEquals(com.fitviet.app.domain.SetType.NORMAL, h.workoutRepository.loggedSets.single().type)
+            assertEquals(320.0, state.sessionTotalVolumeKg, 0.001)
+            assertEquals(1, state.sessionTotalSets)
+            assertEquals(40.0, state.livePr!!.weightKg, 0.0)
+            assertEquals(WorkoutPhase.StraightRest, state.phase)
+        } finally {
+            h.finish()
+        }
+    }
+
+    @Test
+    fun `a set marked to failure is logged as one and counts like a normal set`() = runTest(testDispatcher) {
+        val h = Harness(workoutRepository = FakeWorkoutRepository().apply { personalBestByExercise[1L] = 35.0 })
+        try {
+            h.viewModel.setRowType(0, com.fitviet.app.domain.SetType.FAILURE)
+            assertEquals(com.fitviet.app.domain.SetType.FAILURE, h.viewModel.benchTypes()[0])
+            h.complete()
+            val state = h.viewModel.uiState.value
+            assertEquals(com.fitviet.app.domain.SetType.FAILURE, h.workoutRepository.loggedSets.single().type)
+            assertEquals(320.0, state.sessionTotalVolumeKg, 0.001)
+            assertEquals(1, state.sessionTotalSets)
+            assertEquals(40.0, state.livePr!!.weightKg, 0.0) // a set to failure can be a record
+            assertEquals(WorkoutPhase.StraightRest, state.phase)
+        } finally {
+            h.finish()
+        }
+    }
+
+    @Test
+    fun `a row turned into a warm-up counts toward nothing and flows into the next set without rest`() = runTest(testDispatcher) {
+        val h = Harness(workoutRepository = FakeWorkoutRepository().apply { personalBestByExercise[1L] = 35.0 })
+        try {
+            h.viewModel.setRowType(0, com.fitviet.app.domain.SetType.WARMUP)
+            h.complete()
+            val state = h.viewModel.uiState.value
+            assertTrue(h.workoutRepository.loggedSets.single().isWarmup)
+            assertEquals(0.0, state.sessionTotalVolumeKg, 0.0)
+            assertEquals(0, state.sessionTotalSets)
+            assertEquals(null, state.livePr)
+            assertEquals(WorkoutPhase.StraightLog, state.phase)
+        } finally {
+            h.finish()
+        }
+    }
+
+    @Test
+    fun `a drop set needs a working set before it`() = runTest(testDispatcher) {
+        val h = Harness()
+        try {
+            h.viewModel.setRowType(0, com.fitviet.app.domain.SetType.DROP)
+            assertEquals(com.fitviet.app.domain.SetType.NORMAL, h.viewModel.benchTypes()[0])
+            h.viewModel.addDropSet() // nothing logged yet: nothing to drop from
+            assertEquals(4, h.viewModel.benchTypes().size)
+        } finally {
+            h.finish()
+        }
+    }
+
+    @Test
+    fun `plus drop set inserts a lighter row after the set just done, ends the rest and counts its volume`() = runTest(testDispatcher) {
+        val h = Harness()
+        try {
+            h.complete() // 40 x 8, now resting
+            assertEquals(WorkoutPhase.StraightRest, h.viewModel.uiState.value.phase)
+
+            h.viewModel.addDropSet()
+            var state = h.viewModel.uiState.value
+            assertEquals(WorkoutPhase.StraightLog, state.phase) // no rest before a drop
+            assertEquals(1, state.currentSetIndex)
+            assertEquals(30.0, state.editableWeightKg, 0.0) // 80 % of 40, down to the 2.5 kg step
+            assertEquals(8, state.editableReps)
+            assertEquals(
+                listOf(com.fitviet.app.domain.SetType.NORMAL, com.fitviet.app.domain.SetType.DROP) + List(3) { com.fitviet.app.domain.SetType.NORMAL },
+                h.viewModel.benchTypes(),
+            )
+
+            h.complete() // the drop
+            state = h.viewModel.uiState.value
+            assertEquals(com.fitviet.app.domain.SetType.DROP, h.workoutRepository.loggedSets.last().type)
+            assertEquals(1, h.workoutRepository.loggedSets.last().setIndex)
+            assertEquals(40.0 * 8 + 30.0 * 8, state.sessionTotalVolumeKg, 0.001)
+            assertEquals(2, state.sessionTotalSets)
+            assertEquals(WorkoutPhase.StraightRest, state.phase) // rest after the drop, before set 2
+            assertEquals(40.0, state.editableWeightKg, 0.0) // set 2 is back at the working weight
+        } finally {
+            h.finish()
+        }
+    }
+
+    @Test
+    fun `chained drops are done back to back with no rest in between`() = runTest(testDispatcher) {
+        val h = Harness()
+        try {
+            h.complete()
+            h.viewModel.addDropSet() // 30
+            h.complete()
+            h.viewModel.addDropSet() // from 30: 22.5
+            assertEquals(22.5, h.viewModel.uiState.value.editableWeightKg, 0.0)
+            h.viewModel.undoLastSet() // take the first drop back: it is the set to do again, with the second drop queued
+            testDispatcher.scheduler.runCurrent()
+            h.tick()
+            h.complete()
+            assertEquals(WorkoutPhase.StraightLog, h.viewModel.uiState.value.phase) // next row is a drop: no rest
+        } finally {
+            h.finish()
+        }
+    }
+
+    @Test
+    fun `a drop set never becomes a live record, a later heavier normal set does`() = runTest(testDispatcher) {
+        val h = Harness(workoutRepository = FakeWorkoutRepository().apply { personalBestByExercise[1L] = 50.0 })
+        try {
+            h.complete() // 40: not a record
+            h.skip()
+            h.viewModel.setRowType(1, com.fitviet.app.domain.SetType.DROP)
+            h.viewModel.setEditableWeight(60.0) // a slip: a drop heavier than the record
+            h.complete()
+            assertEquals(null, h.viewModel.uiState.value.livePr)
+            h.skip()
+            h.viewModel.setEditableWeight(60.0)
+            h.complete()
+            assertEquals(60.0, h.viewModel.uiState.value.livePr!!.weightKg, 0.0)
+        } finally {
+            h.finish()
+        }
+    }
+
+    @Test
+    fun `turning a top set into a warm-up turns its drop back into a normal set and fixes the totals`() = runTest(testDispatcher) {
+        val h = Harness()
+        try {
+            h.complete() // 40 x 8
+            h.viewModel.addDropSet()
+            h.complete() // 30 x 8 drop
+            h.viewModel.setRowType(0, com.fitviet.app.domain.SetType.WARMUP)
+            testDispatcher.scheduler.runCurrent()
+
+            val state = h.viewModel.uiState.value
+            assertEquals(listOf(com.fitviet.app.domain.SetType.WARMUP, com.fitviet.app.domain.SetType.NORMAL), state.loggedSetsThisExercise.map { it.type })
+            assertEquals(30.0 * 8, state.sessionTotalVolumeKg, 0.001)
+            assertEquals(1, state.sessionTotalSets)
+            assertEquals(
+                listOf(com.fitviet.app.domain.SetType.WARMUP, com.fitviet.app.domain.SetType.NORMAL),
+                h.workoutRepository.sessions.single().sets.map { it.type },
+            )
+        } finally {
+            h.finish()
+        }
+    }
+
+    @Test
+    fun `the picked RPE is logged with the set and then cleared`() = runTest(testDispatcher) {
+        val h = Harness()
+        try {
+            h.viewModel.setEditableRpe(11.0) // out of range: ignored
+            assertEquals(null, h.viewModel.uiState.value.editableRpe)
+            h.viewModel.setEditableRpe(8.5)
+            h.complete()
+            assertEquals(8.5, h.workoutRepository.loggedSets.single().rpe!!, 0.0)
+            assertEquals(null, h.viewModel.uiState.value.editableRpe)
+        } finally {
+            h.finish()
+        }
+    }
+
+    @Test
+    fun `a logged set's RPE and note can be added later and are saved`() = runTest(testDispatcher) {
+        val h = Harness()
+        try {
+            h.complete()
+            h.viewModel.updateLoggedSetDetails(0, rpe = 9.0, note = "  tay cầm hẹp  ")
+            testDispatcher.scheduler.runCurrent()
+            val set = h.viewModel.uiState.value.loggedSetsThisExercise.single()
+            assertEquals(9.0, set.rpe!!, 0.0)
+            assertEquals("tay cầm hẹp", set.note)
+            assertEquals(set, h.workoutRepository.sessions.single().sets.single())
+            h.viewModel.updateLoggedSetDetails(0, rpe = null, note = " ")
+            testDispatcher.scheduler.runCurrent()
+            assertEquals(LoggedSet(1L, 0, 0, 40.0, 8), h.workoutRepository.sessions.single().sets.single())
+        } finally {
+            h.finish()
+        }
+    }
+
+    @Test
+    fun `applying the progression hint moves the remaining working sets up`() = runTest(testDispatcher) {
+        val h = Harness()
+        try {
+            assertEquals(8, h.viewModel.uiState.value.currentStraight!!.repsMax)
+            h.viewModel.applyProgression(42.5)
+            val state = h.viewModel.uiState.value
+            assertEquals(List(4) { 42.5 }, state.currentStraight!!.plannedSets.map { it.weightKg })
+            assertEquals(42.5, state.editableWeightKg, 0.0)
+            h.viewModel.applyProgression(30.0) // never down
+            assertEquals(42.5, h.viewModel.uiState.value.editableWeightKg, 0.0)
+        } finally {
+            h.finish()
+        }
+    }
+
+    @Test
+    fun `a session killed after a drop set resumes with the drop in place and the planned sets intact`() = runTest(testDispatcher) {
+        val first = Harness()
+        try {
+            first.complete()
+            first.viewModel.addDropSet()
+            first.complete()
+        } finally {
+            first.finish()
+        }
+
+        val second = Harness(workoutRepository = first.workoutRepository)
+        try {
+            val state = second.viewModel.uiState.value
+            assertEquals(
+                listOf(com.fitviet.app.domain.SetType.NORMAL, com.fitviet.app.domain.SetType.DROP) + List(3) { com.fitviet.app.domain.SetType.NORMAL },
+                state.currentStraight!!.plannedSets.map { it.type },
+            )
+            assertEquals(2, state.currentSetIndex)
+            assertEquals(40.0, state.editableWeightKg, 0.0)
+            assertEquals(40.0 * 8 + 30.0 * 8, state.sessionTotalVolumeKg, 0.001)
+        } finally {
+            second.finish()
+        }
+    }
+
+    @Test
+    fun `a template saved after drop sets keeps only the working sets`() = runTest(testDispatcher) {
+        val h = Harness()
+        try {
+            h.complete()
+            h.viewModel.addDropSet()
+            h.complete()
+            h.viewModel.finishSessionNow()
+            testDispatcher.scheduler.runCurrent()
+            assertTrue(h.viewModel.saveAsTemplate("Ngực"))
+            testDispatcher.scheduler.runCurrent()
+            val item = h.workoutRepository.savedTemplates.single().second.single()
+            assertEquals(1, item.targetSets)
+            assertEquals(40.0, item.targetWeightKg!!, 0.0)
+        } finally {
+            h.finish()
+        }
+    }
+
+    @Test
+    fun `superset rest runs on the rest bar and can be shortened by 15 seconds`() = runTest(testDispatcher) {
+        val h = Harness()
+        try {
+            h.viewModel.jumpToBlock(2)
+            h.viewModel.supersetNext() // A -> B
+            testDispatcher.scheduler.runCurrent()
+            h.tick()
+            h.viewModel.supersetNext() // B -> rest
+            testDispatcher.scheduler.runCurrent()
+            assertEquals(WorkoutPhase.SupersetRest, h.viewModel.uiState.value.phase)
+            assertEquals(60, h.viewModel.uiState.value.restTotalSeconds)
+
+            h.viewModel.subtractRest()
+            assertEquals(45, h.viewModel.uiState.value.supersetRestSecondsRemaining)
+            assertEquals(45, h.viewModel.uiState.value.restTotalSeconds)
+            repeat(3) { h.viewModel.subtractRest() }
+            val state = h.viewModel.uiState.value
+            assertEquals(WorkoutPhase.SupersetWork, state.phase)
+            assertEquals(2, state.supersetRound)
+        } finally {
+            h.finish()
+        }
+    }
 }
 
 /** Wall-clock "now" the harness ViewModels see unless a test overrides it (P0-1 staleness). */

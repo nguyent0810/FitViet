@@ -179,6 +179,7 @@ object ProgramDayWorkoutPlanner {
                 exercise = item.exercise,
                 plannedSets = sets.map { PlannedSet(it.weightKg, it.reps) },
                 isAscending = isAscending,
+                repsMax = item.targetRepsMax.takeIf { it > 0 },
             ),
         )
     }

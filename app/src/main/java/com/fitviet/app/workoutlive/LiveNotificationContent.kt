@@ -48,6 +48,8 @@ data class LiveTexts(
     /** %1$d/%2$d */
     val chipSet: String,
     val chipRound: String,
+    /** W2-G — %1$d (the working set it continues), %3$s load. */
+    val dropLine: String = "Drop set · %3\$s",
 ) {
     companion object {
         fun from(context: Context, english: Boolean) = LiveTexts(
@@ -64,6 +66,7 @@ data class LiveTexts(
             emptySession = context.getString(R.string.w1b_live_empty_session),
             chipSet = context.getString(R.string.w1b_live_chip_set),
             chipRound = context.getString(R.string.w1b_live_chip_round),
+            dropLine = context.getString(R.string.w2g_live_drop_line),
         )
     }
 }
@@ -132,7 +135,7 @@ object LiveNotificationMapper {
                     subText = title,
                     chronometerBaseWallMillis = toWall(state.sessionStartElapsedMillis),
                     chronometerCountDown = false,
-                    shortCriticalText = current?.takeUnless { it.isWarmup }?.let {
+                    shortCriticalText = current?.takeUnless { it.isWarmup || it.isDrop }?.let {
                         (if (it.isSupersetRound) texts.chipRound else texts.chipSet).format(texts.locale, it.setNumber, it.setCount)
                     },
                     showRestActions = false,
@@ -145,7 +148,8 @@ object LiveNotificationMapper {
         }
     }
 
-    /** "Set 3/4 · 60 kg × 8", "Khởi động 1/2 · 20 kg × 10", "Vòng 2/3 · 12 lần". */
+    /** "Set 3/4 · 60 kg × 8", "Khởi động 1/2 · 20 kg × 10", "Drop set sau set 3 · 47,5 kg × 8",
+     * "Vòng 2/3 · 12 lần". */
     fun setLine(set: LiveSetInfo, texts: LiveTexts): String {
         val load = if (set.weightKg > 0.0) {
             texts.load.format(texts.locale, formatKg(set.weightKg, texts.locale), set.reps)
@@ -155,6 +159,7 @@ object LiveNotificationMapper {
         val template = when {
             set.isSupersetRound -> texts.roundLine
             set.isWarmup -> texts.warmupLine
+            set.isDrop -> texts.dropLine
             else -> texts.setLine
         }
         return template.format(texts.locale, set.setNumber, set.setCount, load)

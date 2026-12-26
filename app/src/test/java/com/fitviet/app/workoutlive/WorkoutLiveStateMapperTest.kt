@@ -106,6 +106,24 @@ class WorkoutLiveStateMapperTest {
     }
 
     @Test
+    fun `a drop set names the working set it continues and does not count as a set of its own`() {
+        val withDrop = benchBlock.plan.copy(
+            plannedSets = listOf(PlannedSet(60.0, 8), PlannedSet(60.0, 8), PlannedSet(47.5, 8, com.fitviet.app.domain.SetType.DROP), PlannedSet(60.0, 8)),
+        )
+        val state = base(WorkoutPhase.StraightLog).copy(
+            blocks = listOf(WorkoutBlockPlan.Straight(withDrop), rowBlock, supersetBlock),
+            currentSetIndex = 2,
+            editableWeightKg = 47.5,
+            editableReps = 8,
+        )
+        val current = (map(state) as WorkoutLiveState.Working).current!!
+        assertTrue(current.isDrop)
+        assertEquals(2, current.setNumber) // "Drop set sau set 2"
+        assertEquals(3, current.setCount) // three working sets, the drop isn't one
+        assertEquals(3, (map(state.copy(currentSetIndex = 3)) as WorkoutLiveState.Working).current!!.setNumber) // the set after it is set 3
+    }
+
+    @Test
     fun `rest between sets carries the deadline and the next set of the same exercise`() {
         val state = base(WorkoutPhase.StraightRest).copy(currentSetIndex = 3, editableWeightKg = 60.0, editableReps = 8, restTotalSeconds = 75)
         val live = map(state) as WorkoutLiveState.Resting

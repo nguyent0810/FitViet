@@ -29,6 +29,9 @@
         <item>Reps</item>
         <item>Warm-up</item>
         <item>Workout notes</item>
+        <item>Set type</item>
+        <item>RPE</item>
+        <item>Set note</item>
     </string-array>
     <string-array name="data_export_measurement_headers">
         <item>Date</item>
