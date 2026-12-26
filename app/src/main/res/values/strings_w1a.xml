@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W1-A share cards (ui/share). -->
+<resources>
+    <string name="share_card_sheet_title">Chia sẻ buổi tập</string>
+    <string name="share_card_close">Đóng</string>
+    <string name="share_card_chooser_title">Chia sẻ ảnh buổi tập</string>
+    <string name="share_card_share">Chia sẻ ảnh</string>
+    <string name="share_card_save">Lưu ảnh</string>
+    <string name="share_card_share_as_text">Gửi dạng chữ</string>
+    <string name="share_card_saved">Đã lưu ảnh vào thư viện (Ảnh › FitViet)</string>
+    <string name="share_card_failed">Chưa tạo được ảnh. Thử lại nhé.</string>
+    <string name="share_card_no_target">Máy chưa có ứng dụng nào nhận ảnh.</string>
+    <string name="share_card_pr_needs_record">Cần một kỷ lục trong buổi</string>
+    <string name="share_card_preview_description">Xem trước thẻ chia sẻ: mẫu %1$s, khổ %2$s, nền %3$s</string>
+    <string name="share_template_summary">Tổng quan</string>
+    <string name="share_template_pr">Kỷ lục</string>
+    <string name="share_template_minimal">Tối giản</string>
+    <string name="share_ratio_story">9:16 · Tin</string>
+    <string name="share_ratio_post">4:5 · Bài</string>
+    <string name="share_theme_dark">Tối</string>
+    <string name="share_theme_light">Sáng</string>
+
+    <!-- On the card itself. -->
+    <string name="share_card_date_pattern">EEEE, d/M/yyyy</string>
+    <string name="share_card_brand" translatable="false">FitViet</string>
+    <string name="share_card_tagline">Sổ tập tạ miễn phí</string>
+    <string name="share_card_done">ĐÃ HOÀN THÀNH</string>
+    <string name="share_card_pr_heading">KỶ LỤC MỚI</string>
+    <string name="share_card_pr_inline">Kỷ lục: %1$s %2$s</string>
+    <string name="share_card_kg_total">kg tổng khối lượng</string>
+    <string name="share_card_reps_total">lần lặp (rep) tổng cộng</string>
+    <string name="share_card_kg_unit">kg</string>
+    <string name="share_card_reps_unit">rep</string>
+    <string name="share_card_minutes">phút</string>
+    <string name="share_card_sets">set</string>
+    <string name="share_card_reps">rep</string>
+    <string name="share_card_streak_weeks">tuần liên tiếp</string>
+    <string name="share_card_minutes_value">%1$d phút</string>
+    <string name="share_card_kg_value">%1$s kg</string>
+    <string name="share_card_streak_value">chuỗi %1$d tuần</string>
+
+    <plurals name="share_card_pr_more">
+        <item quantity="other">+%1$d kỷ lục khác</item>
+    </plurals>
+
+    <plurals name="share_card_sets_value">
+        <item quantity="other">%1$d set</item>
+    </plurals>
+
+    <plurals name="share_card_reps_value">
+        <item quantity="other">%1$d rep</item>
+    </plurals>
+</resources>

@@ -45,7 +45,8 @@ tags: [smoke]
     id: "workout_exit"
 - tapOn: "Kết thúc và lưu"
 - extendedWaitUntil:
-    visible: "XONG!"
+    visible:
+      id: "finish_title"
     timeout: 10000
 - assertVisible: "500"
 - assertVisible: "Tổng kg"

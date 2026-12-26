@@ -7,5 +7,10 @@
             android:name="com.fitviet.app.debug.TypeTestRoomActivity"
             android:exported="true"
             android:theme="@style/Theme.FitViet" />
+        <!-- W1-A/W2-D share card and finish screen gallery (see ShareGalleryActivity for the adb commands). -->
+        <activity
+            android:name="com.fitviet.app.debug.ShareGalleryActivity"
+            android:exported="true"
+            android:theme="@style/Theme.FitViet" />
     </application>
 </manifest>
