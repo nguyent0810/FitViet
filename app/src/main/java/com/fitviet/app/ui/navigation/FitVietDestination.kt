@@ -54,6 +54,10 @@ sealed class FitVietDestination(val route: String) {
     /** Feature #5 (Gate 38) — reached from Settings' "Nhắc nhở tập luyện" row. */
     data object Reminders : FitVietDestination("settings/reminders")
 
+    /** "Ghi công nội dung / Content credits": licences and authors of the bundled exercise illustrations
+     * and fonts (see `ui/credits/CreditsScreen.kt`). */
+    data object Credits : FitVietDestination("credits")
+
     /** Exercise library grouped by muscle group + a static food reference grouped by ingredient
      * category (Gate 25, restructured Gate E5/E7). */
     data object Handbook : FitVietDestination("handbook")

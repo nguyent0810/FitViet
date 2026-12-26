@@ -1,0 +1,214 @@
+package com.fitviet.app.ui.credits
+
+import android.content.ActivityNotFoundException
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.fitviet.app.R
+import com.fitviet.app.ui.common.HrBackChip
+import com.fitviet.app.ui.theme.HrBody
+import com.fitviet.app.ui.theme.HrColors
+import com.fitviet.app.ui.theme.HrDimens
+import com.fitviet.app.ui.theme.HrDisplay
+import com.fitviet.app.ui.theme.HrShapes
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/** What the screen shows while/after reading the credits asset. */
+private sealed interface CreditsLoad {
+    data object Loading : CreditsLoad
+    data class Loaded(val credits: ExerciseMediaCredits) : CreditsLoad
+    data object Failed : CreditsLoad
+}
+
+/**
+ * "Ghi công nội dung / Content credits" (nav route `credits`): attribution for every bundled exercise
+ * illustration, grouped by licence, plus the bundled fonts (OFL). The CC BY-SA licences of the drawings
+ * require naming the author, the licence (with a link), the source and that the files were modified —
+ * all of it comes from `assets/credits/exercise_media.json`, so adding an image means adding its entry there.
+ */
+@Composable
+fun CreditsScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
+    var load by remember { mutableStateOf<CreditsLoad>(CreditsLoad.Loading) }
+    LaunchedEffect(context) {
+        load = withContext(Dispatchers.IO) {
+            runCatching {
+                val json = context.assets.open(EXERCISE_MEDIA_CREDITS_ASSET).bufferedReader().use { it.readText() }
+                CreditsLoad.Loaded(ExerciseMediaCredits.parse(json))
+            }.getOrElse { CreditsLoad.Failed }
+        }
+    }
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(HrColors.Bg),
+        contentPadding = PaddingValues(horizontal = HrDimens.ScreenPaddingHorizontal, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        item(key = "header") {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                HrBackChip(onClick = onBack)
+                Text(
+                    text = stringResource(R.string.credits_title),
+                    fontFamily = HrDisplay,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 22.sp,
+                    color = HrColors.TextHi,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+        item(key = "intro") { BodyText(stringResource(R.string.credits_intro)) }
+
+        item(key = "media-title") { SectionTitle(stringResource(R.string.credits_section_exercise_media)) }
+        item(key = "media-note") {
+            BodyText(stringResource(R.string.credits_modified_note) + "\n" + stringResource(R.string.credits_placeholder_note))
+        }
+        when (val state = load) {
+            CreditsLoad.Loading -> Unit
+            CreditsLoad.Failed -> item(key = "media-error") { BodyText(stringResource(R.string.credits_load_error)) }
+            is CreditsLoad.Loaded -> state.credits.groupedByLicense().forEach { (license, credits) ->
+                item(key = "license-${license.id}") {
+                    LicenseHeader(license = license, count = credits.size, onOpen = { uriHandler.openSafely(license.url) })
+                }
+                items(credits, key = { "file-${it.file}" }) { credit ->
+                    MediaCreditRow(credit = credit, onOpen = { uriHandler.openSafely(credit.source) })
+                }
+            }
+        }
+
+        item(key = "fonts-title") { SectionTitle(stringResource(R.string.credits_section_fonts)) }
+        items(BUNDLED_FONTS, key = { "font-${it.name}" }) { font ->
+            CreditCard(onClick = { uriHandler.openSafely(font.projectUrl) }) {
+                Text(text = font.name, fontFamily = HrBody, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = HrColors.TextHi)
+                Text(text = "${font.copyright} · $OFL_NAME", fontFamily = HrBody, fontSize = 12.sp, lineHeight = 16.sp, color = HrColors.TextLow)
+            }
+        }
+        item(key = "ofl") {
+            LinkText(text = stringResource(R.string.credits_view_license_named, OFL_NAME), onClick = { uriHandler.openSafely(OFL_URL) })
+        }
+    }
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(
+        text = text,
+        fontFamily = HrDisplay,
+        fontWeight = FontWeight.Bold,
+        fontSize = 16.sp,
+        color = HrColors.TextHi,
+        modifier = Modifier.padding(top = 10.dp),
+    )
+}
+
+@Composable
+private fun BodyText(text: String) {
+    Text(text = text, fontFamily = HrBody, fontSize = 12.sp, lineHeight = 17.sp, color = HrColors.TextLow)
+}
+
+@Composable
+private fun LinkText(text: String, onClick: () -> Unit) {
+    Text(
+        text = text,
+        fontFamily = HrBody,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 13.sp,
+        color = HrColors.Accent,
+        modifier = Modifier
+            .heightIn(min = 44.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = 12.dp),
+    )
+}
+
+@Composable
+private fun LicenseHeader(license: CreditLicense, count: Int, onOpen: () -> Unit) {
+    Column(modifier = Modifier.padding(top = 6.dp)) {
+        Text(text = license.name, fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = HrColors.TextHi)
+        BodyText(stringResource(R.string.credits_file_count, license.id, count))
+        if (license.url.isNotBlank()) LinkText(text = stringResource(R.string.credits_view_license), onClick = onOpen)
+    }
+}
+
+@Composable
+private fun MediaCreditRow(credit: MediaCredit, onOpen: () -> Unit) {
+    CreditCard(onClick = onOpen) {
+        Text(
+            text = credit.exercises.joinToString(" · "),
+            fontFamily = HrBody,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 13.sp,
+            color = HrColors.TextHi,
+        )
+        Text(
+            text = stringResource(R.string.credits_by_author, credit.author, credit.provider),
+            fontFamily = HrBody,
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
+            color = HrColors.TextLow,
+        )
+        Text(
+            text = if (credit.modified) stringResource(R.string.credits_file_modified, credit.file) else credit.file,
+            fontFamily = HrBody,
+            fontSize = 11.sp,
+            color = HrColors.TextFaint,
+        )
+    }
+}
+
+@Composable
+private fun CreditCard(onClick: () -> Unit, content: @Composable () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(HrShapes.CardSmall)
+            .background(HrColors.Surface)
+            .border(1.dp, HrColors.Border, HrShapes.CardSmall)
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) { content() }
+}
+
+/** Opening a link must never crash the screen (no browser installed, malformed URL). */
+private fun UriHandler.openSafely(url: String) {
+    if (url.isBlank()) return
+    try {
+        openUri(url)
+    } catch (_: ActivityNotFoundException) {
+    } catch (_: IllegalArgumentException) {
+    }
+}

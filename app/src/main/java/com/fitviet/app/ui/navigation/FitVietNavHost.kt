@@ -34,6 +34,7 @@ import com.fitviet.app.ui.calendar.WorkoutCalendarScreen
 import com.fitviet.app.ui.calendar.WorkoutCalendarViewModel
 import com.fitviet.app.ui.community.CommunityScreen
 import com.fitviet.app.ui.community.CommunityViewModel
+import com.fitviet.app.ui.credits.CreditsScreen
 import com.fitviet.app.ui.dashboard.DashboardScreen
 import com.fitviet.app.ui.dashboard.DashboardViewModel
 import com.fitviet.app.ui.diary.DiaryScreen
@@ -411,6 +412,9 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
             composable(FitVietDestination.Reminders.route) {
                 val viewModel: RemindersViewModel = viewModel(factory = RemindersViewModel.Factory(container.remindersRepository))
                 RemindersScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+            }
+            composable(FitVietDestination.Credits.route) {
+                CreditsScreen(onBack = { navController.popBackStack() })
             }
             composable(
                 route = FitVietDestination.ExerciseDetail.route,
