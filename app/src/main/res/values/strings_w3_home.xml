@@ -45,7 +45,7 @@
     <string name="w3_onboarding_body_done">Mục tiêu %1$d kcal mỗi ngày</string>
     <string name="w3_onboarding_body_add">Thêm</string>
     <string name="w3_onboarding_body_remove">Bỏ hồ sơ cơ thể</string>
-    <string name="w3_onboarding_submit_later">Tạo plan, tập sau</string>
+    <string name="w3_onboarding_submit_later">Tạo lịch, tập sau</string>
 
     <!-- Home -->
     <string name="w3_home_greeting_morning">Chào buổi sáng</string>

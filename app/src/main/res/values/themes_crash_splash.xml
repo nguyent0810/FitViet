@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- P1-13 splash screen (androidx.core:core-splashscreen). Brand mark on the app background.
+         The manifest uses .Dark (the app's default theme). On Android 13+ MainActivity tells the
+         system which one to show on the next launch (SplashScreen#setSplashScreenTheme), so the
+         splash matches the theme chosen in Settings; on older versions it is always .Dark, which
+         is also the window colour the app used before. -->
+    <style name="Theme.FitViet.Starting.Dark" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_bg_dark</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.FitViet</item>
+    </style>
+
+    <!-- Light: the lime mark would vanish on ivory, so it sits on the launcher's dark disc. -->
+    <style name="Theme.FitViet.Starting.Light" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/splash_bg_light</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/splash_bg_dark</item>
+        <item name="postSplashScreenTheme">@style/Theme.FitViet</item>
+    </style>
+
+    <!-- "Theo hệ thống": follows night mode through values-night (light here, dark there). -->
+    <style name="Theme.FitViet.Starting.System" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/splash_bg_system</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/splash_bg_dark</item>
+        <item name="postSplashScreenTheme">@style/Theme.FitViet</item>
+    </style>
+
+    <!-- P1-15 crash dialog host (crash.CrashReportActivity, :acra process): an invisible
+         translucent window; the Compose dialog it shows carries all the styling. -->
+    <style name="Theme.FitViet.CrashReport" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

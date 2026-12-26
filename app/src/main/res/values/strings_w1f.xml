@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- W1-F onboarding: gain weight goal, bar/park equipment, "why this plan" -->
+    <string name="w1f_goal_gain_weight_title">Tăng cân</string>
+    <string name="w1f_goal_gain_weight_body">Ăn dư có kiểm soát, tăng cơ là chính</string>
+    <string name="w1f_equipment_bar_park_title">Xà, công viên</string>
+    <string name="w1f_equipment_bar_park_body">Xà đơn, xà kép, ghế đá và trọng lượng cơ thể</string>
+    <string name="w1f_why_title">VÌ SAO LỊCH NÀY HỢP VỚI BẠN</string>
+    <string name="w1f_why_frequency">Mỗi nhóm cơ được tập %1$s lần một tuần: đủ để cơ lớn, vẫn kịp hồi phục.</string>
+    <string name="w1f_why_range">%1$d–%2$d</string>
+    <string name="w1f_why_goal_build">Tuần nào cũng nhích thêm chút tạ hoặc vài lần lặp.</string>
+    <string name="w1f_why_goal_gain">Kèm ăn dư khoảng %1$d%% calo: lên cân đều, phần lớn là cơ.</string>
+    <string name="w1f_why_goal_lose">Giữ mức tạ để giữ cơ trong lúc ăn thâm hụt khoảng %1$d%% calo.</string>
+    <string name="w1f_why_goal_healthy">Bài toàn diện, vừa sức, dễ giữ thói quen lâu dài.</string>
+    <string name="w1f_why_equipment_gym">Dùng đủ máy và tạ của phòng gym.</string>
+    <string name="w1f_why_equipment_home">Chỉ cần tạ đơn, dây kháng lực hoặc không dụng cụ.</string>
+    <string name="w1f_why_equipment_bar_park">Chỉ cần xà đơn, xà kép và ghế đá: không máy, không tạ đòn.</string>
+
+    <!-- Session names written by the plan generator, shown in the UI language (stored values stay English) -->
+    <string name="w1f_session_variant">%1$s %2$s</string>
+    <string name="w1f_session_push">Đẩy</string>
+    <string name="w1f_session_pull">Kéo</string>
+    <string name="w1f_session_legs">Chân</string>
+    <string name="w1f_session_upper">Thân trên</string>
+    <string name="w1f_session_lower">Thân dưới</string>
+    <string name="w1f_session_full_body">Toàn thân</string>
+    <string name="w1f_session_upper_body">Thân trên</string>
+    <string name="w1f_session_chest">Ngực</string>
+    <string name="w1f_session_back">Lưng</string>
+    <string name="w1f_session_shoulders">Vai</string>
+    <string name="w1f_session_arms">Tay</string>
+    <string name="w1f_session_power_upper">Thân trên · Sức mạnh</string>
+    <string name="w1f_session_power_lower">Thân dưới · Sức mạnh</string>
+    <string name="w1f_session_hypertrophy_upper">Thân trên · Tăng cơ</string>
+    <string name="w1f_session_hypertrophy_lower">Thân dưới · Tăng cơ</string>
+    <string name="w1f_session_glutes_hamstrings">Mông &amp; đùi sau</string>
+    <string name="w1f_session_glutes_quads">Mông &amp; đùi trước</string>
+    <string name="w1f_session_glutes_core">Mông &amp; cơ lõi</string>
+    <string name="w1f_session_circuit">Liên hoàn</string>
+</resources>

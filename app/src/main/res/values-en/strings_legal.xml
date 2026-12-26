@@ -16,7 +16,7 @@
     <string name="privacy_title">Privacy</string>
     <string name="privacy_effective">Effective 26 December 2026</string>
     <string name="privacy_summary_heading">In short</string>
-    <string name="privacy_summary_body">All your data stays on this phone. FitViet has no accounts, does not connect to the internet (the app does not have internet permission), shows no ads, runs no analytics and sends your data to no one, including its developer.</string>
+    <string name="privacy_summary_body">All your data stays on this phone. FitViet has no accounts, does not connect to the internet (the app does not have internet permission), shows no ads, runs no analytics and never sends your data to anyone on its own, including its developer. A crash report is only sent if you choose to email it.</string>
     <string name="privacy_data_heading">What is stored</string>
     <string name="privacy_data_body">• Profile: name (optional), goal, training days per week, equipment, language and units.\n• Training: plans, workouts, every set (weight, reps), personal records.\n• Nutrition: meal plans, food diary, favourite recipes.\n• Body: weight, measurements, body fat and progress photos (if you take any). This is health data.\n• Workout reminders.\n\nThe data lives in the app\'s private storage, which other apps cannot read. Progress photos are kept in this private storage, never in your phone\'s gallery, and are saved without the original image\'s location data. It is not separately encrypted, so keep a screen lock on your phone.</string>
     <string name="privacy_permissions_heading">Permissions</string>
@@ -26,7 +26,7 @@
     <string name="privacy_delete_heading">Deleting your data</string>
     <string name="privacy_delete_body">• Settings › Reset app permanently deletes your workouts, plans, meal plans, food diary, measurements, progress photos, reminders and personal settings, and turns off Health Connect. Sample content (exercises, programs, recipes) is kept.\n• Uninstalling FitViet, or Android Settings › Apps › FitViet › Storage › Clear data, deletes all of the app\'s data on the phone.\n• Backup files you created live outside the app: delete them yourself.\n• Data FitViet wrote to Health Connect lives in Health Connect: delete it there under Data and access.</string>
     <string name="privacy_changes_heading">Changes to this policy</string>
-    <string name="privacy_changes_body">If FitViet ever adds a feature that sends data off the phone (such as crash reports or sync), this policy will be updated first, and the feature will ask for your consent before it turns on.</string>
+    <string name="privacy_changes_body">If FitViet ever adds another feature that sends data off the phone (such as sync), this policy will be updated first, and the feature will ask for your consent before it turns on.</string>
     <string name="privacy_contact_heading">Contact</string>
     <string name="privacy_contact_body">Privacy questions: open an issue at github.com/nguyent0810/FitViet.</string>
     <string name="about_title">About</string>

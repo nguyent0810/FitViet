@@ -68,23 +68,23 @@ import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.util.formatCompactKg
 import com.fitviet.app.util.longLabelRes
+import com.fitviet.app.util.sessionLabelText
 import com.fitviet.app.util.shortLabelRes
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 /** Home header: date line, a greeting phrased for the time of day, and the profile avatar
  * (initials, or a person glyph while no name is set — never a "?"). */
 @Composable
-internal fun HomeHeader(now: LocalDateTime, displayName: String, avatarId: Int, onAvatarClick: () -> Unit) {
+internal fun HomeHeader(today: LocalDate, period: DayPeriod, displayName: String, avatarId: Int, onAvatarClick: () -> Unit) {
+    // P1-13: takes the date and day period, not a LocalDateTime: `now` differs on every
+    // recomposition of Home, which made this header recompose with every card update.
     val name = displayName.trim()
-    val period = DayPeriod.of(now.toLocalTime())
     val greeting = if (name.isEmpty()) {
         stringResource(period.greetingRes())
     } else {
         stringResource(period.greetingNamedRes(), name)
     }
-    val today = now.toLocalDate()
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
             Text(
@@ -294,7 +294,7 @@ private fun WeekDaysRow(cells: List<WeekDayCell>, todayCard: TodayMonthlyPlanCar
                     is TodayMonthlyPlanCard.Unavailable -> todayCard.sessionType
                     else -> null
                 }
-                if (sessionType != null) stringResource(R.string.dashboard_week_detail_pending, sessionType) else stringResource(R.string.dashboard_week_detail_no_session)
+                if (sessionType != null) stringResource(R.string.dashboard_week_detail_pending, sessionLabelText(sessionType)) else stringResource(R.string.dashboard_week_detail_no_session)
             }
             else -> null
         }

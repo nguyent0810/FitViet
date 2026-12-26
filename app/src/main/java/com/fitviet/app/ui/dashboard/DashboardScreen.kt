@@ -82,10 +82,12 @@ import com.fitviet.app.util.formatCompactKg
 import com.fitviet.app.util.formatVi
 import com.fitviet.app.util.isoWeekNumber
 import com.fitviet.app.util.longLabelRes
+import com.fitviet.app.util.sessionLabelText
 import com.fitviet.app.util.shortLabelRes
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
+import com.fitviet.app.domain.DayPeriod
 import com.fitviet.app.domain.KcalSummary
 import com.fitviet.app.domain.WeeklyRing
 import java.time.ZoneId
@@ -177,7 +179,13 @@ fun DashboardScreen(
             .padding(start = HrDimens.ScreenPaddingHorizontal, end = HrDimens.ScreenPaddingHorizontal, top = 16.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(HrDimens.CardGapVertical),
     ) {
-        HomeHeader(now = now, displayName = uiState.displayName, avatarId = uiState.avatarId, onAvatarClick = onOpenProfile)
+        HomeHeader(
+            today = now.toLocalDate(),
+            period = DayPeriod.of(now.toLocalTime()),
+            displayName = uiState.displayName,
+            avatarId = uiState.avatarId,
+            onAvatarClick = onOpenProfile,
+        )
 
         val monthlyPlanCard = uiState.todayMonthlyPlanCard
         val resumable = uiState.resumableWorkout
@@ -307,7 +315,7 @@ private fun ResumeWorkoutCard(workout: ResumableWorkout, onResume: () -> Unit, o
             color = HrColors.Accent,
         )
         Text(
-            text = workout.dayLabel,
+            text = sessionLabelText(workout.dayLabel),
             style = HrType.displayS,
             color = HrColors.TextHi,
             modifier = Modifier.padding(top = 2.dp),
@@ -404,7 +412,7 @@ private fun TodayCard(
         when (card) {
             is TodayMonthlyPlanCard.Training -> {
                 Text(
-                    text = card.sessionType,
+                    text = sessionLabelText(card.sessionType),
                     style = HrType.displayM,
                     color = HrColors.TextHi,
                     modifier = Modifier.padding(top = 2.dp),
@@ -576,7 +584,7 @@ private fun MissedDayDialog(missedDay: MonthlyPlanDayEntity, onPushToday: () -> 
                     text = stringResource(
                         R.string.dashboard_missed_day_body,
                         stringResource(date.dayOfWeek.longLabelRes()),
-                        missedDay.sessionType.orEmpty(),
+                        sessionLabelText(missedDay.sessionType),
                     ),
                 )
                 Text(

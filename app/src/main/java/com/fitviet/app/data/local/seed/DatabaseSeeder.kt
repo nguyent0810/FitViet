@@ -29,7 +29,28 @@ class DatabaseSeeder(
     private val database: FitVietDatabase,
     /** Returns the bundled food dataset JSON ([BundledFood.ASSET_PATH]), or null when unavailable. */
     private val bundledFoodsJson: () -> String? = { null },
+    /** P1-13: when set, [seedIfNeeded] skips seeding while [SeedGate] says nothing changed. */
+    private val gate: SeedGateInput? = null,
 ) {
+
+    /** Result of [seedIfNeeded], for the start-up timing log. */
+    enum class Outcome { Seeded, Skipped }
+
+    /**
+     * Runs [seedIfEmpty] only when [SeedGate] says the bundled content or the database changed since
+     * the last successful seed (always, without a [gate]). The stamp is written after the seeding
+     * transaction committed, so a failed or interrupted seed runs again on the next start.
+     */
+    suspend fun seedIfNeeded(): Outcome {
+        val gate = gate ?: return seedIfEmpty().let { Outcome.Seeded }
+        val datasetVersion = runCatching { SeedGate.peekDatasetVersion(gate.datasetHeader()) }.getOrNull()
+        val current = SeedGate.stamp(datasetVersion, gate.appUpdateTime)
+        val catalogPresent = database.programDao().count() > 0 && database.exerciseDao().count() > 0
+        if (!SeedGate.shouldSeed(gate.store.read(), current, catalogPresent)) return Outcome.Skipped
+        seedIfEmpty()
+        gate.store.write(current)
+        return Outcome.Seeded
+    }
 
     suspend fun seedIfEmpty() {
         // Read and parse outside the transaction; a broken or missing asset must never block startup,

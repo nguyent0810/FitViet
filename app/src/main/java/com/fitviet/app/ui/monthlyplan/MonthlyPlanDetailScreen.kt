@@ -36,6 +36,7 @@ import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
 import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
+import com.fitviet.app.util.sessionLabelText
 import com.fitviet.app.util.shortLabelRes
 
 /** Redesign Phase 3b — migrated to [HrColors]/[HrDisplay]/[HrBody]/[HrShapes]/[HrDimens]. Kept
@@ -170,7 +171,7 @@ private fun DayRow(day: MonthlyPlanDayUi, onClick: () -> Unit) {
                 color = HrColors.TextFaint,
             )
             Text(
-                text = if (day.isRestDay) stringResource(R.string.monthly_plan_rest_day) else day.sessionType.orEmpty(),
+                text = if (day.isRestDay) stringResource(R.string.monthly_plan_rest_day) else sessionLabelText(day.sessionType),
                 fontFamily = HrBody,
                 fontWeight = FontWeight.Bold,
                 fontSize = 15.sp,

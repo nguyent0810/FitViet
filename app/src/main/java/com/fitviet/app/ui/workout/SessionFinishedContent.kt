@@ -68,6 +68,7 @@ import com.fitviet.app.ui.theme.Motion
 import com.fitviet.app.util.buildSessionShareText
 import com.fitviet.app.util.formatMinutesSeconds
 import com.fitviet.app.util.formatVi
+import com.fitviet.app.util.sessionLabelText
 import com.fitviet.app.util.shareTextIntent
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -168,7 +169,7 @@ fun SessionFinishedContent(uiState: WorkoutUiState, onBackToHome: () -> Unit, on
                 textAlign = TextAlign.Center,
             )
             Text(
-                text = uiState.dayLabel,
+                text = sessionLabelText(uiState.dayLabel),
                 style = HrType.titleM,
                 color = HrColors.TextHi,
                 textAlign = TextAlign.Center,
@@ -390,7 +391,7 @@ private fun ConfettiOverlay(modifier: Modifier = Modifier) {
 private fun sessionShareText(uiState: WorkoutUiState): String {
     val kcal = CaloriesCalculator.estimateKcal(uiState.sessionElapsedSeconds)
     return buildSessionShareText(
-        headline = stringResource(R.string.workout_share_text_headline, uiState.dayLabel),
+        headline = stringResource(R.string.workout_share_text_headline, sessionLabelText(uiState.dayLabel)),
         stats = stringResource(
             R.string.workout_share_text_stats,
             uiState.sessionTotalSets,

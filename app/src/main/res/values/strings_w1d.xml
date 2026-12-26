@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W1-D: Settings › Dữ liệu, CSV export, backup reminder. -->
+<resources>
+    <string name="data_backup_value_last">Lần cuối %1$s ›</string>
+    <string name="data_backup_value_busy">Đang lưu…</string>
+    <string name="data_restore_value_busy">Đang kiểm tra…</string>
+    <string name="data_export_csv_row">Xuất bảng tính (CSV)</string>
+    <string name="data_export_csv_value">Excel, Sheets ›</string>
+    <string name="data_export_csv_busy">Đang xuất…</string>
+    <string name="data_export_csv_success">Đã xuất bảng tính. Buổi tập: %1$d, số đo: %2$d, món ăn: %3$d</string>
+    <string name="data_export_csv_success_empty">Đã xuất tệp mẫu. Chưa có buổi tập, số đo hay món ăn nào.</string>
+    <string name="data_export_csv_failed">Không xuất được tệp. Hãy thử lại.</string>
+    <string name="data_export_file_prefix">fitviet-du-lieu</string>
+    <string name="data_export_file_workouts">buoi_tap.csv</string>
+    <string name="data_export_file_measurements">so_do.csv</string>
+    <string name="data_export_file_nutrition">dinh_duong.csv</string>
+    <string name="data_export_yes">Có</string>
+    <string name="data_export_no">Không</string>
+    <string-array name="data_export_workout_headers">
+        <item>Ngày</item>
+        <item>Giờ bắt đầu</item>
+        <item>Buổi tập</item>
+        <item>Thời lượng (phút)</item>
+        <item>Thứ tự bài</item>
+        <item>Bài tập</item>
+        <item>Tên tiếng Anh</item>
+        <item>Set</item>
+        <item>Mức tạ (kg)</item>
+        <item>Số lần</item>
+        <item>Khởi động</item>
+        <item>Ghi chú buổi tập</item>
+    </string-array>
+    <string-array name="data_export_measurement_headers">
+        <item>Ngày</item>
+        <item>Cân nặng (kg)</item>
+        <item>Mỡ cơ thể (%)</item>
+        <item>Ngực (cm)</item>
+        <item>Eo (cm)</item>
+        <item>Hông (cm)</item>
+        <item>Đùi (cm)</item>
+        <item>Bắp tay (cm)</item>
+    </string-array>
+    <string-array name="data_export_nutrition_headers">
+        <item>Ngày</item>
+        <item>Bữa</item>
+        <item>Món</item>
+        <item>Kcal</item>
+        <item>Đạm (g)</item>
+        <item>Tinh bột (g)</item>
+        <item>Chất béo (g)</item>
+        <item>Khối lượng (g)</item>
+        <item>Khẩu phần</item>
+    </string-array>
+
+    <string name="data_reminder_title_never">Bạn chưa sao lưu lần nào</string>
+    <plurals name="data_reminder_title_days">
+        <item quantity="other">Đã %1$d ngày chưa sao lưu</item>
+    </plurals>
+    <plurals name="data_reminder_body">
+        <item quantity="other">%1$d buổi tập chưa nằm trong bản sao lưu nào. Lưu một bản để không mất nếu đổi hay mất máy.</item>
+    </plurals>
+    <string name="data_reminder_backup_now">Sao lưu ngay</string>
+    <string name="data_reminder_later">Để sau</string>
+
+    <string name="data_where_title">Dữ liệu của bạn ở đâu?</string>
+    <string name="data_where_summary">Chỉ trên máy này. FitViet không có tài khoản hay máy chủ, nên không ai khác đọc được dữ liệu của bạn.</string>
+    <string name="data_where_backup">Sao lưu: một tệp chứa toàn bộ dữ liệu, dùng để khôi phục trên máy này hoặc máy mới. Hãy cất ở Google Drive hoặc nơi an toàn.</string>
+    <string name="data_where_csv">Bảng tính CSV: ba tệp buổi tập, số đo và ăn uống để xem, lọc hay vẽ biểu đồ trong Excel, Google Sheets. Tệp này không dùng để khôi phục.</string>
+    <string name="data_where_system">Nếu bạn bật sao lưu của Android hoặc Health Connect, hệ thống giữ thêm một bản theo cài đặt của chính bạn.</string>
+    <string name="data_where_more">Xem chi tiết</string>
+    <string name="data_where_less">Thu gọn</string>
+    <string name="data_reset_hint">Xoá vĩnh viễn buổi tập, số đo, nhật ký ăn uống và cài đặt trên máy này.</string>
+</resources>

@@ -3037,6 +3037,78 @@ Screenshots (MuMu, light/dark): `docs/ui/w3-progress-health/`.
 - **Known limits**: a soft-deleted session is not removed from Health Connect (measurement deletes are); no photo
   pose picker yet; Health Connect permission/write flows are unit-tested only (no HC on the emulator).
 
+## W4: crash reports (P1-15) and performance (P1-13) (2026-12-26)
+
+Screenshots (MuMu): `docs/ui/w4-acra-perf/`. Measurements: `docs/perf/2026-12-26-baseline.md`.
+Maintainer steps (mailbox, retrace, Play data safety): `docs/release.md`.
+
+- **Crash reports (ACRA 5.13.1, `acra-dialog` + `acra-mail`, no network).** `CrashReporting.init` runs in
+  `FitVietApp.attachBaseContext`; in ACRA's `:acra` process `onCreate` stops right after (no database,
+  reminders or Health Connect). After a crash `crash/CrashReportActivity` (ACRA `reportDialogClass`, Compose,
+  saved theme, app language via AppCompat) asks "Gửi qua email" / "Không gửi"; sending opens the email app
+  with the report as plain text in the body; on a phone without an email app it says so and only offers
+  "Đóng" (report deleted). "Không gửi" deletes the report. Report fields: `CrashReporting.REPORT_FIELDS` only (no
+  SharedPreferences, logcat, ids, file paths; `CrashReportPreferencesTest` guards `FORBIDDEN_FIELDS`).
+  ACRA's AutoService processor dependency is excluded (it broke R8 and added Guava).
+  The merged manifest has **no `android.permission.INTERNET`** (`aapt2 dump permissions`).
+- **OWNER MUST SET** `crash_report_email` (`res/values/strings_w4_acra_perf.xml`), currently the placeholder
+  `crash-reports@fitviet.invalid`.
+- **Settings › Quyền riêng tư › Gửi báo cáo lỗi** (`CrashReportPreferences`, `crash_reporting.xml`, ACRA's
+  own `acra.enable` key so ACRA follows it live): on (default) = ask after each crash, off = never.
+  Privacy policy (in-app + `docs/privacy-policy.md`) has a "Báo cáo lỗi" section.
+- **Splash** (`core-splashscreen` 1.2.0): `Theme.FitViet.Starting.{Dark,Light,System}`; manifest uses Dark
+  (the default theme); on Android 13+ MainActivity calls `setSplashScreenTheme` so the next launch matches the
+  theme chosen in Settings. Held while `databaseReady` is pending, at most 500 ms.
+- **Seed gating** (`data/local/seed/SeedGate`): `DatabaseSeeder.seedIfNeeded()` skips the whole catalog diff
+  and the 277 KB food JSON parse while the stamp (seed revision + food dataset `version` + package
+  `lastUpdateTime`) matches and programs/exercises exist. Restoring a backup clears the stamp
+  (`FitVietDatabase.open`); `seed_state.xml` is excluded from cloud backup. Bump `version` in
+  `vn_foods.json` when editing it, or `SeedGate.SEED_REVISION` when seeding logic must re-run.
+- **Fonts:** `FitVietTypography` (Material defaults for dialogs/sheets) now uses Archivo (`HrBody`); Be
+  Vietnam Pro (5 files) and Anton were deleted with their OFL texts and credits entries.
+- **Baseline profile + benchmarks:** `:baselineprofile` (androidx.baselineprofile 1.4.1, generator for the
+  `nonMinifiedRelease` variant under package `com.fitviet.app.baselineprofile`) and `:macrobenchmark`
+  (cold start to Home, scroll Programs, scroll exercise library, open Nutrition quick-add) against the
+  new `benchmark` build type (release + R8, debug-signed, package `com.fitviet.app.benchmark`,
+  profileable). The generated profile is committed in `app/src/release/generated/baselineProfiles/`
+  (generated on the rooted MuMu emulator, Android 12; covers start-up, Home, Programs, Nutrition and
+  Progress, not yet the exercise library and quick-add) and also used by the benchmark build type.
+  On MuMu the cold-start benchmark cannot drop caches, so `tools/perf/coldstart.sh` measures it by hand.
+  Always run them with `ANDROID_SERIAL=<serial>`.
+- **Recomposition:** `HomeHeader` takes date + day period instead of a fresh `LocalDateTime` (it recomposed
+  on every Home update); `compose_stability.conf` declares the java.time value types stable.
+
+## R2 W1-D: CSV export and Settings › Dữ liệu; W3-G: import from Hevy / Strong (2026-12-26)
+
+Screenshots (MuMu, dark/light, one English) and a real exported zip: `docs/ui/r2-w1d/`.
+
+- **Settings › Dữ liệu** (`ui/settings/DataSection.kt`): backup-reminder card, then Sao lưu / Khôi phục /
+  Xuất bảng tính (CSV) / Nhập từ Hevy hoặc Strong, a collapsible "Dữ liệu của bạn ở đâu?" card, and the
+  reset button with a one-line consequence. The busy row says what is running ("Đang lưu…", "Đang xuất…").
+  The backup row shows the last backup date.
+- **CSV export** (`data/export/`): `CsvExporter` writes `buoi_tap.csv` (one row per done set of finished
+  sessions), `so_do.csv`, `dinh_duong.csv` (English UI: workouts/measurements/nutrition.csv) into one zip
+  created with ACTION_CREATE_DOCUMENT. Dialect (`CsvFormat`): UTF-8 BOM, `;`, CRLF, the locale's decimal
+  separator, ISO dates, formula-injection guard (leading `'` before `= + - @`). `ExportDataSource` reads
+  with its own SQL (no DAO or schema change). 5,000 sets export in well under 2 s on the JVM (test).
+- **Backup reminder** (`BackupReminderPolicy`, `DataPreferences` in SharedPreferences `data_section`):
+  shown when finished sessions were created/edited after the last backup and the last backup (or, never
+  backed up, the oldest such session) is ≥ 30 days old; "Để sau" hides it for 7 days; a successful backup
+  clears it. Re-evaluated whenever Settings resumes.
+- **W3-G import** (`data/importer/`, `ui/settings/ImportScreen.kt`, route `settings/import`): reads Hevy
+  (`exercise_title`, `start_time`, `weight_kg|weight_lbs`, `set_type`) and Strong (`Date`, `Workout Name`,
+  `Exercise Name`, `Set Order` W/D/F, optional `Weight Unit`) CSVs; rows without reps (cardio, timers) are
+  skipped and counted. `ExerciseMatcher` matches names to the library by word set (plurals, joined words,
+  bracketed equipment ignored when the library name has none, ~70 aliases); exact matches import silently,
+  close ones are suggested, others default to "Tạo bài riêng" (custom exercise, muscle group guessed).
+  Review step: counts, date range, kg/lb (forced choice shown when the file doesn't say), per-exercise
+  picker (library search / create / skip). Imported sessions are finished `BACKDATED` sessions with a
+  uuid derived from app + start time + title, so re-importing the same file adds nothing. One transaction.
+- Sample input files (fictional): `app/src/test/resources/import/`.
+- Known limits: if an imported session is deleted, re-importing the file does not bring it back (its uuid
+  still exists as a soft-deleted row). The Hevy/Strong formats were built from their public column layout,
+  not from a real export file.
+
 ## W1-E: Accessibility and type foundation (2026-12-27)
 
 Screenshots (MuMu, dark/light, font scale 1.0/1.3/2.0): `docs/ui/r2-w1e/`.

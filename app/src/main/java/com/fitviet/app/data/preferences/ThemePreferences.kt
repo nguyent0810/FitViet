@@ -51,6 +51,16 @@ class ThemePreferences(private val store: ThemeModeStore) {
         store.write(mode.storageKey)
         _mode.value = mode
     }
+
+    companion object {
+        /** The saved mode, read straight from [context] without `applicationContext`, which is
+         * still null in `Application.attachBaseContext` (where the crash reporter picks its theme). */
+        fun readStoredMode(context: Context): ThemeMode =
+            ThemeMode.fromStorageKey(
+                context.getSharedPreferences(SharedPreferencesThemeModeStore.PREFS_NAME, Context.MODE_PRIVATE)
+                    .getString(SharedPreferencesThemeModeStore.KEY_THEME_MODE, null),
+            )
+    }
 }
 
 private class SharedPreferencesThemeModeStore(context: Context) : ThemeModeStore {
@@ -62,7 +72,7 @@ private class SharedPreferencesThemeModeStore(context: Context) : ThemeModeStore
         prefs.edit().putString(KEY_THEME_MODE, value).apply()
     }
 
-    private companion object {
+    companion object {
         const val PREFS_NAME = "display"
         const val KEY_THEME_MODE = "theme_mode"
     }

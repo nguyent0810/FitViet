@@ -72,6 +72,7 @@ import com.fitviet.app.ui.theme.HrDimens
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.util.formatMinutesSeconds
+import com.fitviet.app.util.sessionLabelText
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -377,7 +378,7 @@ private fun WorkoutHeader(uiState: WorkoutUiState, onOpenList: () -> Unit, onExi
                     .padding(vertical = 2.dp),
             ) {
                 Text(
-                    text = stringResource(R.string.wp_header_title, uiState.dayLabel, timeText),
+                    text = stringResource(R.string.wp_header_title, sessionLabelText(uiState.dayLabel), timeText),
                     style = HrType.labelL,
                     color = HrColors.TextHi,
                     maxLines = 1,
