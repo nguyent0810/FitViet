@@ -2,7 +2,6 @@ package com.fitviet.app.ui.nutrition
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -25,7 +24,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.SheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -56,12 +59,16 @@ import com.fitviet.app.domain.NutritionTotals
 import com.fitviet.app.domain.PortionSize
 import com.fitviet.app.domain.formatAmount
 import com.fitviet.app.domain.parseAmountOrNull
+import com.fitviet.app.feedback.HapticEvent
 import com.fitviet.app.ui.common.HrSelectableChip
+import com.fitviet.app.ui.common.rememberHrHaptics
+import com.fitviet.app.ui.common.rememberReducedMotion
 import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.HrType
+import com.fitviet.app.ui.theme.Motion
 import com.fitviet.app.util.formatVi
 
 @StringRes
@@ -126,6 +133,15 @@ internal fun entryPortionLabel(meal: MealEntity, unit: String?, sized: Boolean =
 @Composable
 internal fun macrosShort(proteinG: Int, carbG: Int, fatG: Int): String =
     stringResource(R.string.food_log_macros_short, proteinG, carbG, fatG)
+
+/**
+ * W3-B — every nutrition sheet opens fully expanded (at half height their bottom actions sat under the
+ * navigation bar). Replaces the deprecated `rememberModalBottomSheetState(skipPartiallyExpanded = true)`.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun rememberFullSheetState(): SheetState =
+    rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
 
 /** Primary lime CTA (full width). */
 @Composable
@@ -280,11 +296,15 @@ internal fun FormErrors(errors: Set<FoodFormError>) {
 /** Big kcal figure + three macro tiles; animates between values. */
 @Composable
 internal fun NutritionPreview(totals: NutritionTotals, modifier: Modifier = Modifier) {
+    val reducedMotion = rememberReducedMotion()
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             AnimatedContent(
                 targetState = totals.kcal,
-                transitionSpec = { fadeIn(tween(120)) togetherWith fadeOut(tween(120)) },
+                transitionSpec = {
+                    fadeIn(Motion.tweenOrSnap(Motion.Duration.Short2, reduced = reducedMotion)) togetherWith
+                        fadeOut(Motion.tweenOrSnap(Motion.Duration.Short2, reduced = reducedMotion))
+                },
                 label = "kcal",
             ) { kcal ->
                 Text(text = formatVi(kcal), style = HrType.numericM, color = HrColors.TextHi)
@@ -327,6 +347,7 @@ internal fun PortionEditor(
     amountText: String,
     onChange: (portion: FoodPortion, amountText: String) -> Unit,
 ) {
+    val haptics = rememberHrHaptics()
     val hasServing = FoodPortions.hasServing(food)
     val isServings = portion is FoodPortion.Servings
     val unit = servingUnitLabel(food)
@@ -374,7 +395,10 @@ internal fun PortionEditor(
             FoodLogIconButton(
                 icon = FitVietIcons.Minus,
                 contentDescription = stringResource(R.string.food_log_decrease_cd),
-                onClick = { emit(current - step) },
+                onClick = {
+                    haptics.perform(HapticEvent.Tick)
+                    emit(current - step)
+                },
                 enabled = current - step > 0.0,
                 tint = HrColors.TextHi,
             )
@@ -419,7 +443,10 @@ internal fun PortionEditor(
             FoodLogIconButton(
                 icon = FitVietIcons.Plus,
                 contentDescription = stringResource(R.string.food_log_increase_cd),
-                onClick = { emit(current + step) },
+                onClick = {
+                    haptics.perform(HapticEvent.Tick)
+                    emit(current + step)
+                },
                 tint = HrColors.TextHi,
             )
         }
@@ -441,10 +468,20 @@ internal fun PortionEditor(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ServingsEditor(servings: Double, onChange: (Double) -> Unit) {
+    val haptics = rememberHrHaptics()
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(text = stringResource(R.string.food_log_servings_label), style = HrType.labelXS, color = HrColors.TextLow)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FoodLogIconButton(FitVietIcons.Minus, stringResource(R.string.food_log_decrease_cd), { onChange((servings - 0.5).coerceAtLeast(0.5)) }, enabled = servings > 0.5, tint = HrColors.TextHi)
+            FoodLogIconButton(
+                FitVietIcons.Minus,
+                stringResource(R.string.food_log_decrease_cd),
+                {
+                    haptics.perform(HapticEvent.Tick)
+                    onChange((servings - 0.5).coerceAtLeast(0.5))
+                },
+                enabled = servings > 0.5,
+                tint = HrColors.TextHi,
+            )
             Text(
                 text = amountLabel(servings),
                 style = HrType.numericS,
@@ -452,7 +489,15 @@ internal fun ServingsEditor(servings: Double, onChange: (Double) -> Unit) {
                 textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f),
             )
-            FoodLogIconButton(FitVietIcons.Plus, stringResource(R.string.food_log_increase_cd), { onChange((servings + 0.5).coerceAtMost(20.0)) }, tint = HrColors.TextHi)
+            FoodLogIconButton(
+                FitVietIcons.Plus,
+                stringResource(R.string.food_log_increase_cd),
+                {
+                    haptics.perform(HapticEvent.Tick)
+                    onChange((servings + 0.5).coerceAtMost(20.0))
+                },
+                tint = HrColors.TextHi,
+            )
         }
         FlowRow(modifier = Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             FoodPortions.QUICK_MULTIPLIERS.forEach { m ->
@@ -474,7 +519,7 @@ private fun multiplierLabel(m: Double): String = when (m) {
  */
 @Composable
 private fun PortionSizePicker(food: FoodEntity, unit: String, portion: FoodPortion, onPick: (PortionSize) -> Unit) {
-    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val haptics = rememberHrHaptics()
     val selected = (portion as? FoodPortion.Servings)?.let { PortionSize.of(it.servings) }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(text = stringResource(R.string.w2j_size_label, unit), style = HrType.labelXS, color = HrColors.TextLow)
@@ -499,7 +544,7 @@ private fun PortionSizePicker(food: FoodEntity, unit: String, portion: FoodPorti
                         .clip(HrShapes.ButtonSmall)
                         .background(if (isSelected) HrColors.AccentFill else HrColors.SurfaceInput)
                         .selectable(selected = isSelected, role = Role.RadioButton) {
-                            haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick)
+                            haptics.perform(HapticEvent.Segment)
                             onPick(size)
                         }
                         .semantics(mergeDescendants = true) { contentDescription = cd }

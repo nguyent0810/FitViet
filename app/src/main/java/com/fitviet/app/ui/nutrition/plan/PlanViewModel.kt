@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.fitviet.app.data.local.entity.MealPlanDayEntity
 import com.fitviet.app.data.local.entity.MealPlanMealEntity
 import com.fitviet.app.data.repository.MealPlanOperationResult
+import com.fitviet.app.domain.NutritionActionResult
+import com.fitviet.app.domain.runNutritionAction
 import com.fitviet.app.data.repository.MealPlanRepository
 import com.fitviet.app.data.repository.RecipeRepository
 import java.util.concurrent.ConcurrentHashMap
@@ -73,6 +75,8 @@ data class PlanUiState(
     val selectedDayIndex: Int = 0,
     val isRegenerating: Boolean = false,
     val swap: SwapUiState = SwapUiState(),
+    /** W3-B — false until the active plan has been read once (loading, not "no plan"). */
+    val isLoaded: Boolean = false,
 )
 
 private data class PlanSnapshot(val planId: Long?, val days: List<PlanDayUiItem>?)
@@ -142,6 +146,7 @@ class PlanViewModel(
             selectedDayIndex = if (days.isEmpty()) 0 else selectedIndex.coerceIn(0, days.size - 1),
             isRegenerating = regenerating,
             swap = swap,
+            isLoaded = true,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PlanUiState())
 
@@ -149,20 +154,13 @@ class PlanViewModel(
         selectedDayIndex.value = index
     }
 
-    /** Re-entrancy-guarded on its own [isRegenerating] flag only — same care as `NutritionLibraryViewModel.useTemplate`. */
-    suspend fun regenerateDay(dayId: Long): Boolean = runRegenerate { mealPlanRepository.regenerateDay(dayId) }
+    /** Re-entrancy-guarded on its own [isRegenerating] flag only — same care as `NutritionLibraryViewModel.useTemplate`.
+     * W3-B: failures (including exceptions) come back as [NutritionActionResult.FAILED] for a retry message. */
+    suspend fun regenerateDay(dayId: Long): NutritionActionResult =
+        runNutritionAction(isRegenerating) { mealPlanRepository.regenerateDay(dayId) is MealPlanOperationResult.Success }
 
-    suspend fun regenerateWeek(planId: Long): Boolean = runRegenerate { mealPlanRepository.regenerateWeek(planId) }
-
-    private suspend fun runRegenerate(action: suspend () -> MealPlanOperationResult): Boolean {
-        if (isRegenerating.value) return false
-        isRegenerating.value = true
-        return try {
-            action() is MealPlanOperationResult.Success
-        } finally {
-            isRegenerating.value = false
-        }
-    }
+    suspend fun regenerateWeek(planId: Long): NutritionActionResult =
+        runNutritionAction(isRegenerating) { mealPlanRepository.regenerateWeek(planId) is MealPlanOperationResult.Success }
 
     /** Fetches once per opening — see [SwapUiState]'s doc for why a repeat fetch would be
      * pointless, and why [openToken] rather than [mealId] guards the async completion (reopening

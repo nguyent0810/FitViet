@@ -22,7 +22,7 @@
 
     <!-- Body profile sheet -->
     <string name="body_profile_title">Hồ sơ cơ thể</string>
-    <string name="body_profile_subtitle">Dùng để tính calo và macro mỗi ngày (công thức Mifflin–St Jeor).</string>
+    <string name="body_profile_subtitle">Dùng để tính calo và lượng đạm, tinh bột, béo mỗi ngày (công thức Mifflin–St Jeor).</string>
     <string name="body_profile_sex">Giới tính</string>
     <string name="body_profile_sex_male">Nam</string>
     <string name="body_profile_sex_female">Nữ</string>

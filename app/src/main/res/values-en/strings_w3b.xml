@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W3-B craft sweep "nutrition" (ui/nutrition). -->
+<resources>
+    <plurals name="w3b_copy_day_done">
+        <item quantity="one">Copied %1$d item to %2$s</item>
+        <item quantity="other">Copied %1$d items to %2$s</item>
+    </plurals>
+    <plurals name="w3b_repeated">
+        <item quantity="one">Added %1$d item from yesterday</item>
+        <item quantity="other">Added %1$d items from yesterday</item>
+    </plurals>
+    <plurals name="w3b_slot_summary">
+        <item quantity="one">%1$s kcal · %2$d item</item>
+        <item quantity="other">%1$s kcal · %2$d items</item>
+    </plurals>
+    <plurals name="w3b_repeat_chip">
+        <item quantity="one">Same as yesterday · %1$d item · %2$s kcal</item>
+        <item quantity="other">Same as yesterday · %1$d items · %2$s kcal</item>
+    </plurals>
+    <plurals name="w3b_repeat_row_sub">
+        <item quantity="one">%1$d item · %2$s kcal</item>
+        <item quantity="other">%1$d items · %2$s kcal</item>
+    </plurals>
+    <plurals name="w3b_results_header">
+        <item quantity="one">%1$d RESULT</item>
+        <item quantity="other">%1$d RESULTS</item>
+    </plurals>
+    <plurals name="w3b_week_logged">
+        <item quantity="one">%1$d/%2$d day logged</item>
+        <item quantity="other">%1$d/%2$d days logged</item>
+    </plurals>
+    <plurals name="w3b_week_summary_cd">
+        <item quantity="one">%1$s. Logged %2$d of %3$d day, averaging %4$s kcal and %5$d grams of protein per logged day.</item>
+        <item quantity="other">%1$s. Logged %2$d of %3$d days, averaging %4$s kcal and %5$d grams of protein per logged day.</item>
+    </plurals>
+
+    <string name="w3b_entry_meta">%1$s · %2$s</string>
+    <string name="w3b_food_row_cd">%1$s, %2$s</string>
+
+    <string name="w3b_library_add_cd">Add %1$s to snacks</string>
+    <string name="w3b_library_added">Added %1$s to snacks · %2$s kcal</string>
+    <string name="w3b_library_no_results_title">Nothing matches “%1$s”</string>
+    <string name="w3b_library_no_results_body">Try a shorter word, or type it without accents, like “pho” or “com tam”.</string>
+    <string name="w3b_library_clear_search">Clear search</string>
+    <string name="w3b_library_empty_body">Suggested dishes show up here when some fit your goal.</string>
+    <string name="w3b_templates_empty_body">You can still build a weekly menu from your own calories and meals per day.</string>
+    <string name="w3b_templates_empty_action">Build my own menu</string>
+    <string name="w3b_template_applied">Weekly menu created from the template</string>
+    <string name="w3b_wizard_intro">Pick a goal and how many meals you eat; the app lays out 7 days of Vietnamese dishes. Swap anything that doesn\'t suit you later.</string>
+    <string name="w3b_stepper_decrease_cd">Decrease %1$s</string>
+    <string name="w3b_stepper_increase_cd">Increase %1$s</string>
+
+    <string name="w3b_plan_generated">Weekly menu created</string>
+    <string name="w3b_plan_week_regenerated">Whole week regenerated</string>
+    <string name="w3b_plan_day_regenerated">This day regenerated</string>
+    <string name="w3b_plan_empty_title">No weekly menu yet</string>
+    <string name="w3b_plan_empty_body">Start from a template, or pick your calories, protein and meals per day. It takes about 10 seconds.</string>
+    <string name="w3b_plan_empty_action">Create a menu</string>
+    <string name="w3b_plan_empty_back">Go back</string>
+    <string name="w3b_plan_open_calendar_cd">See the whole week\'s menu</string>
+    <string name="w3b_plan_meal_cd">%1$s: %2$s, %3$s kcal. Tap to swap</string>
+    <string name="w3b_plan_swap_hint">Tap a meal to swap it for another dish with similar calories.</string>
+    <string name="w3b_calendar_day_cd">%1$s: %2$s</string>
+    <string name="w3b_calendar_day_today_cd">%1$s, today: %2$s</string>
+
+    <string name="w3b_swap_kcal_line">%1$s kcal · %2$s vs. the current dish</string>
+    <string name="w3b_swap_next">Another idea</string>
+    <string name="w3b_swap_apply">Swap to this dish</string>
+    <string name="w3b_swap_done">Dish swapped</string>
+    <string name="w3b_swap_empty_body">No other dish with similar calories for this meal yet. Try regenerating the whole day.</string>
+
+    <string name="w3b_recipe_added">Added %1$s to %2$s · %3$s kcal</string>
+    <string name="w3b_recipe_over_goal">This dish is %1$s kcal more than what\'s left for today</string>
+    <string name="w3b_stat_cd">%1$s: %2$s</string>
+</resources>

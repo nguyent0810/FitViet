@@ -1,6 +1,7 @@
 package com.fitviet.app.ui.common
 
 import android.content.Context
+import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -83,6 +84,23 @@ class HrMessenger internal constructor(
         onAction: (() -> Unit)? = null,
     ) {
         val text = if (formatArgs.isEmpty()) context.getString(message) else context.getString(message, *formatArgs)
+        showText(text, kind, actionLabel?.let(context::getString), onAction)
+    }
+
+    /**
+     * W3-B — a message whose wording depends on a count ("Copied 1 item" / "Copied 3 items"). The
+     * quantity picks the plural form; [formatArgs] fill the placeholders (usually the count first).
+     */
+    fun showPlural(
+        @PluralsRes message: Int,
+        quantity: Int,
+        vararg formatArgs: Any,
+        kind: HrMessageKind = HrMessageKind.Info,
+        @StringRes actionLabel: Int? = null,
+        onAction: (() -> Unit)? = null,
+    ) {
+        val args = if (formatArgs.isEmpty()) arrayOf<Any>(quantity) else formatArgs
+        val text = context.resources.getQuantityString(message, quantity, *args)
         showText(text, kind, actionLabel?.let(context::getString), onAction)
     }
 

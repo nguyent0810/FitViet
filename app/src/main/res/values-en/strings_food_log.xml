@@ -4,10 +4,8 @@
     <string name="food_log_slot_lunch">Lunch</string>
     <string name="food_log_slot_dinner">Dinner</string>
     <string name="food_log_slot_snack">Snack</string>
-    <string name="food_log_slot_summary">%1$s kcal · %2$d items</string>
     <string name="food_log_slot_empty">Nothing yet</string>
     <string name="food_log_add_to_slot_cd">Add food to %1$s</string>
-    <string name="food_log_repeat_chip">Same as yesterday · %1$d · %2$s kcal</string>
 
     <string name="food_log_quick_add">Quick add</string>
     <string name="food_log_quick_add_sub">Search food, type kcal, my foods</string>
@@ -40,7 +38,6 @@
     <string name="food_log_logged">Added %1$s · %2$s kcal</string>
     <string name="food_log_deleted">Deleted %1$s</string>
     <string name="food_log_undo">Undo</string>
-    <string name="food_log_repeated">Added %1$d items from yesterday</string>
     <string name="food_log_nothing_to_repeat">Yesterday had nothing in this meal</string>
     <string name="food_log_updated">Changes saved</string>
     <string name="food_log_failed">Couldn’t save that. Please try again.</string>
@@ -52,11 +49,9 @@
     <string name="food_log_manual_chip">Type kcal</string>
     <string name="food_log_create_chip">Create my food</string>
     <string name="food_log_repeat_row">Repeat yesterday’s %1$s</string>
-    <string name="food_log_repeat_row_sub">%1$d items · %2$s kcal</string>
     <string name="food_log_tab_recent">Recent</string>
     <string name="food_log_tab_favorites">Favourites</string>
     <string name="food_log_tab_mine">My foods</string>
-    <string name="food_log_results_header">%1$d RESULTS</string>
     <string name="food_log_recent_empty_title">No recent foods yet</string>
     <string name="food_log_recent_empty_body">Foods you log show up here so you can add them again in one tap. Try searching “phở” or “cơm tấm”.</string>
     <string name="food_log_fav_empty_title">No favourites yet</string>
@@ -91,7 +86,7 @@
     <string name="food_log_delete_food_body">It disappears from your lists. Meals you already logged stay as they are.</string>
     <string name="food_log_delete_confirm">Delete</string>
 
-    <string name="food_log_manual_title">Quick entry</string>
+    <string name="food_log_manual_title">Type kcal</string>
     <string name="food_log_manual_sub">Only kcal is needed. Protein, carbs and fat are optional.</string>
     <string name="food_log_manual_default_name">Quick entry</string>
     <string name="food_log_manual_add">Add to %1$s</string>

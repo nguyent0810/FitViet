@@ -1,8 +1,6 @@
 package com.fitviet.app.ui.nutrition
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -33,8 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -48,7 +45,10 @@ import com.fitviet.app.R
 import com.fitviet.app.domain.NutritionTargets
 import com.fitviet.app.domain.NutritionWeekDay
 import com.fitviet.app.domain.NutritionWeekSummary
+import com.fitviet.app.feedback.HapticEvent
+import com.fitviet.app.ui.common.rememberHrHaptics
 import com.fitviet.app.ui.common.rememberReducedMotion
+import com.fitviet.app.ui.theme.Motion
 import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
@@ -88,7 +88,7 @@ internal fun NutritionWeekCard(
         )
     }
     val summaryCd = if (week.avgKcal != null && week.avgProteinG != null) {
-        stringResource(R.string.w2j_week_summary_cd, title, week.loggedDays, week.elapsedDays, formatVi(week.avgKcal), week.avgProteinG)
+        pluralStringResource(R.plurals.w3b_week_summary_cd, week.elapsedDays, title, week.loggedDays, week.elapsedDays, formatVi(week.avgKcal), week.avgProteinG)
     } else {
         stringResource(R.string.w2j_week_summary_empty_cd, title)
     }
@@ -147,7 +147,7 @@ private fun LoggedDaysPill(logged: Int, elapsed: Int) {
         horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
         Icon(FitVietIcons.Check, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(14.dp))
-        Text(text = stringResource(R.string.w2j_week_logged, logged, elapsed), style = HrType.labelXS, color = HrColors.Accent, maxLines = 1)
+        Text(text = pluralStringResource(R.plurals.w3b_week_logged, elapsed, logged, elapsed), style = HrType.labelXS, color = HrColors.Accent, maxLines = 1)
     }
 }
 
@@ -179,7 +179,7 @@ private fun WeekBars(week: NutritionWeekSummary, selectedDay: Long, targetKcal: 
         if (reducedMotion) {
             growth.snapTo(1f)
         } else {
-            growth.animateTo(1f, spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessLow))
+            growth.animateTo(1f, Motion.Springs.EffectsSlow.spec())
         }
     }
     // The top of the scale leaves room above the target line, and grows for a big day.
@@ -214,7 +214,7 @@ private fun WeekBars(week: NutritionWeekSummary, selectedDay: Long, targetKcal: 
 
 @Composable
 private fun DayBar(day: NutritionWeekDay, fraction: Float, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHrHaptics()
     val date = LocalDate.ofEpochDay(day.epochDay)
     val longDay = stringResource(date.dayOfWeek.longLabelRes())
     val cd = when {
@@ -229,7 +229,7 @@ private fun DayBar(day: NutritionWeekDay, fraction: Float, selected: Boolean, on
             .heightIn(min = Dimens.MinTouchTarget)
             .clip(HrShapes.ButtonSmall)
             .clickable(enabled = !day.isFuture, role = Role.Button) {
-                haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                haptics.perform(HapticEvent.Segment)
                 onClick()
             }
             .semantics(mergeDescendants = true) {

@@ -7,6 +7,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +19,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,21 +30,33 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
+import com.fitviet.app.domain.MealSlot
+import com.fitviet.app.domain.NutritionActionResult
+import com.fitviet.app.feedback.HapticEvent
 import com.fitviet.app.ui.common.HrBackChip
+import com.fitviet.app.ui.common.HrEmptyState
+import com.fitviet.app.ui.common.HrLoading
+import com.fitviet.app.ui.common.HrMessageKind
+import com.fitviet.app.ui.common.LocalHrMessenger
+import com.fitviet.app.ui.common.rememberHrHaptics
+import com.fitviet.app.ui.icons.FitVietIcons
+import com.fitviet.app.ui.nutrition.labelRes
 import com.fitviet.app.ui.theme.Dimens
-import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
-import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
+import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.ui.theme.PillShape
 import com.fitviet.app.util.formatVi
+import com.fitviet.app.util.longLabelRes
 import com.fitviet.app.util.shortLabelRes
 import java.time.DayOfWeek
 import kotlinx.coroutines.launch
@@ -62,97 +79,146 @@ import kotlinx.coroutines.launch
  *   10dp, matching `HandbookScreen`/`HandbookMuscleGroupScreen`'s own Hr-token list gap — `CalendarScreen.kt`
  *   (this screen's own sibling, re-skinned in the same gate) makes the identical change for the
  *   identical reason. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PlanScreen(viewModel: PlanViewModel, onBack: () -> Unit, onOpenCalendar: () -> Unit) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val coroutineScope = rememberCoroutineScope()
+    val messenger = LocalHrMessenger.current
+    val haptics = rememberHrHaptics()
+
+    // W3-B — regenerating used to be silent: now it confirms (haptic + message) or offers a retry.
+    fun regenerate(done: Int, action: suspend () -> NutritionActionResult) {
+        coroutineScope.launch {
+            when (action()) {
+                NutritionActionResult.DONE -> {
+                    haptics.perform(HapticEvent.Confirm)
+                    messenger.show(done, kind = HrMessageKind.Success)
+                }
+                NutritionActionResult.BUSY -> Unit
+                NutritionActionResult.FAILED -> messenger.showError(R.string.food_log_failed) { regenerate(done, action) }
+            }
+        }
+    }
 
     Column(modifier = Modifier.fillMaxSize().background(HrColors.Bg)) {
         Row(
-            modifier = Modifier.padding(horizontal = HrDimens.ScreenPaddingHorizontal, vertical = 16.dp),
+            modifier = Modifier.padding(start = HrDimens.ScreenPaddingHorizontal, end = HrDimens.ScreenPaddingHorizontal - 4.dp, top = 16.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             HrBackChip(onClick = onBack)
             Text(
                 text = stringResource(R.string.nutrition_plan_title),
-                fontFamily = HrDisplay,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 24.sp,
+                style = HrType.headlineM,
                 color = HrColors.TextHi,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).padding(start = 4.dp).semantics { heading() },
             )
             if (uiState.hasActivePlan) {
-                val planId = uiState.activePlanId
+                val calendarCd = stringResource(R.string.w3b_plan_open_calendar_cd)
                 Box(
                     modifier = Modifier
-                        .size(34.dp)
+                        .size(Dimens.MinTouchTarget)
                         .clip(HrShapes.CardSmall)
-                        .background(HrColors.Surface)
-                        .border(1.dp, HrColors.Border, HrShapes.CardSmall)
-                        .clickable(onClick = onOpenCalendar),
+                        .clickable(role = Role.Button, onClick = onOpenCalendar)
+                        .semantics { contentDescription = calendarCd },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(text = "▦", fontFamily = HrBody, fontSize = 15.sp, color = HrColors.TextLow)
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(HrShapes.CardSmall)
+                            .background(HrColors.Surface)
+                            .border(1.dp, HrColors.Border, HrShapes.CardSmall),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(FitVietIcons.Calendar, contentDescription = null, tint = HrColors.TextMid, modifier = Modifier.size(20.dp))
+                    }
                 }
-                Text(
-                    text = stringResource(R.string.nutrition_plan_regenerate_week),
-                    fontFamily = HrBody,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 12.sp,
-                    color = if (uiState.isRegenerating) HrColors.TextFaint else HrColors.Accent,
-                    maxLines = 1,
-                    softWrap = false,
-                    modifier = Modifier
-                        .heightIn(min = Dimens.MinTouchTarget)
-                        .clickable(enabled = planId != null && !uiState.isRegenerating) {
-                            if (planId != null) {
-                                coroutineScope.launch { viewModel.regenerateWeek(planId) }
-                            }
-                        }
-                        .padding(horizontal = 4.dp, vertical = 12.dp),
-                )
             }
         }
 
-        if (!uiState.hasActivePlan) {
-            Text(
-                text = stringResource(R.string.nutrition_plan_empty),
-                fontFamily = HrBody,
-                fontSize = 14.sp,
-                color = HrColors.TextLow,
+        when {
+            !uiState.isLoaded -> HrLoading(modifier = Modifier.fillMaxWidth().padding(HrDimens.ScreenPaddingHorizontal))
+            !uiState.hasActivePlan -> HrEmptyState(
+                title = stringResource(R.string.w3b_plan_empty_title),
+                body = stringResource(R.string.w3b_plan_empty_body),
+                icon = FitVietIcons.Calendar,
+                actionLabel = stringResource(R.string.w3b_plan_empty_action),
+                onAction = onBack,
                 modifier = Modifier.padding(horizontal = HrDimens.ScreenPaddingHorizontal, vertical = 24.dp),
             )
-            return@Column
+            else -> PlanContent(
+                uiState = uiState,
+                onSelectDay = { index ->
+                    if (index != uiState.selectedDayIndex) haptics.perform(HapticEvent.Segment)
+                    viewModel.selectDay(index)
+                },
+                onRegenerateDay = { dayId -> regenerate(R.string.w3b_plan_day_regenerated) { viewModel.regenerateDay(dayId) } },
+                onRegenerateWeek = { planId -> regenerate(R.string.w3b_plan_week_regenerated) { viewModel.regenerateWeek(planId) } },
+                onOpenMeal = { meal -> viewModel.openSwapSheet(meal.mealId, meal.kcal) },
+            )
         }
+    }
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = HrDimens.ScreenPaddingHorizontal),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            uiState.days.forEachIndexed { index, day ->
-                DayTab(
-                    label = stringResource(DayOfWeek.of(day.dayOfWeek).shortLabelRes()),
-                    isSelected = index == uiState.selectedDayIndex,
-                    onClick = { viewModel.selectDay(index) },
-                )
-            }
+    if (uiState.swap.mealId != null) {
+        SwapSheet(
+            state = uiState.swap,
+            onReroll = {
+                haptics.perform(HapticEvent.Tick)
+                viewModel.rerollSwap()
+            },
+            onApply = {
+                coroutineScope.launch {
+                    if (viewModel.applyCurrentSwap()) {
+                        haptics.perform(HapticEvent.Confirm)
+                        messenger.show(R.string.w3b_swap_done, kind = HrMessageKind.Success)
+                    } else {
+                        messenger.showError(R.string.food_log_failed)
+                    }
+                }
+            },
+            onDismiss = viewModel::dismissSwapSheet,
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PlanContent(
+    uiState: PlanUiState,
+    onSelectDay: (Int) -> Unit,
+    onRegenerateDay: (Long) -> Unit,
+    onRegenerateWeek: (Long) -> Unit,
+    onOpenMeal: (PlanMealUiItem) -> Unit,
+) {
+    val selectedDay = uiState.days.getOrNull(uiState.selectedDayIndex)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = HrDimens.ScreenPaddingHorizontal)
+            .selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        uiState.days.forEachIndexed { index, day ->
+            DayTab(
+                label = stringResource(DayOfWeek.of(day.dayOfWeek).shortLabelRes()),
+                longLabel = stringResource(DayOfWeek.of(day.dayOfWeek).longLabelRes()),
+                isSelected = index == uiState.selectedDayIndex,
+                onClick = { onSelectDay(index) },
+            )
         }
-
-        val selectedDay = uiState.days.getOrNull(uiState.selectedDayIndex)
+    }
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = HrDimens.ScreenPaddingHorizontal, end = HrDimens.ScreenPaddingHorizontal, top = 14.dp, bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
         if (selectedDay != null) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = HrDimens.ScreenPaddingHorizontal, vertical = 14.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            item(key = "day-totals") {
                 Text(
                     text = stringResource(
                         R.string.nutrition_plan_day_totals,
@@ -161,108 +227,110 @@ fun PlanScreen(viewModel: PlanViewModel, onBack: () -> Unit, onOpenCalendar: () 
                         selectedDay.totalCarbG,
                         selectedDay.totalFatG,
                     ),
-                    fontFamily = HrBody,
-                    fontSize = 13.sp,
-                    color = HrColors.TextLow,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp),
-                )
-                Text(
-                    text = stringResource(R.string.nutrition_plan_regenerate_day),
-                    fontFamily = HrBody,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 12.sp,
-                    color = if (uiState.isRegenerating) HrColors.TextFaint else HrColors.Accent,
-                    maxLines = 1,
-                    softWrap = false,
-                    modifier = Modifier
-                        .heightIn(min = Dimens.MinTouchTarget)
-                        .clickable(enabled = !uiState.isRegenerating) {
-                            coroutineScope.launch { viewModel.regenerateDay(selectedDay.dayId) }
-                        }
-                        .padding(horizontal = 4.dp, vertical = 12.dp),
+                    style = HrType.bodyS,
+                    color = HrColors.TextMid,
                 )
             }
-
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = HrDimens.ScreenPaddingHorizontal, vertical = 4.dp),
-                // Raw 10.dp, matching HandbookScreen/HandbookMuscleGroupScreen's own Hr-token list
-                // gap — Dimens.ListGapLarge (12dp) is a legacy-screen token with no Hr-list precedent.
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                items(selectedDay.meals, key = { it.mealId }) { meal ->
-                    PlanMealRow(meal = meal, onClick = { viewModel.openSwapSheet(meal.mealId, meal.kcal) })
+            items(selectedDay.meals, key = { it.mealId }) { meal ->
+                PlanMealRow(meal = meal, onClick = { onOpenMeal(meal) }, modifier = Modifier.animateItem())
+            }
+            item(key = "hint") {
+                Text(text = stringResource(R.string.w3b_plan_swap_hint), style = HrType.caption, color = HrColors.TextFaint)
+            }
+            item(key = "actions") {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    PlanTextAction(
+                        text = stringResource(R.string.nutrition_plan_regenerate_day),
+                        enabled = !uiState.isRegenerating,
+                        onClick = { onRegenerateDay(selectedDay.dayId) },
+                    )
+                    uiState.activePlanId?.let { planId ->
+                        PlanTextAction(
+                            text = stringResource(R.string.nutrition_plan_regenerate_week),
+                            enabled = !uiState.isRegenerating,
+                            onClick = { onRegenerateWeek(planId) },
+                        )
+                    }
                 }
             }
         }
     }
+}
 
-    if (uiState.swap.mealId != null) {
-        SwapSheet(
-            state = uiState.swap,
-            onReroll = viewModel::rerollSwap,
-            onApply = { coroutineScope.launch { viewModel.applyCurrentSwap() } },
-            onDismiss = viewModel::dismissSwapSheet,
-        )
+@Composable
+private fun PlanTextAction(text: String, enabled: Boolean, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .heightIn(min = Dimens.MinTouchTarget)
+            .clip(HrShapes.ButtonSmall)
+            .border(1.dp, HrColors.Border, HrShapes.ButtonSmall)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        val tint = if (enabled) HrColors.Accent else HrColors.TextFaint
+        Icon(FitVietIcons.Repeat, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
+        Text(text = text, style = HrType.labelS, color = tint)
     }
 }
 
 @Composable
-private fun DayTab(label: String, isSelected: Boolean, onClick: () -> Unit) {
+private fun DayTab(label: String, longLabel: String, isSelected: Boolean, onClick: () -> Unit) {
     Box(
         modifier = Modifier
+            .heightIn(min = Dimens.MinTouchTarget)
             .clip(PillShape)
             .background(if (isSelected) HrColors.AccentFill else HrColors.Surface)
             .border(1.dp, if (isSelected) HrColors.AccentFill else HrColors.Border, PillShape)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 9.dp),
+            .selectable(selected = isSelected, role = Role.Tab, onClick = onClick)
+            .semantics { contentDescription = longLabel }
+            .padding(horizontal = 18.dp, vertical = 9.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = label,
-            fontFamily = HrBody,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 13.sp,
-            color = if (isSelected) HrColors.OnAccent else HrColors.TextLow,
-        )
+        Text(text = label, style = HrType.labelS, color = if (isSelected) HrColors.OnAccent else HrColors.TextLow)
     }
 }
 
 @Composable
-private fun PlanMealRow(meal: PlanMealUiItem, onClick: () -> Unit) {
+private fun PlanMealRow(meal: PlanMealUiItem, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    // Plan slots are stored as the Vietnamese slot names; show them in the UI language.
+    val slot = MealSlot.entries.firstOrNull { it.stored == meal.slot }?.let { stringResource(it.labelRes()) } ?: meal.slot
+    val swapCd = stringResource(R.string.w3b_plan_meal_cd, slot, meal.recipeName, formatVi(meal.kcal))
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clip(HrShapes.CardRegular)
             .background(HrColors.Surface)
             .border(1.dp, HrColors.Border, HrShapes.CardRegular)
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics(mergeDescendants = true) { contentDescription = swapCd }
             .padding(horizontal = 14.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-            Text(text = meal.slot, fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = 1.sp, color = HrColors.TextFaint)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = slot.uppercase(), style = HrType.overline, color = HrColors.TextFaint)
             Text(
                 text = meal.recipeName,
-                fontFamily = HrBody,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 15.sp,
+                style = HrType.labelL,
                 color = HrColors.TextHi,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = 2.dp),
             )
         }
         Text(
             text = stringResource(R.string.nutrition_meal_kcal, formatVi(meal.kcal)),
-            fontFamily = HrBody,
-            fontWeight = FontWeight.Bold,
-            fontSize = 14.sp,
+            style = HrType.labelM,
             color = HrColors.Accent,
             maxLines = 1,
             softWrap = false,
         )
+        Icon(FitVietIcons.Repeat, contentDescription = null, tint = HrColors.TextFaint, modifier = Modifier.size(16.dp))
     }
 }

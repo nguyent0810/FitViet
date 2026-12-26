@@ -19,20 +19,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
 import com.fitviet.app.ui.common.HrBackChip
+import com.fitviet.app.ui.common.HrEmptyState
+import com.fitviet.app.ui.common.HrLoading
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
-import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
-import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
+import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.ui.theme.PillShape
 import com.fitviet.app.util.formatVi
+import com.fitviet.app.util.longLabelRes
 import com.fitviet.app.util.shortLabelRes
 import java.time.DayOfWeek
 
@@ -60,62 +64,60 @@ fun CalendarScreen(viewModel: CalendarViewModel, onBack: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             HrBackChip(onClick = onBack)
-            Text(text = stringResource(R.string.nutrition_calendar_title), fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, color = HrColors.TextHi)
+            Text(
+                text = stringResource(R.string.nutrition_calendar_title),
+                style = HrType.headlineM,
+                color = HrColors.TextHi,
+                modifier = Modifier.weight(1f).semantics { heading() },
+            )
         }
 
-        if (!uiState.hasActivePlan) {
-            Text(
-                text = stringResource(R.string.nutrition_plan_empty),
-                fontFamily = HrBody,
-                fontSize = 14.sp,
-                color = HrColors.TextLow,
+        when {
+            !uiState.isLoaded -> HrLoading(modifier = Modifier.fillMaxWidth().padding(HrDimens.ScreenPaddingHorizontal))
+            !uiState.hasActivePlan -> HrEmptyState(
+                title = stringResource(R.string.w3b_plan_empty_title),
+                body = stringResource(R.string.w3b_plan_empty_body),
+                icon = FitVietIcons.Calendar,
+                actionLabel = stringResource(R.string.w3b_plan_empty_back),
+                onAction = onBack,
                 modifier = Modifier.padding(horizontal = HrDimens.ScreenPaddingHorizontal, vertical = 24.dp),
             )
-            return@Column
-        }
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = HrDimens.ScreenPaddingHorizontal)
-                .clip(HrShapes.CardRegular)
-                .background(HrColors.Surface)
-                .border(1.dp, HrColors.Border, HrShapes.CardRegular)
-                // 16.dp, matching RecipeDetailScreen/NutritionLibraryScreen/ProgramsListScreen's
-                // CardRegular interior padding (the 15-16dp modal value) — the legacy
-                // Dimens.CardPaddingLarge (20dp) reads visibly roomier than this screen's siblings.
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Text(text = stringResource(R.string.nutrition_calendar_week_average), fontFamily = HrBody, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = HrColors.TextLow)
-            Text(
-                text = stringResource(R.string.nutrition_meal_kcal, formatVi(uiState.weekAverageKcal)),
-                fontFamily = HrDisplay,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 22.sp,
-                color = HrColors.Accent,
-            )
-        }
-
-        Text(
-            text = stringResource(R.string.nutrition_calendar_week),
-            fontFamily = HrBody,
-            fontWeight = FontWeight.Bold,
-            fontSize = 15.sp,
-            color = HrColors.TextHi,
-            modifier = Modifier.padding(horizontal = HrDimens.ScreenPaddingHorizontal, vertical = 14.dp),
-        )
-
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = HrDimens.ScreenPaddingHorizontal, vertical = 4.dp),
-            // Raw 10.dp, matching PlanScreen's own identical change (see this file's own top doc
-            // comment for the fuller precedent list) — Dimens.ListGapLarge (12dp) is a
-            // legacy-screen token, not an Hr-list one.
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            items(uiState.days, key = { it.dayId }) { day ->
-                CalendarDayRow(day = day)
+            else -> LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = HrDimens.ScreenPaddingHorizontal, end = HrDimens.ScreenPaddingHorizontal, bottom = 16.dp),
+                // Raw 10.dp, matching PlanScreen's own list gap.
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                item(key = "average") {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(HrShapes.CardRegular)
+                            .background(HrColors.Surface)
+                            .border(1.dp, HrColors.Border, HrShapes.CardRegular)
+                            .semantics(mergeDescendants = true) { }
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Text(text = stringResource(R.string.nutrition_calendar_week_average), style = HrType.labelXS, color = HrColors.TextLow)
+                        Text(
+                            text = stringResource(R.string.nutrition_meal_kcal, formatVi(uiState.weekAverageKcal)),
+                            style = HrType.numericM,
+                            color = HrColors.Accent,
+                        )
+                    }
+                }
+                item(key = "week-header") {
+                    Text(
+                        text = stringResource(R.string.nutrition_calendar_week),
+                        style = HrType.titleS,
+                        color = HrColors.TextHi,
+                        modifier = Modifier.padding(top = 6.dp, bottom = 2.dp).semantics { heading() },
+                    )
+                }
+                items(uiState.days, key = { it.dayId }) { day ->
+                    CalendarDayRow(day = day)
+                }
             }
         }
     }
@@ -123,6 +125,9 @@ fun CalendarScreen(viewModel: CalendarViewModel, onBack: () -> Unit) {
 
 @Composable
 private fun CalendarDayRow(day: CalendarDayUiItem) {
+    val longDay = stringResource(DayOfWeek.of(day.dayOfWeek).longLabelRes())
+    val kcal = stringResource(R.string.nutrition_meal_kcal, formatVi(day.totalKcal))
+    val cd = if (day.isToday) stringResource(R.string.w3b_calendar_day_today_cd, longDay, kcal) else stringResource(R.string.w3b_calendar_day_cd, longDay, kcal)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -133,30 +138,19 @@ private fun CalendarDayRow(day: CalendarDayUiItem) {
                 if (day.isToday) HrColors.Accent else HrColors.Border,
                 HrShapes.CardRegular,
             )
+            .semantics(mergeDescendants = true) { contentDescription = cd }
             .padding(horizontal = 14.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = stringResource(DayOfWeek.of(day.dayOfWeek).shortLabelRes()),
-                fontFamily = HrBody,
-                fontWeight = FontWeight.Bold,
-                fontSize = 15.sp,
-                color = HrColors.TextHi,
-            )
+        Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(text = stringResource(DayOfWeek.of(day.dayOfWeek).shortLabelRes()), style = HrType.labelL, color = HrColors.TextHi)
             if (day.isToday) {
                 Box(modifier = Modifier.clip(PillShape).background(HrColors.AccentFill).padding(horizontal = 8.dp, vertical = 3.dp)) {
-                    Text(text = stringResource(R.string.nutrition_calendar_today), fontFamily = HrBody, fontWeight = FontWeight.SemiBold, fontSize = 10.sp, color = HrColors.OnAccent)
+                    Text(text = stringResource(R.string.nutrition_calendar_today), style = HrType.labelXS, color = HrColors.OnAccent)
                 }
             }
         }
-        Text(
-            text = stringResource(R.string.nutrition_meal_kcal, formatVi(day.totalKcal)),
-            fontFamily = HrBody,
-            fontWeight = FontWeight.Bold,
-            fontSize = 14.sp,
-            color = HrColors.Accent,
-        )
+        Text(text = kcal, style = HrType.labelM, color = HrColors.Accent, maxLines = 1, softWrap = false)
     }
 }

@@ -15,9 +15,11 @@ import com.fitviet.app.data.repository.NutritionRepository
 import com.fitviet.app.data.repository.nutritionTargets
 import com.fitviet.app.data.repository.RecipeFilter
 import com.fitviet.app.data.repository.RecipeRepository
+import com.fitviet.app.domain.NutritionActionResult
 import com.fitviet.app.domain.NutritionGoal
 import com.fitviet.app.domain.NutritionTargetsCalculator
 import com.fitviet.app.domain.RecipeWithNutrition
+import com.fitviet.app.domain.runNutritionAction
 import com.fitviet.app.util.normalizeVietnamese
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -100,6 +102,8 @@ data class LibraryUiState(
     val wizard: PlanWizardState = PlanWizardState(),
     val isGeneratingPlan: Boolean = false,
     val isRegeneratingPlan: Boolean = false,
+    /** W3-B — a "+ Thêm" from a recipe row is being saved (the button dims meanwhile). */
+    val isAddingRecipe: Boolean = false,
 )
 
 /** Merges what used to be `DiscoverViewModel`/`FoodsViewModel`/`TemplatesViewModel`/
@@ -125,6 +129,7 @@ class NutritionLibraryViewModel(
     private val isApplyingTemplate = MutableStateFlow(false)
     private val isGeneratingPlan = MutableStateFlow(false)
     private val isRegeneratingPlan = MutableStateFlow(false)
+    private val isAddingRecipe = MutableStateFlow(false)
     private val wizardState = MutableStateFlow(PlanWizardState())
 
     // Same "prefilled but freely editable" idiom the retired `CreatePlanViewModel` established
@@ -208,10 +213,10 @@ class NutritionLibraryViewModel(
         )
     }
 
-    private data class ActionFlags(val applyingTemplate: Boolean, val generatingPlan: Boolean, val regeneratingPlan: Boolean)
+    private data class ActionFlags(val applyingTemplate: Boolean, val generatingPlan: Boolean, val regeneratingPlan: Boolean, val addingRecipe: Boolean)
 
     private val actionFlags: Flow<ActionFlags> =
-        combine(isApplyingTemplate, isGeneratingPlan, isRegeneratingPlan, ::ActionFlags)
+        combine(isApplyingTemplate, isGeneratingPlan, isRegeneratingPlan, isAddingRecipe, ::ActionFlags)
 
     private data class LibraryStage2(
         val stage1: LibraryStage1,
@@ -272,6 +277,7 @@ class NutritionLibraryViewModel(
                 wizard = wizard,
                 isGeneratingPlan = flags.generatingPlan,
                 isRegeneratingPlan = flags.regeneratingPlan,
+                isAddingRecipe = flags.addingRecipe,
             )
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryUiState())
@@ -288,24 +294,21 @@ class NutritionLibraryViewModel(
      * the same [NutritionRepository] the Home screen's own "+ Thêm món" preset-adder uses. No slot
      * choice here (single implicit "Bữa phụ" default, per [NutritionRepository.addMeal]'s own
      * default) — the mock's dual "Bữa phụ"/"+ Thêm vào bữa trưa" choice only exists on the Recipe
-     * Detail screen (Gate 5c), a different action from a different surface. */
-    fun addToToday(recipe: RecipeWithNutrition) {
-        viewModelScope.launch { nutritionRepository.addMeal(recipe) }
-    }
+     * Detail screen (Gate 5c), a different action from a different surface. W3-B: returns how it went
+     * so the screen can confirm the add (it used to be silent). */
+    suspend fun addToToday(recipe: RecipeWithNutrition): NutritionActionResult =
+        runNutritionAction(isAddingRecipe) {
+            nutritionRepository.addMeal(recipe)
+            true
+        }
 
     /** Same re-entrant-tap guard as the retired `TemplatesViewModel.useTemplate` (the Quick
-     * Generate CTA bug precedent) — kept as an identical copy rather than a shared helper since
-     * the flags below have no other relationship. */
-    suspend fun useTemplate(templateId: Long): Boolean {
-        if (isApplyingTemplate.value) return false
-        isApplyingTemplate.value = true
-        return try {
+     * Generate CTA bug precedent); W3-B: failures are reported instead of crashing the caller. */
+    suspend fun useTemplate(templateId: Long): NutritionActionResult =
+        runNutritionAction(isApplyingTemplate) {
             mealPlanRepository.generateFromTemplate(templateId)
             true
-        } finally {
-            isApplyingTemplate.value = false
         }
-    }
 
     fun selectWizardGoal(goal: NutritionGoal) = wizardState.update { it.copy(goal = goal) }
     fun incrementWizardKcal() = wizardState.update { it.copy(kcalTarget = (it.kcalTarget + KCAL_STEP).coerceAtMost(MAX_KCAL)) }
@@ -317,12 +320,10 @@ class NutritionLibraryViewModel(
 
     /** Awaited by the caller so a screen-pop right after can't cancel the generation
      * mid-transaction — same contract as the retired `CreatePlanViewModel.generate`. */
-    suspend fun generatePlan(): Boolean {
+    suspend fun generatePlan(): NutritionActionResult {
         wizardInitialization.join()
-        if (isGeneratingPlan.value) return false
-        isGeneratingPlan.value = true
-        val state = wizardState.value
-        return try {
+        return runNutritionAction(isGeneratingPlan) {
+            val state = wizardState.value
             mealPlanRepository.generateFromWizard(
                 MealPlanUserWizardChoices(
                     goal = state.goal,
@@ -333,8 +334,6 @@ class NutritionLibraryViewModel(
                 ),
             )
             true
-        } finally {
-            isGeneratingPlan.value = false
         }
     }
 
@@ -342,15 +341,10 @@ class NutritionLibraryViewModel(
      * existing "Tạo lại tuần" link exactly (unlike the workout side's `ProgramsListScreen`, which
      * does confirm); this is a re-skin of an existing action's entry point, not a new judgment
      * call about whether that action should be gated. */
-    suspend fun regenerateActivePlan(planId: Long): Boolean {
-        if (isRegeneratingPlan.value) return false
-        isRegeneratingPlan.value = true
-        return try {
+    suspend fun regenerateActivePlan(planId: Long): NutritionActionResult =
+        runNutritionAction(isRegeneratingPlan) {
             mealPlanRepository.regenerateWeek(planId) is MealPlanOperationResult.Success
-        } finally {
-            isRegeneratingPlan.value = false
         }
-    }
 
     class Factory(
         private val recipeRepository: RecipeRepository,

@@ -22,7 +22,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,7 +36,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fitviet.app.R
 import com.fitviet.app.domain.ActivityLevel
@@ -45,7 +46,9 @@ import com.fitviet.app.domain.BiologicalSex
 import com.fitviet.app.domain.BodyProfile
 import com.fitviet.app.domain.BodyProfileForm
 import com.fitviet.app.domain.NutritionGoal
+import com.fitviet.app.feedback.HapticEvent
 import com.fitviet.app.ui.common.HrSelectableChip
+import com.fitviet.app.ui.common.rememberHrHaptics
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrShapes
@@ -72,7 +75,8 @@ fun BodyProfileSheet(
     // W2-J — the same weight-gain rule as saving, so the preview never differs from what is stored.
     val preview = form.previewTargets(currentYear)
 
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberFullSheetState()
+    val haptics = rememberHrHaptics()
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = HrColors.Surface) {
         Column(
             modifier = Modifier
@@ -96,10 +100,19 @@ fun BodyProfileSheet(
                 }
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                NumberField(R.string.body_profile_birth_year, form.birthYear, KeyboardType.Number, Modifier.weight(1f)) { form = form.copy(birthYear = it) }
-                NumberField(R.string.body_profile_height, form.heightCm, KeyboardType.Decimal, Modifier.weight(1f)) { form = form.copy(heightCm = it) }
-                NumberField(R.string.body_profile_weight, form.weightKg, KeyboardType.Decimal, Modifier.weight(1f)) { form = form.copy(weightKg = it) }
+            // W3-B — three narrow columns can't hold "Chiều cao (cm)" at large font scales: stack them.
+            if (LocalDensity.current.fontScale > 1.3f) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    NumberField(R.string.body_profile_birth_year, form.birthYear, KeyboardType.Number, Modifier.fillMaxWidth(), labelLines = 1) { form = form.copy(birthYear = it) }
+                    NumberField(R.string.body_profile_height, form.heightCm, KeyboardType.Decimal, Modifier.fillMaxWidth(), labelLines = 1) { form = form.copy(heightCm = it) }
+                    NumberField(R.string.body_profile_weight, form.weightKg, KeyboardType.Decimal, Modifier.fillMaxWidth(), labelLines = 1) { form = form.copy(weightKg = it) }
+                }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    NumberField(R.string.body_profile_birth_year, form.birthYear, KeyboardType.Number, Modifier.weight(1f)) { form = form.copy(birthYear = it) }
+                    NumberField(R.string.body_profile_height, form.heightCm, KeyboardType.Decimal, Modifier.weight(1f)) { form = form.copy(heightCm = it) }
+                    NumberField(R.string.body_profile_weight, form.weightKg, KeyboardType.Decimal, Modifier.weight(1f)) { form = form.copy(weightKg = it) }
+                }
             }
 
             FieldLabel(R.string.body_profile_activity)
@@ -141,7 +154,12 @@ fun BodyProfileSheet(
                     .heightIn(min = Dimens.MinTouchTarget)
                     .clip(HrShapes.ButtonCta)
                     .background(if (profile != null) HrColors.AccentFill else HrColors.Border)
-                    .clickable(enabled = profile != null, role = Role.Button) { profile?.let(onSave) }
+                    .clickable(enabled = profile != null, role = Role.Button) {
+                        profile?.let {
+                            haptics.perform(HapticEvent.Confirm)
+                            onSave(it)
+                        }
+                    }
                     .padding(vertical = 14.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -204,10 +222,17 @@ private fun ChipRow(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun NumberField(@StringRes labelRes: Int, value: String, keyboardType: KeyboardType, modifier: Modifier, onValueChange: (String) -> Unit) {
+private fun NumberField(
+    @StringRes labelRes: Int,
+    value: String,
+    keyboardType: KeyboardType,
+    modifier: Modifier,
+    labelLines: Int = 2,
+    onValueChange: (String) -> Unit,
+) {
     val label = stringResource(labelRes)
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(text = stringResource(labelRes), style = HrType.labelXS, color = HrColors.TextLow, minLines = 2, maxLines = 2)
+        Text(text = label, style = HrType.labelXS, color = HrColors.TextLow, minLines = labelLines, maxLines = labelLines, overflow = TextOverflow.Ellipsis)
         Box(
             modifier = Modifier
                 .fillMaxWidth()

@@ -3,7 +3,6 @@ package com.fitviet.app.ui.nutrition
 import android.graphics.BlurMaskFilter
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -58,8 +57,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -81,6 +80,7 @@ import com.fitviet.app.domain.MealSlot
 import com.fitviet.app.domain.MealSlotGroup
 import com.fitviet.app.domain.NutritionTargets
 import com.fitviet.app.domain.NutritionTotals
+import com.fitviet.app.feedback.HapticEvent
 import com.fitviet.app.ui.common.HrAutoShrinkText
 import com.fitviet.app.ui.common.HrEmptyState
 import com.fitviet.app.ui.common.HrErrorState
@@ -88,6 +88,7 @@ import com.fitviet.app.ui.common.HrLoading
 import com.fitviet.app.ui.common.HrMessageKind
 import com.fitviet.app.ui.common.LocalHrMessenger
 import com.fitviet.app.ui.common.pressScale
+import com.fitviet.app.ui.common.rememberHrHaptics
 import com.fitviet.app.ui.common.rememberReducedMotion
 import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
@@ -95,6 +96,7 @@ import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.HrType
+import com.fitviet.app.ui.theme.Motion
 import com.fitviet.app.ui.theme.PillShape
 import com.fitviet.app.util.formatVi
 import com.fitviet.app.util.longLabelRes
@@ -123,7 +125,7 @@ fun NutritionScreen(
     var quickAddSlot by remember { mutableStateOf<MealSlot?>(null) }
     var showDatePicker by remember { mutableStateOf(false) }
     var showCopyPicker by remember { mutableStateOf(false) }
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHrHaptics()
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshToday() }
 
@@ -157,16 +159,18 @@ fun NutritionScreen(
                 )
                 is NutritionEvent.Repeated -> {
                     quickAddSlot = null
-                    messenger.show(
-                        R.string.food_log_repeated,
+                    messenger.showPlural(
+                        R.plurals.w3b_repeated,
+                        event.count,
                         event.count,
                         kind = HrMessageKind.Success,
                         actionLabel = R.string.food_log_undo,
                         onAction = { viewModel.undoRepeat(event.mealIds) },
                     )
                 }
-                is NutritionEvent.DayCopied -> messenger.show(
-                    R.string.w2j_copy_day_done,
+                is NutritionEvent.DayCopied -> messenger.showPlural(
+                    R.plurals.w3b_copy_day_done,
+                    event.count,
                     event.count,
                     LocalDate.ofEpochDay(event.targetDay).format(DAY_MONTH),
                     kind = HrMessageKind.Success,
@@ -207,10 +211,19 @@ fun NutritionScreen(
             DaySwitcher(
                 epochDay = uiState.epochDay,
                 todayEpochDay = uiState.todayEpochDay,
-                onPrevious = { viewModel.shiftDay(-1) },
-                onNext = { viewModel.shiftDay(1) },
+                onPrevious = {
+                    haptics.perform(HapticEvent.Tick)
+                    viewModel.shiftDay(-1)
+                },
+                onNext = {
+                    haptics.perform(HapticEvent.Tick)
+                    viewModel.shiftDay(1)
+                },
                 onPick = { showDatePicker = true },
-                onToday = { viewModel.selectDay(uiState.todayEpochDay) },
+                onToday = {
+                    haptics.perform(HapticEvent.Tick)
+                    viewModel.selectDay(uiState.todayEpochDay)
+                },
             )
         }
         when {
@@ -339,7 +352,7 @@ fun NutritionScreen(
             confirmLabel = stringResource(R.string.w2j_copy_day_confirm),
             onPick = { day ->
                 showCopyPicker = false
-                haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                haptics.perform(HapticEvent.Confirm)
                 viewModel.copyDayTo(day)
             },
             onDismiss = { showCopyPicker = false },
@@ -359,7 +372,7 @@ fun NutritionScreen(
 // ---------------------------------------------------------------- Day switcher
 
 @Composable
-private fun DaySwitcher(
+internal fun DaySwitcher(
     epochDay: Long,
     todayEpochDay: Long,
     onPrevious: () -> Unit,
@@ -511,7 +524,7 @@ private const val MILLIS_PER_DAY = 86_400_000L
 
 /** P0-4 — says where the targets come from, and opens the body-profile sheet. */
 @Composable
-private fun TargetsSourceRow(hasBodyProfile: Boolean, onClick: () -> Unit) {
+internal fun TargetsSourceRow(hasBodyProfile: Boolean, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -538,9 +551,12 @@ private fun TargetsSourceRow(hasBodyProfile: Boolean, onClick: () -> Unit) {
 
 private val SummaryCardShape = RoundedCornerShape(20.dp)
 
+/** Above this font scale the summary card stacks the ring over the macro bars. */
+private const val STACK_FONT_SCALE = 1.5f
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SummaryCard(totals: NutritionTotals, targets: NutritionTargets, mode: KcalRingMode) {
+internal fun SummaryCard(totals: NutritionTotals, targets: NutritionTargets, mode: KcalRingMode) {
     val status = KcalStatus.of(totals, targets, mode)
     // W2-J — no red here: going over is information, and in surplus mode it is the goal.
     val neutral = status is KcalStatus.Over
@@ -553,9 +569,11 @@ private fun SummaryCard(totals: NutritionTotals, targets: NutritionTargets, mode
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
-            KcalRing(kcal = totals.kcal, percent = totals.kcalPercent(targets))
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        // W3-B — at large font scales the macro labels need the full card width: the ring goes on
+        // top and the bars below it instead of squeezing beside it.
+        val stacked = LocalDensity.current.fontScale > STACK_FONT_SCALE
+        val macros: @Composable (Modifier) -> Unit = { mod ->
+            Column(modifier = mod, verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 MacroBar(
                     label = stringResource(R.string.nutrition_macro_protein),
                     value = stringResource(R.string.nutrition_macro_value, totals.proteinG, targets.proteinG),
@@ -574,6 +592,17 @@ private fun SummaryCard(totals: NutritionTotals, targets: NutritionTargets, mode
                     percent = totals.fatPercent(targets),
                     color = HrColors.MacroFat,
                 )
+            }
+        }
+        if (stacked) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                KcalRing(kcal = totals.kcal, percent = totals.kcalPercent(targets))
+                macros(Modifier.fillMaxWidth())
+            }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                KcalRing(kcal = totals.kcal, percent = totals.kcalPercent(targets))
+                macros(Modifier.weight(1f))
             }
         }
         // FlowRow: at large font scales the two halves stack instead of colliding.
@@ -614,7 +643,10 @@ private fun KcalRing(kcal: Int, percent: Int) {
     val reducedMotion = rememberReducedMotion()
     val animatedPercent = remember { Animatable(0f) }
     LaunchedEffect(percent, reducedMotion) {
-        animatedPercent.animateTo(percent.toFloat(), tween(durationMillis = if (reducedMotion) 0 else 700))
+        animatedPercent.animateTo(
+            percent.toFloat(),
+            Motion.tweenOrSnap(Motion.Duration.ExtraLong2, Motion.Easing.EmphasizedDecelerate, reduced = reducedMotion),
+        )
     }
     val track = HrColors.Border
     val arc = HrColors.Accent
@@ -664,12 +696,19 @@ private fun MacroBar(label: String, value: String, percent: Int, color: Color) {
     val reducedMotion = rememberReducedMotion()
     val animatedPercent = remember { Animatable(0f) }
     LaunchedEffect(percent, reducedMotion) {
-        animatedPercent.animateTo(percent.toFloat(), tween(durationMillis = if (reducedMotion) 0 else 700))
+        animatedPercent.animateTo(
+            percent.toFloat(),
+            Motion.tweenOrSnap(Motion.Duration.ExtraLong1, Motion.Easing.EmphasizedDecelerate, reduced = reducedMotion),
+        )
     }
-    Column {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(text = label, style = HrType.bodyXS, color = HrColors.TextMid)
-            Text(text = value, style = HrType.caption, color = HrColors.TextLow)
+    Column(modifier = Modifier.semantics(mergeDescendants = true) { }) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(text = label, style = HrType.bodyXS, color = HrColors.TextMid, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text(text = value, style = HrType.caption, color = HrColors.TextLow, maxLines = 1, softWrap = false)
         }
         Box(
             modifier = Modifier
@@ -691,7 +730,7 @@ private fun MacroBar(label: String, value: String, percent: Int, color: Color) {
 }
 
 @Composable
-private fun QuickAddButton(onClick: () -> Unit) {
+internal fun QuickAddButton(onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -731,7 +770,7 @@ private fun QuickAddButton(onClick: () -> Unit) {
 // ---------------------------------------------------------------- Slots
 
 @Composable
-private fun SlotCard(
+internal fun SlotCard(
     group: MealSlotGroup,
     previous: PreviousSlotSummary?,
     foodUnits: Map<Long, String>,
@@ -759,7 +798,7 @@ private fun SlotCard(
                 Text(text = slotLabel, style = HrType.titleS, color = HrColors.TextHi)
                 if (group.entries.isNotEmpty()) {
                     Text(
-                        text = stringResource(R.string.food_log_slot_summary, formatVi(group.totals.kcal), group.entries.size),
+                        text = pluralStringResource(R.plurals.w3b_slot_summary, group.entries.size, formatVi(group.totals.kcal), group.entries.size),
                         style = HrType.caption,
                         color = HrColors.TextLow,
                     )
@@ -827,49 +866,53 @@ private fun RepeatChip(summary: PreviousSlotSummary, onClick: () -> Unit) {
         ) {
             Icon(FitVietIcons.Repeat, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(15.dp))
             Text(
-                text = stringResource(R.string.food_log_repeat_chip, summary.count, formatVi(summary.kcal)),
+                text = pluralStringResource(R.plurals.w3b_repeat_chip, summary.count, summary.count, formatVi(summary.kcal)),
                 style = HrType.labelXS,
                 color = HrColors.Accent,
-                maxLines = 1,
+                maxLines = 2,
             )
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun EntryRow(meal: MealEntity, unit: String?, sized: Boolean, onOpen: () -> Unit, onDelete: () -> Unit) {
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHrHaptics()
     val currentOnDelete by rememberUpdatedState(onDelete)
-    val dismissState = rememberSwipeToDismissBoxState(
-        confirmValueChange = { value ->
-            if (value == SwipeToDismissBoxValue.EndToStart) {
-                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                currentOnDelete()
-                true
-            } else {
-                false
-            }
-        },
-        positionalThreshold = { distance -> distance * 0.4f },
-    )
+    // The row leaves the list once the entry is deleted (and comes back as a new row on undo), so the
+    // dismissed state never needs resetting here.
+    val dismissState = rememberSwipeToDismissBoxState(positionalThreshold = { distance -> distance * 0.4f })
     val portion = entryPortionLabel(meal, unit, sized)
     val deleteLabel = stringResource(R.string.food_log_swipe_delete)
     val rowCd = stringResource(R.string.food_log_entry_cd, meal.nameVi, portion, formatVi(meal.kcal))
     SwipeToDismissBox(
         state = dismissState,
         enableDismissFromStartToEnd = false,
+        onDismiss = { value ->
+            if (value == SwipeToDismissBoxValue.EndToStart) {
+                haptics.perform(HapticEvent.Confirm)
+                currentOnDelete()
+            }
+        },
         backgroundContent = {
+            // The red wash and the bin grow with the swipe, so the gesture reads before it commits.
+            val progress = if (dismissState.dismissDirection == SwipeToDismissBoxValue.EndToStart) dismissState.progress else 0f
             Row(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(HrColors.DangerSurface)
+                    .background(HrColors.DangerSurface.copy(alpha = 0.35f + 0.65f * progress.coerceIn(0f, 1f)))
                     .padding(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(text = deleteLabel, style = HrType.labelS, color = HrColors.Danger)
-                Icon(FitVietIcons.Trash, contentDescription = null, tint = HrColors.Danger, modifier = Modifier.padding(start = 8.dp).size(20.dp))
+                Icon(
+                    FitVietIcons.Trash,
+                    contentDescription = null,
+                    tint = HrColors.Danger,
+                    modifier = Modifier.padding(start = 8.dp).size((18 + 4 * progress.coerceIn(0f, 1f)).dp),
+                )
             }
         },
     ) {
@@ -881,7 +924,7 @@ private fun EntryRow(meal: MealEntity, unit: String?, sized: Boolean, onOpen: ()
                     role = Role.Button,
                     onClick = onOpen,
                     onLongClick = {
-                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        haptics.perform(HapticEvent.LongPress)
                         onOpen()
                     },
                 )
@@ -895,22 +938,22 @@ private fun EntryRow(meal: MealEntity, unit: String?, sized: Boolean, onOpen: ()
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = meal.nameVi, style = HrType.labelL, color = HrColors.TextHi, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(text = meal.nameVi, style = HrType.labelL, color = HrColors.TextHi, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
-                    text = "$portion · ${macrosShort(meal.proteinG, meal.carbG, meal.fatG)}",
+                    text = stringResource(R.string.w3b_entry_meta, portion, macrosShort(meal.proteinG, meal.carbG, meal.fatG)),
                     style = HrType.caption,
                     color = HrColors.TextLow,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Text(text = stringResource(R.string.nutrition_meal_kcal, formatVi(meal.kcal)), style = HrType.labelS, color = HrColors.TextMid)
+            Text(text = stringResource(R.string.nutrition_meal_kcal, formatVi(meal.kcal)), style = HrType.labelS, color = HrColors.TextMid, maxLines = 1, softWrap = false)
         }
     }
 }
 
 @Composable
-private fun LibraryLinkRow(onClick: () -> Unit) {
+internal fun LibraryLinkRow(onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
