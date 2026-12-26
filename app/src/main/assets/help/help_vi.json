@@ -1,0 +1,648 @@
+{
+  "_note": "W3-E help center (Vietnamese). help_en.json must have the same categories, article ids, categories per article and links. Body: array of lines; blank line = new paragraph, '- ' bullet, '1. ' step, '## ' heading, **bold**. Link keys: ui/help/HelpLink.kt. Only describe what the app really does today.",
+  "categories": [
+    { "id": "start", "title": "Bắt đầu", "summary": "Thiết lập, Trang chủ, nhắc nhở, widget và giao diện", "icon": "play" },
+    { "id": "workout", "title": "Buổi tập", "summary": "Ghi set, đồng hồ nghỉ, khởi động, bánh tạ, superset, mẫu", "icon": "barbell" },
+    { "id": "plan", "title": "Lịch tập & giáo án", "summary": "Kế hoạch tháng, 15 giáo án có sẵn, chia sẻ giáo án", "icon": "plan" },
+    { "id": "library", "title": "Bài tập", "summary": "Thư viện bài tập, hình minh hoạ, bài tự tạo", "icon": "muscle" },
+    { "id": "nutrition", "title": "Dinh dưỡng", "summary": "Ghi bữa ăn nhanh, món Việt, cách tính calo", "icon": "nutrition" },
+    { "id": "progress", "title": "Tiến độ & cơ thể", "summary": "Biểu đồ, kỷ lục, 1RM, sơ đồ cơ, số đo, ảnh", "icon": "progress" },
+    { "id": "motivation", "title": "Chuỗi tuần & thành tựu", "summary": "Chuỗi tuần, Tạm nghỉ, huy hiệu, tổng kết, thẻ chia sẻ", "icon": "flame" },
+    { "id": "data", "title": "Dữ liệu & quyền riêng tư", "summary": "Sao lưu, đổi máy, CSV, nhập từ app khác, Health Connect", "icon": "shield" }
+  ],
+  "popular": ["data-new-phone", "streak-week", "streak-pause", "progress-1rm", "nutrition-targets", "data-privacy"],
+  "articles": [
+    {
+      "id": "start-setup",
+      "category": "start",
+      "title": "Thiết lập lần đầu gồm những gì?",
+      "keywords": ["onboarding", "bắt đầu", "mục tiêu", "tăng cân", "xà", "công viên", "trình độ", "tài khoản"],
+      "body": [
+        "Lần đầu mở FitViet, bạn trả lời bốn bước ngắn. Câu nào cũng đã chọn sẵn, nên bấm **Tiếp tục** ba lần là có lịch tập.",
+        "",
+        "1. **Mục tiêu**: Tăng cơ, Tăng cân, Giảm mỡ hoặc Khỏe mạnh. Tăng cân là ăn dư có kiểm soát, phần lớn cân lên là cơ.",
+        "2. **Nơi tập và số buổi mỗi tuần**: phòng gym, tại nhà, hoặc **Xà, công viên** (chỉ cần xà đơn, xà kép, ghế đá và trọng lượng cơ thể).",
+        "3. **Trình độ**, kèm tên của bạn nếu muốn (không bắt buộc).",
+        "4. **Tóm tắt**: xem vì sao lịch này hợp với bạn, rồi chọn tập ngay hoặc tạo lịch để tập sau.",
+        "",
+        "Ở bước cuối bạn có thể nhập hồ sơ cơ thể (giới tính, năm sinh, chiều cao, cân nặng, mức vận động) để mục tiêu calo tính riêng cho bạn ngay từ đầu. Bỏ qua cũng được, sau này vào Cài đặt › Dinh dưỡng để nhập.",
+        "",
+        "FitViet không cần tài khoản. Trước khi tạo lịch đầu tiên, app hiện **Lưu ý sức khỏe** để bạn đọc và xác nhận."
+      ],
+      "links": ["health_notice"]
+    },
+    {
+      "id": "start-home",
+      "category": "start",
+      "title": "Trang chủ có những gì?",
+      "keywords": ["home", "trang chủ", "hôm nay", "gợi ý", "hành động nhanh"],
+      "body": [
+        "Trang chủ trả lời câu hỏi “hôm nay tập gì?” và cho bạn thấy tuần này đang đi tới đâu.",
+        "",
+        "- **Thẻ buổi hôm nay**: tên buổi, số bài, thời lượng ước tính và nút tập. Đang có buổi dang dở thì thẻ **Buổi tập dang dở** hiện lên trên cùng để bạn tập tiếp.",
+        "- **Tuần này**: vòng tròn số buổi so với mục tiêu tuần, các ngày từ thứ Hai đến Chủ nhật, chuỗi tuần, số kỷ lục và số kg đã nâng trong tuần.",
+        "- **Gợi ý cho bạn**: mỗi lần một gợi ý có ích, ví dụ nhóm cơ lâu chưa tập, bài đang chững lại, còn mấy buổi là đạt tuần. Chạm **Ẩn gợi ý hôm nay** nếu chưa cần.",
+        "- **Hành động nhanh**: Buổi tập trống, Thêm buổi đã qua, Ghi bữa ăn, Cập nhật cân nặng.",
+        "- **Dinh dưỡng hôm nay** và **lời nhắc tập tiếp theo**.",
+        "",
+        "Chạm ảnh đại diện ở góc trên để mở Hồ sơ, từ đó vào Cài đặt."
+      ],
+      "links": ["home"]
+    },
+    {
+      "id": "start-reminders",
+      "category": "start",
+      "title": "Đặt nhắc nhở giờ tập",
+      "keywords": ["nhắc nhở", "thông báo", "báo thức", "trễ", "giờ tập", "reminder"],
+      "body": [
+        "Vào Cài đặt › Thông báo › **Nhắc nhở tập luyện**, chạm **+ Thêm nhắc nhở**, chọn giờ, các ngày trong tuần và ghi chú nếu muốn. Mỗi lời nhắc bật, tắt hoặc **Hoãn hôm nay** được.",
+        "",
+        "## Nhắc nhở không hiện hoặc đến trễ?",
+        "- FitViet cần quyền gửi thông báo. Nếu đang tắt, màn Nhắc nhở có nút mở cài đặt thông báo.",
+        "- Từ Android 12, để tiết kiệm pin hệ thống có thể báo trễ tới khoảng 1 tiếng. Chạm **Bật báo đúng giờ** để cho phép FitViet đặt chuông báo và lời nhắc, khi đó thông báo đến đúng giờ.",
+        "- Lời nhắc tự được đặt lại sau khi khởi động lại máy, đổi giờ hoặc cập nhật app."
+      ],
+      "links": ["reminders"]
+    },
+    {
+      "id": "start-widgets",
+      "category": "start",
+      "title": "Thêm widget ra màn hình chính",
+      "keywords": ["widget", "tiện ích", "màn hình chính", "hôm nay", "tuần này"],
+      "body": [
+        "FitViet có hai widget:",
+        "",
+        "- **Hôm nay**: buổi tập của ngày, số bài và thời lượng, nút **Tập** để vào thẳng buổi tập. Ở cỡ lớn còn hiện số kcal còn lại trong ngày.",
+        "- **Tuần này**: số buổi đã tập so với mục tiêu tuần và chuỗi tuần. Đang Tạm nghỉ thì widget ghi rõ chuỗi được giữ nguyên.",
+        "",
+        "Cách thêm: giữ tay vào chỗ trống trên màn hình chính › **Tiện ích** (Widget) › tìm FitViet › kéo widget ra. Sau khi tập xong, màn hoàn thành cũng có thể mời bạn thêm widget nếu máy hỗ trợ.",
+        "",
+        "Widget tự cập nhật khi bạn tập xong, ghi bữa ăn hay đổi kế hoạch, và sang ngày mới thì đổi theo. Không cần mở app."
+      ],
+      "links": []
+    },
+    {
+      "id": "start-display",
+      "category": "start",
+      "title": "Giao diện sáng, tối và ngôn ngữ",
+      "keywords": ["giao diện", "theme", "sáng", "tối", "dark", "ngôn ngữ", "tiếng anh", "english"],
+      "body": [
+        "Vào Cài đặt › Hiển thị:",
+        "",
+        "- **Giao diện**: Theo hệ thống, Tối (mặc định) hoặc Sáng. Nền sáng dễ đọc dưới nắng, nền tối dễ chịu trong phòng tập và buổi tối.",
+        "- **Ngôn ngữ**: Tiếng Việt hoặc English (Beta). Một vài tên bài tập vẫn giữ tiếng Việt ở bản tiếng Anh.",
+        "",
+        "App tôn trọng cỡ chữ của điện thoại và chế độ giảm chuyển động: khi bạn tắt hiệu ứng trong cài đặt trợ năng của Android, các hiệu ứng trong FitViet cũng dừng."
+      ],
+      "links": ["settings"]
+    },
+    {
+      "id": "workout-start",
+      "category": "workout",
+      "title": "Bắt đầu một buổi tập",
+      "keywords": ["bắt đầu", "tập ngay", "nút tập", "ngày nghỉ", "buổi tập trống"],
+      "body": [
+        "Có hai lối vào nhanh nhất:",
+        "",
+        "- Nút tập trên thẻ buổi hôm nay ở Trang chủ.",
+        "- Nút **TẬP** ở giữa thanh điều hướng dưới cùng.",
+        "",
+        "Nếu hôm nay có buổi trong kế hoạch, buổi đó mở ngay với đủ bài, số set và mức tạ gợi ý. Vào ngày nghỉ, khi đã tập xong buổi hôm nay hay chưa có kế hoạch, bạn sẽ thấy màn **Bắt đầu buổi tập** với ba lựa chọn: **Buổi tập trống**, **Thêm buổi đã qua** và các **Mẫu đã lưu**.",
+        "",
+        "Màn hình giữ sáng trong lúc tập, và đồng hồ vẫn chạy đúng khi bạn tắt màn hình."
+      ],
+      "links": ["workout_hub"]
+    },
+    {
+      "id": "workout-logging",
+      "category": "workout",
+      "title": "Ghi set: cột Lần trước, gợi ý tạ, sửa set",
+      "keywords": ["ghi set", "lần trước", "gợi ý", "rep", "kg", "sửa set", "hoàn tác", "kiểu set", "tăng dần"],
+      "body": [
+        "Mỗi bài là một bảng set với các cột **SET**, **LẦN TRƯỚC**, kg và số lần (rep).",
+        "",
+        "- Chạm vào con số kg hoặc rep để gõ trực tiếp (nhận cả dấu phẩy lẫn dấu chấm), hoặc dùng nút − và +.",
+        "- Chạm dấu tích để xong set. Đồng hồ nghỉ tự chạy.",
+        "- Chạm vào set đã xong để sửa, hoặc chọn **Hoàn tác set này**. Thêm và xoá set ngay dưới bảng.",
+        "- Cột **Lần trước** cho thấy bạn đã làm gì ở bài này lần gần nhất. Dòng gợi ý kiểu “Lần trước 60 kg × 8 → hôm nay 62,5 kg × 8” được tính từ cả mức tạ lẫn số rep.",
+        "- Bài không dùng tạ (hít xà, chống đẩy, dây kháng lực, cardio) bắt đầu ở 0 kg. Đeo thêm tạ thì nhập số kg đeo thêm.",
+        "",
+        "Muốn mỗi set nặng dần và ít rep dần? Vào Cài đặt › Tập luyện › **Kiểu set** › Tăng dần. Nếu bạn làm một set khác gợi ý, các set còn lại tự tính lại theo mức bạn vừa nâng."
+      ],
+      "links": ["settings"]
+    },
+    {
+      "id": "workout-rest",
+      "category": "workout",
+      "title": "Đồng hồ nghỉ giữa các set",
+      "keywords": ["nghỉ", "rest", "đồng hồ", "hẹn giờ", "chuông", "15 giây", "bỏ qua"],
+      "body": [
+        "Sau mỗi set, đồng hồ nghỉ đếm ngược từ mức bạn chọn ở Cài đặt › Tập luyện › **Nghỉ giữa các set**.",
+        "",
+        "- **−15** và **+15** để bớt hoặc thêm 15 giây, **Bỏ qua** để vào set tiếp ngay.",
+        "- Hết giờ nghỉ, FitViet báo “Hết giờ nghỉ!” kể cả khi bạn đang ở ứng dụng khác hay đã tắt màn hình.",
+        "",
+        "Nếu thông báo đang tắt, hoặc máy chưa cho phép báo thức chính xác, màn tập hiện một dòng nhắc kèm nút **Bật** để bạn sửa ngay. Không bật thì đồng hồ trong app vẫn chạy, chỉ là bạn có thể không được báo khi ở ngoài app hoặc báo hơi trễ."
+      ],
+      "links": ["settings"]
+    },
+    {
+      "id": "workout-live",
+      "category": "workout",
+      "title": "Thông báo “Buổi tập đang diễn ra”",
+      "keywords": ["thông báo", "khay thông báo", "đang tập", "màn hình khoá", "live", "đếm ngược"],
+      "body": [
+        "Trong lúc tập, FitViet đặt một thông báo cố định ở khay thông báo để bạn khỏi phải mở app giữa các set:",
+        "",
+        "- **Khi đang tập**: tên bài và set hiện tại, ví dụ “Set 3/4 · 60 kg × 8”, cùng thời gian buổi tập và thanh tiến độ.",
+        "- **Khi nghỉ**: đồng hồ đếm ngược tới lúc hết nghỉ, bài tiếp theo, và hai nút **+15 giây**, **Bỏ qua**.",
+        "",
+        "Chạm vào thông báo để quay lại màn tập. Thông báo không kêu, không rung, và tự biến mất khi bạn kết thúc hoặc huỷ buổi. Buổi ghi bù (Thêm buổi đã qua) không có thông báo này.",
+        "",
+        "Đồng hồ trong thông báo vẫn đếm đúng ngay cả khi Android đóng app để giải phóng bộ nhớ. Thông báo cần quyền gửi thông báo của FitViet."
+      ],
+      "links": []
+    },
+    {
+      "id": "workout-warmup-plates",
+      "category": "workout",
+      "title": "Set khởi động và máy tính bánh tạ",
+      "keywords": ["khởi động", "warm up", "bánh tạ", "đòn tạ", "plate", "mỗi bên", "20 kg", "15 kg"],
+      "body": [
+        "## Set khởi động",
+        "Ở các bài compound với mức tạ đủ nặng, FitViet gợi ý nút **Thêm set khởi động**: khoảng 40 % × 8, 60 % × 5 và 80 % × 3 của mức tạ chính, làm tròn 2,5 kg và không nhẹ hơn đòn không. Mức tạ nhẹ thì các bước trùng nhau được gộp lại.",
+        "",
+        "Set khởi động có nhãn K1, K2… và **không tính** vào tổng kg, kỷ lục hay thống kê.",
+        "",
+        "## Máy tính bánh tạ",
+        "Chạm biểu tượng bánh tạ cạnh mức kg để xem cần lắp bánh nào **mỗi bên** đòn. Chọn đòn 20 kg hoặc 15 kg. Bánh có sẵn: 25, 20, 15, 10, 5, 2,5 và 1,25 kg.",
+        "",
+        "Nếu mức tạ không ghép đúng được, app cho biết mức gần nhất nhẹ hơn và nút **Dùng … kg** để lấy mức đó."
+      ],
+      "links": []
+    },
+    {
+      "id": "workout-superset",
+      "category": "workout",
+      "title": "Superset, đổi bài và sắp xếp bài trong buổi",
+      "keywords": ["superset", "ghép", "đổi bài", "thay bài", "thêm bài", "sắp xếp", "xoá bài", "danh sách bài"],
+      "body": [
+        "Chạm **Danh sách bài** ở đầu màn tập để xem cả buổi. Ở đây bạn có thể:",
+        "",
+        "- Chạm một bài để chuyển tới bài đó.",
+        "- **Đưa lên**, **Đưa xuống** để đổi thứ tự, hoặc **Xoá bài**.",
+        "- **Ghép superset với bài dưới**: hai bài làm xen kẽ, mỗi bài một set rồi mới nghỉ. Màn tập và thông báo ghi theo vòng, ví dụ “Vòng 2/3”. Chọn **Tách superset** để tách lại.",
+        "",
+        "Ở mỗi bài, menu tuỳ chọn có **Đổi bài khác**. Nút **Thêm bài tập** mở thư viện, tìm được cả khi gõ không dấu.",
+        "",
+        "Ghi chú buổi tập (chỉnh ghế, cảm nhận…) có ô riêng ngay trong màn tập."
+      ],
+      "links": []
+    },
+    {
+      "id": "workout-leave-resume",
+      "category": "workout",
+      "title": "Thoát giữa chừng và tập tiếp sau",
+      "keywords": ["thoát", "tạm rời", "tập tiếp", "dang dở", "huỷ buổi", "mất buổi", "back"],
+      "body": [
+        "Bấm nút quay lại trong lúc tập, FitViet hỏi bạn muốn:",
+        "",
+        "- **Kết thúc và lưu**: lưu buổi với các set đã ghi.",
+        "- **Tạm rời, tập tiếp sau**: buổi vẫn mở. Trang chủ hiện thẻ **Buổi tập dang dở** với nút tiếp tục. Mở lại đúng ngày đó trong kế hoạch cũng tập tiếp từ chỗ cũ.",
+        "- **Huỷ buổi tập**: xoá mọi set đã ghi của buổi này, không tính vào lịch sử, chuỗi tuần hay kỷ lục. App hỏi lại trước khi xoá.",
+        "",
+        "Lỡ đóng app hoặc máy hết pin giữa buổi? Các set đã ghi vẫn còn. Mở lại FitViet và chạm thẻ Buổi tập dang dở ở Trang chủ."
+      ],
+      "links": ["home"]
+    },
+    {
+      "id": "workout-free-backdated",
+      "category": "workout",
+      "title": "Buổi tập trống và ghi bù buổi đã qua",
+      "keywords": ["buổi tập trống", "tự do", "ghi bù", "quên ghi", "buổi đã qua", "hôm qua", "backdate"],
+      "body": [
+        "## Buổi tập trống",
+        "Bắt đầu ngay không cần kế hoạch, rồi thêm bài trong lúc tập. Mở từ Trang chủ › **Buổi tập trống**.",
+        "",
+        "## Thêm buổi đã qua",
+        "Quên ghi? Chọn **Hôm qua**, **2 ngày trước** hoặc một ngày khác, giờ bắt đầu và thời lượng, rồi nhập lại các set. Không chọn được thời điểm trong tương lai.",
+        "",
+        "Buổi ghi bù được tính vào lịch sử, kỷ lục, biểu đồ và chuỗi tuần như buổi thường. Riêng các huy hiệu theo giờ tập (sáng sớm, tối muộn) bỏ qua buổi ghi bù, vì giờ của buổi đó chỉ là ước chừng."
+      ],
+      "links": ["workout_empty", "workout_backdated"]
+    },
+    {
+      "id": "workout-templates",
+      "category": "workout",
+      "title": "Lưu và dùng lại mẫu buổi tập",
+      "keywords": ["mẫu", "template", "lưu thành mẫu", "tập lại", "buổi yêu thích"],
+      "body": [
+        "Tập xong một buổi ưng ý, ở màn hoàn thành chọn **Lưu thành mẫu** và đặt tên. Mẫu giữ các bài và số set bạn vừa tập.",
+        "",
+        "Lần sau, mở màn **Bắt đầu buổi tập** (nút TẬP vào ngày nghỉ, hoặc nút bên dưới), tìm mục **Mẫu đã lưu** và chạm **Bắt đầu từ mẫu này**.",
+        "",
+        "Không cần nữa thì chọn **Xoá mẫu**."
+      ],
+      "links": ["workout_hub"]
+    },
+    {
+      "id": "workout-finish",
+      "category": "workout",
+      "title": "Màn hoàn thành: so sánh, cảm nhận, ghi chú",
+      "keywords": ["xong", "hoàn thành", "kết thúc", "so với lần trước", "cảm nhận", "ghi chú", "kcal"],
+      "body": [
+        "Kết thúc buổi, bạn thấy ngay:",
+        "",
+        "- Tổng kg (hoặc tổng rep với bài không tạ), số set và thời gian. Buổi đầu tiên, buổi đạt tuần hay có kỷ lục mới đều có lời chúc riêng.",
+        "- **Kỷ lục mới** của buổi và **So với lần trước** cho từng bài. Ngày tập nhẹ hơn không bị tô đỏ: đó cũng là một phần của tiến bộ.",
+        "- Vòng tuần nhích thêm một nấc, và các nhóm cơ đã tập.",
+        "- **Buổi này thấy thế nào?** (Nhẹ nhàng, Vừa sức, Rất nặng) và ô ghi chú, đều không bắt buộc.",
+        "",
+        "Dưới cùng là **Chia sẻ**, **Lưu thành mẫu** và **Về Hôm nay**.",
+        "",
+        "Số kcal là ước tính thô theo thời lượng (cường độ tập tạ vừa phải, người khoảng 70 kg), chỉ để tham khảo."
+      ],
+      "links": []
+    },
+    {
+      "id": "plan-monthly",
+      "category": "plan",
+      "title": "Kế hoạch tháng hoạt động thế nào?",
+      "keywords": ["kế hoạch tháng", "lịch tháng", "tạo lại", "đổi bài", "giảm tải", "deload", "đã khoá"],
+      "body": [
+        "Kế hoạch tháng là lịch 4 tuần FitViet tạo từ mục tiêu, số buổi mỗi tuần, nơi tập và trình độ của bạn. Mỗi tuần có một giai đoạn (Nền tảng, Phát triển, Đỉnh cao) và có tuần **Giảm tải** để cơ thể hồi phục.",
+        "",
+        "- Tab **Giáo án** hiện buổi hôm nay, các ngày sắp tới và tiến độ tháng. Chạm **Xem cả tháng** để mở **Lịch tháng**.",
+        "- Chạm một ngày để xem bài, **Đổi bài** từng bài, hoặc **Tạo lại ngày này**. Trong Lịch tháng còn có **Tạo lại tuần này** và **Tạo lại cả tháng**.",
+        "- Ngày đã có set được ghi sẽ **Đã khoá** để lịch sử không bị thay đổi.",
+        "",
+        "Sau một buổi tập tốt, mức tạ gợi ý của các buổi sau tự nhích lên, vẫn giữ đúng tuần giảm tải. Tập hết tháng, tạo kế hoạch mới để tập tiếp."
+      ],
+      "links": ["monthly_plan", "programs"]
+    },
+    {
+      "id": "plan-programs",
+      "category": "plan",
+      "title": "Chọn một giáo án có sẵn",
+      "keywords": ["giáo án", "chương trình", "program", "người mới", "tại nhà", "phòng gym", "5x5", "đẩy kéo chân"],
+      "body": [
+        "Tab **Giáo án** có 15 giáo án miễn phí, ví dụ Toàn thân cho người mới 3 buổi, Sức mạnh cơ bản 5×5, Tăng cơ toàn thân 8 tuần, Tạ đơn tại nhà, Toàn thân không dụng cụ, Mông đùi săn chắc, Nhẹ nhàng cho khớp, Bận rộn 2 buổi mỗi tuần.",
+        "",
+        "- Lọc theo Tăng cơ, Giảm mỡ, Tại nhà, Phòng gym, Người mới, hoặc tìm theo tên (gõ không dấu được).",
+        "- **Xem trước** để xem một buổi mẫu và cách tập từng bài.",
+        "- Chạm giáo án để tạo kế hoạch tháng từ nó. Nếu bạn đang có kế hoạch, app hỏi trước khi thay.",
+        "",
+        "Dụng cụ được chọn theo mức chặt hơn giữa giáo án và nơi tập của bạn, nên người tập ở nhà sẽ không bị xếp bài máy."
+      ],
+      "links": ["programs"]
+    },
+    {
+      "id": "plan-share",
+      "category": "plan",
+      "title": "Chia sẻ giáo án cho bạn tập",
+      "keywords": ["chia sẻ giáo án", "gửi giáo án", "nhập giáo án", "zalo", "tệp json"],
+      "body": [
+        "Ở một giáo án, chạm **Chia sẻ** để gửi nó dưới dạng tệp (qua Zalo, Messenger, email…).",
+        "",
+        "Người nhận lưu tệp về máy, mở FitViet › tab **Giáo án** › **+ Nhập** và chọn tệp đó. Bài nào không có trong thư viện của họ sẽ được bỏ qua và app báo số bài bị bỏ. Tệp lớn hơn 1 MB không được nhận."
+      ],
+      "links": ["programs"]
+    },
+    {
+      "id": "library-browse",
+      "category": "library",
+      "title": "Tìm bài tập và xem cách tập",
+      "keywords": ["thư viện", "bài tập", "tìm bài", "hướng dẫn", "lỗi thường gặp", "hình minh hoạ", "bài thay thế", "nhóm cơ"],
+      "body": [
+        "Mở tab **Giáo án** › **Thư viện bài tập**. Thư viện có hơn 270 bài: tạ đòn, tạ đơn, máy, cáp, trọng lượng cơ thể, cardio và giãn cơ.",
+        "",
+        "- Tìm theo tên, gõ không dấu cũng ra. Lọc theo nhóm cơ, dụng cụ, độ khó và đổi cách sắp xếp.",
+        "- Trang bài tập có hình minh hoạ (xem chuyển động, tư thế đầu hoặc tư thế cuối), các bước thực hiện, thẻ **Lưu ý & lỗi thường gặp** và sơ đồ **Cơ được tác động** (cơ chính, cơ phụ).",
+        "- Thẻ tiến bộ hiện kỷ lục và biểu đồ 1RM ước tính của chính bạn ở bài đó.",
+        "- **Bài thay thế** gợi ý bài cùng nhóm cơ khi máy đang bận hoặc bạn thiếu dụng cụ."
+      ],
+      "links": ["library"]
+    },
+    {
+      "id": "library-custom",
+      "category": "library",
+      "title": "Tạo bài tập riêng",
+      "keywords": ["bài tự tạo", "bài riêng", "custom", "thêm bài mới", "không có trong thư viện"],
+      "body": [
+        "Không thấy bài mình cần? Ở đầu Thư viện bài tập chọn **+ Tạo bài tập riêng**, nhập tên, nhóm cơ, kiểu bài (compound hay cô lập), dụng cụ và ghi chú nếu muốn.",
+        "",
+        "Bài tự tạo xuất hiện khi tìm bài, khi thêm bài vào buổi tập và có đủ lịch sử, kỷ lục như các bài khác. Bài nhập từ Hevy hoặc Strong mà không khớp thư viện cũng có thể được tạo thành bài riêng.",
+        "",
+        "Hiện chưa sửa hay xoá được bài tự tạo trong app, nên hãy đặt tên cẩn thận."
+      ],
+      "links": ["custom_exercise"]
+    },
+    {
+      "id": "nutrition-log",
+      "category": "nutrition",
+      "title": "Ghi bữa ăn nhanh",
+      "keywords": ["ghi món", "bữa ăn", "thêm nhanh", "phở", "món việt", "kcal", "yêu thích", "món của tôi", "như hôm qua", "hoàn tác"],
+      "body": [
+        "Tab **Dinh dưỡng** chia ngày thành Bữa sáng, Bữa trưa, Bữa tối và Bữa phụ. Chạm **Thêm nhanh** hoặc dấu + ở từng bữa.",
+        "",
+        "- Tìm trong hơn 450 món Việt, gõ không dấu cũng được (“pho bo”, “com tam”). Chọn theo gam hoặc theo khẩu phần.",
+        "- **Gần đây**, **Yêu thích** (chạm ngôi sao để ghim) và **Món của tôi** giúp thêm lại bằng một chạm.",
+        "- **Nhập kcal**: chỉ cần số kcal, đạm, tinh bột, béo có thể bỏ trống. Để trống kcal thì app tự tính từ 4 kcal/g đạm và tinh bột, 9 kcal/g béo.",
+        "- **Tạo món của tôi**: lưu món nhà nấu với kcal theo khẩu phần hoặc theo 100 g.",
+        "- Chip **Như hôm qua** thêm lại các món của bữa đó hôm qua.",
+        "",
+        "Vuốt một món để xoá (có **Hoàn tác**), chạm để sửa lượng hoặc chuyển sang bữa khác. Mũi tên ở đầu trang để xem và ghi cho ngày khác."
+      ],
+      "links": ["nutrition"]
+    },
+    {
+      "id": "nutrition-targets",
+      "category": "nutrition",
+      "title": "Mục tiêu calo và đạm được tính thế nào?",
+      "keywords": ["calo", "kcal", "tdee", "bmr", "đạm", "protein", "mục tiêu", "mifflin", "tính calo", "hồ sơ cơ thể"],
+      "body": [
+        "Khi bạn đã nhập hồ sơ cơ thể (Cài đặt › Dinh dưỡng › **Hồ sơ cơ thể & mục tiêu**), FitViet tính như sau:",
+        "",
+        "1. **Năng lượng nghỉ (BMR)** theo công thức Mifflin–St Jeor: 10 × cân nặng (kg) + 6,25 × chiều cao (cm) − 5 × tuổi, cộng 5 với nam, trừ 161 với nữ.",
+        "2. **Năng lượng cả ngày (TDEE)** = BMR × hệ số vận động, từ 1,2 (ít vận động) tới 1,9 (rất năng động).",
+        "3. **Theo mục tiêu**: giảm mỡ ăn khoảng 80 % TDEE, tăng cơ khoảng 110 %, tăng cân khoảng 115 %, duy trì giữ nguyên.",
+        "4. **Đạm** theo cân nặng: 2,2 g/kg khi giảm mỡ, 2,0 g/kg khi tăng cơ, 1,6 g/kg khi duy trì. **Béo** chiếm 25 % calo, **tinh bột** là phần còn lại.",
+        "",
+        "Mục tiêu không bao giờ thấp hơn 1.200 kcal: ăn ít hơn mức đó cần có chuyên gia theo dõi.",
+        "",
+        "Chưa có hồ sơ cơ thể thì app tạm ước lượng theo cân nặng của bạn. Cân nặng mới nhất bạn ghi sẽ được dùng để tính lại."
+      ],
+      "links": ["settings"]
+    },
+    {
+      "id": "progress-hub",
+      "category": "progress",
+      "title": "Tab Tiến độ có những gì?",
+      "keywords": ["tiến độ", "biểu đồ", "khối lượng", "lịch tập 52 tuần", "sơ đồ cơ", "heat map", "cân bằng nhóm cơ", "lịch sử"],
+      "body": [
+        "Chọn khoảng **4 tuần**, **12 tuần** hoặc **Tất cả** ở đầu trang, mọi con số bên dưới đổi theo.",
+        "",
+        "- **Tuần này**: số buổi so với mục tiêu, khối lượng, thời gian và chuỗi tuần.",
+        "- **Biểu đồ khối lượng**: chạm một cột để xem số liệu và so với mức trung bình.",
+        "- **Kỷ lục cá nhân** của từng bài kèm đường xu hướng 1RM ước tính. Chạm để mở bài tập, hoặc chia sẻ kỷ lục thành ảnh.",
+        "- **Lịch tập 52 tuần**: mỗi ô là một ngày, ô càng đậm là ngày tập càng nặng. Chạm một ô để xem ngày đó.",
+        "- **Sơ đồ cơ** mặt trước và mặt sau, xem theo Số set hoặc Lần tập gần nhất. Chạm vào một cơ để xem các bài đã tập.",
+        "- Gợi ý **cân bằng nhóm cơ**, phần **cơ thể** (số đo, ảnh), **Thành tựu**, **Tổng kết** và lịch sử buổi tập."
+      ],
+      "links": ["progress", "calendar"]
+    },
+    {
+      "id": "progress-1rm",
+      "category": "progress",
+      "title": "Kỷ lục (PR) và 1RM ước tính là gì?",
+      "keywords": ["1rm", "pr", "kỷ lục", "epley", "sức mạnh tối đa", "pr mới"],
+      "body": [
+        "## Kỷ lục (PR)",
+        "Một ngày được tính là kỷ lục của bài khi mức tạ nặng nhất hôm đó vượt mọi ngày trước của chính bài đó. Lần đầu tập một bài chưa tính là kỷ lục, vì chưa có gì để vượt. Set khởi động không bao giờ được tính. Khi bạn phá kỷ lục ngay trong buổi, màn tập hiện **PR MỚI!**.",
+        "",
+        "## 1RM ước tính",
+        "1RM là mức tạ bạn có thể nâng đúng một lần. FitViet không bắt bạn thử tạ tối đa mà ước tính bằng công thức Epley:",
+        "",
+        "- **1RM ≈ kg × (1 + số rep ÷ 30)**",
+        "- Ví dụ 80 kg × 8 rep ≈ 101 kg.",
+        "",
+        "Công thức chính xác nhất khi set khoảng 1–10 rep. Với bài không tạ, biểu đồ dùng số rep thay cho 1RM. Mức tạ gợi ý hôm nay cũng dựa trên cách ước tính này."
+      ],
+      "links": ["progress"]
+    },
+    {
+      "id": "progress-body",
+      "category": "progress",
+      "title": "Số đo cơ thể và ảnh tiến độ",
+      "keywords": ["số đo", "cân nặng", "vòng eo", "mỡ", "ảnh tiến độ", "trước sau", "ảnh cơ thể", "riêng tư"],
+      "body": [
+        "## Số đo",
+        "Ở Hồ sơ › **Số đo cơ thể** › **+ Cập nhật** (hoặc Trang chủ › Cập nhật cân nặng), ghi cân nặng, % mỡ, ngực, eo, hông, đùi, tay. Mỗi chỉ số có biểu đồ riêng, và bạn có thể sửa một lần đo cũ trong lịch sử.",
+        "",
+        "## Ảnh tiến độ",
+        "Ở tab Tiến độ, mục **Ảnh tiến độ** cho phép chụp mới hoặc chọn từ thư viện, không cần cấp quyền. Thanh kéo **trước/sau** để so hai ảnh.",
+        "",
+        "- Thông tin vị trí (GPS) trong ảnh được xoá khi lưu.",
+        "- Ảnh chỉ nằm trên máy, không lên sao lưu đám mây của Google.",
+        "- Bản sao lưu thủ công **không** chứa ảnh. Khi đổi máy bằng tệp sao lưu, ảnh cũ sẽ không đi theo."
+      ],
+      "links": ["measure", "photos"]
+    },
+    {
+      "id": "streak-week",
+      "category": "motivation",
+      "title": "Vì sao chuỗi tính theo tuần, không theo ngày?",
+      "keywords": ["chuỗi", "streak", "chuỗi tuần", "mục tiêu tuần", "tuần dự phòng", "mốc"],
+      "body": [
+        "Tập tạ cần ngày nghỉ để cơ lớn lên. Người tập đúng lịch 3–4 buổi mỗi tuần sẽ luôn mất chuỗi nếu tính theo ngày, nên FitViet đếm **tuần**.",
+        "",
+        "- Một tuần (thứ Hai đến Chủ nhật) được tính khi số buổi đạt mục tiêu tuần, tức số buổi mỗi tuần trong kế hoạch của bạn.",
+        "- Tuần đang diễn ra không bao giờ làm đứt chuỗi. Tuần đầu tiên chỉ có vài ngày thì mục tiêu được chia theo số ngày còn lại.",
+        "- **Tuần dự phòng**: cứ 4 tuần đạt, bạn có thêm 1 tuần dự phòng (giữ tối đa 2). Tuần nào hụt, nó tự che cho chuỗi.",
+        "- Các mốc 2, 4, 8, 12, 26 và 52 tuần có màn ăn mừng riêng.",
+        "",
+        "Chạm ô chuỗi ở Trang chủ để xem kỷ lục chuỗi, tuần dự phòng và 8 tuần gần nhất. Đổi số buổi mỗi tuần chỉ áp dụng từ tuần đó trở đi, các tuần cũ giữ mục tiêu cũ."
+      ],
+      "links": ["home"]
+    },
+    {
+      "id": "streak-pause",
+      "category": "motivation",
+      "title": "Tạm nghỉ: khi ốm, chấn thương hay đi xa",
+      "keywords": ["tạm nghỉ", "ốm", "chấn thương", "đi xa", "nghỉ tết", "giữ chuỗi", "pause"],
+      "body": [
+        "Ốm, chấn thương, đi công tác hay nghỉ Tết không nên làm mất công sức nhiều tuần. Chạm ô chuỗi ở Trang chủ › **Tạm nghỉ**:",
+        "",
+        "1. Chọn lý do: Ốm, Chấn thương, Đi xa, Nghỉ Tết hoặc Lý do khác.",
+        "2. Chọn nghỉ trong 1, 2 hoặc 4 tuần.",
+        "3. Chạm **Bắt đầu tạm nghỉ**.",
+        "",
+        "Trong lúc nghỉ, các ngày được “đóng băng”: không tính, không làm đứt chuỗi. Nếu vẫn tập, buổi đó vẫn được ghi vào nhật ký. Khỏe lại sớm thì chạm **Tập lại ngay**.",
+        "",
+        "Lưu ý: Tạm nghỉ được lưu riêng trên máy, không nằm trong tệp sao lưu."
+      ],
+      "links": ["home"]
+    },
+    {
+      "id": "motivation-achievements",
+      "category": "motivation",
+      "title": "Huy hiệu thành tựu",
+      "keywords": ["huy hiệu", "thành tựu", "badge", "achievement", "mở khoá"],
+      "body": [
+        "FitViet có 33 huy hiệu trong 5 nhóm: **Bền bỉ**, **Khối lượng**, **Kỷ lục**, **Thói quen** và **Dấu mốc**. Mở ở tab Tiến độ › **Thành tựu**.",
+        "",
+        "- Mỗi huy hiệu đến từ buổi tập và nhật ký thật của bạn. Không điểm, không cấp, không bảng xếp hạng.",
+        "- Lịch sử cũ (kể cả buổi nhập từ app khác) được tính lại, nên huy hiệu hiện đúng ngày bạn đạt.",
+        "- Huy hiệu theo tỉ lệ với cân nặng cơ thể cần bạn có ghi cân nặng.",
+        "- Mục **Gần đạt nhất** cho biết còn bao nhiêu nữa. Huy hiệu đã đạt có thể chia sẻ thành ảnh."
+      ],
+      "links": ["achievements"]
+    },
+    {
+      "id": "motivation-recaps",
+      "category": "motivation",
+      "title": "Tổng kết tuần, tháng và năm",
+      "keywords": ["tổng kết", "recap", "nhìn lại", "năm của bạn", "tháng", "tuần", "story"],
+      "body": [
+        "Tổng kết là vài trang ngắn nhìn lại khối lượng, nhịp tập, bài tập ruột và kỷ lục lớn nhất của bạn.",
+        "",
+        "- **Tuần**: tab Tiến độ › Tổng kết tuần, xem bất cứ lúc nào.",
+        "- **Tháng**: mở từ ngày 1 của tháng sau. Trang chủ nhắc bạn trong 7 ngày đầu tháng.",
+        "- **Năm**: mở từ 15/12 đến hết tháng 1, khi năm đó có từ 10 buổi tập.",
+        "",
+        "Chạm bên phải hoặc trái (hay vuốt) để chuyển trang. Mỗi trang có nút **Chia sẻ** thành ảnh dọc 9:16. Tổng kết năm miễn phí như mọi thứ khác."
+      ],
+      "links": ["recaps", "weekly_recap"]
+    },
+    {
+      "id": "motivation-share",
+      "category": "motivation",
+      "title": "Chia sẻ buổi tập thành ảnh",
+      "keywords": ["chia sẻ", "ảnh", "khoe", "zalo", "story", "thẻ chia sẻ", "lưu ảnh"],
+      "body": [
+        "Ở màn hoàn thành, chạm **Chia sẻ** để tạo một tấm ảnh đẹp từ buổi tập:",
+        "",
+        "- Ba mẫu: **Tổng quan**, **Kỷ lục** và **Tối giản**.",
+        "- Hai khổ: **9:16 · Tin** (story) và **4:5 · Bài** (bài đăng), nền tối hoặc sáng.",
+        "- **Chia sẻ ảnh** sang Zalo, Facebook, Instagram…; **Lưu ảnh** vào Ảnh › FitViet (Android 10 trở lên); hoặc **Gửi dạng chữ**.",
+        "",
+        "Ảnh không bao giờ hiện cân nặng cơ thể của bạn. Kỷ lục trong tab Tiến độ và huy hiệu cũng chia sẻ được thành ảnh."
+      ],
+      "links": []
+    },
+    {
+      "id": "data-backup",
+      "category": "data",
+      "title": "Sao lưu và khôi phục dữ liệu",
+      "keywords": ["sao lưu", "backup", "khôi phục", "restore", "tệp sao lưu", "google drive"],
+      "body": [
+        "Vào Cài đặt › Dữ liệu:",
+        "",
+        "- **Sao lưu dữ liệu** ghi toàn bộ buổi tập, kế hoạch, số đo, nhật ký ăn uống và cài đặt tập luyện vào **một tệp** ở nơi bạn chọn. Hãy cất ở Google Drive hoặc nơi an toàn.",
+        "- **Khôi phục từ bản sao lưu** thay toàn bộ dữ liệu trên máy bằng dữ liệu trong tệp, rồi app tự khởi động lại. Tệp được kiểm tra trước; nếu có lỗi khi mở, dữ liệu cũ được giữ nguyên.",
+        "",
+        "Khi bạn có buổi tập mới mà đã lâu (từ 30 ngày) chưa sao lưu, mục Dữ liệu sẽ nhắc. Chạm **Để sau** để ẩn 7 ngày.",
+        "",
+        "Tệp sao lưu **không** chứa ảnh tiến độ và một vài lựa chọn lưu riêng trên máy như giao diện sáng/tối hay Tạm nghỉ. Tệp tạo từ bản FitViet mới hơn cần cập nhật app trước khi khôi phục."
+      ],
+      "links": ["settings"]
+    },
+    {
+      "id": "data-new-phone",
+      "category": "data",
+      "title": "Chuyển sang điện thoại mới",
+      "keywords": ["đổi máy", "máy mới", "chuyển máy", "chuyển dữ liệu", "điện thoại mới", "cài lại"],
+      "body": [
+        "FitViet không có tài khoản hay máy chủ, nên dữ liệu đi theo một trong hai cách:",
+        "",
+        "## Cách 1: chuyển dữ liệu khi thiết lập máy mới",
+        "Khi cài máy mới, chọn sao chép dữ liệu trực tiếp từ máy cũ (bằng cáp hoặc Wi-Fi). Cách này mang theo cả lịch sử tập và ảnh tiến độ.",
+        "",
+        "## Cách 2: tệp sao lưu",
+        "1. Trên máy cũ: Cài đặt › Dữ liệu › **Sao lưu dữ liệu**, lưu tệp vào Google Drive.",
+        "2. Trên máy mới: cài FitViet, làm nhanh bước thiết lập.",
+        "3. Vào Cài đặt › Dữ liệu › **Khôi phục từ bản sao lưu** và chọn tệp. App khởi động lại với dữ liệu cũ.",
+        "",
+        "Lưu ý: vì dữ liệu tập luyện là dữ liệu sức khỏe, FitViet không gửi nó lên sao lưu đám mây của Google. Gỡ app hoặc mất máy mà chưa có tệp sao lưu thì không lấy lại được. Ảnh tiến độ không nằm trong tệp sao lưu."
+      ],
+      "links": ["settings"]
+    },
+    {
+      "id": "data-csv",
+      "category": "data",
+      "title": "Xuất dữ liệu ra bảng tính (CSV)",
+      "keywords": ["csv", "excel", "google sheets", "xuất dữ liệu", "bảng tính", "export"],
+      "body": [
+        "Cài đặt › Dữ liệu › **Xuất bảng tính (CSV)** tạo một tệp zip gồm ba bảng: **buoi_tap.csv** (mỗi dòng là một set đã xong), **so_do.csv** và **dinh_duong.csv**.",
+        "",
+        "Mở bằng Excel hoặc Google Sheets để xem, lọc hay vẽ biểu đồ theo ý bạn. Tệp dùng UTF-8 và dấu chấm phẩy để tiếng Việt và số thập phân hiển thị đúng.",
+        "",
+        "Bảng tính chỉ để xem, **không** dùng để khôi phục. Muốn giữ dữ liệu để chuyển máy, hãy dùng Sao lưu dữ liệu."
+      ],
+      "links": ["settings"]
+    },
+    {
+      "id": "data-import",
+      "category": "data",
+      "title": "Nhập lịch sử tập từ Hevy hoặc Strong",
+      "keywords": ["hevy", "strong", "nhập", "import", "chuyển app", "csv", "lịch sử cũ"],
+      "body": [
+        "Đã ghi tập ở Hevy hoặc Strong? Mang cả lịch sử sang FitViet:",
+        "",
+        "1. Trong Hevy hoặc Strong, mở Cài đặt và chọn xuất dữ liệu (Export data) ra tệp CSV.",
+        "2. Lưu tệp vào máy hoặc Google Drive.",
+        "3. Ở FitViet: Cài đặt › Dữ liệu › **Nhập từ Hevy hoặc Strong**, chọn tệp, xem lại cách khớp bài rồi nhập.",
+        "",
+        "- Bài trùng tên được khớp tự động. Bài gần giống được gợi ý; bạn có thể chọn bài khác, **Tạo bài riêng** hoặc **Bỏ qua**.",
+        "- Chọn kg hoặc lb nếu tệp không ghi đơn vị. FitViet lưu bằng kg và tự đổi.",
+        "- Nhập lại cùng một tệp không tạo buổi trùng. Set không có số lần (cardio, giữ thời gian) được bỏ qua.",
+        "",
+        "Buổi nhập vào được đánh dấu là ghi bù, và lịch sử, kỷ lục, biểu đồ, huy hiệu cập nhật theo."
+      ],
+      "links": ["import"]
+    },
+    {
+      "id": "data-health-connect",
+      "category": "data",
+      "title": "Kết nối Health Connect",
+      "keywords": ["health connect", "samsung health", "google fit", "đồng bộ", "cân nặng"],
+      "body": [
+        "Health Connect giúp các app sức khỏe khác (Samsung Health, Google Fit…) thấy buổi tập và cân nặng của bạn. Kết nối **tắt sẵn**, bật ở Cài đặt › Kết nối › **Kết nối Health Connect**.",
+        "",
+        "- Khi bật: buổi tập đã hoàn thành (tập tạ, thời gian) và cân nặng bạn nhập được ghi vào Health Connect. Ghi lại nhiều lần cũng không trùng.",
+        "- **Nhập cân nặng 30 ngày gần nhất** từ app khác, chỉ khi bạn bấm.",
+        "- Cần ứng dụng Health Connect trên máy (Android 14 trở lên có sẵn trong hệ thống).",
+        "",
+        "Tắt kết nối không xoá dữ liệu đã ghi; bạn quản lý nó trong Health Connect. Hiện buổi tập đã xoá trong FitViet chưa tự xoá khỏi Health Connect."
+      ],
+      "links": ["health_connect"]
+    },
+    {
+      "id": "data-privacy",
+      "category": "data",
+      "title": "FitViet lưu dữ liệu ở đâu, có gửi đi đâu không?",
+      "keywords": ["quyền riêng tư", "privacy", "dữ liệu", "internet", "quảng cáo", "miễn phí", "tài khoản", "an toàn"],
+      "body": [
+        "Mọi dữ liệu nằm trên điện thoại của bạn. FitViet **không có tài khoản, không có máy chủ, không có quảng cáo** và thậm chí không có quyền truy cập Internet.",
+        "",
+        "Dữ liệu chỉ rời máy khi chính bạn làm:",
+        "",
+        "- Tạo tệp sao lưu, tệp CSV hay ảnh chia sẻ và gửi đi.",
+        "- Bật Health Connect.",
+        "- Chuyển dữ liệu sang máy mới bằng công cụ của Android.",
+        "- Tự bấm gửi báo cáo lỗi qua email.",
+        "",
+        "Mọi tính năng hiện có đều miễn phí, không khoá sau tường phí. Chi tiết đầy đủ ở Chính sách quyền riêng tư."
+      ],
+      "links": ["privacy"]
+    },
+    {
+      "id": "data-crash",
+      "category": "data",
+      "title": "Báo cáo lỗi khi app bị dừng",
+      "keywords": ["báo cáo lỗi", "crash", "app bị dừng", "văng app", "lỗi", "email"],
+      "body": [
+        "Nếu FitViet bị dừng đột ngột, ngay sau đó app hỏi bạn: **Gửi qua email** hoặc **Không gửi**.",
+        "",
+        "- Gửi: báo cáo mở trong ứng dụng email của bạn dưới dạng chữ, bạn xem được hết trước khi bấm gửi.",
+        "- Báo cáo chỉ có thông tin kỹ thuật (phiên bản app, Android, dòng lỗi), không có dữ liệu tập luyện hay thông tin cá nhân.",
+        "- Không gửi: báo cáo bị xoá.",
+        "",
+        "Không muốn được hỏi nữa? Tắt Cài đặt › Quyền riêng tư › **Gửi báo cáo lỗi**."
+      ],
+      "links": ["settings"]
+    },
+    {
+      "id": "data-reset",
+      "category": "data",
+      "title": "Xoá toàn bộ dữ liệu",
+      "keywords": ["đặt lại", "xoá dữ liệu", "reset", "làm lại từ đầu", "xoá tất cả"],
+      "body": [
+        "Cài đặt › Dữ liệu › **Đặt lại ứng dụng** xoá vĩnh viễn buổi tập, kế hoạch, thực đơn, nhật ký ăn uống, số đo, ảnh tiến độ, lời nhắc và cài đặt cá nhân trên máy này, rồi đưa bạn về bước thiết lập.",
+        "",
+        "Không hoàn tác được, nên hãy **sao lưu trước** nếu có thể cần lại. Gỡ ứng dụng cũng xoá dữ liệu trên máy."
+      ],
+      "links": ["settings"]
+    }
+  ]
+}

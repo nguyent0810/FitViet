@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W3-E help center, "What's new" and feedback (ui/help). Article text lives in assets/help/. -->
+<resources>
+    <string name="help_content_language" translatable="false">en</string>
+
+    <string name="help_entry_row">Help &amp; feedback</string>
+    <string name="help_entry_value">FAQ, what\'s new ›</string>
+    <string name="help_profile_row">Help &amp; feedback</string>
+
+    <string name="help_title">Help</string>
+    <string name="help_subtitle">Everything about FitViet, readable offline</string>
+    <string name="help_search_hint">Search… (backup, pause, 1RM)</string>
+    <string name="help_search_cd">Search help</string>
+    <string name="help_search_clear_cd">Clear search</string>
+    <string name="help_categories">Topics</string>
+    <string name="help_popular">Frequently asked</string>
+    <string name="help_category_count">%1$d articles</string>
+    <string name="help_results_count">%1$d results</string>
+    <string name="help_no_results_title">Nothing yet for “%1$s”</string>
+    <string name="help_no_results_body">Try a shorter word. Still nothing? Ask the developers.</string>
+    <string name="help_no_results_action">Ask on GitHub</string>
+    <string name="help_article_cd">%1$s. Topic %2$s</string>
+    <string name="help_whats_new_card_eyebrow">WHAT\'S NEW · %1$s</string>
+    <string name="help_whats_new_card_action">See the changes</string>
+    <string name="help_load_failed_title">Couldn\'t open help</string>
+    <string name="help_load_failed_body">Help ships inside the app. Please try again.</string>
+
+    <string name="help_category_title_cd">Topic %1$s</string>
+
+    <string name="help_article_open">Open screen</string>
+    <string name="help_article_related">Related</string>
+    <string name="help_article_not_found">This article is no longer in help.</string>
+    <string name="help_article_back_to_help">Back to help</string>
+    <string name="help_link_failed">Couldn\'t open that screen.</string>
+    <string name="help_step_cd">Step %1$d: %2$s</string>
+
+    <string name="help_feedback_title">Didn\'t find your answer?</string>
+    <string name="help_feedback_body">FitViet is free and community-made. Every report is read and answered in public on GitHub.</string>
+    <string name="help_feedback_bug">Report a bug</string>
+    <string name="help_feedback_idea">Suggest a feature</string>
+    <string name="help_feedback_privacy">GitHub pages are public and need a GitHub account. The form is pre-filled with the app and Android version, nothing personal. Don\'t add your name, phone number or body photos.</string>
+    <string name="help_feedback_no_browser">No browser on this phone can open the feedback page.</string>
+    <string name="help_feedback_bug_title">[Bug]</string>
+    <string name="help_feedback_idea_title">[Idea]</string>
+    <string name="help_feedback_question_title">[Question] %1$s</string>
+    <string name="help_feedback_bug_body">### What happened?\n\n\n### What did you expect?\n\n\n### Steps to reproduce\n1. \n2. \n3. \n\n</string>
+    <string name="help_feedback_idea_body">### What would you like FitViet to do?\n\n\n### How would it help your training?\n\n\n</string>
+    <string name="help_feedback_question_body">### Your question\n\n\n(I searched help for “%1$s” but found nothing.)\n\n</string>
+    <string name="help_feedback_env_heading">---\nDevice info (filled in automatically, no personal data)</string>
+    <string name="help_feedback_env_app">FitViet version</string>
+    <string name="help_feedback_env_android">Android</string>
+    <string name="help_feedback_env_language">Language</string>
+    <string name="help_version_footer">FitViet %1$s · free, no ads, your data stays on your phone</string>
+
+    <string name="help_changelog_title">What\'s new</string>
+    <string name="help_changelog_subtitle">FitViet updates</string>
+    <string name="help_changelog_latest">Latest</string>
+    <string name="help_changelog_highlights">Highlights</string>
+    <string name="help_changelog_all_changes">All changes</string>
+    <string name="help_changelog_try">Try it</string>
+
+    <string name="help_whats_new_eyebrow">JUST UPDATED · %1$s</string>
+    <string name="help_whats_new_see_all">See all changes</string>
+    <string name="help_whats_new_done">Let\'s train</string>
+    <string name="help_whats_new_highlight_cd">%1$s. %2$s</string>
+    <string name="help_whats_new_open_cd">Open %1$s</string>
+
+    <string name="help_link_home">Home</string>
+    <string name="help_link_workout_hub">Start a workout</string>
+    <string name="help_link_workout_empty">Empty workout</string>
+    <string name="help_link_workout_backdated">Log a past workout</string>
+    <string name="help_link_programs">Programs</string>
+    <string name="help_link_monthly_plan">Monthly plan</string>
+    <string name="help_link_library">Exercise library</string>
+    <string name="help_link_custom_exercise">Create your own exercise</string>
+    <string name="help_link_nutrition">Nutrition</string>
+    <string name="help_link_progress">Progress</string>
+    <string name="help_link_calendar">Workout calendar</string>
+    <string name="help_link_photos">Progress photos</string>
+    <string name="help_link_measure">Update measurements</string>
+    <string name="help_link_profile">Profile</string>
+    <string name="help_link_achievements">Achievements</string>
+    <string name="help_link_recaps">Recaps</string>
+    <string name="help_link_weekly_recap">Weekly recap</string>
+    <string name="help_link_settings">Settings</string>
+    <string name="help_link_reminders">Workout reminders</string>
+    <string name="help_link_health_connect">Health Connect</string>
+    <string name="help_link_import">Import from Hevy or Strong</string>
+    <string name="help_link_privacy">Privacy policy</string>
+    <string name="help_link_health_notice">Health notice</string>
+    <string name="help_link_about">About FitViet</string>
+    <string name="help_link_changelog">What\'s new</string>
+</resources>
