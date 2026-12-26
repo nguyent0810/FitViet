@@ -26,7 +26,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -34,14 +37,17 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.WorkoutSessionEntity
+import com.fitviet.app.domain.ActivityHeatmap
 import com.fitviet.app.domain.CalendarDayCell
 import com.fitviet.app.ui.common.HrBackChip
+import com.fitviet.app.ui.common.charts.HeatCalendar
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
 import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
+import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.util.formatVi
 import com.fitviet.app.util.labelRes
 import com.fitviet.app.util.sessionLabelText
@@ -90,6 +96,7 @@ fun WorkoutCalendarScreen(viewModel: WorkoutCalendarViewModel, onBack: () -> Uni
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+        uiState.heatmap?.let { heatmap -> CalendarHeatSection(heatmap = heatmap, selectedDate = selectedDate, onSelectDay = viewModel::selectDay) }
     }
 
     if (selectedDate != null) {
@@ -253,5 +260,33 @@ private fun DaySessionsSheet(date: LocalDate, sessions: List<WorkoutSessionEntit
                 }
             }
         }
+    }
+}
+
+/** W2-H — the whole year at a glance under the month grid; tapping a square opens that day. */
+@Composable
+private fun CalendarHeatSection(heatmap: ActivityHeatmap, selectedDate: LocalDate?, onSelectDay: (LocalDate) -> Unit) {
+    val active = pluralStringResource(R.plurals.w2h_heat_active_days, heatmap.activeDays, heatmap.activeDays)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(HrShapes.CardRegular)
+            .background(HrColors.Surface)
+            .border(1.dp, HrColors.Border, HrShapes.CardRegular)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(text = stringResource(R.string.w2h_heat_title), style = HrType.labelL, color = HrColors.TextHi, modifier = Modifier.semantics { heading() })
+        HeatCalendar(
+            heatmap = heatmap,
+            selectedDate = selectedDate,
+            onSelectDay = onSelectDay,
+            description = stringResource(R.string.w2h_heat_cd, if (heatmap.isEmpty) stringResource(R.string.w2h_heat_empty) else active),
+        )
+        Text(
+            text = if (heatmap.isEmpty) stringResource(R.string.w2h_heat_empty) else active + " " + stringResource(R.string.w2h_heat_hint),
+            style = HrType.bodyXS,
+            color = HrColors.TextLow,
+        )
     }
 }

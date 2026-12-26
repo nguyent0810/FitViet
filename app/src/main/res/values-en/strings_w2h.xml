@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="w2h_decimal_separator">.</string>
+
+    <string name="w2h_heat_title">52-week training calendar</string>
+    <string name="w2h_heat_day_mon">Mon</string>
+    <string name="w2h_heat_day_wed">Wed</string>
+    <string name="w2h_heat_day_fri">Fri</string>
+    <string-array name="w2h_month_short">
+        <item>Jan</item>
+        <item>Feb</item>
+        <item>Mar</item>
+        <item>Apr</item>
+        <item>May</item>
+        <item>Jun</item>
+        <item>Jul</item>
+        <item>Aug</item>
+        <item>Sep</item>
+        <item>Oct</item>
+        <item>Nov</item>
+        <item>Dec</item>
+    </string-array>
+    <string name="w2h_legend_less">Less</string>
+    <string name="w2h_legend_more">More</string>
+    <plurals name="w2h_heat_active_days">
+        <item quantity="one">%d training day in the last 52 weeks.</item>
+        <item quantity="other">%d training days in the last 52 weeks.</item>
+    </plurals>
+    <plurals name="w2h_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="w2h_heat_busiest">Busiest: %1$s (%2$s).</string>
+    <string name="w2h_month_year">%1$d/%2$d</string>
+    <plurals name="w2h_heat_week_run">
+        <item quantity="one">Longest run: %d week in a row with training.</item>
+        <item quantity="other">Longest run: %d weeks in a row with training.</item>
+    </plurals>
+    <string name="w2h_heat_empty">No sessions in the last 52 weeks yet. Every workout fills a square here.</string>
+    <string name="w2h_heat_hint">Tap a square to see that day.</string>
+    <string name="w2h_heat_cd">52-week training calendar; darker squares are heavier days. %1$s</string>
+    <string name="w2h_heat_day_date">%1$s, %3$d/%2$d/%4$d</string>
+    <plurals name="w2h_heat_day_sessions">
+        <item quantity="one">%d session</item>
+        <item quantity="other">%d sessions</item>
+    </plurals>
+    <string name="w2h_heat_day_rest">Rest day</string>
+    <string name="w2h_heat_day_open">Open in calendar</string>
+
+    <string name="w2h_volume_above">%1$s is %2$d%% above your average.</string>
+    <string name="w2h_volume_below">%1$s is %2$d%% below your average.</string>
+    <string name="w2h_volume_level">%1$s is right at your average.</string>
+
+    <string name="w2h_map_front">Front</string>
+    <string name="w2h_map_back">Back</string>
+    <string name="w2h_mode_sets">Sets</string>
+    <string name="w2h_mode_recency">Last trained</string>
+    <string name="w2h_legend_sets_low">Fewer sets</string>
+    <string name="w2h_legend_sets_high">More sets</string>
+    <string name="w2h_legend_recency_low">Long ago</string>
+    <string name="w2h_legend_recency_high">Just now</string>
+    <string name="w2h_map_hint">Tap a muscle to see the exercises you did.</string>
+    <string name="w2h_map_cd">Muscle map, front and back. %1$s</string>
+    <string name="w2h_muscle_top">%1$s got the most work (%2$s).</string>
+    <string name="w2h_muscle_gap">Not trained in this range: %1$s.</string>
+    <string name="w2h_muscle_all_done">Every muscle group got sets. Nicely balanced.</string>
+    <string name="w2h_muscle_stale">Not trained for a while: %1$s.</string>
+    <string name="w2h_muscle_fresh">You trained every muscle group in the past week.</string>
+    <string name="w2h_list_separator">, </string>
+    <string name="w2h_recency_today">today or yesterday</string>
+    <string name="w2h_recency_2_3">2–3 days ago</string>
+    <string name="w2h_recency_4_7">4–7 days ago</string>
+    <string name="w2h_recency_week">over a week ago</string>
+    <string name="w2h_recency_none">not trained in this range</string>
+    <string name="w2h_region_state_cd">%1$s: %2$s, last %3$s</string>
+    <string name="w2h_region_state_untrained_cd">%1$s: not trained in this range</string>
+    <string name="w2h_region_last">Last trained: %1$s</string>
+    <string name="w2h_region_exercises">Exercises done</string>
+    <string name="w2h_region_untrained">No sets for this muscle in the selected range.</string>
+    <string name="w2h_region_open_exercise">Open exercise</string>
+    <string name="w2h_region_close">Clear selection</string>
+    <string name="w2h_exercise_deleted">Deleted exercise</string>
+    <string name="w2h_untrained_title">Not trained</string>
+
+    <string name="w2h_exercise_map_title">Muscles worked</string>
+    <string name="w2h_exercise_primary">Primary</string>
+    <string name="w2h_exercise_secondary">Secondary</string>
+    <string name="w2h_exercise_map_cd">Muscle map. Primary: %1$s. Secondary: %2$s.</string>
+    <string name="w2h_none">none</string>
+
+    <string name="w2h_region_chest">Chest</string>
+    <string name="w2h_region_front_delts">Front delts</string>
+    <string name="w2h_region_side_delts">Side delts</string>
+    <string name="w2h_region_rear_delts">Rear delts</string>
+    <string name="w2h_region_traps">Traps</string>
+    <string name="w2h_region_lats">Lats</string>
+    <string name="w2h_region_mid_back">Mid back</string>
+    <string name="w2h_region_lower_back">Lower back</string>
+    <string name="w2h_region_biceps">Biceps</string>
+    <string name="w2h_region_triceps">Triceps</string>
+    <string name="w2h_region_forearms">Forearms</string>
+    <string name="w2h_region_abs">Abs</string>
+    <string name="w2h_region_obliques">Obliques</string>
+    <string name="w2h_region_glutes">Glutes</string>
+    <string name="w2h_region_quads">Quads</string>
+    <string name="w2h_region_hamstrings">Hamstrings</string>
+    <string name="w2h_region_adductors">Adductors</string>
+    <string name="w2h_region_calves">Calves</string>
+</resources>

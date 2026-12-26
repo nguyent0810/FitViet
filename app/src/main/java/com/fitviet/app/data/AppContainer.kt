@@ -151,6 +151,7 @@ class AppContainer(
         measurementDao = database.measurementDao(),
         progressPhotoDao = database.progressPhotoDao(),
         weekStreakRepository = weekStreakRepository,
+        exerciseDao = database.exerciseDao(),
     )
     val communityRepository = CommunityRepository(database.communityPostDao(), database.settingsDao())
     val handbookRepository = HandbookRepository(database.exerciseDao(), database.foodDao())
