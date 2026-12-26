@@ -1,0 +1,28 @@
+{
+  "format": "fitviet-program-v1",
+  "schemaVersion": 2,
+  "titleVi": "Lịch của Minh: Ngực Lưng Chân",
+  "durationWeeks": 6,
+  "sessionsPerWeek": 3,
+  "level": "Trung cấp",
+  "equipment": "Phòng gym",
+  "goal": "HYPERTROPHY",
+  "splitTemplate": "FULL_BODY",
+  "days": [
+    {"dayOfWeek": 1, "titleVi": "Full Body A", "isRestDay": false, "exercises": [
+      {"nameVi": "Squat tạ đòn", "targetSets": 4, "targetRepsMin": 6, "targetRepsMax": 8},
+      {"nameVi": "Đẩy ngực tạ đòn", "targetSets": 4, "targetRepsMin": 6, "targetRepsMax": 8},
+      {"nameVi": "Kéo cáp ngồi", "targetSets": 3, "targetRepsMin": 10, "targetRepsMax": 12},
+      {"nameVi": "Bài không có trong thư viện", "targetSets": 3, "targetRepsMin": 10, "targetRepsMax": 12}
+    ]},
+    {"dayOfWeek": 2, "titleVi": "Nghỉ", "isRestDay": true, "exercises": []},
+    {"dayOfWeek": 3, "titleVi": "Full Body B", "isRestDay": false, "exercises": [
+      {"nameVi": "Deadlift tạ đòn", "targetSets": 3, "targetRepsMin": 5, "targetRepsMax": 5},
+      {"nameVi": "Đẩy vai tạ đơn", "targetSets": 3, "targetRepsMin": 8, "targetRepsMax": 10}
+    ]},
+    {"dayOfWeek": 5, "titleVi": "Full Body C", "isRestDay": false, "exercises": [
+      {"nameVi": "Squat tạ đòn", "targetSets": 3, "targetRepsMin": 8, "targetRepsMax": 10},
+      {"nameVi": "Đẩy ngực tạ đơn", "targetSets": 3, "targetRepsMin": 8, "targetRepsMax": 12}
+    ]}
+  ]
+}

@@ -94,6 +94,7 @@
 
     <!-- Bảng xác nhận bắt đầu / chuyển -->
     <string name="w2i_start_title_new">Bắt đầu %1$s?</string>
+    <string name="w2i_start_title_restart">Bắt đầu lại %1$s từ tuần 1?</string>
     <string name="w2i_start_title_switch">Chuyển sang %1$s?</string>
     <string name="w2i_start_point_new_plan">Lịch 4 tuần, %1$d buổi mỗi tuần, bắt đầu từ hôm nay (%2$s).</string>
     <string name="w2i_start_point_replace">Lịch tháng đang dùng (%1$s, tuần %2$d/%3$d, xong %4$d/%5$d buổi) sẽ dừng và được thay bằng lịch mới.</string>
@@ -148,5 +149,6 @@
     <string name="w2i_plan_regen_week_body">Các ngày chưa tập trong tuần này sẽ được chọn bài mới.</string>
     <string name="w2i_plan_regen_confirm">Tạo lại</string>
     <string name="w2i_plan_empty_body">Chọn một giáo án mẫu hoặc tạo lịch tháng tự động ở tab Giáo án.</string>
+    <string name="w2i_sets_reps_fixed">%1$d hiệp × %2$d reps</string>
     <string name="w2i_day_meta">%1$d bài · %2$d hiệp</string>
 </resources>

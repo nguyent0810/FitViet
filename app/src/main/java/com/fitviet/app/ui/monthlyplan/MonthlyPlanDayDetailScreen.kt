@@ -39,6 +39,7 @@ import com.fitviet.app.ui.common.HrEmptyState
 import com.fitviet.app.ui.common.HrLoading
 import com.fitviet.app.ui.common.LocalHrMessenger
 import com.fitviet.app.ui.icons.FitVietIcons
+import com.fitviet.app.ui.programs.setsRepsText
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
@@ -162,7 +163,7 @@ private fun ExerciseRow(
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = item.exercise.nameVi, style = HrType.labelL, color = HrColors.TextHi)
                 Text(
-                    text = stringResource(R.string.monthly_plan_exercise_meta, item.targetSets, item.targetRepsMin, item.targetRepsMax),
+                    text = setsRepsText(item.targetSets, item.targetRepsMin, item.targetRepsMax),
                     style = HrType.bodyXS.tabular(),
                     color = HrColors.TextLow,
                 )

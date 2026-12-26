@@ -135,3 +135,9 @@ fun programEquipmentLabel(equipment: String): String = when (equipment) {
 /** Minutes per session the program targets (imported programs: the generator default). */
 fun programSessionMinutes(program: ProgramEntity): Int =
     ProgramPresets.keyOf(program)?.let { ProgramPresets.forKey(it)?.sessionMinutes } ?: ProgramPresets.DEFAULT_SESSION_MINUTES
+
+/** "3 hiệp × 8–12 reps", or "3 hiệp × 5 reps" when the range is a single number. */
+@Composable
+@ReadOnlyComposable
+fun setsRepsText(sets: Int, repsMin: Int, repsMax: Int): String =
+    if (repsMin == repsMax) stringResource(R.string.w2i_sets_reps_fixed, sets, repsMin) else stringResource(R.string.monthly_plan_exercise_meta, sets, repsMin, repsMax)

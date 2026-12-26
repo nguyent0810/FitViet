@@ -54,6 +54,8 @@ fun ProgramStartSheet(
     program: ProgramEntity,
     sessionsPerWeek: Int,
     currentPlan: CurrentPlanUi?,
+    /** The current plan came from this same program: the sheet reads "restart", not "switch". */
+    isRestart: Boolean,
     isStarting: Boolean,
     onDismiss: () -> Unit,
     onConfirm: (trainNow: Boolean) -> Unit,
@@ -72,7 +74,14 @@ fun ProgramStartSheet(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(
-                text = stringResource(if (currentPlan == null) R.string.w2i_start_title_new else R.string.w2i_start_title_switch, title),
+                text = stringResource(
+                    when {
+                        currentPlan == null -> R.string.w2i_start_title_new
+                        isRestart -> R.string.w2i_start_title_restart
+                        else -> R.string.w2i_start_title_switch
+                    },
+                    title,
+                ),
                 style = HrType.titleL,
                 color = HrColors.TextHi,
                 modifier = Modifier.semantics { heading() },

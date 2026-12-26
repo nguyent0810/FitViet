@@ -60,6 +60,7 @@ import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.ProgramEntity
 import com.fitviet.app.domain.MuscleRegion
 import com.fitviet.app.domain.PlanPhase
+import com.fitviet.app.domain.ProgramPresets
 import com.fitviet.app.domain.ProgramPreview
 import com.fitviet.app.domain.ProgramPreviewSession
 import com.fitviet.app.domain.ProgramPreviewWeek
@@ -169,6 +170,7 @@ fun ProgramDetailScreen(
             program = program,
             sessionsPerWeek = uiState.preview?.sessionsPerWeek?.takeIf { it > 0 } ?: program.sessionsPerWeek,
             currentPlan = uiState.currentPlan,
+            isRestart = uiState.isActiveProgram,
             isStarting = uiState.isStarting,
             onDismiss = { showStartSheet = false },
             onConfirm = { trainNow ->
@@ -267,14 +269,18 @@ private fun SectionCard(title: String, content: @Composable ColumnScope.() -> Un
 
 @Composable
 private fun WhyCard(program: ProgramEntity) {
-    SectionCard(title = stringResource(R.string.w2i_detail_audience_title)) {
-        Text(text = programAudience(program), style = HrType.bodyM, color = HrColors.TextMid)
-        Text(
-            text = stringResource(R.string.w2i_detail_why_title),
-            style = HrType.titleS,
-            color = HrColors.TextHi,
-            modifier = Modifier.padding(top = 6.dp).semantics { heading() },
-        )
+    // An imported program has no "who it's for": the card opens straight on "why".
+    val builtIn = ProgramPresets.keyOf(program) != null
+    SectionCard(title = stringResource(if (builtIn) R.string.w2i_detail_audience_title else R.string.w2i_detail_why_title)) {
+        if (builtIn) {
+            Text(text = programAudience(program), style = HrType.bodyM, color = HrColors.TextMid)
+            Text(
+                text = stringResource(R.string.w2i_detail_why_title),
+                style = HrType.titleS,
+                color = HrColors.TextHi,
+                modifier = Modifier.padding(top = 6.dp).semantics { heading() },
+            )
+        }
         programWhyPoints(program).forEach { point ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
                 Box(
@@ -302,7 +308,7 @@ private fun FocusCard(preview: ProgramPreview?, loading: Boolean) {
         MuscleBodyMap(
             levels = preview.focus,
             description = description,
-            modifier = Modifier.widthIn(max = 320.dp).align(Alignment.CenterHorizontally),
+            modifier = Modifier.widthIn(max = 260.dp).align(Alignment.CenterHorizontally),
         )
         Text(text = stringResource(R.string.w2i_detail_focus_caption), style = HrType.bodyXS, color = HrColors.TextLow)
         TopRegionChips(top)
@@ -483,7 +489,7 @@ private fun SessionRow(session: ProgramPreviewSession, key: String) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(text = exercise.nameVi, style = HrType.bodyS, color = HrColors.TextMid, modifier = Modifier.weight(1f).padding(end = 8.dp))
                         Text(
-                            text = stringResource(R.string.monthly_plan_exercise_meta, exercise.sets, exercise.repsMin, exercise.repsMax),
+                            text = setsRepsText(exercise.sets, exercise.repsMin, exercise.repsMax),
                             style = HrType.caption.tabular(),
                             color = HrColors.TextLow,
                         )

@@ -87,6 +87,7 @@
     <string name="w2i_detail_not_found_body">This program is no longer in your list.</string>
 
     <string name="w2i_start_title_new">Start %1$s?</string>
+    <string name="w2i_start_title_restart">Restart %1$s from week 1?</string>
     <string name="w2i_start_title_switch">Switch to %1$s?</string>
     <string name="w2i_start_point_new_plan">A 4-week plan, %1$d sessions a week, starting today (%2$s).</string>
     <string name="w2i_start_point_replace">Your current plan (%1$s, week %2$d of %3$d, %4$d of %5$d sessions done) stops and is replaced by the new one.</string>
@@ -140,5 +141,6 @@
     <string name="w2i_plan_regen_week_body">Days you haven\'t trained this week get new exercises.</string>
     <string name="w2i_plan_regen_confirm">Regenerate</string>
     <string name="w2i_plan_empty_body">Pick a program or let FitViet build a monthly plan on the Programs tab.</string>
+    <string name="w2i_sets_reps_fixed">%1$d sets × %2$d reps</string>
     <string name="w2i_day_meta">%1$d exercises · %2$d sets</string>
 </resources>

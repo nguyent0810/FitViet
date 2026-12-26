@@ -5,8 +5,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -59,8 +57,8 @@ fun ProgramCard(card: ProgramCardUi, onClick: () -> Unit, modifier: Modifier = M
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        ProgramFocusThumb(focus = card.focus, size = 76.dp)
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        ProgramFocusThumb(focus = card.focus, size = 72.dp)
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             if (card.isActive) ActiveProgramPill()
             Text(
                 text = programTitle(program),
@@ -76,8 +74,31 @@ fun ProgramCard(card: ProgramCardUi, onClick: () -> Unit, modifier: Modifier = M
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            ProgramFactChips(program = program, modifier = Modifier.padding(top = 6.dp))
+            ProgramFactLine(program = program, modifier = Modifier.padding(top = 4.dp))
         }
+    }
+}
+
+/** Level bars, then "Mới bắt đầu · 3 buổi/tuần · 8 tuần · Phòng gym" on one quiet line: the card
+ * stays compact, the days per week (what people choose by first) stays readable. */
+@Composable
+fun ProgramFactLine(program: ProgramEntity, modifier: Modifier = Modifier) {
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        DifficultyBars(level = program.level)
+        Text(
+            text = listOf(
+                programLevelLabel(program.level),
+                stringResource(R.string.w2i_card_days, program.sessionsPerWeek),
+                stringResource(R.string.w2i_card_weeks, program.durationWeeks),
+                programEquipmentLabel(program.equipment),
+            // Non-breaking spaces inside each fact: a line may only wrap between facts, never
+            // leave "8" at the end of one line and "tuần" on the next.
+            ).joinToString(" · ") { it.replace(' ', '\u00A0') },
+            style = HrType.labelXS,
+            color = HrColors.TextMid,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -94,51 +115,6 @@ fun ActiveProgramPill(modifier: Modifier = Modifier) {
             .background(HrColors.AccentFill)
             .padding(horizontal = 8.dp, vertical = 2.dp),
     )
-}
-
-/** Days per week · weeks · level (with bars) · equipment, as small chips that wrap at large font sizes. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-fun ProgramFactChips(program: ProgramEntity, modifier: Modifier = Modifier) {
-    FlowRow(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        FactChip(text = stringResource(R.string.w2i_card_days, program.sessionsPerWeek), emphasized = true)
-        FactChip(text = stringResource(R.string.w2i_card_weeks, program.durationWeeks))
-        LevelChip(level = program.level)
-        FactChip(text = programEquipmentLabel(program.equipment))
-    }
-}
-
-@Composable
-private fun FactChip(text: String, emphasized: Boolean = false) {
-    Text(
-        text = text,
-        style = HrType.labelXS,
-        color = if (emphasized) HrColors.Accent else HrColors.TextMid,
-        maxLines = 1,
-        modifier = Modifier
-            .clip(PillShape)
-            .background(if (emphasized) HrColors.SurfaceAccent else HrColors.SurfaceInput)
-            .padding(horizontal = 8.dp, vertical = 3.dp),
-    )
-}
-
-@Composable
-private fun LevelChip(level: String) {
-    Row(
-        modifier = Modifier
-            .clip(PillShape)
-            .background(HrColors.SurfaceInput)
-            .padding(horizontal = 8.dp, vertical = 3.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        DifficultyBars(level = level)
-        Text(text = programLevelLabel(level), style = HrType.labelXS, color = HrColors.TextMid, maxLines = 1)
-    }
 }
 
 /** Feature #8 (Gate 42) — 3 uniform flat bars filled up to [ProgramDifficulty.levelSteps]. Unrated
