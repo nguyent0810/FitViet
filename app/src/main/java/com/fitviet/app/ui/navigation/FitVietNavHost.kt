@@ -98,6 +98,10 @@ import com.fitviet.app.ui.recap.HomeHighlightCard
 import com.fitviet.app.ui.recap.ProgressHighlightsRow
 import com.fitviet.app.ui.recap.WeeklyRecapStory
 import com.fitviet.app.ui.recap.highlightsGraph
+import com.fitviet.app.ui.skills.ProgressEntryStack
+import com.fitviet.app.ui.skills.SkillsEntryCard
+import com.fitviet.app.ui.skills.SkillsRoutes
+import com.fitviet.app.ui.skills.skillsGraph
 import com.fitviet.app.ui.reminders.RemindersScreen
 import com.fitviet.app.ui.reminders.RemindersViewModel
 import com.fitviet.app.ui.settings.ImportScreen
@@ -181,6 +185,7 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                 popExitTransition = { fadeOut(animationSpec = tween(180)) },
             ) {
             highlightsGraph(container.highlightsRepository, navController)
+            skillsGraph(container.skillsRepository, container.monthlyPlanRepository, navController)
             composable(FitVietDestination.Onboarding.route) {
                 val viewModel: OnboardingViewModel = viewModel(
                     factory = OnboardingViewModel.Factory(container.onboardingRepository, container.monthlyPlanRepository, container.profileRepository),
@@ -385,11 +390,14 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     loadThumbnail = container.progressPhotoStore::loadThumbnail,
                     onStartWorkout = { navController.navigate(FitVietDestination.Workout.createRoute()) },
                     highlights = {
+                        ProgressEntryStack {
                         ProgressHighlightsRow(
                             repository = container.highlightsRepository,
                             onOpenAchievements = { navController.navigate(HighlightsRoutes.ACHIEVEMENTS) },
                             onOpenRecaps = { navController.navigate(HighlightsRoutes.RECAPS) },
                         )
+                        SkillsEntryCard(container.skillsRepository, onOpen = { navController.navigate(SkillsRoutes.SKILLS) })
+                        }
                     },
                 )
             }

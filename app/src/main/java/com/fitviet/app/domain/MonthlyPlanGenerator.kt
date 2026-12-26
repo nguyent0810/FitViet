@@ -2,6 +2,7 @@ package com.fitviet.app.domain
 
 import com.fitviet.app.data.local.entity.ExerciseEntity
 import com.fitviet.app.data.local.seed.SeedExerciseNames
+import com.fitviet.app.domain.skills.SkillCatalog
 import com.fitviet.app.ui.workout.DEFAULT_REST_SECONDS
 import com.fitviet.app.ui.workout.SECONDS_PER_REP
 import com.fitviet.app.ui.workout.TRANSITION_SECONDS
@@ -409,6 +410,8 @@ object MonthlyPlanGenerator {
     ): ExercisePick? {
         val baseCandidates = input.catalog.filter {
             it.muscleGroupCode == group.name &&
+                // W3-F: skill-tree steps (muscle-up, front lever, …) are reached through a tree, not generated.
+                it.nameVi !in SkillCatalog.skillOnlyExerciseNames &&
                 it.id !in input.exclusionExerciseIds &&
                 it.id !in alreadyPicked &&
                 EquipmentProfiles.allows(input.equipmentProfile, it.equipment)

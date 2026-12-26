@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W3-F Lộ trình kỹ năng calisthenics. -->
+<resources>
+    <string name="w3f_title">Lộ trình kỹ năng</string>
+    <string name="w3f_subtitle">Calisthenics cho xà đơn, xà kép và công viên</string>
+
+    <!-- Progress tab entry -->
+    <string name="w3f_entry_title">Lộ trình kỹ năng</string>
+    <string name="w3f_entry_value">%1$s · bậc %2$d/%3$d</string>
+    <string name="w3f_entry_value_start">Kéo xà, trồng chuối, muscle-up…</string>
+
+    <!-- Hero / next action -->
+    <string name="w3f_next_eyebrow">TẬP TIẾP</string>
+    <string name="w3f_start_eyebrow">BẮT ĐẦU TỪ ĐÂY</string>
+    <string name="w3f_all_done_title">Bạn đã đi hết 8 lộ trình</string>
+    <string name="w3f_all_done_body">Giữ phong độ bằng cách tập lại các bậc cuối. Thật sự đáng nể.</string>
+    <string name="w3f_add_today">Thêm vào buổi hôm nay</string>
+    <string name="w3f_view_exercise">Xem cách tập</string>
+    <string name="w3f_open_tree">Xem lộ trình</string>
+
+    <!-- Goals -->
+    <string name="w3f_goal_reps">%1$d × %2$d lần</string>
+    <string name="w3f_goal_holds">%1$d buổi · giữ ~%2$d giây</string>
+    <string name="w3f_goal_reps_long">Mục tiêu: %1$d set, mỗi set ít nhất %2$d lần, trong cùng một buổi.</string>
+    <string name="w3f_goal_holds_long">Mục tiêu: %2$d set ở %1$d buổi khác nhau, mỗi set giữ khoảng %3$d giây. App chưa đo giây giữ, nên bạn tự canh đồng hồ rồi ghi set như bình thường.</string>
+
+    <!-- Step status -->
+    <string name="w3f_step_n">Bậc %1$d</string>
+    <string name="w3f_step_of">Bậc %1$d/%2$d</string>
+    <string name="w3f_status_mastered">Đạt ngày %1$s</string>
+    <string name="w3f_status_passed">Đã vượt qua</string>
+    <string name="w3f_status_current">Đang tập</string>
+    <string name="w3f_status_locked">Mở khi xong bậc %1$d</string>
+    <string name="w3f_best_reps">Buổi tốt nhất: %1$s lần</string>
+    <string name="w3f_best_holds">%1$d/%2$d buổi đủ set</string>
+    <string name="w3f_best_none">Chưa ghi lần nào</string>
+    <string name="w3f_locked_note">Hoàn thành bậc trước để mở. Bạn vẫn xem được cách tập.</string>
+    <string name="w3f_passed_note">Bạn đã làm được bậc cao hơn nên bậc này tính là xong.</string>
+    <string name="w3f_tree_done">Đã xong %1$d/%2$d bậc</string>
+    <string name="w3f_a11y_expanded">đang mở</string>
+    <string name="w3f_a11y_collapsed">đang thu gọn</string>
+    <string name="w3f_tree_complete">Hoàn thành lộ trình</string>
+    <string name="w3f_step_a11y">%1$s, %2$s, %3$s, %4$s</string>
+    <string name="w3f_tree_a11y">%1$s, %2$s, đã xong %3$d trên %4$d bậc</string>
+
+    <!-- Add to today -->
+    <string name="w3f_added">Đã thêm vào buổi hôm nay</string>
+    <string name="w3f_already_added">Bài này đã có trong buổi hôm nay</string>
+    <string name="w3f_no_day">Hôm nay không có buổi trong Kế hoạch tháng. Bắt đầu buổi tự do rồi thêm bài này nhé.</string>
+    <string name="w3f_free_workout">Tập tự do</string>
+    <string name="w3f_day_locked">Buổi hôm nay đã bắt đầu. Thêm bài ngay trong màn tập nhé.</string>
+    <string name="w3f_add_failed">Chưa thêm được. Thử lại nhé.</string>
+
+    <!-- Celebration -->
+    <string name="w3f_celebrate_eyebrow">BẬC MỚI</string>
+    <string name="w3f_celebrate_title">Đạt %1$s!</string>
+    <string name="w3f_celebrate_tree_title">Hoàn thành lộ trình %1$s!</string>
+    <string name="w3f_celebrate_body">%1$s · %2$s. Bậc tiếp theo đã mở: %3$s (%4$s).</string>
+    <string name="w3f_how_to_short">Cách tập</string>
+    <string name="w3f_celebrate_tree_body">Bạn đã đi hết %1$d bậc. Huy hiệu này là của bạn, từ chính nhật ký tập.</string>
+    <plurals name="w3f_celebrate_more">
+        <item quantity="other">và %1$d bậc khác từ nhật ký của bạn</item>
+    </plurals>
+    <string name="w3f_celebrate_next">Xem bậc tiếp theo</string>
+    <string name="w3f_celebrate_view_tree">Xem lộ trình</string>
+    <string name="w3f_celebrate_close">Để sau</string>
+    <string name="w3f_badge_a11y">Huy hiệu %1$s</string>
+
+    <!-- How it works, safety, sources -->
+    <string name="w3f_how_title">Cách mở bậc</string>
+    <string name="w3f_how_body">Bậc mới mở khi nhật ký có đủ set đạt mục tiêu, ví dụ 3 × 8 lần trong một buổi. Đã làm được bậc cao hơn? Ghi một buổi ở bậc đó, các bậc dưới tự tính là xong.</string>
+    <string name="w3f_safety_title">Tập an toàn</string>
+    <string name="w3f_safety_body">Khởi động cổ tay, vai và khuỷu tay 5 phút trước khi tập. Mỏi cơ là bình thường; đau nhói ở khớp thì dừng và quay về bậc trước. Mỗi bậc thường mất vài tuần — chậm mà chắc.</string>
+    <string name="w3f_sources_title">Nguồn tham khảo</string>
+    <string name="w3f_sources_body">Các bậc dựa trên tiến trình calisthenics phổ biến công khai: Recommended Routine của cộng đồng r/bodyweightfitness và sách Overcoming Gravity (Steven Low). Nội dung và hướng dẫn do FitViet tự viết, không sao chép.</string>
+    <string name="w3f_credits_section">Lộ trình kỹ năng calisthenics</string>
+
+    <!-- Trees -->
+    <string name="w3f_tree_pull_up">Kéo xà</string>
+    <string name="w3f_tree_push_up">Hít đất</string>
+    <string name="w3f_tree_dip">Dip xà kép</string>
+    <string name="w3f_tree_handstand">Trồng chuối</string>
+    <string name="w3f_tree_pistol">Squat một chân</string>
+    <string name="w3f_tree_l_sit">L-sit</string>
+    <string name="w3f_tree_muscle_up">Muscle-up</string>
+    <string name="w3f_tree_front_lever">Front lever</string>
+
+    <string name="w3f_tree_pull_up_desc">Từ treo xà tĩnh tới kéo xà chữ L.</string>
+    <string name="w3f_tree_push_up_desc">Từ hít đất chống gối tới hít đất lệch tay.</string>
+    <string name="w3f_tree_dip_desc">Từ dip trên ghế tới dip trên xà đơn.</string>
+    <string name="w3f_tree_handstand_desc">Từ hít đất chữ V tới trồng chuối tự do.</string>
+    <string name="w3f_tree_pistol_desc">Từ squat không tạ tới squat một chân.</string>
+    <string name="w3f_tree_l_sit_desc">Từ giữ thân thuyền tới L-sit trên xà kép.</string>
+    <string name="w3f_tree_muscle_up_desc">Nâng cao: cần kéo xà và dip chắc trước.</string>
+    <string name="w3f_tree_front_lever_desc">Nâng cao: xô, bụng và gân tay phải thật khoẻ.</string>
+
+    <string name="w3f_tree_pull_up_tip">Đừng buông rơi từ xà khi đã mỏi; bước xuống ghế. Đau phía trong khuỷu tay thì giảm số buổi trong tuần.</string>
+    <string name="w3f_tree_push_up_tip">Giữ người thẳng từ đầu tới gót. Đau cổ tay thì chống trên nắm tay hoặc tay cầm hít đất.</string>
+    <string name="w3f_tree_dip_tip">Chỉ hạ tới khi vai ngang khuỷu tay. Đau vai trước là tín hiệu dừng, không phải cố thêm.</string>
+    <string name="w3f_tree_handstand_tip">Tập cạnh tường, nền không trơn, xa đồ vật cứng. Học cách thoát (xoay hông, bước chân xuống) trước khi cố giữ lâu.</string>
+    <string name="w3f_tree_pistol_tip">Đầu gối luôn cùng hướng mũi chân. Đau gối nhói thì quay lại bậc có ghế hoặc có bám.</string>
+    <string name="w3f_tree_l_sit_tip">Đẩy vai xuống xa tai suốt lúc giữ. Xà hoặc ghế kê phải thật chắc.</string>
+    <string name="w3f_tree_muscle_up_tip">Đừng kéo kiểu một tay trước một tay sau. Vai và khuỷu tay cần nghỉ ít nhất một ngày giữa các buổi.</string>
+    <string name="w3f_tree_front_lever_tip">Tải rất lớn lên gân tay và vai: tối đa 2–3 buổi mỗi tuần, khởi động kỹ, dừng ngay nếu đau khuỷu tay.</string>
+</resources>

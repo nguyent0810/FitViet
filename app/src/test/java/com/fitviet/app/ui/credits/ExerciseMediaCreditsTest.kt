@@ -1,6 +1,7 @@
 package com.fitviet.app.ui.credits
 
 import com.fitviet.app.R
+import com.fitviet.app.data.local.seed.CalisthenicsExerciseNames
 import com.fitviet.app.data.local.seed.SeedExerciseNames
 import com.fitviet.app.ui.exercise.exercisePhotosFor
 import java.io.File
@@ -132,8 +133,9 @@ class ExerciseMediaCreditsTest {
     @Test
     fun photoMapUsesOnlyCreditedImagesAndEveryImageIsUsed() {
         val drawableNames = R.drawable::class.java.fields.associate { it.getInt(null) to it.name }
-        val exerciseNames = SeedExerciseNames::class.java.declaredFields
-            .filter { it.type == String::class.java }
+        // W3-F skill-tree exercises keep their keys in CalisthenicsExerciseNames.
+        val exerciseNames = listOf(SeedExerciseNames::class.java, CalisthenicsExerciseNames::class.java)
+            .flatMap { holder -> holder.declaredFields.filter { it.type == String::class.java } }
             .map { it.isAccessible = true; it.get(null) as String }
         assertTrue(exerciseNames.size >= 250)
         val used = exerciseNames.flatMap { exercisePhotosFor(it) }.map { drawableNames.getValue(it) + ".webp" }.toSet()

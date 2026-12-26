@@ -17,7 +17,7 @@ with licence `Own work (FitViet)`, author `FitViet (generated, own work)`, file 
 | `figure.js` | Figure engine: proportions, skeleton from a pose, IK, orthographic camera, outline renderer, cylinders/boxes |
 | `equipment.js` | Equipment builders: dumbbell, barbell, plates, bench, pads, cable column + cable, handle, rope/band tubes, kettlebell, ball, mat, pull-up bar, captain's chair, treadmill, bikes, elliptical, rower, stepper, stairs, sled, tire, sandbag, stone, yoke, carry frame, machine seat |
 | `lib.js` | Shared pose fragments (standing, supine, prone, all fours, plank, seated) and helpers |
-| `ex_a.js`, `ex_b.js`, `ex_c.js` | **Pose keyframes per exercise** (key = `SeedExerciseNames` constant, `frames: [start, end]`, camera `yaw`/`elev`, `equip()`) |
+| `ex_a.js`, `ex_b.js`, `ex_c.js`, `ex_d.js` | **Pose keyframes per exercise** (key = `SeedExerciseNames` constant, or `CalisthenicsExerciseNames` for the W3-F skill-tree exercises in `ex_d.js`, `frames: [start, end]`, camera `yaw`/`elev`, `equip()`) |
 | `page.html` | Renders one exercise: shared scale for both frames, bottom-aligned, 1600x1066 (2x), 5 px outline at 800 px |
 | `render.mjs` | Serves this folder on 127.0.0.1, drives page.html with playwright-core, writes `out/png/<CONST>_1.png` / `_2.png` |
 | `browser.mjs` | Finds a local Chrome/Edge (adapted from explainer-video, see below) |

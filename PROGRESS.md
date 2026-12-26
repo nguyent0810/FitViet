@@ -3485,6 +3485,33 @@ Versions checked against Google Maven / Maven Central metadata and the AGP 9.5 r
   into `ProgramsPlanCards.kt` / `ProgramsSearch.kt` / `ProgramCard.kt`.
 - Strings `strings_w2i.xml` (vi + en). Screenshots `docs/ui/r2-programs/`.
 
+## W3-F Lộ trình kỹ năng calisthenics (round 2, 2026-12-27)
+
+- **Domain** (`domain/skills`): 8 trees, 5–7 steps each (Kéo xà, Hít đất, Dip xà kép, Trồng chuối, Squat một chân,
+  L-sit, Muscle-up, Front lever), every step a seed exercise (unit-tested). `SkillGoal.Reps(sets, reps)` = that many
+  sets of ≥ reps in ONE finished session (3 × 8); `SkillGoal.Holds(sessions, setsPerSession, holdSeconds)` = enough
+  logged sets in N different sessions, because the logger records reps, not seconds (the UI says so; seconds are
+  coaching only). `SkillEvaluator` is pure: a step is MASTERED from the log, steps under the highest mastered one are
+  PASSED (someone who already does pull-ups starts near the top), the next is CURRENT, the rest LOCKED.
+- **Data, no schema change**: `data/skills/SkillsRepository` reads `observeCompletedSetBreakdown(0)` + exercises
+  (custom exercises never count). `SkillsPreferences` (`skills.xml`) only stores which mastered steps were celebrated;
+  cleared by "Đặt lại ứng dụng", not in the database backup.
+- **Library**: 23 new exercises in `SeedExercisesCalisthenics` (keys in `CalisthenicsExerciseNames`, appended through
+  `SeedExercisesExpansion.exercises`, so the by-name backfill adds them on existing installs). All unloaded equipment
+  (0 kg default). They are excluded from `MonthlyPlanGenerator` (`SkillCatalog.skillOnlyExerciseNames`): a generated
+  plan never hands a beginner a muscle-up (test fails without the filter). Own drawings via
+  `tools/exercise-media/generated/ex_d.js`.
+- **UI** (`ui/skills`): overview (next step hero with "Thêm vào buổi hôm nay" through
+  `MonthlyPlanRepository.addExerciseToToday`, snackbar outcomes incl. "Tập tự do" when there is no plan day), tree
+  path screen (rail + nodes, expandable steps, auto-scroll to the current step), celebration dialog (spring medallion,
+  rays, haptic; static under reduced motion), Progress-tab entry row with a dot for uncelebrated steps, sources on the
+  credits screen. Hot files: `FitVietNavHost.kt` (`skillsGraph(...)` + entry stack in the Progress `highlights`
+  slot), `AppContainer.kt` (lazy `skillsPreferences`/`skillsRepository` + reset hook), `CreditsScreen.kt` (2 items),
+  `MonthlyPlanGenerator.kt` (1 filter line), `ExerciseMedia.kt` (generated block). Strings `strings_w3f.xml` (vi + en).
+- **Screenshots** `docs/ui/r2-skills/` (MuMu, temp package, opt-in `SkillsDemoSeeder` androidTest helper).
+- **Not done**: font-scale 2.0 pass on device (the emulator is shared; layouts stack at fontScale ≥ 1.5 in code);
+  skill steps are not yet awarded as `domain/achievements` badges (the tree medallion lives in the skills UI).
+
 ## W3-E: Trợ giúp, Có gì mới, góp ý (round 2, 2026-12-27, `r2-help`)
 
 Screenshots (MuMu, dark/light): `docs/ui/r2-help/`.
