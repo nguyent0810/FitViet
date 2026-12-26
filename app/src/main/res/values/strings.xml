@@ -724,4 +724,19 @@
     <string name="reminders_delete_confirm_body">Hành động này không thể hoàn tác.</string>
     <string name="reminders_delete_confirm_yes">Xoá</string>
     <string name="reminders_delete_confirm_cancel">Huỷ</string>
+
+    <!-- Content credits (route "credits") and exercise media placeholder -->
+    <string name="exercise_media_no_illustration">Chưa có hình minh hoạ</string>
+    <string name="credits_title">Ghi công nội dung</string>
+    <string name="credits_intro">FitViet dùng hình minh hoạ và phông chữ có giấy phép mở. Chạm vào một mục để mở trang nguồn.</string>
+    <string name="credits_section_exercise_media">Hình minh hoạ bài tập</string>
+    <string name="credits_modified_note">Mọi hình đã được chỉnh sửa: cắt, đổi kích thước, đặt trên nền trắng và chuyển sang WebP. Bản chỉnh sửa giữ nguyên giấy phép gốc.</string>
+    <string name="credits_placeholder_note">Bài tập chưa có hình đúng giấy phép sẽ hiện ô thay thế.</string>
+    <string name="credits_load_error">Không tải được danh sách ghi công.</string>
+    <string name="credits_file_count">%1$s · %2$d tệp</string>
+    <string name="credits_view_license">Xem giấy phép</string>
+    <string name="credits_view_license_named">Xem giấy phép %1$s</string>
+    <string name="credits_by_author">Tác giả: %1$s · Nguồn: %2$s</string>
+    <string name="credits_file_modified">%1$s (đã chỉnh sửa)</string>
+    <string name="credits_section_fonts">Phông chữ</string>
 </resources>
