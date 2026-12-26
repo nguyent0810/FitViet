@@ -718,6 +718,8 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     onBack = { navController.popBackStack() },
                 )
             }
+            // W2-A: landing route for home-screen widget taps (deep link fitviet://widget/open).
+            com.fitviet.app.widget.WidgetLinks.register(this, navController)
             }
         }
     }

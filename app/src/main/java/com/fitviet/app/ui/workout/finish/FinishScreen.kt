@@ -163,6 +163,7 @@ fun SessionFinishedScreen(
                 if (week != null) {
                     Reveal(step = 4, reducedMotion = reducedMotion) { WeekCard(week = week, reducedMotion = reducedMotion) }
                 }
+                com.fitviet.app.widget.WidgetPinInvite() // W2-A: one-time invite to pin the widget
                 if (summary.muscles.isNotEmpty()) {
                     Reveal(step = 5, reducedMotion = reducedMotion) {
                         FinishCard(title = stringResource(R.string.finish_muscles_title)) {

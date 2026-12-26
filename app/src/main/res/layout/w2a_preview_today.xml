@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W2-A "Hôm nay" widget-picker preview (Android 12+ previewLayout): sample content in the widget's
+     own colours, so it follows day/night like the placed widget. Mirrors TodayWidget's 4x2 layout. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/w2a_widget_bg"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="14dp">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_launcher_monochrome"
+                tools:ignore="UseAppTint"
+                android:tint="@color/w2a_accent" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="2dp"
+                android:text="@string/w2a_eyebrow_today"
+                android:textColor="@color/w2a_accent"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:maxLines="1"
+            android:text="@string/w2a_preview_session"
+            android:textColor="@color/w2a_text_hi"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:text="@string/w2a_preview_meta"
+            android:textColor="@color/w2a_text_mid"
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            tools:ignore="UseCompatTextViewDrawableXml"
+            android:drawableStart="@drawable/w2a_ic_bowl"
+            android:drawablePadding="6dp"
+            android:drawableTint="@color/w2a_accent"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:text="@string/w2a_preview_kcal"
+            android:textColor="@color/w2a_text_mid"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <ImageView
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:background="@drawable/w2a_pill"
+            android:importantForAccessibility="no"
+            android:padding="16dp"
+            android:src="@drawable/w2a_ic_play"
+            tools:ignore="UseAppTint"
+            android:tint="@color/w2a_on_accent" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@string/w2a_action_train"
+            android:textColor="@color/w2a_text_hi"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+</LinearLayout>
