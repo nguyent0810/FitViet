@@ -787,7 +787,9 @@
     <string name="credits_title">Ghi công nội dung</string>
     <string name="credits_intro">FitViet dùng hình minh hoạ, dữ liệu dinh dưỡng và phông chữ có giấy phép mở. Chạm vào một mục để mở trang nguồn.</string>
     <string name="credits_section_exercise_media">Hình minh hoạ bài tập</string>
-    <string name="credits_modified_note">Mọi hình đã được chỉnh sửa: cắt, đổi kích thước, đặt trên nền trắng và chuyển sang WebP. Bản chỉnh sửa giữ nguyên giấy phép gốc.</string>
+    <string name="credits_modified_note">Mọi hình từ nguồn bên ngoài đã được chỉnh sửa: cắt, đổi kích thước, đặt trên nền trắng và chuyển sang WebP. Bản chỉnh sửa giữ nguyên giấy phép gốc.</string>
+    <string name="credits_own_work_title">Hình minh hoạ do FitViet tạo</string>
+    <string name="credits_own_work_body">%1$d bài tập (%2$d hình) chưa có hình minh hoạ có giấy phép mở nên FitViet tự vẽ bằng công cụ dựng hình riêng: một hình người tham số tạo dáng theo từng bài. Đây là tác phẩm của FitViet, không lấy từ nguồn bên ngoài.</string>
     <string name="credits_placeholder_note">Bài tập chưa có hình đúng giấy phép sẽ hiện ô thay thế.</string>
     <string name="credits_load_error">Không tải được danh sách ghi công.</string>
     <string name="credits_file_count">%1$s · %2$d tệp</string>

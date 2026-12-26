@@ -40,3 +40,8 @@ python -I $T/add_everkinetic.py build "$(pwd)" $W/ekpng $W/ekwebp > $W/kt_lines.
 
 `build` converts like `convert.py`, adds/extends the entries in `assets/credits/exercise_media.json` and reuses
 files already shipped. Some Everkinetic ids have no PNG in the repository (0003, 0084, 0283); skip those.
+
+### Exercises without a licensed drawing
+
+FitViet draws those itself: see `generated/README.md` (parametric figure posed per exercise, rendered in headless
+Chrome, converted to the same 800x533 WebP format, credited as "Own work (FitViet)").

@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -39,6 +40,7 @@ import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
 import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
+import com.fitviet.app.ui.theme.HrType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -98,12 +100,20 @@ fun CreditsScreen(onBack: () -> Unit) {
         when (val state = load) {
             CreditsLoad.Loading -> Unit
             CreditsLoad.Failed -> item(key = "media-error") { BodyText(stringResource(R.string.credits_load_error)) }
-            is CreditsLoad.Loaded -> state.credits.groupedByLicense().forEach { (license, credits) ->
-                item(key = "license-${license.id}") {
-                    LicenseHeader(license = license, count = credits.size, onOpen = { uriHandler.openSafely(license.url) })
+            is CreditsLoad.Loaded -> {
+                state.credits.groupedByLicense().forEach { (license, credits) ->
+                    item(key = "license-${license.id}") {
+                        LicenseHeader(license = license, count = credits.size, onOpen = { uriHandler.openSafely(license.url) })
+                    }
+                    items(credits, key = { "file-${it.file}" }) { credit ->
+                        MediaCreditRow(credit = credit, onOpen = { uriHandler.openSafely(credit.source) })
+                    }
                 }
-                items(credits, key = { "file-${it.file}" }) { credit ->
-                    MediaCreditRow(credit = credit, onOpen = { uriHandler.openSafely(credit.source) })
+                val ownExercises = state.credits.ownWorkExercises()
+                if (ownExercises.isNotEmpty()) {
+                    item(key = "own-work") {
+                        OwnWorkCard(fileCount = state.credits.ownWork().size, exercises = ownExercises)
+                    }
                 }
             }
         }
@@ -199,6 +209,27 @@ private fun MediaCreditRow(credit: MediaCredit, onOpen: () -> Unit) {
             fontSize = 11.sp,
             color = HrColors.TextFaint,
         )
+    }
+}
+
+/** One summary card for FitViet's own drawings: no third-party author, licence or source to link to, so a
+ * row per file (two per exercise) would only repeat "FitViet" a few hundred times. */
+@Composable
+private fun OwnWorkCard(fileCount: Int, exercises: List<String>) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 6.dp)
+            .clip(HrShapes.CardSmall)
+            .background(HrColors.Surface)
+            .border(1.dp, HrColors.Border, HrShapes.CardSmall)
+            .semantics(mergeDescendants = true) {}
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(text = stringResource(R.string.credits_own_work_title), style = HrType.labelM, fontWeight = FontWeight.Bold, color = HrColors.TextHi)
+        Text(text = stringResource(R.string.credits_own_work_body, exercises.size, fileCount), style = HrType.bodyXS, color = HrColors.TextLow)
+        Text(text = exercises.joinToString(" · "), style = HrType.caption, color = HrColors.TextFaint)
     }
 }
 
