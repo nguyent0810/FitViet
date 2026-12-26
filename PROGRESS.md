@@ -3615,3 +3615,56 @@ Screenshots (MuMu, dark/light): `docs/ui/r2-help/`.
   (sets kept, rest timer continues) — checked on MuMu with `wm size 1600x2560`.
 - **Not measured**: `dumpsys gfxinfo` jank numbers for tab switch / detail open — the shared emulator was in
   constant use by other agents; measure in W3-D's performance pass.
+
+## W3-C: craft sweep "phần còn lại" (round 2, 2026-12-27, `r2-craft-rest`)
+
+Scope: every package except `ui/workout`, `ui/exercise`, `ui/nutrition`. No schema change. New strings in
+`res/values/strings_r2_craft_rest.xml` (+ `values-en`).
+
+- **Vietnamese marks in display tiers** (`ui/theme/HrType.kt`): Bricolage capitals with stacked marks reach
+  1.054 em above the baseline ("Ẩ"); its ascent is 0.93 em, and the old 1.07× display boxes let "Ễ Ẩ Ỗ" rise
+  ~10 sp into the line above at 56 sp. `displayXL/L/M/S` now use a 1.3× line height (73/62/47/39) with
+  `LineHeightStyle.Alignment.Bottom` + `Trim.None`: all extra room sits above the baseline, the descent and the
+  gap to the text below are unchanged. `numericXL`/`numericL` keep the tight 56/60 and 36/40 boxes (digits have
+  no marks), so big numbers look exactly as before. Tested in `HrTypeTest`; checked in the debug
+  `TypeTestRoomActivity` at font scale 1.0/1.3/2.0 (in-app `fontScale` extra). `HrAutoShrinkText` takes an
+  optional `style` whose line height shrinks with the size (Programs title uses `HrType.displayS`).
+- **Brand mark**: `docs/brand/generate_launcher_icon.py` now also writes `res/drawable/ic_brand_mark.xml` (the
+  Folded F in its lime gradients) and `ic_brand_mark_mono.xml` (one colour), cropped to the 52-unit square
+  around the mark (`python docs/brand/generate_launcher_icon.py --vectors-only` rewrites the vectors without
+  playwright). `ui/common/FitVietMark.kt`: `FitVietMark`, `FitVietBrandTile` (mark on the launcher background,
+  adaptive-icon proportions) and `FitVietBrandFooter`. Used by the workout share card footer (was a bolt
+  icon), the badge and recap share images (were text only) and the widget eyebrow (was the 108-unit launcher
+  layer at 20 dp, i.e. a ~9 dp F).
+- **Program card → detail**: `Modifier.hrSharedBounds(key)` (container transform: bounds morph, contents
+  cross-fade; no-op without scope / under reduced motion) next to `hrSharedElement`. On `ProgramCard` and the
+  detail `DetailHero` with `SharedKeys.programCard(id)`; `ProvideNavAnimatedScope` around the Programs route
+  (NavHost) and ProgramDetail (`ui/programs/ProgramRoutes.kt`).
+- **Home weight check-in** (`ui/dashboard/HomeWeightCheckIn.kt`): the quick action opens the check-in sheet on
+  Home; saving stays on Home with a success snackbar "Đã lưu cân nặng: 68,5 kg" + "Xem" (opens Profile) and a
+  Confirm haptic. `ProfileViewModel.saveMeasurement(values, onSaved)`. The `profile/measure` route stays for
+  the "Ghi cân nặng" app shortcut and help links.
+- **Reset**: "Đặt lại ứng dụng" also clears `reminder_smart` (`ReminderPreferences.reset()`, wired in
+  `AppContainer.preferenceResets`).
+- **About**: the promise line "Miễn phí · Không quảng cáo · Dữ liệu ở trên máy bạn" as a quiet accent pill under
+  the tagline; literal sizes moved to HrType.
+- **Chevrons**: `ui/common/HrTextLink.kt` (`HrTextLink`, `HrChevron`). `SettingsRow(chevron = true)` draws
+  `FitVietIcons.ChevronRight`; a value still ending in "›" is stripped and gets the drawn chevron (covers
+  packages not swept yet). The " ›" suffixes are gone from the swept strings and code (Home "Xem lịch tháng",
+  Progress links, Programs "Xem cả tháng"/"TẬP", Settings/Data/Legal/Help rows, onboarding summary rows,
+  What's new, calendar month buttons, the before/after handle). Breadcrumbs inside prose ("Cài đặt › Dữ liệu")
+  stay.
+- **Before/after compare**: step buttons under the photo (‹ / "Trước 50% · Sau 50%" resets to the middle / ›),
+  tenths with snapping (`ui/diary/CompareSplit.kt`, unit-tested), Tick haptic, labels for TalkBack.
+- **Font debt** paid in calendar, credits, handbook, profile, quickgenerate and community (entries removed
+  from `docs/qa/font-debt.txt`); literal sizes in those files and About/Legal/DatabaseNewer moved to HrType.
+- **Copy**: Vietnamese-first split descriptions in the generate sheet ("Buổi đẩy, buổi kéo, buổi chân…",
+  "Thân trên và thân dưới xen kẽ…", English names only as a secondary hint); legacy program title strings
+  aligned. Progress tab title now matches the Programs/Nutrition title size; screen titles carry `heading()`;
+  calendar days announce "có buổi tập"; month buttons have labels.
+- **Haptics**: Health Connect enable, help feedback launch and badge detail use `HrHaptics` (no more
+  `LocalHapticFeedback` in the swept packages).
+- **Tests**: `HrTypeTest` (+2), `CompareSplitTest`, `ui/HardcodedVietnameseTest` (no Vietnamese string literal
+  outside comments in the swept packages, except listed data keys), instrumented `ui/CraftSemanticsTest`
+  (every clickable in SettingsRow/HrTextLink/About/ProgramCard has a label and a ≥ 48 dp touch target).
+- Maestro 06 now expects the Home snackbar instead of landing on Profile; 07 matches the row values without "›".
