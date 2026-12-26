@@ -137,6 +137,8 @@ class AppContainer(
     )
     /** W1-F — the "Tăng cân" flag (a larger surplus on top of the stored BULK goal). */
     val goalPreferences = com.fitviet.app.data.preferences.GoalPreferences(context)
+    /** W2-I — which program the active monthly plan was started from (SharedPreferences). */
+    val programPreferences = com.fitviet.app.data.preferences.ProgramPreferences(context)
     val profileRepository = ProfileRepository(
         settingsDao = database.settingsDao(),
         measurementDao = database.measurementDao(),
@@ -266,6 +268,10 @@ class AppContainer(
                 .onFailure { Log.w("AppContainer", "Progress photo sweep failed", it) }
             // P1-10: mirror finished workouts and weights while the Health Connect switch is on.
             healthConnectManager.start(applicationScope)
+            // W2-A: keep placed home-screen widgets current (no-op while none is placed).
+            com.fitviet.app.widget.WidgetSync.start(context, this@AppContainer, applicationScope)
+            // W3-H: launcher long-press shortcuts, kept in the in-app language and current state.
+            com.fitviet.app.shortcuts.AppShortcuts.start(context, this@AppContainer, applicationScope)
         }
     }
 }

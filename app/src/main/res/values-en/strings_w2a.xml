@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W2-A: home-screen widgets "Today" and "This week" (widget/), and the one-time invite to pin one. -->
+<resources>
+    <!-- Widget picker -->
+    <string name="w2a_today_widget_name">Today</string>
+    <string name="w2a_today_widget_description">Today\'s session, one tap to start</string>
+    <string name="w2a_week_widget_name">This week</string>
+    <string name="w2a_week_widget_description">Sessions this week and your week streak</string>
+
+    <!-- "Today" widget -->
+    <string name="w2a_eyebrow_today">TODAY</string>
+    <plurals name="w2a_exercise_count">
+        <item quantity="one">%1$d exercise</item>
+        <item quantity="other">%1$d exercises</item>
+    </plurals>
+    <string name="w2a_exercises_minutes">%1$s · ~%2$d min</string>
+    <string name="w2a_action_train">Start</string>
+    <string name="w2a_action_continue">Resume</string>
+    <string name="w2a_action_open">Open</string>
+    <string name="w2a_action_create">Create</string>
+    <string name="w2a_action_start">Get started</string>
+    <string name="w2a_in_progress_title">In progress</string>
+    <plurals name="w2a_in_progress_sets">
+        <item quantity="one">%1$d set logged</item>
+        <item quantity="other">%1$d sets logged</item>
+    </plurals>
+    <string name="w2a_done_title">Today\'s session done</string>
+    <string name="w2a_rest_title">Rest day</string>
+    <string name="w2a_rest_body">Sleep and protein are progress too</string>
+    <string name="w2a_tomorrow">Tomorrow: %1$s</string>
+    <string name="w2a_tomorrow_rest">Tomorrow: rest again</string>
+    <string name="w2a_unavailable_title">No exercises for today yet</string>
+    <string name="w2a_unavailable_body">Open to pick exercises that fit</string>
+    <string name="w2a_no_plan_title">No monthly plan yet</string>
+    <string name="w2a_no_plan_body">Make one in a minute</string>
+    <string name="w2a_plan_finished_title">Monthly plan complete!</string>
+    <string name="w2a_plan_finished_body">Create a new plan to keep going</string>
+    <string name="w2a_welcome_title">Welcome to FitViet</string>
+    <string name="w2a_welcome_body">One-minute setup, then your plan is ready</string>
+    <string name="w2a_kcal_left">%1$s kcal left</string>
+    <string name="w2a_kcal_over">%1$s kcal over</string>
+    <string name="w2a_kcal_cd">Eaten %1$s of %2$s kcal. Tap to open Nutrition</string>
+
+    <!-- "This week" widget -->
+    <string name="w2a_eyebrow_week">THIS WEEK</string>
+    <string name="w2a_ring_value">%1$d/%2$d</string>
+    <string name="w2a_ring_unit">sessions</string>
+    <string name="w2a_ring_cd">%1$d of %2$d sessions this week</string>
+    <plurals name="w2a_streak_weeks">
+        <item quantity="one">%1$d-week streak</item>
+        <item quantity="other">%1$d-week streak</item>
+    </plurals>
+    <string name="w2a_streak_first">Your first session starts the streak</string>
+    <string name="w2a_streak_new">Start a new streak</string>
+    <string name="w2a_week_met">Weekly goal met</string>
+    <plurals name="w2a_week_remaining">
+        <item quantity="one">%1$d to go</item>
+        <item quantity="other">%1$d to go</item>
+    </plurals>
+    <string name="w2a_paused">Paused · streak kept</string>
+    <plurals name="w2a_best_weeks">
+        <item quantity="one">Best %1$d week</item>
+        <item quantity="other">Best %1$d weeks</item>
+    </plurals>
+    <plurals name="w2a_buffers">
+        <item quantity="one">%1$d buffer week</item>
+        <item quantity="other">%1$d buffer weeks</item>
+    </plurals>
+    <string name="w2a_open_app_cd">Open FitViet</string>
+
+    <!-- One-time invite on the finish screen -->
+    <string name="w2a_pin_title">Put FitViet on your home screen</string>
+    <string name="w2a_pin_body">Today\'s session and your streak at a glance, one tap to start.</string>
+    <string name="w2a_pin_add">Add widget</string>
+    <string name="w2a_pin_later">Not now</string>
+    <!-- Widget-picker preview layouts (sample content) -->
+    <string name="w2a_preview_session">Upper A</string>
+    <string name="w2a_preview_meta">6 exercises · ~50 min</string>
+    <string name="w2a_preview_kcal">1,060 kcal left</string>
+    <string name="w2a_preview_ring">2/4</string>
+    <string name="w2a_preview_streak">5-week streak</string>
+    <string name="w2a_preview_status">2 to go</string>
+</resources>

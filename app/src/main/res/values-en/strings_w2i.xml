@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W2-I: programs (cards, detail, start/switch, file import) and the monthly plan. -->
+<resources>
+    <string name="w2i_program_ppl_6_title">Push Pull Legs, 6 Days</string>
+    <string name="w2i_program_upper_lower_4_title">Upper/Lower, 4 Days</string>
+    <string name="w2i_program_strength_upper_lower_4_title">Strength Upper/Lower, 4 Days</string>
+    <string name="w2i_program_phul_4_title">PHUL: Power and Hypertrophy</string>
+
+    <string name="w2i_split_fatloss_home_30d">Full-body circuits</string>
+    <string name="w2i_split_glute_focus_4">Glutes · Legs · Upper</string>
+    <string name="w2i_split_fatloss_gym_4">Full body + cardio</string>
+
+    <string name="w2i_program_fullbody_8w_audience">A few months in, want even full-body gains</string>
+    <string name="w2i_program_fatloss_home_30d_audience">Losing fat at home with no equipment</string>
+    <string name="w2i_program_strength_5x5_audience">Getting stronger on squat, bench and deadlift</string>
+    <string name="w2i_program_beginner_fullbody_3_audience">New to the gym, need an easy plan to follow</string>
+    <string name="w2i_program_ppl_6_audience">Experienced lifters with 6 days a week</string>
+    <string name="w2i_program_upper_lower_4_audience">A balanced 4-day week</string>
+    <string name="w2i_program_phul_4_audience">Strength and size, used to heavy weights</string>
+    <string name="w2i_program_bro_split_5_audience">One muscle group per session, all out</string>
+    <string name="w2i_program_strength_upper_lower_4_audience">Solid technique, ready to add weight fast</string>
+    <string name="w2i_program_glute_focus_4_audience">Women after firmer glutes and legs</string>
+    <string name="w2i_program_fatloss_gym_4_audience">Losing fat with a gym nearby</string>
+    <string name="w2i_program_dumbbell_home_4_audience">Training at home with a pair of dumbbells</string>
+    <string name="w2i_program_bodyweight_home_3_audience">Beginners training at home 3 days a week</string>
+    <string name="w2i_program_busy_2day_audience">Busy people with 2 free slots a week</string>
+    <string name="w2i_program_joint_friendly_3_audience">Older, sore joints, or returning to training</string>
+
+    <string name="w2i_program_fullbody_8w_why">Every big muscle group trained 4 times a week for steady growth.\nEach session covers legs, chest and back, so a missed day leaves no gap.\nWeights build for 3 weeks, then a lighter week to recover.</string>
+    <string name="w2i_program_fatloss_home_30d_why">Circuits with short rests keep your heart rate up all session.\nNo equipment, about 40 minutes, right in your living room.\nEvery session ends with cardio to burn extra energy.</string>
+    <string name="w2i_program_strength_5x5_why">Few exercises, many heavy sets on the basic barbell lifts.\nWeight goes up every week, so progress is easy to see.\n3 sessions a week leaves time for muscles and joints to recover.</string>
+    <string name="w2i_program_beginner_fullbody_3_why">Machines and free weights that are easy and safe to learn.\nThree full-body sessions a week with rest days in between.\nModerate volume to build the habit before it gets harder.</string>
+    <string name="w2i_program_ppl_6_why">Every muscle trained twice a week with high volume.\nPush, pull and legs on separate days, so each session goes deep.\nFor lifters used to heavy training who recover well.</string>
+    <string name="w2i_program_upper_lower_4_why">Upper and lower days alternate, every muscle twice a week.\n4 days with a midweek break, easy to fit around work.\nA balance of heavy lifts and accessories.</string>
+    <string name="w2i_program_phul_4_why">2 power days: heavy, low reps for pushing and pulling strength.\n2 hypertrophy days: more reps for fuller muscles.\nStronger and better-looking in one schedule.</string>
+    <string name="w2i_program_bro_split_5_why">One muscle group a day: chest, back, legs, shoulders, arms.\nMany exercises per group for a strong pump.\nThe classic gym split, easy to train with friends.</string>
+    <string name="w2i_program_strength_upper_lower_4_why">Built around heavy compounds: squat, deadlift, bench, rows.\nLow reps, heavy weight, more every week.\nA deload week lets joints and nervous system recover.</string>
+    <string name="w2i_program_glute_focus_4_why">3 days for glutes and legs: hip thrusts, RDLs, lunges.\n1 upper-body day keeps you balanced.\nWeights build so the change shows within weeks.</string>
+    <string name="w2i_program_fatloss_gym_4_why">4 full-body gym sessions with cardio.\nShort rests between sets burn more energy.\nStill lifts weights to keep muscle while losing fat.</string>
+    <string name="w2i_program_dumbbell_home_4_why">Just a pair of dumbbells, plus a bench if you have one.\nUpper and lower days, 4 times a week.\nEnough work to build muscle without a gym.</string>
+    <string name="w2i_program_bodyweight_home_3_why">Bodyweight only, no equipment.\nAbout 35 minutes a session, 3 sessions a week.\nA good base before moving on to weights.</string>
+    <string name="w2i_program_busy_2day_why">Two 45-minute full-body sessions keep you strong and healthy.\nBig lifts only, the most effective use of little time.\nEasy to keep up when work gets busy.</string>
+    <string name="w2i_program_joint_friendly_3_why">Machines and cables first, no jumping, no heavy barbells.\nControlled movements, gentle on knees, back and shoulders.\nStarts light and builds up for a safe return.</string>
+
+    <string name="w2i_list_section">Programs</string>
+    <plurals name="w2i_list_count">
+        <item quantity="one">%1$d program</item>
+        <item quantity="other">%1$d programs</item>
+    </plurals>
+    <string name="w2i_list_import">Import file</string>
+    <string name="w2i_list_import_cd">Import a program from a file</string>
+    <string name="w2i_card_days">%1$d days/week</string>
+    <string name="w2i_card_weeks">%1$d weeks</string>
+    <string name="w2i_card_active">Current</string>
+    <string name="w2i_card_imported">A program you imported</string>
+    <string name="w2i_card_open_cd">Open program details</string>
+    <string name="w2i_card_map_cd">Most worked: %1$s</string>
+
+    <string name="w2i_detail_stat_days">days/week</string>
+    <string name="w2i_detail_stat_weeks">weeks</string>
+    <string name="w2i_detail_stat_minutes">min/session</string>
+    <string name="w2i_detail_audience_title">Who it\'s for</string>
+    <string name="w2i_detail_why_title">Why this program</string>
+    <string name="w2i_detail_imported_why">Shared with you by another lifter.\nFitViet builds the plan from the file\'s days, goal and split.\nExercises come from your own library and equipment.</string>
+    <string name="w2i_detail_focus_title">Muscles worked</string>
+    <string name="w2i_detail_focus_caption">The darker the colour, the more weekly sets that muscle gets.</string>
+    <string name="w2i_detail_roadmap_title">4-week roadmap</string>
+    <string name="w2i_detail_roadmap_body">Weight and sets build week by week. Week 4 is a deload: lighter, so your body recovers.</string>
+    <string name="w2i_detail_block_note">This %1$d-week program runs in 4-week blocks. When this block ends, start the program again for the next one.</string>
+    <string name="w2i_detail_week_tab">Week %1$d</string>
+    <string name="w2i_detail_week_tab_cd">Week %1$d, %2$s, %3$d sets</string>
+    <string name="w2i_detail_week_summary">%1$d sessions · %2$d sets</string>
+    <string name="w2i_detail_deload_hint">Lighter week to recover</string>
+    <string name="w2i_detail_session_meta">%1$d exercises · %2$d sets</string>
+    <string name="w2i_detail_rest_days">Rest: %1$s</string>
+    <string name="w2i_detail_show_exercises">Show</string>
+    <string name="w2i_detail_hide_exercises">Hide</string>
+    <string name="w2i_detail_preview_unavailable">The roadmap for this program can\'t be previewed. You can still start it.</string>
+    <string name="w2i_detail_sample_session">See a sample session</string>
+    <string name="w2i_detail_share">Share program file</string>
+    <string name="w2i_detail_cta_start">Start program</string>
+    <string name="w2i_detail_cta_switch">Switch to this program</string>
+    <string name="w2i_detail_cta_open_plan">Open monthly plan</string>
+    <string name="w2i_detail_restart">Restart from week 1</string>
+    <string name="w2i_detail_active_banner">You\'re on this program · week %1$d of %2$d</string>
+    <string name="w2i_detail_not_found_title">Program not found</string>
+    <string name="w2i_detail_not_found_body">This program is no longer in your list.</string>
+
+    <string name="w2i_start_title_new">Start %1$s?</string>
+    <string name="w2i_start_title_restart">Restart %1$s from week 1?</string>
+    <string name="w2i_start_title_switch">Switch to %1$s?</string>
+    <string name="w2i_start_point_new_plan">A 4-week plan, %1$d sessions a week, starting today (%2$s).</string>
+    <string name="w2i_start_point_replace">Your current plan (%1$s, week %2$d of %3$d, %4$d of %5$d sessions done) stops and is replaced by the new one.</string>
+    <string name="w2i_start_point_keep">Your logged workouts, PRs and history stay as they are.</string>
+    <string name="w2i_start_point_editable">You can swap exercises or regenerate any day or week at any time.</string>
+    <string name="w2i_start_now">Start and train now</string>
+    <string name="w2i_start_later">Start, train later</string>
+    <string name="w2i_start_generating">Creating plan…</string>
+    <string name="w2i_start_done">Monthly plan created from the program.</string>
+    <string name="w2i_start_failed">Couldn\'t create the monthly plan.</string>
+
+    <string name="w2i_import_title">Import program</string>
+    <string name="w2i_import_overline">Program file</string>
+    <string name="w2i_import_week_title">Week in the file</string>
+    <plurals name="w2i_import_missing">
+        <item quantity="one">%1$d exercise not in your library will be skipped.</item>
+        <item quantity="other">%1$d exercises not in your library will be skipped.</item>
+    </plurals>
+    <string name="w2i_import_all_found">Every exercise is in your library.</string>
+    <string name="w2i_import_note">The program is added to your list. Your current monthly plan doesn\'t change until you start it.</string>
+    <string name="w2i_import_cta">Add to my programs</string>
+    <string name="w2i_import_importing">Importing…</string>
+    <string name="w2i_import_exercises_more">+%1$d more</string>
+    <string name="w2i_import_err_too_large_title">File too large</string>
+    <string name="w2i_import_err_too_large_body">FitViet program files are a few KB. This one is over 1 MB, so it isn\'t a program.</string>
+    <string name="w2i_import_err_invalid_title">Not a FitViet program file</string>
+    <string name="w2i_import_err_invalid_body">The file is damaged or wasn\'t exported from FitViet. Ask the sender to share it again from Programs.</string>
+    <string name="w2i_import_err_newer_title">Update FitViet</string>
+    <string name="w2i_import_err_newer_body">This file comes from a newer FitViet (format %1$d). Update the app, then open the file again.</string>
+    <string name="w2i_import_err_unreadable_title">Couldn\'t open the file</string>
+    <string name="w2i_import_err_unreadable_body">It may have been deleted, or the sending app doesn\'t allow reading it. Download it to your phone and open it again.</string>
+    <string name="w2i_import_pick_other">Choose another file</string>
+    <string name="w2i_import_dup_title">You already have this program</string>
+    <string name="w2i_import_dup_body">\"%1$s\" is already in your list. Open it, or import another copy named \"%2$s\"?</string>
+    <string name="w2i_import_dup_open">Open existing</string>
+    <string name="w2i_import_dup_copy">Import a copy</string>
+    <string name="w2i_import_done">Added \"%1$s\" to your programs.</string>
+    <string name="w2i_import_done_skipped">Added \"%1$s\". Skipped %2$d exercises not in your library.</string>
+    <string name="w2i_import_failed">Couldn\'t import the program.</string>
+    <string name="w2i_cancel">Cancel</string>
+
+    <string name="w2i_plan_overline">%1$s · %2$d weeks</string>
+    <string name="w2i_plan_progress">%1$d of %2$d sessions done</string>
+    <string name="w2i_plan_this_week">This week</string>
+    <string name="w2i_plan_today">Today</string>
+    <string name="w2i_plan_done_cd">Done</string>
+    <string name="w2i_plan_day_date">%2$d/%1$d</string>
+    <string name="w2i_plan_regen_month_title">Regenerate the whole month?</string>
+    <string name="w2i_plan_regen_month_body">Days you haven\'t trained get new exercises. Trained days stay as they are.</string>
+    <string name="w2i_plan_regen_week_title">Regenerate week %1$d?</string>
+    <string name="w2i_plan_regen_week_body">Days you haven\'t trained this week get new exercises.</string>
+    <string name="w2i_plan_regen_confirm">Regenerate</string>
+    <string name="w2i_plan_empty_body">Pick a program or let FitViet build a monthly plan on the Programs tab.</string>
+    <string name="w2i_sets_reps_fixed">%1$d sets × %2$d reps</string>
+    <string name="w2i_day_meta">%1$d exercises · %2$d sets</string>
+</resources>

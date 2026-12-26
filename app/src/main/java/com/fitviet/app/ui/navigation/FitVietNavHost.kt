@@ -53,8 +53,6 @@ import com.fitviet.app.ui.diary.ProgressPhotosScreen
 import com.fitviet.app.ui.diary.ProgressPhotosViewModel
 import com.fitviet.app.ui.health.HealthConnectScreen
 import com.fitviet.app.ui.health.HealthConnectViewModel
-import com.fitviet.app.ui.diary.WeeklyRecapScreen
-import com.fitviet.app.ui.diary.WeeklyRecapViewModel
 import com.fitviet.app.ui.exercise.ExerciseDetailScreen
 import com.fitviet.app.ui.exercise.ExerciseDetailViewModel
 import com.fitviet.app.ui.exercise.CustomExerciseScreen
@@ -89,12 +87,16 @@ import com.fitviet.app.ui.profile.ProfileEditScreen
 import com.fitviet.app.ui.profile.ProfileEditViewModel
 import com.fitviet.app.ui.profile.ProfileScreen
 import com.fitviet.app.ui.profile.ProfileViewModel
+import com.fitviet.app.ui.programs.ProgramFileIntentEffect
 import com.fitviet.app.ui.programs.ProgramsListScreen
+import com.fitviet.app.ui.programs.openProgramImport
+import com.fitviet.app.ui.programs.programRoutes
 import com.fitviet.app.ui.programs.ProgramsViewModel
 import com.fitviet.app.ui.quickgenerate.QuickGenerateViewModel
 import com.fitviet.app.ui.recap.HighlightsRoutes
 import com.fitviet.app.ui.recap.HomeHighlightCard
 import com.fitviet.app.ui.recap.ProgressHighlightsRow
+import com.fitviet.app.ui.recap.WeeklyRecapStory
 import com.fitviet.app.ui.recap.highlightsGraph
 import com.fitviet.app.ui.reminders.RemindersScreen
 import com.fitviet.app.ui.reminders.RemindersViewModel
@@ -143,6 +145,8 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
     val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
     val startDestination = if (startAtOnboarding) FitVietDestination.Onboarding.route else FitVietDestination.Home.route
     val messenger = LocalHrMessenger.current
+    // W2-I — a program file opened from another app (Zalo, Files) lands on the import preview.
+    ProgramFileIntentEffect(onProgramFile = { uri -> navController.openProgramImport(uri) })
 
     Scaffold(
         // P1-14: expose Compose testTags as resource ids so Maestro (.maestro/) can select them.
@@ -315,8 +319,8 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     factory = ProgramsViewModel.Factory(
                         container.programRepository,
                         container.monthlyPlanRepository,
-                        container.onboardingRepository,
                         container.exerciseRepository,
+                        container.programPreferences,
                         container.databaseReady,
                     ),
                 )
@@ -328,32 +332,15 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                 )
                 ProgramsListScreen(
                     viewModel = viewModel,
-                    // Same await-then-navigate/report-errors pattern as onboarding's `onSubmit`/
-                    // Quick Generate's `onGenerateClick` — straight into the live session on
-                    // success, matching the redesign's "one tap, into training" ethos for a
-                    // deliberate program pick (as opposed to Quick Generate's own customize-first
-                    // sheet, which returns to Home instead).
-                    onGenerateFromProgram = { program ->
-                        programsCoroutineScope.launchReportingErrors(messenger, "Programs", "generateFromProgram() failed") {
-                            if (viewModel.generateFromProgram(program)) {
-                                navController.navigate(FitVietDestination.Home.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                                navController.navigate(FitVietDestination.Workout.createRoute())
-                            }
-                        }
-                    },
-                    onPreviewProgram = { program ->
-                        navController.navigate(FitVietDestination.WorkoutPreview.createRoute(program.id))
-                    },
+                    // W2-I — a card opens the program's detail; starting happens there.
+                    onOpenProgram = { id -> navController.navigate(FitVietDestination.ProgramDetail.createRoute(id)) },
+                    onImportFile = { uri -> navController.openProgramImport(uri) },
                     onExerciseClick = { exercise ->
                         navController.navigate(FitVietDestination.ExerciseDetail.createRoute(exercise.id))
                     },
                     quickGenerateViewModel = programsQuickGenerateViewModel,
-                    // Same await-the-write-before-navigating/error-snackbar pattern as
-                    // onGenerateFromProgram above and Dashboard's own onGenerateConfirmed.
+                    // Same await-the-write-before-navigating/error-snackbar pattern as Dashboard's
+                    // own onGenerateConfirmed.
                     onGenerateConfirmed = {
                         programsCoroutineScope.launchReportingErrors(messenger, "Programs", "monthlyPlanRepository.generate() failed") {
                             if (programsQuickGenerateViewModel.generate()) {
@@ -378,6 +365,8 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     onOpenExerciseLibrary = { navController.navigate(FitVietDestination.Handbook.route) },
                 )
             }
+            // W2-I — program detail and program-file import preview.
+            programRoutes(container, navController)
             composable(FitVietDestination.Diary.route) {
                 val viewModel: DiaryViewModel = viewModel(
                     factory = DiaryViewModel.Factory(container.progressRepository, container.profileRepository),
@@ -410,8 +399,8 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                 WorkoutCalendarScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
             }
             composable(FitVietDestination.DiaryWeeklyRecap.route) {
-                val viewModel: WeeklyRecapViewModel = viewModel(factory = WeeklyRecapViewModel.Factory(container.diaryRepository))
-                WeeklyRecapScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+                // W2-C — the weekly recap is the same story as the monthly/yearly ones, for this week.
+                WeeklyRecapStory(repository = container.highlightsRepository, onClose = { navController.popBackStack() })
             }
             composable(FitVietDestination.Profile.route) {
                 val viewModel: ProfileViewModel = viewModel(factory = ProfileViewModel.Factory(container.profileRepository))
@@ -716,6 +705,10 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     onBack = { navController.popBackStack() },
                 )
             }
+            // W2-A: landing route for home-screen widget taps (deep link fitviet://widget/open).
+            com.fitviet.app.widget.WidgetLinks.register(this, navController)
+            // W3-H: landing route for app shortcuts and reminder actions (deep link fitviet://quick/open).
+            com.fitviet.app.shortcuts.ShortcutLinks.register(this, navController)
             }
         }
     }

@@ -1,6 +1,8 @@
 package com.fitviet.app.ui.recap
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
@@ -11,6 +13,7 @@ import com.fitviet.app.data.highlights.HighlightsRepository
 import com.fitviet.app.domain.recap.RecapPeriod
 import com.fitviet.app.ui.achievements.AchievementsScreen
 import com.fitviet.app.ui.achievements.AchievementsViewModel
+import java.time.LocalDate
 
 /** Routes of the badge and recap screens (W2-B/W2-C), registered by [highlightsGraph]. */
 object HighlightsRoutes {
@@ -51,4 +54,16 @@ fun NavGraphBuilder.highlightsGraph(repository: HighlightsRepository, navControl
         val viewModel: RecapStoryViewModel = viewModel(key = period.key, factory = RecapStoryViewModel.Factory(repository, period))
         RecapStoryScreen(viewModel = viewModel, onClose = { navController.popBackStack() })
     }
+}
+
+/**
+ * The Progress tab's "Tổng kết tuần" (existing `diary/weekly-recap` route): this week's story, built by
+ * the same [com.fitviet.app.domain.recap.RecapEngine] as the monthly and yearly recaps, so it now
+ * shows this week's records, time, rhythm and a shareable page instead of a static card.
+ */
+@Composable
+fun WeeklyRecapStory(repository: HighlightsRepository, onClose: () -> Unit) {
+    val period = remember { RecapPeriod.week(LocalDate.now()) }
+    val viewModel: RecapStoryViewModel = viewModel(key = period.key, factory = RecapStoryViewModel.Factory(repository, period))
+    RecapStoryScreen(viewModel = viewModel, onClose = onClose)
 }

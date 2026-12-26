@@ -151,6 +151,19 @@ sealed class FitVietDestination(val route: String) {
     data object NutritionPlan : FitVietDestination("nutrition/plan")
 
     data object NutritionPlanCalendar : FitVietDestination("nutrition/plan/calendar")
+
+    /** W2-I — a program's detail: why/who, body map, 4-week preview, start or switch. */
+    data object ProgramDetail : FitVietDestination("programs/detail/{programId}") {
+        const val ARG_PROGRAM_ID = "programId"
+        fun createRoute(programId: Long) = "programs/detail/$programId"
+    }
+
+    /** W2-I — preview of a program file before importing it ([uri] is the file's content URI,
+     * from "Nhập tệp" or from another app via the manifest's intent filters). */
+    data object ProgramImport : FitVietDestination("programs/import?uri={uri}") {
+        const val ARG_URI = "uri"
+        fun createRoute(uri: android.net.Uri) = "programs/import?uri=${android.net.Uri.encode(uri.toString())}"
+    }
 }
 
 // Destinations that show the persistent bottom nav bar (matches 1b/1c/1g/1h in the design spec).

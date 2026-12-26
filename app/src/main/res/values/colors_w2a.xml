@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W2-A widget colours, light palette (HrPalettes.Light); the dark palette is in values-night.
+     Widgets follow the launcher's (system) day/night mode, resolved by the launcher itself, so a
+     theme switch recolours a placed widget without the app running. -->
+<resources>
+    <color name="w2a_bg_start">#E3F2BE</color>
+    <color name="w2a_bg_end">#F7FAEC</color>
+    <color name="w2a_border">#CFE29A</color>
+    <color name="w2a_text_hi">#151A0C</color>
+    <color name="w2a_text_mid">#394130</color>
+    <color name="w2a_text_low">#545C46</color>
+    <!-- Accent as content (text, icons, ring marks): olive-lime on light, brand lime on dark. -->
+    <color name="w2a_accent">#4A6A00</color>
+    <!-- Accent as a filled surface, always under w2a_on_accent. -->
+    <color name="w2a_accent_fill">#B7F542</color>
+    <color name="w2a_on_accent">#141A05</color>
+    <!-- Ring track, empty day cells, kcal bar track. -->
+    <color name="w2a_track">#D3DEB4</color>
+    <color name="w2a_chip">#FFFFFF</color>
+</resources>
