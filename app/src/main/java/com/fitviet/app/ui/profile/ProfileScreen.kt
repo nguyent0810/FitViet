@@ -55,9 +55,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.Role
 import com.fitviet.app.data.local.entity.SettingsEntity
-import com.fitviet.app.domain.MeasurementDeltas
+import com.fitviet.app.domain.BodyMetric
+import com.fitviet.app.domain.MetricPoint
+import com.fitviet.app.domain.MetricReading
 import com.fitviet.app.domain.WeightHistoryRange
-import com.fitviet.app.domain.WeightPoint
 import com.fitviet.app.ui.common.HrBackChip
 import com.fitviet.app.ui.common.RangePills
 import com.fitviet.app.ui.common.SettingsRow
@@ -126,22 +127,18 @@ fun ProfileScreen(
         if (uiState.isLoaded) {
             ProfileHeader(settings = uiState.settings, weeksWithApp = uiState.weeksWithApp, onAvatarClick = onEditProfile)
             MeasurementsCard(
-                hasMeasurements = uiState.latestMeasurement != null,
-                deltas = uiState.deltas,
-                weightKg = uiState.latestMeasurement?.weightKg,
-                chestCm = uiState.latestMeasurement?.chestCm,
-                waistCm = uiState.latestMeasurement?.waistCm,
-                armCm = uiState.latestMeasurement?.armCm,
-                useImperial = useImperial,
+                readings = uiState.latestReadings,
                 onUpdateClick = viewModel::openUpdateSheet,
                 onHistoryClick = viewModel::openHistorySheet,
             )
-            WeightHistoryCard(
-                points = uiState.weightHistoryPoints,
-                totalCheckInDays = uiState.weightCheckInDayCount,
+            BodyHistoryCard(
+                points = uiState.chartPoints,
+                metric = uiState.chartMetric,
+                metrics = uiState.availableMetrics,
+                totalCheckInDays = uiState.chartMetricDayCount,
                 range = uiState.weightHistoryRange,
-                useImperial = useImperial,
                 onRangeSelect = viewModel::selectWeightHistoryRange,
+                onMetricSelect = viewModel::selectChartMetric,
             )
             SingleRowCard(label = stringResource(R.string.profile_settings_edit_profile), onClick = onEditProfile)
             SingleRowCard(label = stringResource(R.string.profile_settings_open_settings), onClick = onOpenSettings)
@@ -224,21 +221,15 @@ private fun ProfileHeader(settings: SettingsEntity, weeksWithApp: Int?, onAvatar
     }
 }
 
-/** [hasMeasurements] false = the user has never logged a check-in: the card then shows a short
- * explanation (tappable, same action as "+ Cập nhật") instead of four empty "–" tiles, and hides
- * the "Lịch sử" link, which would only open an empty sheet. */
+/** [readings] empty = the user has never logged a check-in: the card then shows a short explanation
+ * (tappable, same action as "+ Cập nhật") instead of empty tiles, and hides the "Lịch sử" link. */
 @Composable
 private fun MeasurementsCard(
-    hasMeasurements: Boolean,
-    deltas: MeasurementDeltas,
-    weightKg: Double?,
-    chestCm: Double?,
-    waistCm: Double?,
-    armCm: Double?,
-    useImperial: Boolean,
+    readings: List<MetricReading>,
     onUpdateClick: () -> Unit,
     onHistoryClick: () -> Unit,
 ) {
+    val hasMeasurements = readings.isNotEmpty()
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -259,11 +250,7 @@ private fun MeasurementsCard(
                             .padding(horizontal = 8.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(
-                            text = stringResource(R.string.profile_history_button),
-                            style = HrType.bodyS,
-                            color = HrColors.TextLow,
-                        )
+                        Text(text = stringResource(R.string.profile_history_button), style = HrType.bodyS, color = HrColors.TextLow)
                     }
                 }
                 Box(
@@ -273,12 +260,7 @@ private fun MeasurementsCard(
                         .padding(start = 4.dp),
                     contentAlignment = Alignment.CenterEnd,
                 ) {
-                    Text(
-                        text = stringResource(R.string.profile_update_cta),
-                        style = HrType.labelS,
-                        color = HrColors.Accent,
-                        fontWeight = FontWeight.Bold,
-                    )
+                    Text(text = stringResource(R.string.profile_update_cta), style = HrType.labelS, color = HrColors.Accent, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -286,7 +268,6 @@ private fun MeasurementsCard(
             Text(
                 text = stringResource(R.string.profile_measurements_empty),
                 style = HrType.bodyS,
-                lineHeight = 19.sp,
                 color = HrColors.TextLow,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -296,78 +277,7 @@ private fun MeasurementsCard(
                     .padding(horizontal = 14.dp, vertical = 14.dp),
             )
         } else {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                MeasurementTile(
-                    value = weightKg,
-                    delta = deltas.weightKg,
-                    label = stringResource(R.string.profile_tile_weight_short),
-                    useImperial = useImperial,
-                    isWeight = true,
-                    modifier = Modifier.weight(1f),
-                )
-                MeasurementTile(
-                    value = chestCm,
-                    delta = deltas.chestCm,
-                    label = stringResource(R.string.profile_tile_chest_short),
-                    useImperial = useImperial,
-                    isWeight = false,
-                    modifier = Modifier.weight(1f),
-                )
-                MeasurementTile(
-                    value = waistCm,
-                    delta = deltas.waistCm,
-                    label = stringResource(R.string.profile_tile_waist_short),
-                    useImperial = useImperial,
-                    isWeight = false,
-                    modifier = Modifier.weight(1f),
-                )
-                MeasurementTile(
-                    value = armCm,
-                    delta = deltas.armCm,
-                    label = stringResource(R.string.profile_tile_arm_short),
-                    useImperial = useImperial,
-                    isWeight = false,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun MeasurementTile(
-    value: Double?,
-    delta: Double?,
-    label: String,
-    useImperial: Boolean,
-    isWeight: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    fun format(v: Double) = if (isWeight) formatWeightUnit(v, useImperial) else formatLengthUnit(v, useImperial)
-
-    Column(
-        modifier = modifier
-            .clip(HrShapes.ButtonSmall)
-            .background(HrColors.SurfaceInput)
-            // One TalkBack stop per tile: "72 kg, Cân nặng, +0.5".
-            .semantics(mergeDescendants = true) {}
-            .padding(vertical = 11.dp, horizontal = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            text = value?.let(::format) ?: "–",
-            style = HrType.titleS,
-            color = HrColors.TextHi,
-        )
-        Text(text = label, style = HrType.caption, color = HrColors.TextLow, modifier = Modifier.padding(top = 2.dp))
-        if (delta != null && delta != 0.0) {
-            val positive = delta > 0
-            Text(
-                text = "${if (positive) "+" else "−"}${format(abs(delta))}",
-                style = HrType.caption,
-                color = if (positive) HrColors.Accent else HrColors.TextLow,
-                fontWeight = if (positive) FontWeight.Bold else FontWeight.Normal,
-            )
+            MetricReadingGrid(readings = readings)
         }
     }
 }
@@ -378,13 +288,16 @@ private val WEIGHT_HISTORY_RANGES = listOf(
     WeightHistoryRange.ALL_TIME to R.string.profile_weight_range_all,
 )
 
+/** P1-9 — history chart for any measured metric (chips), over 30 days / 3 months / all. */
 @Composable
-private fun WeightHistoryCard(
-    points: List<WeightPoint>,
+private fun BodyHistoryCard(
+    points: List<MetricPoint>,
+    metric: BodyMetric,
+    metrics: List<BodyMetric>,
     totalCheckInDays: Int,
     range: WeightHistoryRange,
-    useImperial: Boolean,
     onRangeSelect: (WeightHistoryRange) -> Unit,
+    onMetricSelect: (BodyMetric) -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -395,138 +308,24 @@ private fun WeightHistoryCard(
             .padding(Dimens.CardPaddingLarge),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(text = stringResource(R.string.profile_weight_history_title), style = HrType.labelL, fontWeight = FontWeight.Bold, color = HrColors.TextHi)
-        // A line needs 2 points. With fewer than 2 weigh-ins in total there is nothing any range
-        // could show, so the range pills are hidden too (three dead toggles over an empty card);
-        // with enough weigh-ins overall but too few inside the selected range, the pills stay and
-        // the hint says to widen the range instead of wrongly asking for more check-ins.
+        Text(text = stringResource(R.string.body_history_title), style = HrType.labelL, fontWeight = FontWeight.Bold, color = HrColors.TextHi)
+        if (metrics.size > 1) MetricChips(metrics = metrics, selected = metric, onSelect = onMetricSelect)
+        // A line needs 2 points. With fewer than 2 readings in total there is nothing any range could
+        // show, so the range pills are hidden too; with enough overall but too few in the range, the
+        // hint says to widen the range instead of asking for more check-ins.
         val hasEnoughOverall = totalCheckInDays >= 2
-        if (hasEnoughOverall) {
-            RangePills(options = WEIGHT_HISTORY_RANGES, selected = range, onSelect = onRangeSelect)
-        }
+        if (hasEnoughOverall) RangePills(options = WEIGHT_HISTORY_RANGES, selected = range, onSelect = onRangeSelect)
         if (points.size < 2) {
             Text(
-                text = stringResource(
-                    if (hasEnoughOverall) R.string.profile_weight_history_empty_range else R.string.profile_weight_history_empty,
-                ),
+                text = stringResource(if (hasEnoughOverall) R.string.profile_weight_history_empty_range else R.string.profile_weight_history_empty),
                 style = HrType.bodyS,
-                lineHeight = 19.sp,
                 color = HrColors.TextLow,
             )
         } else {
-            WeightLineChart(points = points, useImperial = useImperial)
+            MetricLineChart(points = points, metric = metric)
         }
     }
 }
-
-@Composable
-private fun WeightLineChart(points: List<WeightPoint>, useImperial: Boolean) {
-    val displayValues = points.map { if (useImperial) kgToLb(it.weightKg) else it.weightKg }
-    val minValue = displayValues.min()
-    val maxValue = displayValues.max()
-    // A flat/near-flat series (e.g. two check-ins with the same weight) has no real span to map
-    // onto — draw it as a flat line at mid-height rather than dividing by a fallback span, which
-    // would silently place it at the bottom instead.
-    val isFlat = maxValue - minValue <= 0.01
-
-    // Gate D2 — the line "grows in" left-to-right on first composition and whenever the plotted
-    // points genuinely change (range switch, new check-in logged), not on every unrelated
-    // recomposition — keyed by `points` itself, not Unit.
-    val reducedMotion = rememberReducedMotion()
-    val progress = remember(points) { Animatable(if (reducedMotion) 1f else 0f) }
-    LaunchedEffect(points, reducedMotion) {
-        // If reduced motion turns on mid-reveal (same `points`, so the Animatable above isn't
-        // recreated), the animateTo(...) branch below would simply stop running — snapTo ensures
-        // the line doesn't get stuck partially drawn.
-        if (reducedMotion) progress.snapTo(1f) else progress.animateTo(1f, tween(durationMillis = 900))
-    }
-
-    Column {
-        val chartDescription = pluralStringResource(
-            R.plurals.profile_weight_chart_cd,
-            points.size,
-            points.size,
-            formatWeightUnit(points.first().weightKg, useImperial),
-            formatWeightUnit(points.last().weightKg, useImperial),
-        )
-        // The line is drawn on a Canvas, which TalkBack cannot read: describe it in words.
-        Row(modifier = Modifier.fillMaxWidth().height(120.dp).clearAndSetSemantics { contentDescription = chartDescription }) {
-            Column(
-                modifier = Modifier.fillMaxHeight().padding(end = 8.dp),
-                verticalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(text = formatOneDecimal(maxValue), style = HrType.caption, color = HrColors.TextLow)
-                Text(text = formatOneDecimal(minValue), style = HrType.caption, color = HrColors.TextLow)
-            }
-            Canvas(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                val pointGapPx = 5.dp.toPx()
-                val stepX = if (points.size > 1) (size.width - pointGapPx * 2) / (points.size - 1) else 0f
-                val usableHeight = size.height - pointGapPx * 2
-                fun yFor(value: Double): Float {
-                    val fraction = if (isFlat) 0.5f else ((value - minValue) / (maxValue - minValue)).toFloat()
-                    return usableHeight - (fraction * usableHeight) + pointGapPx
-                }
-                val pointPositions = displayValues.mapIndexed { index, value -> Offset(pointGapPx + index * stepX, yFor(value)) }
-                val fullPath = Path()
-                pointPositions.forEachIndexed { index, position ->
-                    if (index == 0) fullPath.moveTo(position.x, position.y) else fullPath.lineTo(position.x, position.y)
-                }
-                // Cumulative Euclidean distance to each point, in the same units PathMeasure
-                // measures the path in below — used to sync the dots to exactly where the
-                // revealed line has geometrically drawn to, not an index-based approximation
-                // (segments aren't equal length when the plotted values vary in steepness).
-                val cumulativeDistances = FloatArray(pointPositions.size)
-                for (i in 1 until pointPositions.size) {
-                    cumulativeDistances[i] = cumulativeDistances[i - 1] + (pointPositions[i] - pointPositions[i - 1]).getDistance()
-                }
-
-                val revealProgress = progress.value
-                val visiblePath = if (revealProgress >= 1f) {
-                    fullPath
-                } else {
-                    val measure = PathMeasure()
-                    measure.setPath(fullPath, false)
-                    Path().also { measure.getSegment(0f, measure.length * revealProgress, it, startWithMoveTo = true) }
-                }
-
-                val strokeWidthPx = 3.dp.toPx()
-                // Soft glow behind the crisp line — same native BlurMaskFilter idiom as
-                // com.fitviet.app.ui.theme.premiumShadow/NutritionScreen's KcalRing.
-                drawIntoCanvas { canvas ->
-                    val glowPaint = FrameworkPaint().apply {
-                        isAntiAlias = true
-                        style = FrameworkPaint.Style.STROKE
-                        strokeWidth = strokeWidthPx * 3f
-                        strokeCap = FrameworkPaint.Cap.ROUND
-                        strokeJoin = FrameworkPaint.Join.ROUND
-                        color = HrColors.Accent.copy(alpha = 0.3f).toArgb()
-                        maskFilter = BlurMaskFilter(strokeWidthPx * 2.5f, BlurMaskFilter.Blur.NORMAL)
-                    }
-                    canvas.nativeCanvas.drawPath(visiblePath.asAndroidPath(), glowPaint)
-                }
-                drawPath(path = visiblePath, color = HrColors.Accent, style = Stroke(width = strokeWidthPx, cap = StrokeCap.Round, join = StrokeJoin.Round))
-
-                // A dot is visible once the revealed line has geometrically drawn PAST its
-                // position — comparing real cumulative distance, not an index/count
-                // approximation, so this stays in sync regardless of how steep each segment is.
-                val revealedDistance = (cumulativeDistances.lastOrNull() ?: 0f) * revealProgress
-                pointPositions.forEachIndexed { index, position ->
-                    if (revealProgress >= 1f || cumulativeDistances[index] <= revealedDistance) {
-                        drawCircle(color = HrColors.Accent, radius = 4.dp.toPx(), center = position)
-                    }
-                }
-            }
-        }
-        Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(text = shortDateLabel(points.first().date), style = HrType.caption, color = HrColors.TextLow)
-            if (points.size > 1) {
-                Text(text = shortDateLabel(points.last().date), style = HrType.caption, color = HrColors.TextLow)
-            }
-        }
-    }
-}
-
-private fun shortDateLabel(date: LocalDate): String = "${date.dayOfMonth}/${date.monthValue}"
 
 /** A single-row card wrapping the shared [SettingsRow] — used for the two Profile-level navigation
  * entries ("Chỉnh sửa hồ sơ ›", "Cài đặt ›") now that the old multi-row `SettingsCard`/

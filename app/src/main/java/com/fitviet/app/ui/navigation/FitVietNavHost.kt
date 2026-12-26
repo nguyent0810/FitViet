@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -44,6 +45,10 @@ import com.fitviet.app.ui.dashboard.DashboardScreen
 import com.fitviet.app.ui.dashboard.DashboardViewModel
 import com.fitviet.app.ui.diary.DiaryScreen
 import com.fitviet.app.ui.diary.DiaryViewModel
+import com.fitviet.app.ui.diary.ProgressPhotosScreen
+import com.fitviet.app.ui.diary.ProgressPhotosViewModel
+import com.fitviet.app.ui.health.HealthConnectScreen
+import com.fitviet.app.ui.health.HealthConnectViewModel
 import com.fitviet.app.ui.diary.WeeklyRecapScreen
 import com.fitviet.app.ui.diary.WeeklyRecapViewModel
 import com.fitviet.app.ui.exercise.ExerciseDetailScreen
@@ -330,14 +335,24 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                 )
             }
             composable(FitVietDestination.Diary.route) {
-                val viewModel: DiaryViewModel = viewModel(factory = DiaryViewModel.Factory(container.diaryRepository))
+                val viewModel: DiaryViewModel = viewModel(
+                    factory = DiaryViewModel.Factory(container.progressRepository, container.profileRepository),
+                )
                 DiaryScreen(
                     viewModel = viewModel,
                     onOpenCalendar = { navController.navigate(FitVietDestination.WorkoutCalendar.route) },
                     onOpenWeeklyRecap = { navController.navigate(FitVietDestination.DiaryWeeklyRecap.route) },
-                    onOpenMeasurements = { navController.navigate(FitVietDestination.Profile.route) },
+                    onOpenExercise = { id -> navController.navigate(FitVietDestination.ExerciseDetail.createRoute(id)) },
+                    onOpenPhotos = { navController.navigate(FitVietDestination.ProgressPhotos.route) },
+                    loadThumbnail = container.progressPhotoStore::loadThumbnail,
                     onStartWorkout = { navController.navigate(FitVietDestination.Workout.createRoute()) },
                 )
+            }
+            composable(FitVietDestination.ProgressPhotos.route) {
+                val viewModel: ProgressPhotosViewModel = viewModel(
+                    factory = ProgressPhotosViewModel.Factory(container.progressPhotoRepository, container.progressPhotoStore),
+                )
+                ProgressPhotosScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
             }
             composable(FitVietDestination.WorkoutCalendar.route) {
                 val viewModel: WorkoutCalendarViewModel = viewModel(factory = WorkoutCalendarViewModel.Factory(container.diaryRepository))
@@ -384,8 +399,25 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     },
                     onOpenReminders = { navController.navigate(FitVietDestination.Reminders.route) },
                     onOpenLegalPage = { route -> navController.navigate(route) },
+                    healthConnectEnabled = container.healthConnectManager.enabled.collectAsStateWithLifecycle().value,
+                    onOpenHealthConnect = { navController.navigate(FitVietDestination.HealthConnect.route) },
                     themeMode = container.themePreferences.mode.collectAsStateWithLifecycle().value,
                     onThemeModeChange = container.themePreferences::setMode,
+                )
+            }
+            composable(FitVietDestination.HealthConnect.route) {
+                val context = LocalContext.current
+                val viewModel: HealthConnectViewModel = viewModel(
+                    factory = HealthConnectViewModel.Factory(
+                        container.healthConnectManager,
+                        context.packageName,
+                        onWeightsImported = container.profileRepository::refreshNutritionTargets,
+                    ),
+                )
+                HealthConnectScreen(
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() },
+                    onOpenPrivacy = { navController.navigate(FitVietDestination.PrivacyPolicy.route) },
                 )
             }
             composable(FitVietDestination.PrivacyPolicy.route) {

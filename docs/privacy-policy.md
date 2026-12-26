@@ -23,37 +23,54 @@ gửi dữ liệu cho bất kỳ ai, kể cả nhà phát triển.
 - Hồ sơ: tên (không bắt buộc), mục tiêu, số buổi tập mỗi tuần, dụng cụ, ngôn ngữ và đơn vị.
 - Tập luyện: kế hoạch, buổi tập, từng set (mức tạ, số lần), kỷ lục cá nhân.
 - Dinh dưỡng: thực đơn, nhật ký ăn uống, món yêu thích.
-- Cơ thể: cân nặng và số đo. Đây là dữ liệu sức khỏe.
+- Cơ thể: cân nặng, số đo, % mỡ và ảnh tiến độ (nếu bạn chụp). Đây là dữ liệu sức khỏe.
 - Lịch nhắc tập.
 
-Dữ liệu nằm trong bộ nhớ riêng của ứng dụng, các ứng dụng khác không đọc được. Dữ liệu chưa được
-mã hóa riêng, nên hãy dùng khóa màn hình cho điện thoại.
+Dữ liệu nằm trong bộ nhớ riêng của ứng dụng, các ứng dụng khác không đọc được. Ảnh tiến độ được lưu
+trong bộ nhớ riêng này, không vào thư viện ảnh của máy, và được ghi lại không kèm thông tin vị trí
+của ảnh gốc. Dữ liệu chưa được mã hóa riêng, nên hãy dùng khóa màn hình cho điện thoại.
 
 ### Quyền ứng dụng dùng
 - Thông báo: để hiện lời nhắc tập.
 - Chạy sau khi khởi động máy: để đặt lại lời nhắc sau khi điện thoại khởi động lại.
 - Báo thức chính xác (không bắt buộc): để lời nhắc đến đúng giờ.
+- Health Connect (không bắt buộc, chỉ khi bạn bật): ghi buổi tập và cân nặng, đọc cân nặng khi bạn bấm nhập.
 
-FitViet không xin quyền Internet, vị trí, danh bạ, máy ảnh hay micro.
+FitViet không xin quyền Internet, vị trí, danh bạ, máy ảnh hay micro. Ảnh tiến độ được chụp bằng ứng
+dụng máy ảnh của bạn hoặc chọn qua trình chọn ảnh của hệ thống; chỉ ảnh bạn chọn được chuyển cho FitViet.
+
+### Health Connect (không bắt buộc)
+FitViet chỉ kết nối Health Connect khi bạn bật trong Cài đặt › Kết nối Health Connect và cấp quyền.
+- Ghi: buổi tập đã hoàn thành (loại tập tạ, giờ bắt đầu và kết thúc, tên buổi) và cân nặng bạn nhập.
+- Đọc: cân nặng từ ứng dụng khác, chỉ khi bạn bấm "Nhập cân nặng".
+
+Health Connect lưu dữ liệu trên máy của bạn; các ứng dụng khác chỉ đọc được nếu bạn cho phép chúng
+trong Health Connect. FitViet không gửi dữ liệu này đi đâu khác. Bạn có thể tắt kết nối, thu hồi quyền
+hoặc xóa dữ liệu bất cứ lúc nào trong Health Connect; tắt kết nối không xóa dữ liệu đã ghi.
 
 ### Sao lưu và chia sẻ
 - **Sao lưu thủ công:** Cài đặt › Dữ liệu › Sao lưu dữ liệu ghi toàn bộ dữ liệu vào một tệp ở nơi bạn chọn
   (ví dụ Google Drive). Tệp không được mã hóa, ai có tệp đều đọc được, nên hãy cất ở nơi an toàn.
-- **Sao lưu tự động của Android:** dữ liệu tập luyện, ăn uống và số đo **không** được đưa lên bản
+  Tệp không chứa ảnh tiến độ.
+- **Sao lưu tự động của Android:** dữ liệu tập luyện, ăn uống, số đo và ảnh tiến độ **không** được đưa lên bản
   sao lưu đám mây của Google. Chỉ vài cài đặt nhỏ (ví dụ việc bạn đã đọc lưu ý sức khỏe) có thể
   được sao lưu.
 - **Chuyển sang máy mới:** khi bạn chuyển dữ liệu trực tiếp từ máy cũ sang máy mới (qua cáp hoặc
-  Wi-Fi lúc thiết lập máy), dữ liệu FitViet được chuyển theo trên Android 9 trở lên. Trên Android 8,
+  Wi-Fi lúc thiết lập máy), dữ liệu FitViet được chuyển theo trên Android 9 trở lên (ảnh tiến độ chỉ
+  được chuyển từ Android 12). Trên Android 8,
   hãy dùng tệp sao lưu thủ công.
 - **Chia sẻ:** khi bạn chủ động chia sẻ ảnh tổng kết tuần hay tệp giáo án, chỉ nội dung đó được gửi
   tới ứng dụng bạn chọn.
 
 ### Xóa dữ liệu
 - Cài đặt › Đặt lại ứng dụng xóa vĩnh viễn buổi tập, kế hoạch, thực đơn, nhật ký ăn uống, số đo,
-  lời nhắc và cài đặt cá nhân. Nội dung mẫu (bài tập, giáo án, món ăn) được giữ lại.
+  ảnh tiến độ, lời nhắc và cài đặt cá nhân, và tắt kết nối Health Connect. Nội dung mẫu (bài tập,
+  giáo án, món ăn) được giữ lại.
 - Gỡ cài đặt FitViet, hoặc vào Cài đặt Android › Ứng dụng › FitViet › Bộ nhớ › Xóa dữ liệu, sẽ xóa
   toàn bộ dữ liệu của ứng dụng trên máy.
 - Tệp sao lưu bạn đã tạo nằm ngoài ứng dụng: hãy tự xóa tệp đó.
+- Dữ liệu FitViet đã ghi vào Health Connect nằm trong Health Connect: xóa trong Health Connect ›
+  Dữ liệu và quyền truy cập.
 
 ### Lưu ý sức khỏe
 FitViet đưa ra kế hoạch tập luyện và gợi ý dinh dưỡng mang tính tham khảo chung, không phải lời
@@ -79,38 +96,54 @@ one, including its developer.
 - Profile: name (optional), goal, training days per week, equipment, language and units.
 - Training: plans, workouts, every set (weight, reps), personal records.
 - Nutrition: meal plans, food diary, favourite recipes.
-- Body: weight and measurements. This is health data.
+- Body: weight, measurements, body fat and progress photos (if you take any). This is health data.
 - Workout reminders.
 
-The data lives in the app's private storage, which other apps cannot read. It is not separately
-encrypted, so keep a screen lock on your phone.
+The data lives in the app's private storage, which other apps cannot read. Progress photos are kept
+in this private storage, never in your phone's gallery, and are saved without the original image's
+location data. It is not separately encrypted, so keep a screen lock on your phone.
 
 ### Permissions
 - Notifications: to show workout reminders.
 - Run at startup: to set reminders again after the phone restarts.
 - Exact alarms (optional): so reminders arrive on time.
+- Health Connect (optional, only if you turn it on): write workouts and weight, read weight when you tap import.
 
-FitViet does not ask for internet, location, contacts, camera or microphone access.
+FitViet does not ask for internet, location, contacts, camera or microphone access. Progress photos
+are taken with your camera app or picked with the system photo picker; only the photo you choose
+reaches FitViet.
+
+### Health Connect (optional)
+FitViet connects to Health Connect only if you turn it on in Settings › Connect Health Connect and
+grant access.
+- Writes: finished workouts (strength training, start and end time, workout name) and the weight you log.
+- Reads: weight from other apps, only when you tap "Import weight".
+
+Health Connect stores data on your phone; other apps can read it only if you allow them in Health
+Connect. FitViet sends this data nowhere else. You can turn the connection off, revoke access or
+delete the data at any time in Health Connect; turning it off does not delete what was written.
 
 ### Backup and sharing
 - **Manual backup:** Settings › Data › Back up data writes all your data to a file in a place you choose
   (for example Google Drive). The file is not encrypted and anyone who has it can read it, so keep
-  it somewhere safe.
-- **Android automatic backup:** your workout, food and body data is **not** uploaded to Google's
+  it somewhere safe. It does not include progress photos.
+- **Android automatic backup:** your workout, food and body data, including progress photos, is **not** uploaded to Google's
   cloud backup. Only a few small settings (such as having read the health notice) may be backed up.
 - **Moving to a new phone:** when you transfer data directly from your old phone to a new one (by
-  cable or Wi-Fi during setup), FitViet data comes along on Android 9 and later. On Android 8, use a
+  cable or Wi-Fi during setup), FitViet data comes along on Android 9 and later (progress photos from
+  Android 12). On Android 8, use a
   manual backup file.
 - **Sharing:** when you choose to share a weekly recap image or a program file, only that content
   goes to the app you pick.
 
 ### Deleting your data
 - Settings › Reset app permanently deletes your workouts, plans, meal plans, food diary,
-  measurements, reminders and personal settings. Sample content (exercises, programs, recipes) is
+  measurements, progress photos, reminders and personal settings, and turns off Health Connect. Sample content (exercises, programs, recipes) is
   kept.
 - Uninstalling FitViet, or Android Settings › Apps › FitViet › Storage › Clear data, deletes all of
   the app's data on the phone.
 - Backup files you created live outside the app: delete them yourself.
+- Data FitViet wrote to Health Connect lives in Health Connect: delete it there under Data and access.
 
 ### Health notice
 FitViet gives general workout plans and nutrition suggestions for information only. They are not

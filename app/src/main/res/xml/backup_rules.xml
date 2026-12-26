@@ -7,4 +7,7 @@
 <full-backup-content>
     <exclude domain="database" path="." />
     <exclude domain="sharedpref" path="reminder_alarms.xml" />
+    <!-- P1-9 progress photos and the P1-10 Health Connect link never leave the device here. -->
+    <exclude domain="file" path="progress_photos/" />
+    <exclude domain="sharedpref" path="health_connect.xml" />
 </full-backup-content>

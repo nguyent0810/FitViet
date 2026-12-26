@@ -9,4 +9,9 @@
     <include domain="sharedpref" path="." />
     <exclude domain="sharedpref" path="reminder_alarms.xml" />
     <include domain="database" path="." requireFlags="deviceToDeviceTransfer" />
+    <!-- P1-9 progress photos: on Android 9-11 the include of "." above cannot be narrowed to
+         device-to-device only for a sub-folder, so the photos are left out of both cloud backup and
+         device transfer here (stricter than Android 12+). P1-10 Health Connect link: device-local. -->
+    <exclude domain="file" path="progress_photos/" />
+    <exclude domain="sharedpref" path="health_connect.xml" />
 </full-backup-content>

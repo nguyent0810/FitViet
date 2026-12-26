@@ -76,6 +76,8 @@ fun SettingsScreen(
     onOpenLegalPage: (route: String) -> Unit = {},
     themeMode: ThemeMode = ThemeMode.DEFAULT,
     onThemeModeChange: (ThemeMode) -> Unit = {},
+    healthConnectEnabled: Boolean = false,
+    onOpenHealthConnect: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isBackupBusy by viewModel.isBackupBusy.collectAsStateWithLifecycle()
@@ -184,6 +186,18 @@ fun SettingsScreen(
             themeMode = themeMode,
             onOpenThemePicker = { showThemePicker = true },
         )
+
+        SectionLabel(text = stringResource(R.string.settings_section_connections))
+        SettingsCard {
+            SettingsRow(
+                label = stringResource(R.string.settings_health_connect_row),
+                value = stringResource(if (healthConnectEnabled) R.string.settings_health_connect_on else R.string.settings_health_connect_off) + " ›",
+                valueColor = if (healthConnectEnabled) HrColors.Accent else HrColors.TextLow,
+                valueBold = healthConnectEnabled,
+                onClick = onOpenHealthConnect,
+                showDivider = false,
+            )
+        }
 
         SectionLabel(text = stringResource(R.string.settings_section_data))
         DataSection(

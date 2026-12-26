@@ -24,4 +24,12 @@ interface ProgressPhotoDao {
 
     @Query("UPDATE progress_photos SET deletedAt = :nowMillis, updatedAt = :nowMillis WHERE id = :id AND deletedAt IS NULL")
     suspend fun softDelete(id: Long, nowMillis: Long)
+
+    /** Live rows, one-shot: for the orphan-file sweep. */
+    @Query("SELECT * FROM progress_photos WHERE deletedAt IS NULL")
+    suspend fun getAll(): List<ProgressPhotoEntity>
+
+    /** "Reset app data" only (the files go too, see SettingsRepository.resetAppData). */
+    @Query("DELETE FROM progress_photos")
+    suspend fun deleteAll()
 }

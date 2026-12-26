@@ -18,6 +18,13 @@ interface MeasurementDao {
     @Query("SELECT * FROM measurements WHERE deletedAt IS NULL ORDER BY epochDay DESC, id DESC LIMIT 2")
     suspend fun getLatestTwo(): List<MeasurementEntity>
 
+    @Query("SELECT * FROM measurements WHERE id = :id AND deletedAt IS NULL")
+    suspend fun getById(id: Long): MeasurementEntity?
+
+    /** P1-10 — days that already have a weight, for the Health Connect import's de-duplication. */
+    @Query("SELECT DISTINCT epochDay FROM measurements WHERE weightKg IS NOT NULL AND deletedAt IS NULL AND epochDay >= :sinceEpochDay")
+    suspend fun getWeightDaysSince(sinceEpochDay: Long): List<Long>
+
     @Insert
     suspend fun insert(measurement: MeasurementEntity): Long
 

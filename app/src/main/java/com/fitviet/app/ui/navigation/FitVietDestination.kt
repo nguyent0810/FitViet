@@ -46,6 +46,9 @@ sealed class FitVietDestination(val route: String) {
     /** Gate D3 — a shareable weekly summary card, reusing Diary's own already-loaded stats. */
     data object DiaryWeeklyRecap : FitVietDestination("diary/weekly-recap")
 
+    /** P1-9 — progress photos: capture/pick, before/after compare, delete. */
+    data object ProgressPhotos : FitVietDestination("diary/photos")
+
     data object Profile : FitVietDestination("profile")
 
     /** Feature #1 (Gate 35) — reached from Profile's header avatar tap or its "Chỉnh sửa hồ sơ ›" row. */
@@ -61,6 +64,9 @@ sealed class FitVietDestination(val route: String) {
     data object PrivacyPolicy : FitVietDestination("settings/privacy")
     data object About : FitVietDestination("settings/about")
     data object MedicalDisclaimer : FitVietDestination("settings/health-notice")
+
+    /** P1-10 — Settings › Kết nối Health Connect. */
+    data object HealthConnect : FitVietDestination("settings/health-connect")
 
 
     /** "Ghi công nội dung / Content credits": licences and authors of the bundled exercise illustrations

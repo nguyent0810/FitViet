@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W3: Progress hub (Tiến độ), body measurements + progress photos (P1-9), Health Connect (P1-10). -->
+<resources>
+    <!-- Progress hub -->
+    <string name="progress_subtitle">Tập luyện, kỷ lục và cơ thể của bạn</string>
+    <string name="progress_range_4w">4 tuần</string>
+    <string name="progress_range_12w">12 tuần</string>
+    <string name="progress_range_all">Tất cả</string>
+    <string name="progress_empty_body">Hoàn thành buổi tập đầu tiên để thấy khối lượng theo tuần, kỷ lục cá nhân, độ cân bằng nhóm cơ và lịch sử tập tại đây. Bạn cũng có thể bắt đầu bằng việc ghi số đo cơ thể.</string>
+    <string name="progress_add_measurement">Ghi số đo cơ thể</string>
+    <string name="progress_training_empty_title">Chưa có buổi tập nào</string>
+    <string name="progress_training_empty_body">Thống kê tập luyện sẽ hiện ở đây sau buổi tập đầu tiên.</string>
+    <string name="progress_kg">%1$s kg</string>
+    <string name="progress_week_title">Tuần này</string>
+    <!-- %1$d sessions done, %2$d goal -->
+    <string name="progress_week_sessions">%1$d/%2$d</string>
+    <string name="progress_week_sessions_label">buổi</string>
+    <string name="progress_week_ring_cd">Đã tập %1$d trên %2$d buổi mục tiêu tuần này</string>
+    <string name="progress_week_volume">Khối lượng</string>
+    <string name="progress_week_time">Thời gian</string>
+    <string name="progress_week_streak">Chuỗi tuần</string>
+    <plurals name="progress_week_streak_value">
+        <item quantity="other">%1$d tuần</item>
+    </plurals>
+    <string name="progress_week_goal_met">Đã đạt mục tiêu tuần này. Tuyệt vời!</string>
+    <string name="progress_week_goal_none">Chưa có buổi nào tuần này — bắt đầu thôi.</string>
+    <plurals name="progress_week_goal_left">
+        <item quantity="other">Còn %1$d buổi nữa là đạt mục tiêu tuần.</item>
+    </plurals>
+    <string name="progress_volume_title">Khối lượng tập</string>
+    <!-- %1$d month number, %2$d two-digit year -->
+    <string name="progress_month_label">Th%1$d/%2$02d</string>
+    <plurals name="progress_sessions_count">
+        <item quantity="other">%1$d buổi</item>
+    </plurals>
+    <!-- %1$d buckets, %2$s total kg, %3$s best bucket label, %4$s best kg -->
+    <string name="progress_volume_cd">Biểu đồ khối lượng, %1$d cột, tổng %2$s kg. Cao nhất %3$s với %4$s kg. Chạm vào cột để xem chi tiết.</string>
+    <string name="progress_volume_cd_empty">Biểu đồ khối lượng, chưa có dữ liệu trong khoảng này.</string>
+    <!-- %1$s total kg, %2$s average kg -->
+    <string name="progress_volume_footer">Tổng %1$s kg · trung bình %2$s kg (đường nét đứt)</string>
+    <string name="progress_pr_hint">Mức tạ nặng nhất mọi thời điểm. Dòng dưới: 1RM ước tính tốt nhất trong khoảng đã chọn.</string>
+    <string name="progress_pr_e1rm">1RM ước tính %1$s kg</string>
+    <string name="progress_pr_change_up">▲ %1$s kg</string>
+    <string name="progress_pr_change_down">▼ %1$s kg</string>
+    <string name="progress_pr_change_flat">giữ nguyên</string>
+    <string name="progress_pr_not_in_range">Chưa tập trong khoảng này</string>
+    <string name="progress_pr_open">Xem tiến bộ bài tập</string>
+    <string name="progress_muscle_title">Cân bằng nhóm cơ</string>
+    <string name="progress_muscle_empty">Chưa có set nào được ghi trong khoảng này.</string>
+    <plurals name="progress_sets_count">
+        <item quantity="other">%1$d set</item>
+    </plurals>
+    <string name="progress_muscle_legend_low">Ít</string>
+    <string name="progress_muscle_legend_high">Nhiều</string>
+    <string name="progress_muscle_least">Nhóm %1$s đang được tập ít hơn hẳn các nhóm khác. Cân nhắc thêm vài set.</string>
+    <string name="progress_body_title">Cơ thể</string>
+    <string name="progress_open_recap">Xem tổng kết tuần</string>
+
+    <!-- Body metrics -->
+    <string name="body_metric_weight">Cân nặng</string>
+    <string name="body_metric_body_fat">% mỡ cơ thể</string>
+    <string name="body_metric_body_fat_short">Mỡ</string>
+    <string name="body_metric_chest">Ngực</string>
+    <string name="body_metric_waist">Eo</string>
+    <string name="body_metric_hips">Mông</string>
+    <string name="body_metric_thigh">Đùi</string>
+    <string name="body_metric_arm">Tay</string>
+    <string name="body_unit_kg">%1$s kg</string>
+    <string name="body_unit_cm">%1$s cm</string>
+    <string name="body_unit_percent">%1$s %%</string>
+    <string name="body_change_none">không đổi</string>
+    <!-- %1$s metric, %2$d readings, %3$s first value, %4$s last value -->
+    <string name="body_chart_cd">Biểu đồ %1$s, %2$d lần đo, từ %3$s đến %4$s</string>
+    <string name="body_history_title">Lịch sử số đo</string>
+    <string name="measure_sheet_subtitle">Ngày %1$s · chỉ cần điền những số bạn đo</string>
+    <string name="measure_section_body">Cơ thể</string>
+    <string name="measure_section_girth">Vòng đo (cm)</string>
+    <string name="measure_sheet_hint">Mẹo: đo vào buổi sáng, trước khi ăn, cùng một vị trí mỗi lần để so sánh chính xác.</string>
+    <string name="measure_invalid">Nhập từ %1$s đến %2$s</string>
+
+    <!-- Progress photos -->
+    <string name="photos_title">Ảnh tiến độ</string>
+    <string name="photos_compare_link">So sánh ›</string>
+    <string name="photos_open_link">Mở ›</string>
+    <string name="photos_add">Thêm ảnh tiến độ</string>
+    <string name="photos_strip_empty">Chụp ảnh mỗi vài tuần để thấy thay đổi mà cân nặng không cho thấy.</string>
+    <string name="photos_item_cd">Ảnh tiến độ ngày %1$s</string>
+    <string name="photos_privacy_note">Ảnh chỉ được lưu trong bộ nhớ riêng của FitViet: không vào thư viện ảnh, không lên bản sao lưu đám mây. Gỡ ứng dụng hoặc đặt lại ứng dụng sẽ xóa ảnh.</string>
+    <string name="photos_take">Chụp ảnh</string>
+    <string name="photos_pick">Chọn từ thư viện</string>
+    <string name="photos_take_first">Chụp ảnh đầu tiên</string>
+    <string name="photos_empty_title">Chưa có ảnh nào</string>
+    <string name="photos_empty_body">Chụp cùng tư thế, cùng ánh sáng mỗi 2–4 tuần. Sau đó so sánh trước/sau bằng thanh trượt.</string>
+    <string name="photos_select_hint">Chạm vào 2 ảnh để so sánh, hoặc bấm So sánh để xem ảnh đầu tiên và mới nhất.</string>
+    <plurals name="photos_selected">
+        <item quantity="other">Đã chọn %1$d ảnh</item>
+    </plurals>
+    <string name="photos_compare">So sánh</string>
+    <string name="photos_delete">Xóa</string>
+    <plurals name="photos_delete_title">
+        <item quantity="other">Xóa %1$d ảnh?</item>
+    </plurals>
+    <string name="photos_delete_body">Ảnh sẽ bị xóa khỏi máy và không thể khôi phục.</string>
+    <string name="photos_saved">Đã lưu ảnh tiến độ</string>
+    <string name="photos_deleted">Đã xóa ảnh</string>
+    <string name="photos_import_failed">Không đọc được ảnh này. Thử ảnh khác.</string>
+    <string name="photos_no_camera">Không tìm thấy ứng dụng máy ảnh trên máy</string>
+    <string name="photos_compare_title">Trước / sau</string>
+    <plurals name="photos_compare_days">
+        <item quantity="other">Cách nhau %1$d ngày</item>
+    </plurals>
+    <string name="photos_before">Trước · %1$s</string>
+    <string name="photos_after">Sau · %1$s</string>
+    <string name="photos_compare_slider_cd">Thanh so sánh trước và sau</string>
+    <string name="photos_compare_hint">Kéo sang trái hoặc phải để so sánh.</string>
+
+    <!-- Health Connect -->
+    <string name="privacy_health_connect_heading">Health Connect (không bắt buộc)</string>
+    <string name="privacy_health_connect_body">FitViet chỉ kết nối Health Connect khi bạn bật trong Cài đặt › Kết nối Health Connect và cấp quyền.\n• Ghi: buổi tập đã hoàn thành (loại tập tạ, giờ bắt đầu và kết thúc, tên buổi) và cân nặng bạn nhập.\n• Đọc: cân nặng từ ứng dụng khác, chỉ khi bạn bấm “Nhập cân nặng”.\n\nHealth Connect lưu dữ liệu trên máy của bạn; các ứng dụng khác chỉ đọc được nếu bạn cho phép chúng trong Health Connect. FitViet không gửi dữ liệu này đi đâu khác. Bạn có thể tắt kết nối, thu hồi quyền hoặc xóa dữ liệu bất cứ lúc nào trong Health Connect; tắt kết nối không xóa dữ liệu đã ghi.</string>
+    <string name="settings_section_connections">KẾT NỐI</string>
+    <string name="settings_health_connect_row">Kết nối Health Connect</string>
+    <string name="settings_health_connect_on">Đang bật</string>
+    <string name="settings_health_connect_off">Tắt</string>
+    <string name="hc_title">Health Connect</string>
+    <string name="hc_intro">Chia sẻ buổi tập và cân nặng với Health Connect để các ứng dụng sức khỏe khác (ví dụ Samsung Health, Google Fit) thấy được. Hoàn toàn tùy chọn, bạn có thể tắt bất cứ lúc nào.</string>
+    <string name="hc_data_workouts">Ghi buổi tập đã hoàn thành (tập tạ, thời gian)</string>
+    <string name="hc_data_weight_write">Ghi cân nặng bạn nhập trong FitViet</string>
+    <string name="hc_data_weight_read">Đọc cân nặng từ ứng dụng khác (chỉ khi bạn bấm nhập)</string>
+    <string name="hc_status_not_supported">Health Connect không dùng được trên thiết bị này (cần Android 9 trở lên, hoặc Health Connect đang bị tắt trong cài đặt hệ thống).</string>
+    <string name="hc_status_not_installed">Máy chưa có ứng dụng Health Connect. Cài miễn phí từ Google Play rồi quay lại đây.</string>
+    <string name="hc_status_update">Health Connect trên máy đã cũ. Hãy cập nhật từ Google Play rồi quay lại đây.</string>
+    <string name="hc_open_play">Mở Google Play</string>
+    <string name="hc_play_unavailable">Không mở được Google Play trên máy này</string>
+    <string name="hc_toggle">Kết nối Health Connect</string>
+    <string name="hc_toggle_on">Đang ghi buổi tập và cân nặng</string>
+    <string name="hc_toggle_off">Tắt</string>
+    <string name="hc_enabled_body">Buổi tập hoàn thành và cân nặng mới (cả 30 ngày gần nhất) sẽ được ghi vào Health Connect. Ghi lại nhiều lần cũng không bị trùng.</string>
+    <string name="hc_permission_denied">FitViet chưa được cấp quyền ghi buổi tập và cân nặng, nên chưa thể bật. Bạn có thể cấp lại bất cứ lúc nào.</string>
+    <string name="hc_permissions_revoked">Quyền ghi đã bị thu hồi trong Health Connect. FitViet sẽ không ghi gì cho đến khi bạn cấp lại quyền.</string>
+    <string name="hc_grant_again">Cấp quyền</string>
+    <string name="hc_open_settings">Quản lý quyền và dữ liệu trong Health Connect</string>
+    <string name="hc_import_weights">Nhập cân nặng 30 ngày gần nhất</string>
+    <string name="hc_importing">Đang nhập…</string>
+    <string name="hc_read_not_granted">Muốn nhập cân nặng từ ứng dụng khác? Cấp quyền đọc cân nặng trong Health Connect.</string>
+    <string name="hc_enabled_message">Đã bật Health Connect</string>
+    <string name="hc_disabled_message">Đã tắt. Dữ liệu đã ghi vẫn nằm trong Health Connect.</string>
+    <string name="hc_import_done">Đã nhập %1$d lần cân</string>
+    <string name="hc_import_none">Không có cân nặng mới để nhập</string>
+    <string name="hc_import_no_permission">Chưa có quyền đọc cân nặng trong Health Connect</string>
+    <string name="hc_import_failed">Không nhập được từ Health Connect</string>
+    <string name="hc_privacy_footer">FitViet không gửi dữ liệu lên Internet. Dữ liệu đã ghi vào Health Connect nằm trên máy và do bạn quản lý trong Health Connect. Tắt kết nối không xóa dữ liệu đã ghi.</string>
+</resources>
