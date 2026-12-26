@@ -25,6 +25,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -138,7 +139,7 @@ internal fun WhatsNewSheet(
     val reducedMotion = rememberReducedMotion()
     val highlights = release.highlights.take(WhatsNewPolicy.MAX_HIGHLIGHTS)
     // Highlights arrive one after another, unless the user asked for less motion.
-    var revealed by remember { mutableStateOf(if (reducedMotion) highlights.size else 0) }
+    var revealed by remember { mutableIntStateOf(if (reducedMotion) highlights.size else 0) }
     LaunchedEffect(reducedMotion) {
         if (reducedMotion) return@LaunchedEffect
         delay(180)
