@@ -2,7 +2,6 @@ package com.fitviet.app.shortcuts
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,6 +9,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.pm.ShortcutManagerCompat
+import androidx.core.net.toUri
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -54,7 +54,7 @@ object ShortcutLinks {
         Intent(context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
             .setAction(Intent.ACTION_VIEW)
-            .setData(Uri.parse("fitviet://quick/open?target=${target.key}&dayId=$dayId"))
+            .setData("fitviet://quick/open?target=${target.key}&dayId=$dayId".toUri())
 
     /** The route [target] opens, or null to just show the start destination. Pure, for tests. */
     fun routeFor(target: QuickTarget?, dayId: Long?, onboardingPending: Boolean): String? = when {

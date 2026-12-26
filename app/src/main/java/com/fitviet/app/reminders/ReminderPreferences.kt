@@ -1,6 +1,7 @@
 package com.fitviet.app.reminders
 
 import android.content.Context
+import androidx.core.content.edit
 import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,11 +23,11 @@ class ReminderPreferences private constructor(context: Context) {
     fun notifiedOn(day: LocalDate): Boolean = prefs.getLong(KEY_LAST_NOTIFIED_DAY, Long.MIN_VALUE) == day.toEpochDay()
 
     fun markNotified(day: LocalDate) {
-        prefs.edit().putLong(KEY_LAST_NOTIFIED_DAY, day.toEpochDay()).apply()
+        prefs.edit { putLong(KEY_LAST_NOTIFIED_DAY, day.toEpochDay()) }
     }
 
     fun dismissSuggestion(key: String) {
-        prefs.edit().putString(KEY_DISMISSED_SUGGESTION, key).apply()
+        prefs.edit { putString(KEY_DISMISSED_SUGGESTION, key) }
         _dismissedSuggestion.value = key
     }
 
