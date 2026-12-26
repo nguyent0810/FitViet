@@ -12,6 +12,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 private val ShadowAmbient = Color(0xB3000000)
+// Light theme: a near-black 70% shadow reads as a smudge on an ivory page, so it is much softer.
+private val ShadowAmbientLight = Color(0x24182008)
 private val ShadowAccentBloom = Color(0x1F52E077)
 
 /**
@@ -46,7 +48,7 @@ fun Modifier.premiumShadow(radius: Dp, accentBloom: Boolean = false): Modifier =
     }
     val ambientPaint = FrameworkPaint().apply {
         isAntiAlias = true
-        color = ShadowAmbient.toArgb()
+        color = (if (HrColors.isLight) ShadowAmbientLight else ShadowAmbient).toArgb()
         maskFilter = BlurMaskFilter(24.dp.toPx(), BlurMaskFilter.Blur.NORMAL)
     }
 

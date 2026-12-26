@@ -201,12 +201,12 @@ private fun DayStrip(last7Days: List<DayVolume>, trainedDates: Set<LocalDate>, s
             val done = day.date in trainedDates || day.volumeKg > 0.0
             val isRest = !done && day.date.isBefore(today)
             val bg = when {
-                selected -> HrColors.Accent
+                selected -> HrColors.AccentFill
                 done -> HrColors.SurfaceAccent
                 else -> HrColors.Surface
             }
             val border = when {
-                selected -> HrColors.Accent
+                selected -> HrColors.AccentFill
                 done -> HrColors.BorderAccentDim
                 else -> HrColors.Border
             }

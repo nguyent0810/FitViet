@@ -127,8 +127,8 @@ private fun TabChip(label: String, selected: Boolean, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .clip(PillShape)
-            .background(if (selected) HrColors.Accent else HrColors.Surface)
-            .border(1.dp, if (selected) HrColors.Accent else HrColors.Border, PillShape)
+            .background(if (selected) HrColors.AccentFill else HrColors.Surface)
+            .border(1.dp, if (selected) HrColors.AccentFill else HrColors.Border, PillShape)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 9.dp),
     ) {

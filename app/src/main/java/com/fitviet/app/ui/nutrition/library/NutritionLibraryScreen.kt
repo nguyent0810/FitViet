@@ -302,8 +302,8 @@ private fun TabPill(label: String, selected: Boolean, onClick: () -> Unit) {
         modifier = Modifier
             .heightIn(min = Dimens.MinTouchTarget)
             .clip(PillShape)
-            .background(if (selected) HrColors.Accent else Color.Transparent)
-            .border(1.dp, if (selected) HrColors.Accent else HrColors.Border, PillShape)
+            .background(if (selected) HrColors.AccentFill else Color.Transparent)
+            .border(1.dp, if (selected) HrColors.AccentFill else HrColors.Border, PillShape)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 7.dp),
         contentAlignment = Alignment.Center,
@@ -440,7 +440,7 @@ private fun MatchedTemplatePromoCard(template: MealPlanTemplateEntity, pending: 
                 .padding(top = 10.dp)
                 .alpha(if (pending) 0.6f else 1f)
                 .clip(HrShapes.ButtonSmall)
-                .background(HrColors.Accent)
+                .background(HrColors.AccentFill)
                 .clickable(enabled = !pending, onClick = onApply)
                 .padding(vertical = 11.dp),
             contentAlignment = Alignment.Center,
@@ -536,7 +536,7 @@ private fun ActivePlanManageCard(summary: ActivePlanSummary, isRegenerating: Boo
                     .weight(1f)
                     .heightIn(min = Dimens.MinTouchTarget)
                     .clip(HrShapes.ButtonSmall)
-                    .background(HrColors.Accent)
+                    .background(HrColors.AccentFill)
                     .clickable(onClick = onView)
                     .padding(vertical = 11.dp),
                 contentAlignment = Alignment.Center,
@@ -628,7 +628,7 @@ private fun LazyListScope.planWizardItems(
                 .padding(top = 4.dp)
                 .alpha(if (isGenerating) 0.6f else 1f)
                 .clip(HrShapes.ButtonCta)
-                .background(HrColors.Accent)
+                .background(HrColors.AccentFill)
                 .clickable(enabled = !isGenerating, onClick = onGenerate)
                 .padding(vertical = HrDimens.CtaPaddingVertical),
             contentAlignment = Alignment.Center,
@@ -697,8 +697,8 @@ private fun WizardPillChip(label: String, selected: Boolean, onClick: () -> Unit
         modifier = modifier
             .heightIn(min = Dimens.MinTouchTarget)
             .clip(PillShape)
-            .background(if (selected) HrColors.Accent else HrColors.Surface)
-            .border(1.dp, if (selected) HrColors.Accent else HrColors.Border, PillShape)
+            .background(if (selected) HrColors.AccentFill else HrColors.Surface)
+            .border(1.dp, if (selected) HrColors.AccentFill else HrColors.Border, PillShape)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,

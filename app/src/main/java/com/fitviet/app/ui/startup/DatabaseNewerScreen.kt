@@ -4,7 +4,6 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,6 +30,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fitviet.app.R
 import com.fitviet.app.data.local.DatabaseCompatibility
+import com.fitviet.app.ui.common.HrMessenger
+import com.fitviet.app.ui.common.HrSnackbarOverlay
+import com.fitviet.app.ui.common.LocalHrMessenger
 import com.fitviet.app.ui.common.pressScale
 import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
@@ -46,57 +48,60 @@ import com.fitviet.app.ui.theme.HrShapes
 @Composable
 fun DatabaseNewerScreen(problem: DatabaseCompatibility.NewerThanApp) {
     val context = LocalContext.current
-    Box(
-        modifier = Modifier.fillMaxSize().background(HrColors.Bg).safeDrawingPadding(),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(
-            modifier = Modifier
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = HrDimens.ScreenPaddingHorizontal, vertical = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+    val messenger = LocalHrMessenger.current
+    HrSnackbarOverlay(modifier = Modifier.fillMaxSize().background(HrColors.Bg).safeDrawingPadding()) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center,
         ) {
-            Text(
-                text = stringResource(R.string.db_newer_title),
-                fontFamily = HrDisplay,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 24.sp,
-                color = HrColors.TextHi,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.semantics { heading() },
-            )
-            Text(
-                text = stringResource(R.string.db_newer_body, problem.foundVersion, problem.supportedVersion),
-                fontFamily = HrBody,
-                fontSize = 15.sp,
-                lineHeight = 22.sp,
-                color = HrColors.TextMid,
-                textAlign = TextAlign.Center,
-            )
-            Box(
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = HrDimens.CtaHeight)
-                    .pressScale(onClick = { openStoreListing(context) })
-                    .clip(HrShapes.ButtonCta)
-                    .background(HrColors.Accent)
-                    .padding(vertical = HrDimens.CtaPaddingVertical),
-                contentAlignment = Alignment.Center,
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = HrDimens.ScreenPaddingHorizontal, vertical = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Text(
-                    text = stringResource(R.string.db_newer_open_store),
-                    fontFamily = HrBody,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    color = HrColors.OnAccent,
+                    text = stringResource(R.string.db_newer_title),
+                    fontFamily = HrDisplay,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 24.sp,
+                    color = HrColors.TextHi,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.semantics { heading() },
                 )
+                Text(
+                    text = stringResource(R.string.db_newer_body, problem.foundVersion, problem.supportedVersion),
+                    fontFamily = HrBody,
+                    fontSize = 15.sp,
+                    lineHeight = 22.sp,
+                    color = HrColors.TextMid,
+                    textAlign = TextAlign.Center,
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = HrDimens.CtaHeight)
+                        .pressScale(onClick = { openStoreListing(context, messenger) })
+                        .clip(HrShapes.ButtonCta)
+                        .background(HrColors.AccentFill)
+                        .padding(vertical = HrDimens.CtaPaddingVertical),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(R.string.db_newer_open_store),
+                        fontFamily = HrBody,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp,
+                        color = HrColors.OnAccent,
+                    )
+                }
             }
         }
     }
 }
 
-private fun openStoreListing(context: Context) {
+private fun openStoreListing(context: Context, messenger: HrMessenger) {
     val marketUri = Uri.parse("market://details?id=${context.packageName}")
     val webUri = Uri.parse("https://play.google.com/store/apps/details?id=${context.packageName}")
     for (uri in listOf(marketUri, webUri)) {
@@ -107,5 +112,5 @@ private fun openStoreListing(context: Context) {
             // Try the next way of opening the listing.
         }
     }
-    Toast.makeText(context, context.getString(R.string.db_newer_store_unavailable), Toast.LENGTH_LONG).show()
+    messenger.showError(R.string.db_newer_store_unavailable)
 }

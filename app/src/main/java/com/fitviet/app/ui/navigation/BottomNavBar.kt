@@ -192,7 +192,7 @@ private fun WorkoutFab(onClick: () -> Unit) {
             // the FAB then widens into a pill instead of clipping its own label.
             .defaultMinSize(minWidth = Dimens.FabSize, minHeight = Dimens.FabSize)
             .clip(CircleShape)
-            .background(color = HrColors.Accent, shape = CircleShape)
+            .background(color = HrColors.AccentFill, shape = CircleShape)
             // "TẬP" alone is a terse visual label; announce the action it performs instead.
             .semantics { contentDescription = fabDescription }
             .clickable(role = Role.Button, onClick = onClick)

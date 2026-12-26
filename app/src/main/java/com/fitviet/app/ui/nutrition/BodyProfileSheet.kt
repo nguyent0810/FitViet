@@ -136,7 +136,7 @@ fun BodyProfileSheet(
                     .fillMaxWidth()
                     .heightIn(min = Dimens.MinTouchTarget)
                     .clip(HrShapes.ButtonCta)
-                    .background(if (profile != null) HrColors.Accent else HrColors.Border)
+                    .background(if (profile != null) HrColors.AccentFill else HrColors.Border)
                     .clickable(enabled = profile != null, role = Role.Button) { profile?.let(onSave) }
                     .padding(vertical = 14.dp),
                 contentAlignment = Alignment.Center,

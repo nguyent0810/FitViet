@@ -62,12 +62,12 @@ import com.fitviet.app.domain.ExerciseDifficulty
 import com.fitviet.app.domain.NutritionGoal
 import com.fitviet.app.util.labelRes
 import com.fitviet.app.util.titleRes
-import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
 import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.Dimens
+import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.ui.theme.premiumShadow
 import com.fitviet.app.util.formatLengthUnit
 import com.fitviet.app.util.formatOneDecimal
@@ -113,7 +113,7 @@ fun ProfileScreen(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             HrBackChip(onClick = onBack)
-            Text(text = stringResource(R.string.profile_back), fontFamily = HrBody, fontSize = 13.sp, color = HrColors.TextLow)
+            Text(text = stringResource(R.string.profile_back), style = HrType.bodyS, color = HrColors.TextLow)
         }
         // Data-driven content waits for the first real read (see ProfileUiState.isLoaded) —
         // typically within a frame or two of opening.
@@ -193,9 +193,7 @@ private fun ProfileHeader(settings: SettingsEntity, weeksWithApp: Int?, onAvatar
         Column {
             Text(
                 text = displayName,
-                fontFamily = HrDisplay,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 23.sp,
+                style = HrType.headlineM,
                 color = HrColors.TextHi,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -206,9 +204,7 @@ private fun ProfileHeader(settings: SettingsEntity, weeksWithApp: Int?, onAvatar
                 } else {
                     stringResource(R.string.profile_meta_short, levelTitle, goalTitle)
                 },
-                fontFamily = HrBody,
-                fontSize = 12.sp,
-                lineHeight = 17.sp,
+                style = HrType.bodyXS,
                 color = HrColors.TextLow,
                 modifier = Modifier.padding(top = 2.dp),
             )
@@ -241,7 +237,7 @@ private fun MeasurementsCard(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(text = stringResource(R.string.profile_measurements_title), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = HrColors.TextHi)
+            Text(text = stringResource(R.string.profile_measurements_title), style = HrType.labelL, fontWeight = FontWeight.Bold, color = HrColors.TextHi)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (hasMeasurements) {
                     Box(
@@ -253,8 +249,7 @@ private fun MeasurementsCard(
                     ) {
                         Text(
                             text = stringResource(R.string.profile_history_button),
-                            fontFamily = HrBody,
-                            fontSize = 13.sp,
+                            style = HrType.bodyS,
                             color = HrColors.TextLow,
                         )
                     }
@@ -268,8 +263,7 @@ private fun MeasurementsCard(
                 ) {
                     Text(
                         text = stringResource(R.string.profile_update_cta),
-                        fontFamily = HrBody,
-                        fontSize = 13.sp,
+                        style = HrType.labelS,
                         color = HrColors.Accent,
                         fontWeight = FontWeight.Bold,
                     )
@@ -279,8 +273,7 @@ private fun MeasurementsCard(
         if (!hasMeasurements) {
             Text(
                 text = stringResource(R.string.profile_measurements_empty),
-                fontFamily = HrBody,
-                fontSize = 13.sp,
+                style = HrType.bodyS,
                 lineHeight = 19.sp,
                 color = HrColors.TextLow,
                 modifier = Modifier
@@ -349,18 +342,15 @@ private fun MeasurementTile(
     ) {
         Text(
             text = value?.let(::format) ?: "–",
-            fontFamily = HrDisplay,
-            fontWeight = FontWeight.ExtraBold,
-            fontSize = 16.sp,
+            style = HrType.titleS,
             color = HrColors.TextHi,
         )
-        Text(text = label, fontFamily = HrBody, fontSize = 10.sp, color = HrColors.TextLow, modifier = Modifier.padding(top = 2.dp))
+        Text(text = label, style = HrType.caption, color = HrColors.TextLow, modifier = Modifier.padding(top = 2.dp))
         if (delta != null && delta != 0.0) {
             val positive = delta > 0
             Text(
                 text = "${if (positive) "+" else "−"}${format(abs(delta))}",
-                fontFamily = HrBody,
-                fontSize = 10.sp,
+                style = HrType.caption,
                 color = if (positive) HrColors.Accent else HrColors.TextLow,
                 fontWeight = if (positive) FontWeight.Bold else FontWeight.Normal,
             )
@@ -391,7 +381,7 @@ private fun WeightHistoryCard(
             .padding(Dimens.CardPaddingLarge),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(text = stringResource(R.string.profile_weight_history_title), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = HrColors.TextHi)
+        Text(text = stringResource(R.string.profile_weight_history_title), style = HrType.labelL, fontWeight = FontWeight.Bold, color = HrColors.TextHi)
         // A line needs 2 points. With fewer than 2 weigh-ins in total there is nothing any range
         // could show, so the range pills are hidden too (three dead toggles over an empty card);
         // with enough weigh-ins overall but too few inside the selected range, the pills stay and
@@ -405,8 +395,7 @@ private fun WeightHistoryCard(
                 text = stringResource(
                     if (hasEnoughOverall) R.string.profile_weight_history_empty_range else R.string.profile_weight_history_empty,
                 ),
-                fontFamily = HrBody,
-                fontSize = 13.sp,
+                style = HrType.bodyS,
                 lineHeight = 19.sp,
                 color = HrColors.TextLow,
             )
@@ -444,8 +433,8 @@ private fun WeightLineChart(points: List<WeightPoint>, useImperial: Boolean) {
                 modifier = Modifier.fillMaxHeight().padding(end = 8.dp),
                 verticalArrangement = Arrangement.SpaceBetween,
             ) {
-                Text(text = formatOneDecimal(maxValue), fontFamily = HrBody, fontSize = 11.sp, color = HrColors.TextLow)
-                Text(text = formatOneDecimal(minValue), fontFamily = HrBody, fontSize = 11.sp, color = HrColors.TextLow)
+                Text(text = formatOneDecimal(maxValue), style = HrType.caption, color = HrColors.TextLow)
+                Text(text = formatOneDecimal(minValue), style = HrType.caption, color = HrColors.TextLow)
             }
             Canvas(modifier = Modifier.weight(1f).fillMaxHeight()) {
                 val pointGapPx = 5.dp.toPx()
@@ -507,9 +496,9 @@ private fun WeightLineChart(points: List<WeightPoint>, useImperial: Boolean) {
             }
         }
         Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(text = shortDateLabel(points.first().date), fontFamily = HrBody, fontSize = 11.sp, color = HrColors.TextLow)
+            Text(text = shortDateLabel(points.first().date), style = HrType.caption, color = HrColors.TextLow)
             if (points.size > 1) {
-                Text(text = shortDateLabel(points.last().date), fontFamily = HrBody, fontSize = 11.sp, color = HrColors.TextLow)
+                Text(text = shortDateLabel(points.last().date), style = HrType.caption, color = HrColors.TextLow)
             }
         }
     }
@@ -554,8 +543,8 @@ private fun DonateCard(donated: Boolean, onDonateClick: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (donated) {
-            Text(text = stringResource(R.string.profile_donated_title), fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = HrColors.Accent)
-            Text(text = stringResource(R.string.profile_donated_body), fontFamily = HrBody, fontSize = 12.sp, lineHeight = 18.sp, color = HrColors.TextMid)
+            Text(text = stringResource(R.string.profile_donated_title), style = HrType.titleS, color = HrColors.Accent)
+            Text(text = stringResource(R.string.profile_donated_body), style = HrType.bodyXS, lineHeight = 18.sp, color = HrColors.TextMid)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -565,11 +554,11 @@ private fun DonateCard(donated: Boolean, onDonateClick: () -> Unit) {
                     .padding(vertical = 10.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(text = stringResource(R.string.profile_donated_undo), fontFamily = HrBody, fontSize = 13.sp, color = HrColors.TextLow)
+                Text(text = stringResource(R.string.profile_donated_undo), style = HrType.bodyS, color = HrColors.TextLow)
             }
         } else {
-            Text(text = stringResource(R.string.profile_donate_title), fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = HrColors.TextHi)
-            Text(text = stringResource(R.string.profile_donate_body), fontFamily = HrBody, fontSize = 12.sp, lineHeight = 18.sp, color = HrColors.TextMid)
+            Text(text = stringResource(R.string.profile_donate_title), style = HrType.titleS, color = HrColors.TextHi)
+            Text(text = stringResource(R.string.profile_donate_body), style = HrType.bodyXS, lineHeight = 18.sp, color = HrColors.TextMid)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -579,7 +568,7 @@ private fun DonateCard(donated: Boolean, onDonateClick: () -> Unit) {
                     .padding(vertical = 12.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(text = stringResource(R.string.profile_donate_cta), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = HrColors.Accent)
+                Text(text = stringResource(R.string.profile_donate_cta), style = HrType.button, color = HrColors.Accent)
             }
         }
     }

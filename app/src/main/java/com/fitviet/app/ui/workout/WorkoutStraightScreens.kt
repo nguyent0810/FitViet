@@ -254,7 +254,7 @@ internal fun HrPrimaryActionButton(text: String, onClick: () -> Unit, modifier: 
             // pressScale's own clickable carries no role — announce this as a button.
             .semantics { role = Role.Button }
             .clip(HrShapes.ButtonCta)
-            .background(HrColors.Accent)
+            .background(HrColors.AccentFill)
             .padding(vertical = HrDimens.CtaPaddingVertical),
         contentAlignment = Alignment.Center,
     ) {

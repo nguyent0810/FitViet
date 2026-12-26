@@ -294,8 +294,8 @@ private fun VariantPills(variants: List<String>, selectedVariantCode: String, on
                 modifier = Modifier
                     .heightIn(min = Dimens.MinTouchTarget)
                     .clip(PillShape)
-                    .background(if (isSelected) HrColors.Accent else HrColors.Surface)
-                    .border(1.dp, if (isSelected) HrColors.Accent else HrColors.Border, PillShape)
+                    .background(if (isSelected) HrColors.AccentFill else HrColors.Surface)
+                    .border(1.dp, if (isSelected) HrColors.AccentFill else HrColors.Border, PillShape)
                     .clickable { onSelectVariant(code) }
                     .padding(horizontal = 14.dp, vertical = 7.dp),
                 contentAlignment = Alignment.Center,
@@ -417,7 +417,7 @@ private fun AddToMealRow(pending: Boolean, onAddSnack: () -> Unit, onAddLunch: (
                 .weight(1.6f)
                 .heightIn(min = Dimens.MinTouchTarget)
                 .clip(HrShapes.CardSmall)
-                .background(HrColors.Accent)
+                .background(HrColors.AccentFill)
                 .clickable(enabled = !pending, onClick = onAddLunch)
                 .padding(vertical = 14.dp),
             contentAlignment = Alignment.Center,

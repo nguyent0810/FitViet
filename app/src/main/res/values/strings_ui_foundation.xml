@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- P1-11 UI foundation: shared feedback states and the theme setting. -->
+<resources>
+    <string name="common_retry">Thử lại</string>
+    <string name="common_loading">Đang tải</string>
+    <string name="error_state_title">Có lỗi xảy ra</string>
+    <string name="error_state_body">Dữ liệu của bạn vẫn an toàn. Thử lại nhé.</string>
+
+    <string name="settings_theme_row">Giao diện</string>
+    <string name="settings_theme_system">Theo hệ thống</string>
+    <string name="settings_theme_dark">Tối</string>
+    <string name="settings_theme_light">Sáng</string>
+    <string name="settings_theme_system_desc">Tự đổi sáng/tối theo cài đặt của điện thoại.</string>
+    <string name="settings_theme_dark_desc">Nền tối, dễ chịu trong phòng tập và buổi tối.</string>
+    <string name="settings_theme_light_desc">Nền sáng, dễ đọc dưới nắng.</string>
+</resources>

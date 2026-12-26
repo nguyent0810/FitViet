@@ -69,7 +69,7 @@
     <string name="quick_generate_change_split">Change split</string>
     <string name="quick_generate_cta_with_month">Generate month %1$d plan →</string>
     <string name="quick_generate_generating">Generating…</string>
-    <string name="quick_generate_error">Couldn\'t create the monthly plan: %1$s</string>
+    <string name="quick_generate_error">Couldn\'t create your plan. Please try again in a moment.</string>
     <!-- Redesign Gate 2c — Dashboard's empty-state card (mock's exact copy). -->
     <string name="dashboard_generate_cta_title">No plan yet</string>
     <string name="dashboard_generate_cta_body">Pre-filled from your profile — just confirm</string>

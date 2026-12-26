@@ -153,7 +153,7 @@ private fun RegenerateDayButton(isRegenerating: Boolean, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(HrShapes.ButtonCta)
-            .background(if (isRegenerating) HrColors.BarDim else HrColors.Accent)
+            .background(if (isRegenerating) HrColors.BarDim else HrColors.AccentFill)
             .clickable(enabled = !isRegenerating, onClick = onClick)
             .padding(vertical = 13.dp),
         contentAlignment = Alignment.Center,

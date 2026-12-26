@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- P1-11 UI foundation: shared feedback states and the theme setting. -->
+<resources>
+    <string name="common_retry">Retry</string>
+    <string name="common_loading">Loading</string>
+    <string name="error_state_title">Something went wrong</string>
+    <string name="error_state_body">Your data is safe. Please try again.</string>
+
+    <string name="settings_theme_row">Theme</string>
+    <string name="settings_theme_system">System default</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_system_desc">Follows your phone\'s light/dark setting.</string>
+    <string name="settings_theme_dark_desc">Dark background, easy on the eyes at the gym and at night.</string>
+    <string name="settings_theme_light_desc">Light background, easier to read in sunlight.</string>
+</resources>

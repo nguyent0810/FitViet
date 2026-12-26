@@ -25,14 +25,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.fitviet.app.R
+import com.fitviet.app.data.preferences.ThemeMode
 import com.fitviet.app.ui.theme.Dimens
-import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
-import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
+import com.fitviet.app.ui.theme.HrType
 
 /** The rest times offered in Settings, in seconds. A stored value outside this list (possible
  * only through a restored backup, and always within `SettingsEntity`'s min/max) is still shown on
@@ -68,6 +67,23 @@ fun SetStylePickerSheet(ascending: Boolean, onSelect: (Boolean) -> Unit, onDismi
     )
 }
 
+/** Settings › Hiển thị › "Giao diện" (P1-11). */
+@Composable
+fun ThemePickerSheet(selected: ThemeMode, onSelect: (ThemeMode) -> Unit, onDismiss: () -> Unit) {
+    ChoiceSheet(
+        title = stringResource(R.string.settings_theme_row),
+        hint = null,
+        options = listOf(
+            ChoiceOption(ThemeMode.System, stringResource(R.string.settings_theme_system), stringResource(R.string.settings_theme_system_desc)),
+            ChoiceOption(ThemeMode.Dark, stringResource(R.string.settings_theme_dark), stringResource(R.string.settings_theme_dark_desc)),
+            ChoiceOption(ThemeMode.Light, stringResource(R.string.settings_theme_light), stringResource(R.string.settings_theme_light_desc)),
+        ),
+        selected = selected,
+        onSelect = onSelect,
+        onDismiss = onDismiss,
+    )
+}
+
 private data class ChoiceOption<T>(val value: T, val label: String, val description: String? = null)
 
 /** A single-choice list, same sheet + bordered-row +
@@ -77,7 +93,7 @@ private data class ChoiceOption<T>(val value: T, val label: String, val descript
 @Composable
 private fun <T> ChoiceSheet(
     title: String,
-    hint: String,
+    hint: String?,
     options: List<ChoiceOption<T>>,
     selected: T,
     onSelect: (T) -> Unit,
@@ -94,17 +110,16 @@ private fun <T> ChoiceSheet(
         ) {
             Text(
                 text = title,
-                fontFamily = HrDisplay,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 18.sp,
+                style = HrType.titleM,
                 color = HrColors.TextHi,
             )
-            Text(
-                text = hint,
-                fontFamily = HrBody,
-                fontSize = 13.sp,
-                color = HrColors.TextLow,
-            )
+            if (hint != null) {
+                Text(
+                    text = hint,
+                    style = HrType.bodyS,
+                    color = HrColors.TextLow,
+                )
+            }
             Column(
                 modifier = Modifier.selectableGroup(),
                 verticalArrangement = Arrangement.spacedBy(7.dp),
@@ -136,13 +151,12 @@ private fun <T> ChoiceSheet(
                         ) {
                             Text(
                                 text = option.label,
-                                fontFamily = HrBody,
+                                style = HrType.labelL,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 15.sp,
                                 color = if (isSelected) HrColors.Accent else HrColors.TextHi,
                             )
                             option.description?.let {
-                                Text(text = it, fontFamily = HrBody, fontSize = 13.sp, lineHeight = 18.sp, color = HrColors.TextLow)
+                                Text(text = it, style = HrType.bodyS, color = HrColors.TextLow)
                             }
                         }
                         Box(

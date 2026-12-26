@@ -66,8 +66,8 @@ fun HrSelectableChip(
         Box(
             modifier = Modifier
                 .clip(PillShape)
-                .background(if (selected) HrColors.Accent else Color.Transparent)
-                .border(1.dp, if (selected) HrColors.Accent else HrColors.Border, PillShape)
+                .background(if (selected) HrColors.AccentFill else Color.Transparent)
+                .border(1.dp, if (selected) HrColors.AccentFill else HrColors.Border, PillShape)
                 .indication(interactionSource, LocalIndication.current)
                 .padding(horizontal = horizontalPadding, vertical = verticalPadding),
         ) {

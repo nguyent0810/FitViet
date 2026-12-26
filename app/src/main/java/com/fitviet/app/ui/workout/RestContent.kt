@@ -208,7 +208,7 @@ fun RestContent(
                     .pressScale(onClick = onSkipRest)
                     .semantics { role = Role.Button }
                     .clip(HrShapes.CardSmall)
-                    .background(HrColors.Accent)
+                    .background(HrColors.AccentFill)
                     .padding(horizontal = 22.dp, vertical = 12.dp),
                 contentAlignment = Alignment.Center,
             ) {

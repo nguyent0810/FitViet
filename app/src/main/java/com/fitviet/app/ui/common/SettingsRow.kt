@@ -21,9 +21,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
+import com.fitviet.app.ui.theme.HrType
 
 /**
  * One label/value settings row, tap-to-act if [onClick] is non-null (a static informational row,
@@ -80,16 +79,13 @@ private fun SettingsRowLayout(
         ) {
             Text(
                 text = label,
-                fontFamily = HrBody,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
+                style = HrType.labelL,
                 color = HrColors.TextHi,
                 modifier = Modifier.weight(1f).padding(end = 12.dp),
             )
             Text(
                 text = value,
-                fontFamily = HrBody,
-                fontSize = 14.sp,
+                style = HrType.bodyM,
                 color = valueColor,
                 fontWeight = if (valueBold) FontWeight.Bold else FontWeight.Normal,
                 textAlign = TextAlign.End,

@@ -6,6 +6,7 @@ import com.fitviet.app.data.backup.BackupManager
 import com.fitviet.app.data.legal.LegalPreferences
 import com.fitviet.app.data.local.FitVietDatabase
 import com.fitviet.app.data.local.seed.DatabaseSeeder
+import com.fitviet.app.data.preferences.ThemePreferences
 import com.fitviet.app.data.repository.CommunityRepository
 import com.fitviet.app.data.repository.DashboardRepository
 import com.fitviet.app.data.repository.DiaryRepository
@@ -33,7 +34,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /** Simple manual DI container — no framework is used, this app has few enough dependencies to wire by hand. */
-class AppContainer(context: Context) {
+class AppContainer(
+    context: Context,
+    /** Settings › Display › Theme (SharedPreferences, not Room). Owned by FitVietApp so MainActivity can
+     * read it even when the database cannot be opened. */
+    val themePreferences: ThemePreferences = ThemePreferences(context),
+) {
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     val database: FitVietDatabase = FitVietDatabase.getInstance(context)

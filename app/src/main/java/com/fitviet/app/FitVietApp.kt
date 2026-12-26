@@ -4,6 +4,7 @@ import android.app.Application
 import com.fitviet.app.data.AppContainer
 import com.fitviet.app.data.local.DatabaseCompatibility
 import com.fitviet.app.data.local.FitVietDatabase
+import com.fitviet.app.data.preferences.ThemePreferences
 import com.fitviet.app.reminders.ReminderNotifier
 
 class FitVietApp : Application() {
@@ -18,6 +19,10 @@ class FitVietApp : Application() {
 
     val isDatabaseUsable: Boolean get() = databaseCompatibility == DatabaseCompatibility.Compatible
 
+    /** Theme choice (SharedPreferences). Available even when the database is not, so the "update the
+     * app" screen is themed too. One instance, shared with [AppContainer]. */
+    val themePreferences: ThemePreferences by lazy { ThemePreferences(this) }
+
     override fun onCreate() {
         super.onCreate()
         // Registered up front (it's idempotent) so "Workout reminders" is already listed in the
@@ -29,6 +34,6 @@ class FitVietApp : Application() {
         databaseCompatibility = DatabaseCompatibility.check(getDatabasePath(FitVietDatabase.DATABASE_NAME))
         if (!isDatabaseUsable) return
         // Also re-arms the reminder alarms in the background — see AppContainer's init block.
-        container = AppContainer(this)
+        container = AppContainer(this, themePreferences)
     }
 }

@@ -60,4 +60,46 @@ object HrIcons {
             lineTo(7f, 17f)
         }
     }
+
+    /** A warning triangle with "!" — error states and error snackbars. */
+    val Alert: ImageVector by lazy {
+        hrStrokeIcon("HrAlert") {
+            moveTo(12f, 4f)
+            lineTo(21f, 19.5f)
+            lineTo(3f, 19.5f)
+            close()
+            moveTo(12f, 10f)
+            lineTo(12f, 14f)
+            moveTo(12f, 16.8f)
+            lineTo(12f, 16.9f)
+        }
+    }
+
+    /** A check mark — success feedback. */
+    val Check: ImageVector by lazy {
+        hrStrokeIcon("HrCheck", strokeWidth = 2.2f) {
+            moveTo(5f, 12.5f)
+            lineTo(10f, 17.5f)
+            lineTo(19f, 7f)
+        }
+    }
+
+    /** An open tray — generic empty states. */
+    val Tray: ImageVector by lazy {
+        hrStrokeIcon("HrTray") {
+            moveTo(4f, 13f)
+            lineTo(7f, 5.5f)
+            lineTo(17f, 5.5f)
+            lineTo(20f, 13f)
+            lineTo(20f, 18.5f)
+            lineTo(4f, 18.5f)
+            close()
+            moveTo(4f, 13f)
+            lineTo(9f, 13f)
+            lineTo(10f, 15f)
+            lineTo(14f, 15f)
+            lineTo(15f, 13f)
+            lineTo(20f, 13f)
+        }
+    }
 }

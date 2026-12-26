@@ -209,11 +209,12 @@ private fun AddToTodayBar(
         }
         val background = when {
             isInTodaySession -> Color.Transparent
-            enabled -> HrColors.Accent
+            enabled -> HrColors.AccentFill
             else -> HrColors.Surface
         }
         val borderColor = when {
-            isInTodaySession || enabled -> HrColors.Accent
+            isInTodaySession -> HrColors.Accent
+            enabled -> HrColors.AccentFill
             else -> HrColors.Border
         }
         val textColor = when {

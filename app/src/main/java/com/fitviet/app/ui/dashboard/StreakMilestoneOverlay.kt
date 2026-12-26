@@ -31,16 +31,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.fitviet.app.R
 import com.fitviet.app.ui.common.rememberReducedMotion
-import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
-import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
+import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.ui.theme.Motion
 import kotlin.math.cos
 import kotlin.math.sin
@@ -106,31 +104,26 @@ fun StreakMilestoneOverlay(streakDays: Int, milestone: Int, onDismiss: () -> Uni
                     modifier = Modifier
                         .scale(badgeScale.value)
                         .clip(HrShapes.CardRegular)
-                        .background(HrColors.Accent)
+                        .background(HrColors.AccentFill)
                         .padding(horizontal = 20.dp, vertical = 10.dp),
                 ) {
                     Text(
                         text = stringResource(R.string.streak_milestone_badge, milestone),
-                        fontFamily = HrBody,
+                        style = HrType.labelM,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp,
                         color = HrColors.OnAccent,
                     )
                 }
                 Text(
                     text = stringResource(R.string.streak_milestone_headline, streakDays),
-                    fontFamily = HrDisplay,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 48.sp,
-                    lineHeight = 54.sp,
+                    style = HrType.displayL,
                     color = HrColors.Accent,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 20.dp),
                 )
                 Text(
                     text = stringResource(R.string.streak_milestone_subtitle, streakDays),
-                    fontFamily = HrBody,
-                    fontSize = 14.sp,
+                    style = HrType.bodyM,
                     color = HrColors.TextMid,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 12.dp),
@@ -140,16 +133,14 @@ fun StreakMilestoneOverlay(streakDays: Int, milestone: Int, onDismiss: () -> Uni
                         .fillMaxWidth()
                         .padding(top = 28.dp)
                         .clip(HrShapes.ButtonCta)
-                        .background(HrColors.Accent)
+                        .background(HrColors.AccentFill)
                         .clickable(onClick = onDismiss)
                         .padding(vertical = 16.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text = stringResource(R.string.streak_milestone_cta),
-                        fontFamily = HrBody,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp,
+                        style = HrType.button,
                         color = HrColors.OnAccent,
                     )
                 }

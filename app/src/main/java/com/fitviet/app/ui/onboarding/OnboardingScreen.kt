@@ -233,7 +233,7 @@ fun OnboardingScreen(
                     .heightIn(min = HrDimens.CtaHeight)
                     .pressScale(onClick = { if (!uiState.isSubmitting) onSubmit() })
                     .clip(HrShapes.ButtonCta)
-                    .background(HrColors.Accent)
+                    .background(HrColors.AccentFill)
                     .padding(vertical = HrDimens.CtaPaddingVertical),
                 contentAlignment = Alignment.Center,
             ) {
