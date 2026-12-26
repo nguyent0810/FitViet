@@ -11,6 +11,7 @@ import com.fitviet.app.data.local.entity.RecipeIngredientEntity
 import com.fitviet.app.data.local.entity.RecipeVariantEntity
 import com.fitviet.app.domain.FoodSource
 import com.fitviet.app.domain.MealPlanTemplateCodec
+import com.fitviet.app.domain.ProgramPresets
 import com.fitviet.app.domain.RecipeInstructionsCodec
 
 /**
@@ -45,14 +46,20 @@ class DatabaseSeeder(
             // Catalog content only. A fresh install starts with NO personal history: no logged
             // meals, body measurements or workout sessions are seeded (they used to be, which made
             // a brand-new user see a fake streak/volume/measurement history that wasn't theirs).
-            if (database.programDao().count() == 0) {
-                database.programDao().insertAll(SeedData.programs)
-            }
+            seedMissingPrograms()
 
             seedMissingProgramSchedules()
             seedMissingRecipes()
             seedMissingMealPlanTemplates()
         }
+    }
+
+    /** P1-8 — same by-title backfill as [seedMissingExercises]: an install seeded with the
+     * original three programs receives the newer ones too. Existing rows are never touched. */
+    private suspend fun seedMissingPrograms() {
+        val existingTitles = database.programDao().getAllOnce().map { it.titleVi }.toSet()
+        val missing = SeedData.programs.filter { it.titleVi !in existingTitles }
+        if (missing.isNotEmpty()) database.programDao().insertAll(missing)
     }
 
     private suspend fun seedMissingExercises() {
@@ -109,10 +116,15 @@ class DatabaseSeeder(
         if (existingPrograms.isEmpty()) return
         val exerciseIdByName = database.exerciseDao().getAllOnce().filterNot { it.isCustom }.associateBy({ it.nameVi }, { it.id })
 
+        val catalog = database.exerciseDao().getAllOnce().filterNot { it.isCustom }
         SeedData.programs.forEachIndexed { index, programSeed ->
             val program = existingPrograms.firstOrNull { it.titleVi == programSeed.titleVi } ?: return@forEachIndexed
             if (database.programDayDao().countForProgram(program.id) > 0) return@forEachIndexed
-            val days = SeedData.programSchedules.getOrNull(index) ?: return@forEachIndexed
+            // The original programs have hand-authored weeks; the P1-8 presets get the first week
+            // their own generator parameters produce, so "Xem trước" matches what tapping generates.
+            val days = SeedData.programSchedules.getOrNull(index)
+                ?: ProgramPresets.forTitle(programSeed.titleVi)?.let { ProgramPreviewWeek.build(it, catalog) }
+                ?: return@forEachIndexed
 
             days.forEach { daySeed ->
                 val dayId = database.programDayDao().insert(

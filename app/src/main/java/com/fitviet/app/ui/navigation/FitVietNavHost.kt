@@ -48,6 +48,8 @@ import com.fitviet.app.ui.diary.WeeklyRecapScreen
 import com.fitviet.app.ui.diary.WeeklyRecapViewModel
 import com.fitviet.app.ui.exercise.ExerciseDetailScreen
 import com.fitviet.app.ui.exercise.ExerciseDetailViewModel
+import com.fitviet.app.ui.exercise.CustomExerciseScreen
+import com.fitviet.app.ui.exercise.CustomExerciseViewModel
 import com.fitviet.app.ui.handbook.HandbookFoodCategoryScreen
 import com.fitviet.app.ui.handbook.HandbookFoodCategoryViewModel
 import com.fitviet.app.ui.handbook.HandbookMuscleGroupScreen
@@ -584,6 +586,20 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     },
                     onFoodCategoryClick = { category ->
                         navController.navigate(FitVietDestination.HandbookFoodCategory.createRoute(category))
+                    },
+                    onCreateCustomExercise = { navController.navigate(FitVietDestination.CustomExerciseNew.route) },
+                )
+            }
+            composable(FitVietDestination.CustomExerciseNew.route) {
+                val viewModel: CustomExerciseViewModel = viewModel(factory = CustomExerciseViewModel.Factory(container.exerciseRepository))
+                CustomExerciseScreen(
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() },
+                    // Replace the form with the new exercise's detail, so Back returns to the library.
+                    onSaved = { exerciseId ->
+                        navController.navigate(FitVietDestination.ExerciseDetail.createRoute(exerciseId)) {
+                            popUpTo(FitVietDestination.CustomExerciseNew.route) { inclusive = true }
+                        }
                     },
                 )
             }
