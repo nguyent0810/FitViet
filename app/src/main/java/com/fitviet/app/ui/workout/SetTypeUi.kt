@@ -2,6 +2,7 @@ package com.fitviet.app.ui.workout
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -48,13 +49,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -162,15 +168,24 @@ internal fun SetBadge(
         contentAlignment = Alignment.CenterStart,
     ) {
         if (isDrop) {
-            // The hook back up to the set this drop continues.
-            Box(
-                modifier = Modifier
-                    .offset(x = 4.dp, y = (-10).dp)
-                    .size(width = 8.dp, height = 14.dp)
-                    .clip(HrShapes.ButtonSmall)
-                    .border(1.dp, HrColors.BorderAccentDim, HrShapes.ButtonSmall)
-                    .clearAndSetSemantics { },
-            )
+            // The "↳" hook back up to the set this drop continues.
+            val hook = HrColors.Accent.copy(alpha = 0.55f)
+            Canvas(modifier = Modifier.size(width = 10.dp, height = 28.dp).clearAndSetSemantics { }) {
+                val stroke = 1.5.dp.toPx()
+                val x = 3.dp.toPx()
+                val y = size.height / 2f
+                drawLine(hook, Offset(x, 0f), Offset(x, y - 3.dp.toPx()), strokeWidth = stroke, cap = StrokeCap.Round)
+                drawArc(
+                    color = hook,
+                    startAngle = 180f,
+                    sweepAngle = -90f,
+                    useCenter = false,
+                    topLeft = Offset(x, y - 6.dp.toPx()),
+                    size = Size(6.dp.toPx(), 6.dp.toPx()),
+                    style = Stroke(width = stroke, cap = StrokeCap.Round),
+                )
+                drawLine(hook, Offset(x + 3.dp.toPx(), y), Offset(size.width, y), strokeWidth = stroke, cap = StrokeCap.Round)
+            }
         }
         Box(
             modifier = Modifier
@@ -202,7 +217,7 @@ internal fun SetBadge(
  * here too, so turning RPE on is found where RPE is used. Kind changes apply at once; RPE and the
  * note are saved when the sheet closes.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 internal fun SetDetailsSheet(
     title: String,
@@ -228,6 +243,8 @@ internal fun SetDetailsSheet(
     ModalBottomSheet(onDismissRequest = close, sheetState = sheetState, containerColor = HrColors.Surface) {
         Column(
             modifier = Modifier
+                // A sheet is its own window: export its test tags for UI Automator/Maestro too.
+                .semantics { testTagsAsResourceId = true }
                 .padding(horizontal = HrDimens.ScreenPaddingHorizontal)
                 .navigationBarsPadding()
                 .imePadding()
