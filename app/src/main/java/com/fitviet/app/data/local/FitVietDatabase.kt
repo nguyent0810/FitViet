@@ -223,7 +223,7 @@ abstract class FitVietDatabase : RoomDatabase() {
         /** The single source of truth for the schema version — used by the `@Database` annotation
          * above and by [com.fitviet.app.data.backup.BackupManager] to reject backups written by a
          * newer app. Bumping it requires a new `Migration` (see the policy comment above). */
-        const val SCHEMA_VERSION = 28
+        const val SCHEMA_VERSION = 29
 
         /** The oldest version a real [Migration] chain exists from. Anything older is rebuilt
          * destructively; a backup older than this is refused rather than silently wiped. */
@@ -383,8 +383,25 @@ abstract class FitVietDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v28 -> v29 (W2-G): `set_logs.setType` (backfilled WARMUP from `isWarmup`, NORMAL
+         * otherwise), `set_logs.rpe` and `set_logs.note` (both nullable). `isWarmup` stays and is
+         * kept in step, so every existing query still filters warm-ups the same way.
+         */
+        val MIGRATION_28_29: Migration = object : Migration(28, 29) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE set_logs ADD COLUMN setType TEXT NOT NULL DEFAULT 'NORMAL'")
+                db.execSQL("ALTER TABLE set_logs ADD COLUMN rpe REAL")
+                db.execSQL("ALTER TABLE set_logs ADD COLUMN note TEXT")
+                // Not an edit, so no updatedAt bump: the touch trigger (re-created on every open, see
+                // SyncSchema) is dropped first so the backfill leaves updatedAt alone.
+                db.execSQL("DROP TRIGGER IF EXISTS `${SyncSchema.triggerName("set_logs")}`")
+                db.execSQL("UPDATE set_logs SET setType = 'WARMUP' WHERE isWarmup = 1")
+            }
+        }
+
         /** Every real migration, in order — used by [build] and by the migration test. */
-        val ALL_MIGRATIONS: Array<Migration> get() = arrayOf(MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28)
+        val ALL_MIGRATIONS: Array<Migration> get() = arrayOf(MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28, MIGRATION_28_29)
 
         @Volatile private var instance: FitVietDatabase? = null
 

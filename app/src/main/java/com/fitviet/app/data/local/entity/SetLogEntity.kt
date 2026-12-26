@@ -38,6 +38,13 @@ data class SetLogEntity(
     val isDone: Boolean = false,
     /** P1-4: a warm-up set. Logged and shown, but never counted in volume, PRs or stats. */
     val isWarmup: Boolean = false,
+    /** W2-G (v29): [com.fitviet.app.domain.SetType] name — WARMUP, NORMAL, DROP or FAILURE. Kept in
+     * step with [isWarmup]; read it through `SetType.fromStored(setType, isWarmup)`. */
+    val setType: String = "NORMAL",
+    /** W2-G (v29): optional RPE, 6.0–10.0. */
+    val rpe: Double? = null,
+    /** W2-G (v29): optional note for this set. */
+    val note: String? = null,
     /** P1-12 sync identity: stable across devices, unlike [id]. */
     val uuid: String = SyncIds.newUuid(),
     /** Last local write (epoch millis). A trigger bumps it on every UPDATE, see [com.fitviet.app.data.local.SyncSchema]. */

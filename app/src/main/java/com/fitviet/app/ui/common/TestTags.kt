@@ -26,6 +26,15 @@ object TestTags {
     const val WORKOUT_EXERCISE_LIST = "workout_exercise_list"
     const val WORKOUT_REST_SKIP = "workout_rest_skip"
     fun doneSetRow(index: Int) = "workout_set_done_$index"
+    // W2-G: set types, RPE, notes, drop sets.
+    fun setBadge(index: Int) = "workout_set_badge_$index"
+    fun setTypeOption(type: String) = "workout_set_type_${type.lowercase()}"
+    const val SET_NOTE_FIELD = "workout_set_note"
+    const val SET_SHEET_DONE = "workout_set_sheet_done"
+    const val RPE_SWITCH = "workout_rpe_switch"
+    const val WORKOUT_ADD_DROP = "workout_add_drop"
+    const val WORKOUT_REST_DROP = "workout_rest_drop"
+    const val PROGRESSION_APPLY = "workout_progression_apply"
 
     const val NUTRITION_QUICK_ADD = "nutrition_quick_add"
 

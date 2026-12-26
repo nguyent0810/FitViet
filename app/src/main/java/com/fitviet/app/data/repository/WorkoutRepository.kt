@@ -12,6 +12,7 @@ import com.fitviet.app.data.local.entity.WorkoutTemplateExerciseEntity
 import com.fitviet.app.domain.ExerciseHistoryCalculator
 import com.fitviet.app.domain.ExerciseHistoryEntry
 import com.fitviet.app.domain.LoadCalculator
+import com.fitviet.app.domain.SetType
 import com.fitviet.app.domain.LoggedSetPoint
 import com.fitviet.app.domain.PersonalRecordCalculator
 import com.fitviet.app.domain.SessionPersonalRecord
@@ -186,7 +187,17 @@ class RoomWorkoutRepository(
     override suspend fun updateLoggedSet(sessionId: Long, set: LoggedSet) {
         val row = setLogDao.getAllForSession(sessionId)
             .lastOrNull { it.exerciseOrder == set.exerciseOrder && it.setIndex == set.setIndex } ?: return
-        setLogDao.update(row.copy(weightKg = set.weightKg, reps = set.reps, isWarmup = set.isWarmup, exerciseId = set.exerciseId))
+        setLogDao.update(
+            row.copy(
+                weightKg = set.weightKg,
+                reps = set.reps,
+                isWarmup = set.isWarmup,
+                setType = set.type.name,
+                rpe = set.rpe,
+                note = set.note,
+                exerciseId = set.exerciseId,
+            ),
+        )
     }
 
     override suspend fun deleteLoggedSet(sessionId: Long, exerciseOrder: Int, setIndex: Int) {
@@ -200,7 +211,7 @@ class RoomWorkoutRepository(
 
     override suspend fun getPreviousSets(exerciseId: Long, excludeSessionId: Long?): List<PlannedSet> =
         setLogDao.getLastSessionSetsForExercise(exerciseId, excludeSessionId ?: WorkoutRepository.NO_SESSION)
-            .map { PlannedSet(it.weightKg, it.reps, it.isWarmup) }
+            .map { PlannedSet(it.weightKg, it.reps, SetType.fromStored(it.setType, it.isWarmup)) }
 
     override suspend fun getPersonalBestKg(exerciseId: Long, excludeSessionId: Long?): Double? =
         setLogDao.getPersonalBestExcludingSession(exerciseId, excludeSessionId ?: WorkoutRepository.NO_SESSION)?.weightKg
@@ -280,6 +291,9 @@ class RoomWorkoutRepository(
                 reps = set.reps,
                 isDone = true,
                 isWarmup = set.isWarmup,
+                setType = set.type.name,
+                rpe = set.rpe,
+                note = set.note,
             ),
         )
     }
@@ -323,7 +337,9 @@ class RoomWorkoutRepository(
                 setIndex = log.setIndex,
                 weightKg = log.weightKg,
                 reps = log.reps,
-                isWarmup = log.isWarmup,
+                type = SetType.fromStored(log.setType, log.isWarmup),
+                rpe = log.rpe,
+                note = log.note,
             )
         }
         return OpenWorkoutSession(sessionId = session.id, startedAtMillis = session.startedAt, sets = sets)

@@ -1,6 +1,7 @@
 package com.fitviet.app.data.export
 
 import com.fitviet.app.domain.MealSlot
+import com.fitviet.app.domain.SetType
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.time.LocalDate
@@ -20,7 +21,7 @@ class CsvExporterTest {
         nutritionFileName = "dinh_duong.csv",
         workoutHeaders = listOf(
             "Ngày", "Giờ bắt đầu", "Buổi tập", "Thời lượng (phút)", "Thứ tự bài", "Bài tập", "Tên tiếng Anh",
-            "Set", "Mức tạ (kg)", "Số lần", "Khởi động", "Ghi chú buổi tập",
+            "Set", "Mức tạ (kg)", "Số lần", "Khởi động", "Ghi chú buổi tập", "Loại set", "RPE", "Ghi chú set",
         ),
         measurementHeaders = listOf("Ngày", "Cân nặng (kg)", "Mỡ cơ thể (%)", "Ngực (cm)", "Eo (cm)", "Hông (cm)", "Đùi (cm)", "Bắp tay (cm)"),
         nutritionHeaders = listOf("Ngày", "Bữa", "Món", "Kcal", "Đạm (g)", "Tinh bột (g)", "Chất béo (g)", "Khối lượng (g)", "Khẩu phần"),
@@ -28,6 +29,7 @@ class CsvExporterTest {
         no = "Không",
         decimalSeparator = decimal,
         mealSlotLabels = mapOf(MealSlot.BREAKFAST to "Bữa sáng"),
+        setTypeLabels = mapOf(SetType.NORMAL to "Thường", SetType.WARMUP to "Khởi động", SetType.DROP to "Drop set", SetType.FAILURE to "Tới ngưỡng"),
     )
 
     private fun millis(y: Int, m: Int, d: Int, h: Int, min: Int) =
@@ -64,7 +66,7 @@ class CsvExporterTest {
         val csv = workoutsCsv(emptyList())
         assertTrue(csv.startsWith("\uFEFF"))
         assertEquals(
-            "\uFEFFNgày;Giờ bắt đầu;Buổi tập;Thời lượng (phút);Thứ tự bài;Bài tập;Tên tiếng Anh;Set;Mức tạ (kg);Số lần;Khởi động;Ghi chú buổi tập\r\n",
+            "\uFEFFNgày;Giờ bắt đầu;Buổi tập;Thời lượng (phút);Thứ tự bài;Bài tập;Tên tiếng Anh;Set;Mức tạ (kg);Số lần;Khởi động;Ghi chú buổi tập;Loại set;RPE;Ghi chú set\r\n",
             csv,
         )
     }
@@ -72,7 +74,7 @@ class CsvExporterTest {
     @Test
     fun setRowUsesIsoDateLocaleDecimalAndVietnameseWords() {
         val lines = workoutsCsv(listOf(set(warmup = true))).split("\r\n")
-        assertEquals("2026-12-24;18:30;Thân trên A;60;1;Đẩy ngực tạ đòn;Barbell Bench Press;1;62,5;8;Có;", lines[1])
+        assertEquals("2026-12-24;18:30;Thân trên A;60;1;Đẩy ngực tạ đòn;Barbell Bench Press;1;62,5;8;Có;;Khởi động;;", lines[1])
     }
 
     @Test
@@ -84,7 +86,8 @@ class CsvExporterTest {
     @Test
     fun notesWithDelimiterQuotesAndNewlinesAreQuoted() {
         val lines = workoutsCsv(listOf(set(notes = "Vai hơi đau; giảm tạ\n\"nhẹ\" thôi")))
-        assertTrue(lines.endsWith(";\"Vai hơi đau; giảm tạ\n\"\"nhẹ\"\" thôi\"\r\n"))
+        // The session note is followed by the W2-G columns (set type, RPE, set note).
+        assertTrue(lines.endsWith(";\"Vai hơi đau; giảm tạ\n\"\"nhẹ\"\" thôi\";Thường;;\r\n"))
     }
 
     @Test
@@ -160,5 +163,16 @@ class CsvExporterTest {
             }
         }
         return result
+    }
+
+    @Test
+    fun setTypeRpeAndSetNoteAreAppendedColumns() {
+        val rows = listOf(
+            set().copy(setType = SetType.FAILURE, rpe = 9.5, setNote = "tay cầm hẹp; chậm"),
+            set(setNumber = 2, weight = 50.0).copy(setType = SetType.DROP),
+        )
+        val lines = workoutsCsv(rows).split("\r\n")
+        assertTrue(lines[1], lines[1].endsWith(";Không;;Tới ngưỡng;9,5;\"tay cầm hẹp; chậm\""))
+        assertTrue(lines[2], lines[2].endsWith(";Không;;Drop set;;"))
     }
 }

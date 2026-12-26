@@ -73,6 +73,8 @@ internal fun RestBar(
     onSubtract: () -> Unit,
     onAdd: () -> Unit,
     onSkip: () -> Unit,
+    /** W2-G — "Drop set" right after a working set: the moment a drop set is decided. */
+    onDropSet: (() -> Unit)? = null,
 ) {
     val reducedMotion = rememberReducedMotion()
     val fraction = (secondsRemaining.toFloat() / totalSeconds.coerceAtLeast(1)).coerceIn(0f, 1f)
@@ -120,6 +122,28 @@ internal fun RestBar(
             Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
                 Text(text = stringResource(R.string.workout_rest_title).uppercase(), style = HrType.overline, color = HrColors.Accent)
                 Text(text = nextLabel, style = HrType.bodyS, color = HrColors.TextMid, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            if (onDropSet != null) {
+                Row(
+                    modifier = Modifier
+                        .padding(start = 8.dp)
+                        .hrMinTouchTarget()
+                        .clip(HrShapes.ButtonSmall)
+                        .border(1.dp, HrColors.BorderAccentDim, HrShapes.ButtonSmall)
+                        .clickable(role = Role.Button, onClick = onDropSet)
+                        .testTag(TestTags.WORKOUT_REST_DROP)
+                        .padding(horizontal = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(FitVietIcons.ArrowDown, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(16.dp))
+                    Text(
+                        text = stringResource(R.string.w2g_add_drop),
+                        style = HrType.labelS,
+                        color = HrColors.Accent,
+                        maxLines = 1,
+                        modifier = Modifier.padding(start = 4.dp),
+                    )
+                }
             }
         }
         Row(
