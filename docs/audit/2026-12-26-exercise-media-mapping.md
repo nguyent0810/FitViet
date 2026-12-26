@@ -2,6 +2,11 @@
 
 Replaces the 310 free-exercise-db photos (images not public domain, see `2026-12-26-free-sources.md`).
 
+> **Update (w4-generated-media):** the 131 exercises that still showed the placeholder after the P1-7 expansion
+> (272 exercises, 141 with Everkinetic drawings) now use FitViet's own drawings, `gen_<exercise>_1/2.webp`,
+> made with the figure generator in `tools/exercise-media/generated` (own work, licence "Own work (FitViet)").
+> Review sheets: `docs/ui/w4-generated-media/`. The tables below still describe the Everkinetic mapping.
+
 ## Policy
 
 - Sources: wger.de public API (`/api/v2/exerciseinfo/`, `/exerciseimage/`, `/video/`, `/license/`, fetched 2026-12-26) and, where wger has no usable image, the same Everkinetic artwork from github.com/everkinetic/data (repo LICENSE.md: CC BY-SA 4.0; artwork by Greg Priday, everkinetic.com).
