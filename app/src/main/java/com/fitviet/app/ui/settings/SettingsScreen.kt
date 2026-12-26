@@ -12,9 +12,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -46,13 +44,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
 import com.fitviet.app.data.backup.BackupManager
 import com.fitviet.app.data.backup.BackupResult
+import com.fitviet.app.data.export.CsvExportResult
+import com.fitviet.app.data.export.CsvExporter
 import com.fitviet.app.data.local.entity.SettingsEntity
 import com.fitviet.app.data.preferences.ThemeMode
 import com.fitviet.app.ui.common.HrBackChip
@@ -64,8 +65,6 @@ import com.fitviet.app.ui.navigation.FitVietDestination
 import com.fitviet.app.ui.nutrition.BodyProfileSheet
 import com.fitviet.app.ui.profile.displayNameOrFallback
 import com.fitviet.app.ui.theme.Danger
-import com.fitviet.app.ui.theme.DangerBorder
-import com.fitviet.app.ui.theme.DangerSurfaceSelected
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrShapes
@@ -90,9 +89,15 @@ fun SettingsScreen(
     onOpenHealthConnect: () -> Unit = {},
     crashReportsEnabled: Boolean = true,
     onCrashReportsChange: (Boolean) -> Unit = {},
+    onOpenImport: (() -> Unit)? = null,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val isBackupBusy by viewModel.isBackupBusy.collectAsStateWithLifecycle()
+    val dataOperation by viewModel.dataOperation.collectAsStateWithLifecycle()
+    val backupReminder by viewModel.backupReminder.collectAsStateWithLifecycle()
+    val lastBackupAt by viewModel.lastBackupAt.collectAsStateWithLifecycle()
+    val exportLabels = rememberExportLabels()
+    val csvFilePrefix = stringResource(R.string.data_export_file_prefix)
+    val haptics = LocalHapticFeedback.current
     val backupEvent by viewModel.backupEvent.collectAsStateWithLifecycle()
     val bodyProfileForm by viewModel.bodyProfileForm.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -109,6 +114,9 @@ fun SettingsScreen(
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument(BackupManager.BACKUP_MIME_TYPE),
     ) { uri -> if (uri != null) viewModel.exportBackup(uri) }
+    val csvExportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument(CsvExporter.ZIP_MIME_TYPE),
+    ) { uri -> if (uri != null) viewModel.exportCsv(uri, exportLabels) }
     val restoreLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
     ) { uri -> if (uri != null) pendingRestoreUri = uri }
@@ -120,13 +128,29 @@ fun SettingsScreen(
         if (uiState.resetComplete) onResetComplete()
     }
 
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshBackupReminder() }
+
     LaunchedEffect(backupEvent) {
         val event = backupEvent ?: return@LaunchedEffect
         val succeeded = when (event) {
             is BackupEvent.ExportFinished -> event.result == BackupResult.Success
             is BackupEvent.RestoreFinished -> event.result == BackupResult.Success
+            is BackupEvent.CsvExportFinished -> event.result is CsvExportResult.Success
         }
-        messenger.show(backupMessage(event), kind = if (succeeded) HrMessageKind.Success else HrMessageKind.Error)
+        if (succeeded) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        val csvSummary = ((event as? BackupEvent.CsvExportFinished)?.result as? CsvExportResult.Success)?.summary
+        when {
+            csvSummary != null && csvSummary.sessions + csvSummary.measurements + csvSummary.meals == 0 ->
+                messenger.show(R.string.data_export_csv_success_empty, kind = HrMessageKind.Success)
+            csvSummary != null -> messenger.show(
+                R.string.data_export_csv_success,
+                csvSummary.sessions,
+                csvSummary.measurements,
+                csvSummary.meals,
+                kind = HrMessageKind.Success,
+            )
+            else -> messenger.show(backupMessage(event), kind = if (succeeded) HrMessageKind.Success else HrMessageKind.Error)
+        }
         if (event is BackupEvent.RestoreFinished && event.result == BackupResult.Success) {
             // Not consumed first: the staged file only takes effect after this restart.
             delay(RESTART_DELAY_MS)
@@ -213,16 +237,22 @@ fun SettingsScreen(
 
         SectionLabel(text = stringResource(R.string.settings_section_data))
         DataSection(
-            isBusy = isBackupBusy,
+            operation = dataOperation,
+            lastBackupAt = lastBackupAt,
+            reminder = backupReminder,
             onBackup = {
                 launchPicker(messenger) { exportLauncher.launch(BackupManager.suggestedFileName()) }
             },
             // Any type: providers label a .db file inconsistently, and BackupValidator is what
             // actually decides whether the file is acceptable.
             onRestore = { launchPicker(messenger) { restoreLauncher.launch(arrayOf("*/*")) } },
+            onExportCsv = {
+                launchPicker(messenger) { csvExportLauncher.launch(CsvExporter.suggestedFileName(csvFilePrefix)) }
+            },
+            onSnoozeReminder = viewModel::snoozeBackupReminder,
+            onReset = viewModel::requestReset,
+            onImport = onOpenImport,
         )
-
-        ResetAppRow(onClick = viewModel::requestReset)
 
         SectionLabel(text = stringResource(R.string.settings_section_privacy))
         PrivacySection(crashReportsEnabled = crashReportsEnabled, onCrashReportsChange = onCrashReportsChange)
@@ -339,6 +369,8 @@ private fun appVersionName(context: Context): String =
 private fun backupMessage(event: BackupEvent): Int = when (event) {
     is BackupEvent.ExportFinished ->
         if (event.result == BackupResult.Success) R.string.settings_backup_success else R.string.settings_backup_failed
+    is BackupEvent.CsvExportFinished ->
+        if (event.result is CsvExportResult.Success) R.string.settings_backup_success else R.string.data_export_csv_failed
     is BackupEvent.RestoreFinished -> when (event.result) {
         BackupResult.Success -> R.string.settings_restore_success
         BackupResult.InvalidFile -> R.string.settings_restore_invalid
@@ -348,7 +380,7 @@ private fun backupMessage(event: BackupEvent): Int = when (event) {
 }
 
 @Composable
-private fun SettingsCard(content: @Composable () -> Unit) {
+internal fun SettingsCard(content: @Composable () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -376,31 +408,6 @@ private fun AccountSection(settings: SettingsEntity, onOpenProfileEdit: () -> Un
             value = displayNameOrFallback(settings.displayName) + " ›",
             onClick = onOpenProfileEdit,
             showDivider = false,
-        )
-    }
-}
-
-@Composable
-private fun DataSection(isBusy: Boolean, onBackup: () -> Unit, onRestore: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SettingsCard {
-            SettingsRow(
-                label = stringResource(R.string.profile_settings_backup),
-                value = stringResource(R.string.settings_backup_value),
-                onClick = onBackup.takeUnless { isBusy },
-            )
-            SettingsRow(
-                label = stringResource(R.string.settings_restore_row),
-                value = stringResource(R.string.settings_restore_value),
-                onClick = onRestore.takeUnless { isBusy },
-                showDivider = false,
-            )
-        }
-        Text(
-            text = stringResource(R.string.settings_data_hint),
-            style = HrType.bodyXS,
-            color = HrColors.TextLow,
-            modifier = Modifier.padding(horizontal = 4.dp),
         )
     }
 }
@@ -537,21 +544,5 @@ private fun LegalSection(onOpenLegalPage: (route: String) -> Unit) {
             onClick = { onOpenLegalPage(FitVietDestination.About.route) },
             showDivider = false,
         )
-    }
-}
-
-@Composable
-private fun ResetAppRow(onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(HrShapes.CardSmall)
-            .background(DangerSurfaceSelected)
-            .border(1.5.dp, DangerBorder, HrShapes.CardSmall)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(vertical = 14.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(text = stringResource(R.string.settings_reset_button), style = HrType.labelM, fontWeight = FontWeight.Bold, color = Danger)
     }
 }

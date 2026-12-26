@@ -3077,3 +3077,34 @@ Maintainer steps (mailbox, retrace, Play data safety): `docs/release.md`.
   Always run them with `ANDROID_SERIAL=<serial>`.
 - **Recomposition:** `HomeHeader` takes date + day period instead of a fresh `LocalDateTime` (it recomposed
   on every Home update); `compose_stability.conf` declares the java.time value types stable.
+
+## R2 W1-D: CSV export and Settings › Dữ liệu; W3-G: import from Hevy / Strong (2026-12-26)
+
+Screenshots (MuMu, dark/light, one English) and a real exported zip: `docs/ui/r2-w1d/`.
+
+- **Settings › Dữ liệu** (`ui/settings/DataSection.kt`): backup-reminder card, then Sao lưu / Khôi phục /
+  Xuất bảng tính (CSV) / Nhập từ Hevy hoặc Strong, a collapsible "Dữ liệu của bạn ở đâu?" card, and the
+  reset button with a one-line consequence. The busy row says what is running ("Đang lưu…", "Đang xuất…").
+  The backup row shows the last backup date.
+- **CSV export** (`data/export/`): `CsvExporter` writes `buoi_tap.csv` (one row per done set of finished
+  sessions), `so_do.csv`, `dinh_duong.csv` (English UI: workouts/measurements/nutrition.csv) into one zip
+  created with ACTION_CREATE_DOCUMENT. Dialect (`CsvFormat`): UTF-8 BOM, `;`, CRLF, the locale's decimal
+  separator, ISO dates, formula-injection guard (leading `'` before `= + - @`). `ExportDataSource` reads
+  with its own SQL (no DAO or schema change). 5,000 sets export in well under 2 s on the JVM (test).
+- **Backup reminder** (`BackupReminderPolicy`, `DataPreferences` in SharedPreferences `data_section`):
+  shown when finished sessions were created/edited after the last backup and the last backup (or, never
+  backed up, the oldest such session) is ≥ 30 days old; "Để sau" hides it for 7 days; a successful backup
+  clears it. Re-evaluated whenever Settings resumes.
+- **W3-G import** (`data/importer/`, `ui/settings/ImportScreen.kt`, route `settings/import`): reads Hevy
+  (`exercise_title`, `start_time`, `weight_kg|weight_lbs`, `set_type`) and Strong (`Date`, `Workout Name`,
+  `Exercise Name`, `Set Order` W/D/F, optional `Weight Unit`) CSVs; rows without reps (cardio, timers) are
+  skipped and counted. `ExerciseMatcher` matches names to the library by word set (plurals, joined words,
+  bracketed equipment ignored when the library name has none, ~70 aliases); exact matches import silently,
+  close ones are suggested, others default to "Tạo bài riêng" (custom exercise, muscle group guessed).
+  Review step: counts, date range, kg/lb (forced choice shown when the file doesn't say), per-exercise
+  picker (library search / create / skip). Imported sessions are finished `BACKDATED` sessions with a
+  uuid derived from app + start time + title, so re-importing the same file adds nothing. One transaction.
+- Sample input files (fictional): `app/src/test/resources/import/`.
+- Known limits: if an imported session is deleted, re-importing the file does not bring it back (its uuid
+  still exists as a soft-deleted row). The Hevy/Strong formats were built from their public column layout,
+  not from a real export file.

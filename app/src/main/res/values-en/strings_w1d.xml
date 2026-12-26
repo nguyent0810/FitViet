@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W1-D: Settings › Data, CSV export, backup reminder. -->
+<resources>
+    <string name="data_backup_value_last">Last %1$s ›</string>
+    <string name="data_backup_value_busy">Saving…</string>
+    <string name="data_restore_value_busy">Checking…</string>
+    <string name="data_export_csv_row">Export to CSV</string>
+    <string name="data_export_csv_value">Excel, Sheets ›</string>
+    <string name="data_export_csv_busy">Exporting…</string>
+    <string name="data_export_csv_success">Spreadsheet exported. Workouts: %1$d, measurements: %2$d, meals: %3$d</string>
+    <string name="data_export_csv_success_empty">Exported empty templates. No workouts, measurements or meals yet.</string>
+    <string name="data_export_csv_failed">Couldn\'t export the file. Please try again.</string>
+    <string name="data_export_file_prefix">fitviet-data</string>
+    <string name="data_export_file_workouts">workouts.csv</string>
+    <string name="data_export_file_measurements">measurements.csv</string>
+    <string name="data_export_file_nutrition">nutrition.csv</string>
+    <string name="data_export_yes">Yes</string>
+    <string name="data_export_no">No</string>
+    <string-array name="data_export_workout_headers">
+        <item>Date</item>
+        <item>Start time</item>
+        <item>Workout</item>
+        <item>Duration (min)</item>
+        <item>Exercise order</item>
+        <item>Exercise (Vietnamese)</item>
+        <item>Exercise</item>
+        <item>Set</item>
+        <item>Weight (kg)</item>
+        <item>Reps</item>
+        <item>Warm-up</item>
+        <item>Workout notes</item>
+    </string-array>
+    <string-array name="data_export_measurement_headers">
+        <item>Date</item>
+        <item>Weight (kg)</item>
+        <item>Body fat (%)</item>
+        <item>Chest (cm)</item>
+        <item>Waist (cm)</item>
+        <item>Hips (cm)</item>
+        <item>Thigh (cm)</item>
+        <item>Arm (cm)</item>
+    </string-array>
+    <string-array name="data_export_nutrition_headers">
+        <item>Date</item>
+        <item>Meal</item>
+        <item>Food</item>
+        <item>Kcal</item>
+        <item>Protein (g)</item>
+        <item>Carbs (g)</item>
+        <item>Fat (g)</item>
+        <item>Amount (g)</item>
+        <item>Servings</item>
+    </string-array>
+
+    <string name="data_reminder_title_never">You haven\'t made a backup yet</string>
+    <plurals name="data_reminder_title_days">
+        <item quantity="one">%1$d day since your last backup</item>
+        <item quantity="other">%1$d days since your last backup</item>
+    </plurals>
+    <plurals name="data_reminder_body">
+        <item quantity="one">%1$d workout isn\'t in any backup yet. Save one so a lost or new phone doesn\'t cost you your history.</item>
+        <item quantity="other">%1$d workouts aren\'t in any backup yet. Save one so a lost or new phone doesn\'t cost you your history.</item>
+    </plurals>
+    <string name="data_reminder_backup_now">Back up now</string>
+    <string name="data_reminder_later">Later</string>
+
+    <string name="data_where_title">Where is your data?</string>
+    <string name="data_where_summary">Only on this phone. FitViet has no accounts or servers, so nobody else can read your data.</string>
+    <string name="data_where_backup">Backup: one file with all your data, used to restore on this phone or a new one. Keep it somewhere safe, such as Google Drive.</string>
+    <string name="data_where_csv">CSV spreadsheet: three files (workouts, measurements, nutrition) to view, filter or chart in Excel or Google Sheets. It can\'t be used to restore.</string>
+    <string name="data_where_system">If you turned on Android backup or Health Connect, the system keeps an extra copy according to your own settings.</string>
+    <string name="data_where_more">Show details</string>
+    <string name="data_where_less">Show less</string>
+    <string name="data_reset_hint">Permanently deletes workouts, measurements, food log and settings on this phone.</string>
+</resources>

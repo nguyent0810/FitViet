@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W3-G: import workout history from Hevy / Strong CSV. -->
+<resources>
+    <string name="import_row">Import from Hevy or Strong</string>
+    <string name="import_row_value">CSV file ›</string>
+    <string name="import_title">Import workout history</string>
+    <string name="import_intro_title">Bring your history to FitViet</string>
+    <string name="import_intro_body">Logged workouts in Hevy or Strong? Import that app\'s export to keep your sessions, weights and records.</string>
+    <string name="import_step_1">In Hevy or Strong, open Settings and choose Export data to get a CSV file.</string>
+    <string name="import_step_2">Save the file to your phone or Google Drive.</string>
+    <string name="import_step_3">Pick the file here, review how exercises are matched, then import.</string>
+    <string name="import_note_duplicates">Importing the same file again never creates duplicate workouts.</string>
+    <string name="import_note_cardio">Only sets with reps are imported. Distance or time-based cardio is skipped.</string>
+    <string name="import_pick_file">Choose CSV file</string>
+    <string name="import_reading">Reading file…</string>
+
+    <string name="import_failed_unknown_title">This file isn\'t recognized</string>
+    <string name="import_failed_unknown_body">FitViet reads CSV exports from Hevy or Strong. Check that you picked the workouts file.</string>
+    <string name="import_failed_empty_title">No workouts in this file</string>
+    <string name="import_failed_empty_body">The format is right, but there are no sets with reps to import.</string>
+    <string name="import_failed_large_title">File too large</string>
+    <string name="import_failed_large_body">The file is over 25 MB. Workout exports are usually much smaller, so please check it.</string>
+    <string name="import_failed_io_title">Couldn\'t read the file</string>
+    <string name="import_failed_io_body">Try again, or download the file to your phone first and pick it again.</string>
+    <string name="import_pick_other">Choose another file</string>
+
+    <string name="import_summary_from">From %1$s</string>
+    <string name="import_summary_workouts">new workouts</string>
+    <string name="import_summary_sets">sets</string>
+    <string name="import_summary_exercises">exercises</string>
+    <string name="import_summary_range">%1$s – %2$s</string>
+    <string name="import_summary_duplicates">Already in FitViet, will be skipped: %1$d</string>
+    <string name="import_summary_skipped_rows">Rows without reps (cardio, timed holds) that won\'t be imported: %1$d</string>
+    <string name="import_unit_title">Weight unit in the file</string>
+    <string name="import_unit_from_file">From the file. FitViet stores kg and converts if needed.</string>
+    <string name="import_unit_unknown">The file doesn\'t say. Pick the unit you used in your old app.</string>
+    <string name="import_unit_kg">kg</string>
+    <string name="import_unit_lb">lb</string>
+    <string name="import_section_review">NEEDS A LOOK · %1$d</string>
+    <string name="import_section_matched">MATCHED · %1$d</string>
+    <string name="import_review_hint">These names don\'t exactly match the library. Tap to pick another exercise, create your own, or skip.</string>
+    <string name="import_show_matched">Show matched exercises</string>
+    <string name="import_hide_matched">Hide matched exercises</string>
+    <plurals name="import_item_sets">
+        <item quantity="one">%1$d set</item>
+        <item quantity="other">%1$d sets</item>
+    </plurals>
+    <string name="import_choice_create">Create my own</string>
+    <string name="import_choice_skip">Skip</string>
+    <string name="import_choice_suggested">Suggested</string>
+    <plurals name="import_cta">
+        <item quantity="one">Import %1$d workout</item>
+        <item quantity="other">Import %1$d workouts</item>
+    </plurals>
+    <string name="import_cta_nothing">No new workouts</string>
+    <string name="import_importing">Importing…</string>
+    <string name="import_failed_write">Import failed. Nothing was changed; please try again.</string>
+    <string name="import_default_title">Imported workout</string>
+
+    <string name="import_picker_create_desc">Adds it to your library with this name. You can edit the muscle group later.</string>
+    <string name="import_picker_skip_desc">Don\'t import this exercise\'s sets.</string>
+    <string name="import_picker_search">Search the library</string>
+    <string name="import_picker_empty">No exercises found</string>
+
+    <plurals name="import_done_title">
+        <item quantity="one">%1$d workout imported</item>
+        <item quantity="other">%1$d workouts imported</item>
+    </plurals>
+    <string name="import_done_sets">Sets imported: %1$d</string>
+    <string name="import_done_created">New exercises created: %1$d</string>
+    <string name="import_done_duplicates">Already there, skipped: %1$d</string>
+    <string name="import_done_body">History, records and charts are updated. These workouts are marked as logged afterwards.</string>
+    <string name="import_done_cta">Done</string>
+</resources>
