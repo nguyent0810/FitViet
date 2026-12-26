@@ -266,6 +266,8 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     onQuickUpdateWeight = { navController.navigate(FitVietDestination.ProfileMeasure.route) },
                     onOpenNutrition = { navController.navigateToTab(FitVietDestination.Nutrition) },
                     onOpenReminders = { navController.navigate(FitVietDestination.Reminders.route) },
+                    onOpenExercise = { id -> navController.navigate(FitVietDestination.ExerciseDetail.createRoute(id)) },
+                    onOpenMuscleGroup = { code -> navController.navigate(FitVietDestination.HandbookMuscleGroup.createRoute(code)) },
                 )
             }
             composable(FitVietDestination.MonthlyPlanDetail.route) {

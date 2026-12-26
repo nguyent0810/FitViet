@@ -147,10 +147,8 @@
     <string name="dashboard_already_completed_title">Đã hoàn thành hôm nay</string>
     <string name="dashboard_already_completed_meta">Hẹn gặp lại vào buổi tiếp theo</string>
     <string name="dashboard_workout_in_progress">Đang tập · %1$s — chạm để kết thúc</string>
-    <string name="dashboard_stat_streak">Chuỗi ngày</string>
+    <string name="dashboard_stat_streak">Chuỗi tuần</string>
     <string name="dashboard_stat_sessions_this_week">Buổi/tuần</string>
-    <string name="dashboard_stat_volume_this_week">Kg tuần</string>
-    <string name="dashboard_stat_pr">PR</string>
     <string name="dashboard_weekly_volume_title">Khối lượng</string>
     <string name="dashboard_bar_rest">Nghỉ</string>
     <!-- Redesign Gate 2c — "Tuần này" 7-circle card. -->
@@ -167,25 +165,7 @@
     <string name="dashboard_nutrition_title">Dinh dưỡng hôm nay</string>
     <string name="dashboard_nutrition_progress">%1$s / %2$s kcal</string>
 
-    <!-- Dashboard recommendation card (feature 6) -->
-    <string name="recommendation_title">Gợi ý hôm nay</string>
-    <string name="recommendation_come_back">Đã hơn 1 tuần bạn chưa tập — quay lại thôi!</string>
-    <string name="recommendation_streak_praise">Chuỗi %1$d ngày liên tiếp — giữ vững phong độ nhé!</string>
-    <string name="recommendation_measurement_reminder">Đã lâu chưa cập nhật số đo — ghé Hồ sơ để cập nhật nhé!</string>
-    <string name="recommendation_tip_1">Khởi động kỹ trước khi tập để giảm chấn thương.</string>
-    <string name="recommendation_tip_2">Ngủ đủ giấc giúp cơ bắp phục hồi tốt hơn.</string>
-    <string name="recommendation_tip_3">Uống đủ nước trong và sau buổi tập.</string>
-    <string name="recommendation_tip_4">Tăng dần khối lượng tạ để cơ thể thích nghi.</string>
-    <string name="recommendation_tip_5">Ăn đủ đạm để hỗ trợ phục hồi cơ bắp.</string>
-    <string name="recommendation_tip_6">Nghỉ ngơi giữa các buổi tập cùng nhóm cơ.</string>
-    <string name="recommendation_tip_7">Ghi lại buổi tập giúp bạn theo dõi tiến bộ rõ ràng hơn.</string>
 
-    <!-- Streak Milestone overlay (Gate D4) -->
-    <string name="streak_milestone_badge">Cột mốc %1$d ngày</string>
-    <string name="streak_milestone_headline">%1$d ngày liên tiếp!</string>
-    <string name="streak_milestone_subtitle">Bạn đã tập luyện đều đặn %1$d ngày liên tiếp. Cứ giữ vững phong độ này nhé!</string>
-    <string name="streak_milestone_cta">Tuyệt vời!</string>
-    <string name="recommendation_tip_8">Kỹ thuật đúng quan trọng hơn khối lượng tạ nặng.</string>
 
     <!-- 1c Programs list -->
     <string name="programs_title">Giáo án tập luyện</string>
@@ -322,8 +302,8 @@
     <string name="workout_session_finished_title">XONG!</string>
     <!-- "Buổi N/M" (this plan's session progress, see WorkoutViewModel.readSessionPlanProgress)
          plus the existing streak stat, when a plan row is resolvable; streak-only otherwise. -->
-    <string name="workout_session_finished_subtitle_with_plan">Buổi %1$d/%2$d · chuỗi %3$d ngày liên tiếp</string>
-    <string name="workout_session_finished_subtitle_streak_only">Chuỗi %1$d ngày liên tiếp</string>
+    <string name="workout_session_finished_subtitle_with_plan">Buổi %1$d/%2$d · chuỗi %3$d tuần</string>
+    <string name="workout_session_finished_subtitle_streak_only">Chuỗi %1$d tuần</string>
     <string name="workout_back_to_home">Về Hôm nay</string>
     <string name="workout_share_button">Chia sẻ buổi tập</string>
     <string name="workout_share_chooser_title">Chia sẻ buổi tập</string>

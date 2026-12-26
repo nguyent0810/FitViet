@@ -53,17 +53,6 @@
     <string name="w3_home_greeting_night_named">It\'s late, %1$s</string>
     <string name="w3_home_see_progress">Progress</string>
     <string name="w3_home_ring_unit">sessions</string>
-    <string name="w3_home_ring_cd">%1$d of %2$d target sessions done in the last 7 days</string>
-    <plurals name="w3_home_ring_remaining">
-        <item quantity="one">%1$d more session to hit your weekly goal</item>
-        <item quantity="other">%1$d more sessions to hit your weekly goal</item>
-    </plurals>
-    <string name="w3_home_ring_done">Weekly goal reached!</string>
-    <string name="w3_home_ring_done_extra">Weekly goal reached, plus %1$d!</string>
-    <plurals name="w3_home_ring_no_target">
-        <item quantity="one">%1$d session in the last 7 days</item>
-        <item quantity="other">%1$d sessions in the last 7 days</item>
-    </plurals>
     <string name="w3_home_quick_empty">Empty workout</string>
     <string name="w3_home_quick_backdated">Log past workout</string>
     <string name="w3_home_quick_meal">Log a meal</string>

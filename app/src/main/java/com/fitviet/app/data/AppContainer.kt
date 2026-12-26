@@ -62,7 +62,22 @@ class AppContainer(
         settingsDao = database.settingsDao(),
     )
     val exerciseRepository = RoomExerciseRepository(database.exerciseDao())
-    val workoutRepository = RoomWorkoutRepository(database.workoutSessionDao(), database.setLogDao(), database.exerciseDao(), database.workoutTemplateDao())
+    /** W1-C week streak: goal history, "Tạm nghỉ" pauses, celebrated milestone (SharedPreferences). */
+    val streakPreferences = com.fitviet.app.data.preferences.StreakPreferences(context)
+    /** W1-C — the one week-streak source shared by Home, Progress and the finish screen. */
+    val weekStreakRepository = com.fitviet.app.data.repository.WeekStreakRepository(
+        workoutSessionDao = database.workoutSessionDao(),
+        settingsDao = database.settingsDao(),
+        monthlyPlanDao = database.monthlyPlanDao(),
+        preferences = streakPreferences,
+    )
+    val workoutRepository = RoomWorkoutRepository(
+        database.workoutSessionDao(),
+        database.setLogDao(),
+        database.exerciseDao(),
+        database.workoutTemplateDao(),
+        weekStreak = { today -> weekStreakRepository.current(today).weeks },
+    )
     /** P1-4 bar weight for the plate calculator and warm-up ramp. */
     val workoutPreferences = com.fitviet.app.data.preferences.WorkoutPreferences(context)
     /** P1-2 background "rest is over" alarm. */
@@ -86,10 +101,11 @@ class AppContainer(
     val dashboardRepository = DashboardRepository(
         workoutSessionDao = database.workoutSessionDao(),
         mealDao = database.mealDao(),
-        measurementDao = database.measurementDao(),
         settingsDao = database.settingsDao(),
         setLogDao = database.setLogDao(),
         monthlyPlanRepository = monthlyPlanRepository,
+        weekStreakRepository = weekStreakRepository,
+        exerciseDao = database.exerciseDao(),
     )
     val diaryRepository = DiaryRepository(
         workoutSessionDao = database.workoutSessionDao(),
@@ -121,7 +137,7 @@ class AppContainer(
         setLogDao = database.setLogDao(),
         measurementDao = database.measurementDao(),
         progressPhotoDao = database.progressPhotoDao(),
-        settingsDao = database.settingsDao(),
+        weekStreakRepository = weekStreakRepository,
     )
     val communityRepository = CommunityRepository(database.communityPostDao(), database.settingsDao())
     val handbookRepository = HandbookRepository(database.exerciseDao(), database.foodDao())

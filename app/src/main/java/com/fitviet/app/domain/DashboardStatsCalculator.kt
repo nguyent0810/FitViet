@@ -16,15 +16,10 @@ object DashboardStatsCalculator {
     private const val ALL_TIME_WEEKS = 12
 
     fun compute(sessions: List<CompletedSession>, today: LocalDate): DashboardStats {
-        val volumeByDate: Map<LocalDate, Double> = sessions
-            .groupingBy { it.date }
-            .fold(0.0) { acc, session -> acc + session.volumeKg }
-
         val mondayThisWeek = today.with(DayOfWeek.MONDAY)
         val thisWeekSessions = sessions.filter { it.date >= mondayThisWeek && it.date <= today }
 
         return DashboardStats(
-            streakDays = currentStreak(volumeByDate.keys, today),
             sessionsThisWeek = thisWeekSessions.size,
             volumeThisWeekKg = thisWeekSessions.sumOf { it.volumeKg },
             last7Days = last7Days(sessions, today),
@@ -51,21 +46,5 @@ object DashboardStatsCalculator {
         StatsRange.WEEK -> last7Days(sessions, today)
         StatsRange.MONTH -> WeeklyBucketing.lastNWeeks(sessions, today, MONTH_WEEKS).map { DayVolume(it.weekStart, it.volumeKg) }
         StatsRange.ALL -> WeeklyBucketing.lastNWeeks(sessions, today, ALL_TIME_WEEKS).map { DayVolume(it.weekStart, it.volumeKg) }
-    }
-
-    /**
-     * Consecutive trained days counting back from today if today already has a session,
-     * otherwise from yesterday — so an not-yet-done today doesn't zero out an active streak.
-     * Not private: [com.fitviet.app.data.repository.WorkoutRepository.getCurrentStreakDays]
-     * (Gate 40) reuses this directly rather than re-deriving the same rule.
-     */
-    fun currentStreak(trainedDates: Set<LocalDate>, today: LocalDate): Int {
-        var cursor = if (today in trainedDates) today else today.minusDays(1)
-        var streak = 0
-        while (cursor in trainedDates) {
-            streak++
-            cursor = cursor.minusDays(1)
-        }
-        return streak
     }
 }

@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W1-C: week streak ("Chuỗi tuần"), "Tạm nghỉ" and the coach card on Home. -->
+<resources>
+    <!-- Weekly card -->
+    <plurals name="w1c_streak_value">
+        <item quantity="other">%1$d tuần</item>
+    </plurals>
+    <!-- %1$d: streak weeks, %2$d: buffer weeks -->
+    <string name="w1c_streak_tile_cd">Chuỗi %1$d tuần, %2$d tuần dự phòng. Chạm để xem chi tiết và tạm nghỉ</string>
+    <string name="w1c_first_session_unlock">Buổi đầu tiên sẽ mở các chỉ số này</string>
+    <!-- %1$d done, %2$d target -->
+    <string name="w1c_ring_cd">Tuần này đã tập %1$d trên %2$d buổi</string>
+    <plurals name="w1c_ring_remaining">
+        <item quantity="other">Còn %1$d buổi là đạt tuần</item>
+    </plurals>
+    <string name="w1c_ring_met">Đạt mục tiêu tuần!</string>
+    <!-- %1$d: sessions beyond the target -->
+    <string name="w1c_ring_met_extra">Đạt tuần, thêm %1$d buổi!</string>
+    <string name="w1c_ring_paused">Đang tạm nghỉ, chuỗi được giữ nguyên</string>
+    <string name="w1c_ring_unreachable_buffer">Tuần này khó đủ buổi, tuần dự phòng sẽ giữ chuỗi</string>
+    <string name="w1c_ring_unreachable">Không kịp đủ buổi tuần này? Ốm hay đi xa thì bật Tạm nghỉ</string>
+    <plurals name="w1c_ring_new">
+        <item quantity="other">Mục tiêu %1$d buổi mỗi tuần</item>
+    </plurals>
+    <string name="w1c_stat_pr">PR tuần này</string>
+    <string name="w1c_stat_volume">Kg tuần này</string>
+    <string name="w1c_day_upcoming_cd">%1$s: sắp tới</string>
+    <string name="w1c_day_paused_cd">%1$s: tạm nghỉ</string>
+    <!-- %1$s: reason, %2$s: end date -->
+    <string name="w1c_paused_chip">Tạm nghỉ · %1$s · đến hết %2$s</string>
+    <string name="w1c_resume">Tập lại</string>
+    <!-- %1$s weekday, %2$d day, %3$d month -->
+    <string name="w1c_date_short">%1$s %2$d/%3$d</string>
+
+    <!-- Pause reasons -->
+    <string name="w1c_reason_sick">Ốm</string>
+    <string name="w1c_reason_injury">Chấn thương</string>
+    <string name="w1c_reason_travel">Đi xa</string>
+    <string name="w1c_reason_tet">Nghỉ Tết</string>
+    <string name="w1c_reason_other">Lý do khác</string>
+
+    <!-- Streak sheet -->
+    <string name="w1c_sheet_title">Chuỗi tuần</string>
+    <plurals name="w1c_sheet_rule">
+        <item quantity="other">Tuần nào tập đủ %1$d buổi là giữ được chuỗi. Không cần tập mỗi ngày.</item>
+    </plurals>
+    <string name="w1c_sheet_best">Kỷ lục</string>
+    <string name="w1c_sheet_buffers">Tuần dự phòng</string>
+    <!-- %1$d banked, %2$d max -->
+    <string name="w1c_sheet_buffers_value">%1$d/%2$d</string>
+    <string name="w1c_sheet_buffer_explainer">Cứ 4 tuần đạt, bạn có thêm 1 tuần dự phòng (giữ tối đa 2). Tuần nào hụt, nó tự che cho chuỗi.</string>
+    <plurals name="w1c_sheet_next_buffer">
+        <item quantity="other">Còn %1$d tuần đạt nữa là có thêm tuần dự phòng</item>
+    </plurals>
+    <string name="w1c_sheet_buffers_full">Đã đủ 2 tuần dự phòng</string>
+    <plurals name="w1c_sheet_next_milestone">
+        <item quantity="other">Mốc tiếp theo: %1$d tuần</item>
+    </plurals>
+    <string name="w1c_sheet_history">8 tuần gần nhất</string>
+    <string name="w1c_legend_met">Đạt</string>
+    <string name="w1c_legend_saved">Dự phòng</string>
+    <string name="w1c_legend_frozen">Tạm nghỉ</string>
+    <string name="w1c_legend_missed">Chưa đạt</string>
+    <!-- %1$s: week start date, %2$d sessions, %3$d required -->
+    <string name="w1c_week_cd">Tuần từ %1$s: %2$d trên %3$d buổi</string>
+    <string name="w1c_pause_title">Tạm nghỉ</string>
+    <string name="w1c_pause_body">Ốm, chấn thương, đi xa hay nghỉ Tết? Chuỗi đứng yên trong lúc nghỉ, không mất tuần nào.</string>
+    <string name="w1c_pause_reason_label">Lý do</string>
+    <string name="w1c_pause_length_label">Nghỉ trong</string>
+    <plurals name="w1c_pause_weeks">
+        <item quantity="other">%1$d tuần</item>
+    </plurals>
+    <!-- %1$s: end date -->
+    <string name="w1c_pause_until">Đến hết %1$s</string>
+    <string name="w1c_pause_start">Bắt đầu tạm nghỉ</string>
+    <string name="w1c_pause_active_title">Đang tạm nghỉ</string>
+    <!-- %1$s reason, %2$s end date -->
+    <string name="w1c_pause_active_body">%1$s · đến hết %2$s. Chuỗi được giữ nguyên trong lúc nghỉ.</string>
+    <string name="w1c_pause_end">Tập lại ngay</string>
+    <!-- %1$s: end date -->
+    <string name="w1c_pause_started">Đã bật Tạm nghỉ đến hết %1$s</string>
+    <string name="w1c_pause_ended">Chào mừng trở lại! Chuỗi vẫn còn nguyên</string>
+
+    <!-- Milestone overlay -->
+    <string name="w1c_milestone_badge">Mốc %1$d tuần</string>
+    <plurals name="w1c_milestone_headline">
+        <item quantity="other">%1$d tuần liền!</item>
+    </plurals>
+    <plurals name="w1c_milestone_subtitle">
+        <item quantity="other">Bạn đã tập đủ buổi %1$d tuần liền. Cứ giữ nhịp này nhé!</item>
+    </plurals>
+    <string name="w1c_milestone_cta">Tuyệt vời!</string>
+
+    <!-- Coach card -->
+    <string name="w1c_coach_title">Gợi ý cho bạn</string>
+    <string name="w1c_coach_hide">Ẩn gợi ý hôm nay</string>
+    <plurals name="w1c_coach_week_title">
+        <item quantity="other">Còn %1$d buổi là đạt tuần</item>
+    </plurals>
+    <plurals name="w1c_coach_week_body">
+        <item quantity="other">Tuần này còn %1$d ngày. Mỗi buổi đều đưa bạn gần mục tiêu hơn.</item>
+    </plurals>
+    <!-- %1$d: streak weeks, %2$d: days left -->
+    <string name="w1c_coach_week_body_streak">Giữ chuỗi %1$d tuần: tuần này còn %2$d ngày.</string>
+    <string name="w1c_coach_week_action">Bắt đầu tập</string>
+    <string name="w1c_coach_deload_title_next">Sắp tới tuần giảm tải</string>
+    <string name="w1c_coach_deload_title_now">Tuần này là tuần giảm tải</string>
+    <plurals name="w1c_coach_deload_body_next">
+        <item quantity="other">Còn %1$d ngày. Tạ nhẹ hơn khoảng 20%%, bớt 1 set để cơ thể hồi phục rồi mạnh lên.</item>
+    </plurals>
+    <string name="w1c_coach_deload_body_now" formatted="false">Tạ nhẹ hơn khoảng 20%, bớt 1 set. Đừng cố tăng tạ tuần này, cơ đang hồi phục.</string>
+    <string name="w1c_coach_deload_action">Xem lịch tháng</string>
+    <!-- %1$s: exercise name -->
+    <string name="w1c_coach_stalled_title">%1$s đang chững lại</string>
+    <plurals name="w1c_coach_stalled_body">
+        <item quantity="other">%1$d buổi gần nhất chưa vượt mức tốt nhất. Thử giảm 10%% tạ rồi tăng dần lại, hoặc đổi số rep.</item>
+    </plurals>
+    <string name="w1c_coach_stalled_action">Xem tiến độ bài</string>
+    <!-- %1$d: days, %2$s: muscle group -->
+    <string name="w1c_coach_neglected_title">%1$d ngày chưa tập %2$s</string>
+    <string name="w1c_coach_neglected_body">Thêm 2–3 set cho nhóm cơ này vào buổi tới để cơ thể phát triển cân đối.</string>
+    <string name="w1c_coach_neglected_action">Xem bài tập</string>
+    <!-- %1$s: e.g. "10" -->
+    <string name="w1c_coach_tonnage_title">Sắp chạm mốc %1$s tấn đã nâng</string>
+    <!-- %1$s: kg left, e.g. "1,2k" -->
+    <string name="w1c_coach_tonnage_body">Chỉ còn %1$s kg nữa, khoảng một buổi tập.</string>
+    <string name="w1c_coach_tonnage_action">Bắt đầu tập</string>
+    <string name="w1c_coach_protein_title">Đạm tuần qua hơi thấp</string>
+    <!-- %1$d average g, %2$d target g -->
+    <string name="w1c_coach_protein_body">Trung bình %1$d g mỗi ngày, mục tiêu %2$d g. Thêm trứng, ức gà, đậu phụ hoặc sữa chua vào bữa.</string>
+    <string name="w1c_coach_protein_action">Mở dinh dưỡng</string>
+</resources>

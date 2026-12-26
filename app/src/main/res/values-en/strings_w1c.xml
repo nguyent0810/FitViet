@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W1-C: week streak, "Pause" and the coach card on Home. -->
+<resources>
+    <!-- Weekly card -->
+    <plurals name="w1c_streak_value">
+        <item quantity="one">%1$d week</item>
+        <item quantity="other">%1$d weeks</item>
+    </plurals>
+    <string name="w1c_streak_tile_cd">%1$d-week streak. Buffer weeks: %2$d. Tap for details and to pause</string>
+    <string name="w1c_first_session_unlock">Your first workout unlocks these stats</string>
+    <string name="w1c_ring_cd">%1$d of %2$d sessions done this week</string>
+    <plurals name="w1c_ring_remaining">
+        <item quantity="one">%1$d session left to hit the week</item>
+        <item quantity="other">%1$d sessions left to hit the week</item>
+    </plurals>
+    <string name="w1c_ring_met">Weekly goal hit!</string>
+    <string name="w1c_ring_met_extra">Week hit, plus %1$d extra!</string>
+    <string name="w1c_ring_paused">Paused, your streak is safe</string>
+    <string name="w1c_ring_unreachable_buffer">This week looks short, a buffer week will cover your streak</string>
+    <string name="w1c_ring_unreachable">Can\'t fit the sessions this week? Sick or away? Turn on Pause</string>
+    <plurals name="w1c_ring_new">
+        <item quantity="one">Goal: %1$d session a week</item>
+        <item quantity="other">Goal: %1$d sessions a week</item>
+    </plurals>
+    <string name="w1c_stat_pr">PRs this week</string>
+    <string name="w1c_stat_volume">Kg this week</string>
+    <string name="w1c_day_upcoming_cd">%1$s: upcoming</string>
+    <string name="w1c_day_paused_cd">%1$s: paused</string>
+    <string name="w1c_paused_chip">Paused · %1$s · until %2$s</string>
+    <string name="w1c_resume">Resume</string>
+    <string name="w1c_date_short">%1$s %3$d/%2$d</string>
+
+    <!-- Pause reasons -->
+    <string name="w1c_reason_sick">Sick</string>
+    <string name="w1c_reason_injury">Injury</string>
+    <string name="w1c_reason_travel">Travel</string>
+    <string name="w1c_reason_tet">Tet holiday</string>
+    <string name="w1c_reason_other">Other</string>
+
+    <!-- Streak sheet -->
+    <string name="w1c_sheet_title">Week streak</string>
+    <plurals name="w1c_sheet_rule">
+        <item quantity="one">Train %1$d session a week to keep your streak. No need to train every day.</item>
+        <item quantity="other">Train %1$d sessions a week to keep your streak. No need to train every day.</item>
+    </plurals>
+    <string name="w1c_sheet_best">Best</string>
+    <string name="w1c_sheet_buffers">Buffer weeks</string>
+    <string name="w1c_sheet_buffers_value">%1$d/%2$d</string>
+    <string name="w1c_sheet_buffer_explainer">Every 4 weeks you hit, you earn 1 buffer week (up to 2). If you fall short one week, it covers your streak automatically.</string>
+    <plurals name="w1c_sheet_next_buffer">
+        <item quantity="one">%1$d more week to earn a buffer week</item>
+        <item quantity="other">%1$d more weeks to earn a buffer week</item>
+    </plurals>
+    <string name="w1c_sheet_buffers_full">Both buffer weeks banked</string>
+    <plurals name="w1c_sheet_next_milestone">
+        <item quantity="one">Next milestone: %1$d week</item>
+        <item quantity="other">Next milestone: %1$d weeks</item>
+    </plurals>
+    <string name="w1c_sheet_history">Last 8 weeks</string>
+    <string name="w1c_legend_met">Hit</string>
+    <string name="w1c_legend_saved">Buffer</string>
+    <string name="w1c_legend_frozen">Paused</string>
+    <string name="w1c_legend_missed">Missed</string>
+    <string name="w1c_week_cd">Week of %1$s: %2$d of %3$d sessions</string>
+    <string name="w1c_pause_title">Pause</string>
+    <string name="w1c_pause_body">Sick, injured, travelling or on Tet holiday? Your streak stands still while you rest, no weeks lost.</string>
+    <string name="w1c_pause_reason_label">Reason</string>
+    <string name="w1c_pause_length_label">Pause for</string>
+    <plurals name="w1c_pause_weeks">
+        <item quantity="one">%1$d week</item>
+        <item quantity="other">%1$d weeks</item>
+    </plurals>
+    <string name="w1c_pause_until">Until %1$s</string>
+    <string name="w1c_pause_start">Start pause</string>
+    <string name="w1c_pause_active_title">Paused</string>
+    <string name="w1c_pause_active_body">%1$s · until %2$s. Your streak is kept while you rest.</string>
+    <string name="w1c_pause_end">Resume now</string>
+    <string name="w1c_pause_started">Paused until %1$s</string>
+    <string name="w1c_pause_ended">Welcome back! Your streak is intact</string>
+
+    <!-- Milestone overlay -->
+    <string name="w1c_milestone_badge">%1$d-week milestone</string>
+    <plurals name="w1c_milestone_headline">
+        <item quantity="one">%1$d week strong!</item>
+        <item quantity="other">%1$d weeks in a row!</item>
+    </plurals>
+    <plurals name="w1c_milestone_subtitle">
+        <item quantity="one">You hit your goal %1$d week in a row. Keep the rhythm going!</item>
+        <item quantity="other">You hit your goal %1$d weeks in a row. Keep the rhythm going!</item>
+    </plurals>
+    <string name="w1c_milestone_cta">Awesome!</string>
+
+    <!-- Coach card -->
+    <string name="w1c_coach_title">For you</string>
+    <string name="w1c_coach_hide">Hide this tip for today</string>
+    <plurals name="w1c_coach_week_title">
+        <item quantity="one">%1$d session left to hit the week</item>
+        <item quantity="other">%1$d sessions left to hit the week</item>
+    </plurals>
+    <plurals name="w1c_coach_week_body">
+        <item quantity="one">%1$d day left this week. Every session gets you closer.</item>
+        <item quantity="other">%1$d days left this week. Every session gets you closer.</item>
+    </plurals>
+    <string name="w1c_coach_week_body_streak">Keep your %1$d-week streak going. Days left this week: %2$d.</string>
+    <string name="w1c_coach_week_action">Start training</string>
+    <string name="w1c_coach_deload_title_next">Deload week coming up</string>
+    <string name="w1c_coach_deload_title_now">This is a deload week</string>
+    <plurals name="w1c_coach_deload_body_next">
+        <item quantity="one">In %1$d day. About 20%% lighter and one set fewer, so you recover and come back stronger.</item>
+        <item quantity="other">In %1$d days. About 20%% lighter and one set fewer, so you recover and come back stronger.</item>
+    </plurals>
+    <string name="w1c_coach_deload_body_now" formatted="false">About 20% lighter and one set fewer. Don\'t chase weight this week, your muscles are recovering.</string>
+    <string name="w1c_coach_deload_action">View monthly plan</string>
+    <string name="w1c_coach_stalled_title">%1$s has stalled</string>
+    <plurals name="w1c_coach_stalled_body">
+        <item quantity="one">No new best in the last %1$d session. Try dropping the weight 10%% and building back up, or change the reps.</item>
+        <item quantity="other">No new best in the last %1$d sessions. Try dropping the weight 10%% and building back up, or change the reps.</item>
+    </plurals>
+    <string name="w1c_coach_stalled_action">See exercise progress</string>
+    <string name="w1c_coach_neglected_title">%1$d days without %2$s</string>
+    <string name="w1c_coach_neglected_body">Add 2–3 sets for this muscle group next session to keep your body balanced.</string>
+    <string name="w1c_coach_neglected_action">See exercises</string>
+    <string name="w1c_coach_tonnage_title">Almost %1$s tonnes lifted</string>
+    <string name="w1c_coach_tonnage_body">Only %1$s kg to go, about one workout.</string>
+    <string name="w1c_coach_tonnage_action">Start training</string>
+    <string name="w1c_coach_protein_title">Protein ran low last week</string>
+    <string name="w1c_coach_protein_body">%1$d g a day on average, target %2$d g. Add eggs, chicken breast, tofu or yogurt to your meals.</string>
+    <string name="w1c_coach_protein_action">Open nutrition</string>
+</resources>

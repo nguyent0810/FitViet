@@ -9,7 +9,6 @@ import com.fitviet.app.data.local.entity.SetLogEntity
 import com.fitviet.app.data.local.entity.WorkoutSessionEntity
 import com.fitviet.app.data.local.entity.WorkoutTemplateEntity
 import com.fitviet.app.data.local.entity.WorkoutTemplateExerciseEntity
-import com.fitviet.app.domain.DashboardStatsCalculator
 import com.fitviet.app.domain.ExerciseHistoryCalculator
 import com.fitviet.app.domain.ExerciseHistoryEntry
 import com.fitviet.app.domain.LoadCalculator
@@ -124,11 +123,9 @@ interface WorkoutRepository {
      * strongest completed set of any session, or null if it's never been logged. */
     suspend fun getRecommendedWeight(exerciseId: Long, reps: Int): Double?
 
-    /** Feature #4 (Gate 40) — reuses [DashboardStatsCalculator]'s streak rule so the number shown
-     * on the "share this workout" action always matches Dashboard's own streak, rather than a
-     * second, potentially-diverging definition. One-shot (not observed) since it's only read once,
-     * right after [completeSession] lands, at session-finish time. */
-    suspend fun getCurrentStreakDays(today: LocalDate): Int
+    /** W1-C — the week streak from [WeekStreakRepository], so the finish screen and the share card
+     * show the same number as Home and Progress. One-shot, read right after [completeSession]. */
+    suspend fun getCurrentWeekStreak(today: LocalDate): Int
 
     /** Feature #10 (Gate 46) — per-exercise progress history, newest first, one entry per date
      * logged (that date's heaviest set). Backs Exercise Detail's "Tiến bộ" tab. */
@@ -173,6 +170,8 @@ class RoomWorkoutRepository(
     private val setLogDao: SetLogDao,
     private val exerciseDao: ExerciseDao,
     private val templateDao: WorkoutTemplateDao? = null,
+    /** W1-C — reads the shared week streak (`WeekStreakRepository.current`); null in tests → 0. */
+    private val weekStreak: (suspend (LocalDate) -> Int)? = null,
 ) : WorkoutRepository {
     override suspend fun startSession(dayLabel: String, startedAtMillis: Long, monthlyPlanDayId: Long?, source: WorkoutSessionSource): Long =
         workoutSessionDao.insert(
@@ -268,13 +267,7 @@ class RoomWorkoutRepository(
     override suspend fun getRecommendedWeight(exerciseId: Long, reps: Int): Double? =
         setLogDao.getStrongestSet(exerciseId)?.let { LoadCalculator.weightFor(it, reps) }
 
-    override suspend fun getCurrentStreakDays(today: LocalDate): Int {
-        val zone = ZoneId.systemDefault()
-        val trainedDates = workoutSessionDao.observeCompleted().first()
-            .mapNotNull { session -> session.completedAt?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() } }
-            .toSet()
-        return DashboardStatsCalculator.currentStreak(trainedDates, today)
-    }
+    override suspend fun getCurrentWeekStreak(today: LocalDate): Int = weekStreak?.invoke(today) ?: 0
 
     override suspend fun logSet(sessionId: Long, set: LoggedSet) {
         setLogDao.insert(

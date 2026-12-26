@@ -1,26 +1,30 @@
 package com.fitviet.app.domain
 
+import java.time.LocalDate
+
+/** The last milestone shown, tied to the streak run it was shown for ([WeekStreakState.runStart]). */
+data class CelebratedMilestone(val runStart: LocalDate, val weeks: Int)
+
 /**
- * Gate D4 — the fixed set of workout-streak lengths (in days) that trigger a celebration overlay.
- * Pure/testable, no Room/Android imports, same shape as this app's other small domain calculators.
+ * Week-streak milestones that open the celebration overlay (plan W1-C: 2/4/8/12/26/52 weeks).
  *
- * [lastCelebrated] tracks the highest streak a milestone has ever been shown for, not "the
- * highest milestone of the user's *current* streak run" — it's never rolled back when a streak
- * breaks (see [com.fitviet.app.domain.DashboardStatsCalculator.currentStreak]). So a user who once
- * reached a 30-day streak, breaks it, and rebuilds to 7 will NOT see the 7-day overlay again: it's
- * treated as a personal-best tracker across the app's lifetime, not a per-run counter. This is a
- * deliberate v1 simplification — re-firing lower milestones after a break would need the caller to
- * detect "streak just reset to 0", which this pure function has no way to see from streakDays alone.
+ * Celebrations belong to one streak run: once a streak goes back to 0 and starts again (a new
+ * [WeekStreakState.runStart]), the earlier milestones can be celebrated again. The old day-based
+ * version kept a lifetime high-water mark, so a user who once reached 30 days never saw 7 again.
  */
 object StreakMilestones {
-    val MILESTONES = listOf(7, 14, 30, 60)
+    val MILESTONES = listOf(2, 4, 8, 12, 26, 52)
 
     /**
-     * The highest milestone that [streakDays] has reached but [lastCelebrated] hasn't yet, or null
-     * if none has. Returns the highest rather than every newly-crossed one so a user who skips a
-     * few days of app opens (streak jumps past more than one milestone at once) sees a single
-     * overlay for their current milestone instead of a backlog of stale ones.
+     * The highest milestone the current run has reached but not celebrated yet, or null. Only the
+     * highest one, so opening the app after a long gap shows one overlay, not a backlog.
      */
-    fun crossedMilestone(streakDays: Int, lastCelebrated: Int): Int? =
-        MILESTONES.filter { it in (lastCelebrated + 1)..streakDays }.maxOrNull()
+    fun crossedMilestone(streakWeeks: Int, runStart: LocalDate?, celebrated: CelebratedMilestone?): Int? {
+        if (runStart == null || streakWeeks <= 0) return null
+        val alreadyShown = if (celebrated?.runStart == runStart) celebrated.weeks else 0
+        return MILESTONES.filter { it in (alreadyShown + 1)..streakWeeks }.maxOrNull()
+    }
+
+    /** The next milestone above [streakWeeks], or null past the last one. */
+    fun next(streakWeeks: Int): Int? = MILESTONES.firstOrNull { it > streakWeeks }
 }
