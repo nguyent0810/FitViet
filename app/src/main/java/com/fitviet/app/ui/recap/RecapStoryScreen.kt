@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
 import com.fitviet.app.domain.recap.Recap
+import com.fitviet.app.domain.recap.RecapKind
 import com.fitviet.app.ui.common.HrEmptyState
 import com.fitviet.app.ui.common.HrErrorState
 import com.fitviet.app.ui.common.HrLoading
@@ -94,9 +95,10 @@ fun RecapStoryScreen(
         }
         is RecapStoryUiState.Ready -> if (s.recap.isEmpty) {
             Box(Modifier.fillMaxSize().background(HrColors.Bg)) {
+                val isWeek = s.recap.period.kind == RecapKind.WEEK
                 HrEmptyState(
-                    title = stringResource(R.string.w2c_empty_title),
-                    body = stringResource(R.string.w2c_empty_no_session),
+                    title = stringResource(if (isWeek) R.string.weekly_recap_empty else R.string.w2c_empty_title),
+                    body = stringResource(if (isWeek) R.string.weekly_recap_empty_hint else R.string.w2c_empty_no_session),
                     actionLabel = stringResource(R.string.w2b_close),
                     onAction = onClose,
                     modifier = Modifier.padding(Dimens.ScreenPaddingHorizontal),

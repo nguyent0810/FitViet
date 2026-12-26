@@ -214,7 +214,11 @@ private fun ColumnScope.CoverPage(recap: Recap, p: Float, inProgress: Boolean, i
     // chrome to say it) and "so far" while the period is still running.
     val parts = listOfNotNull(
         stringResource(R.string.w2c_cover_eyebrow),
-        recap.period.start.year.toString().takeIf { recap.period.kind != RecapKind.YEAR },
+        when (recap.period.kind) {
+            RecapKind.WEEK -> shortDate(recap.period.start) + " – " + shortDate(recap.period.end)
+            RecapKind.MONTH -> recap.period.start.year.toString()
+            RecapKind.YEAR -> null
+        },
         stringResource(R.string.w2c_in_progress).takeIf { inProgress },
     )
     val eyebrow = parts.joinToString(" · ")
@@ -239,7 +243,9 @@ private fun ColumnScope.CoverPage(recap: Recap, p: Float, inProgress: Boolean, i
     )
     Spacer(Modifier.height(16.dp))
     val diff = recap.sessions - recap.previousSessions
+    // A period still running is not compared downwards: half a week against a full one is unfair.
     val comparison = when {
+        inProgress && diff < 0 -> null
         recap.previousSessions == 0 -> stringResource(R.string.w2c_vs_previous_first)
         diff > 0 -> stringResource(
             when (recap.period.kind) {
@@ -252,7 +258,7 @@ private fun ColumnScope.CoverPage(recap: Recap, p: Float, inProgress: Boolean, i
         diff == 0 -> stringResource(R.string.w2c_vs_previous_same)
         else -> pluralStringResource(R.plurals.w2c_vs_previous_less, recap.previousSessions, recap.previousSessions)
     }
-    Chip(comparison, accent, HrColors.Surface.copy(alpha = 0.6f), p, 4)
+    comparison?.let { Chip(it, accent, HrColors.Surface.copy(alpha = 0.6f), p, 4) }
     Spacer(Modifier.weight(0.4f))
 }
 
@@ -339,13 +345,16 @@ private fun ColumnScope.RhythmPage(recap: Recap, p: Float, ink: Color, inkSoft: 
     Spacer(Modifier.height(28.dp))
     RhythmChart(recap, p, accent, inkSoft, modifier = Modifier.reveal(p, 3))
     Spacer(Modifier.height(24.dp))
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.reveal(p, 4)) {
-        Icon(imageVector = FitVietIcons.Flame, contentDescription = null, tint = accent, modifier = Modifier.size(22.dp))
-        Text(
-            text = if (recap.longestWeekStreak > 0) pluralStringResource(R.plurals.w2c_streak_line, recap.longestWeekStreak, recap.longestWeekStreak) else stringResource(R.string.w2c_streak_none),
-            style = HrType.bodyL,
-            color = ink,
-        )
+    // A streak counted inside a single week says nothing (and "0" would contradict Home's streak).
+    if (recap.period.kind != RecapKind.WEEK) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.reveal(p, 4)) {
+            Icon(imageVector = FitVietIcons.Flame, contentDescription = null, tint = accent, modifier = Modifier.size(22.dp))
+            Text(
+                text = if (recap.longestWeekStreak > 0) pluralStringResource(R.plurals.w2c_streak_line, recap.longestWeekStreak, recap.longestWeekStreak) else stringResource(R.string.w2c_streak_none),
+                style = HrType.bodyL,
+                color = ink,
+            )
+        }
     }
     Spacer(Modifier.weight(1f))
 }
@@ -531,7 +540,7 @@ private fun ColumnScope.SummaryPage(recap: Recap, p: Float, ink: Color, inkSoft:
         }
         if (recap.totalMinutes > 0) add(stringResource(R.string.w2c_summary_hours) to formatNumber(recap.totalMinutes / 60.0, loc, 0))
         add(stringResource(R.string.w2c_summary_records) to formatNumber(recap.prCount.toDouble(), loc))
-        add(stringResource(R.string.w2c_summary_streak) to formatNumber(recap.longestWeekStreak.toDouble(), loc))
+        if (recap.period.kind != RecapKind.WEEK) add(stringResource(R.string.w2c_summary_streak) to formatNumber(recap.longestWeekStreak.toDouble(), loc))
     }
     tiles.chunked(2).forEachIndexed { row, pair ->
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(bottom = 10.dp).reveal(p, 2 + row)) {

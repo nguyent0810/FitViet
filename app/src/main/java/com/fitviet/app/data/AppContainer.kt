@@ -268,6 +268,8 @@ class AppContainer(
                 .onFailure { Log.w("AppContainer", "Progress photo sweep failed", it) }
             // P1-10: mirror finished workouts and weights while the Health Connect switch is on.
             healthConnectManager.start(applicationScope)
+            // W2-A: keep placed home-screen widgets current (no-op while none is placed).
+            com.fitviet.app.widget.WidgetSync.start(context, this@AppContainer, applicationScope)
         }
     }
 }

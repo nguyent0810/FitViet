@@ -157,6 +157,9 @@ dependencies {
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.profileinstaller)
     baselineProfile(project(":baselineprofile"))
+    // W2-A home-screen widgets (widget/): Glance, plus WorkManager for the midnight refresh.
+    implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.work.runtime)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.ui)
