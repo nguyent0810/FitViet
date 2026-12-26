@@ -31,6 +31,21 @@ interface ResetDao {
     @Query("DELETE FROM favorite_recipes")
     suspend fun deleteAllFavoriteRecipes()
 
+    /** v28 saved workouts; their exercises go by cascade. */
+    @Query("DELETE FROM workout_templates")
+    suspend fun deleteAllWorkoutTemplates()
+
+    /** v28 user-created exercises (seed rows stay). Run after sessions, plans and templates. */
+    @Query("DELETE FROM exercises WHERE isCustom = 1")
+    suspend fun deleteAllCustomExercises()
+
+    /** v28 user-added foods; seed foods stay but lose their favourite/recent marks. */
+    @Query("DELETE FROM foods WHERE source != 'SEED'")
+    suspend fun deleteAllUserFoods()
+
+    @Query("UPDATE foods SET isFavorite = 0, lastUsedAt = NULL WHERE isFavorite = 1 OR lastUsedAt IS NOT NULL")
+    suspend fun clearFoodUsage()
+
     /** Already covered by `workout_sessions`' cascade; explicit so a reset never depends on it. */
     @Query("DELETE FROM set_logs")
     suspend fun deleteAllSetLogs()

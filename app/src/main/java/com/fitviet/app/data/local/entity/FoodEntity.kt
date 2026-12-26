@@ -1,13 +1,19 @@
 package com.fitviet.app.data.local.entity
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.fitviet.app.data.local.SyncIds
+import com.fitviet.app.domain.FoodSource
 
 /** A food reference entry shown on the Handbook's (Gate 25) food section — read-only reference
  * content, not tied to meal logging (see [MealEntity] for that). Also the ingredient catalog for
  * the Nutrition module's real Recipe system (Gate B1+) — [RecipeIngredientEntity] rows reference
  * this table's [id] and scale [kcalPer100g]/[proteinG]/[carbG]/[fatG] by grams used. */
-@Entity(tableName = "foods")
+@Entity(
+    tableName = "foods",
+    indices = [Index("lastUsedAt"), Index(value = ["uuid"], unique = true)],
+)
 data class FoodEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val nameVi: String,
@@ -37,8 +43,17 @@ data class FoodEntity(
     /** Cuisine/dietary/filter tags (e.g. "món Việt", "chay") — reuses [com.fitviet.app.data.local.Converters]'s
      * existing `List<String>` JSON-array converter. */
     val tags: List<String> = emptyList(),
-    /** Provenance marker ("SEED" for every row this app ships with) — no UI writes a different
-     * value yet, but the column exists so a future user-added-food feature isn't a breaking schema
-     * change. */
-    val source: String = "SEED",
+    /** Provenance: a [FoodSource] name — SEED for shipped rows, USER for foods the user adds. */
+    val source: String = FoodSource.SEED.name,
+    /** P1-5 "recent foods" and favourites. */
+    val isFavorite: Boolean = false,
+    val lastUsedAt: Long? = null,
+    /** Reserved for barcode lookup ([FoodSource.BARCODE]); unused for now. */
+    val barcode: String? = null,
+    /** P1-12 sync identity: stable across devices, unlike [id]. */
+    val uuid: String = SyncIds.newUuid(),
+    /** Last local write (epoch millis). A trigger bumps it on every UPDATE, see [com.fitviet.app.data.local.SyncSchema]. */
+    val updatedAt: Long = System.currentTimeMillis(),
+    /** Soft-delete time. A row with a value is hidden from every read query. */
+    val deletedAt: Long? = null,
 )

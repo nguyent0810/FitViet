@@ -52,10 +52,11 @@ class DiaryRepository(
 
         // Re-derives "today" across midnight — see dayTicker() and Gate 3 PROGRESS.md.
         return dayTicker(zone).flatMapLatest { today ->
+            val windowStart = today.with(DayOfWeek.MONDAY).minusWeeks(COMPOSITION_WINDOW_WEEKS - 1)
             combine(
                 workoutSessionDao.observeCompleted(),
                 setLogDao.observePersonalBests(PERSONAL_BEST_LIMIT),
-                setLogDao.observeCompletedSetBreakdown(),
+                setLogDao.observeCompletedSetBreakdown(windowStart.atStartOfDay(zone).toInstant().toEpochMilli()),
             ) { sessions, personalBests, setBreakdown ->
                 val completedSessions = sessions.mapNotNull { session ->
                     val completedAt = session.completedAt ?: return@mapNotNull null
@@ -72,7 +73,6 @@ class DiaryRepository(
                         volumeKg = row.weightKg * row.reps,
                     )
                 }
-                val windowStart = today.with(DayOfWeek.MONDAY).minusWeeks(COMPOSITION_WINDOW_WEEKS - 1)
                 DiaryData(
                     completedSessions = sessions.sortedByDescending { it.completedAt ?: 0L },
                     personalBests = personalBests,

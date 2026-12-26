@@ -154,10 +154,12 @@ class RoomRecipeRepository(
     override fun observeIsFavorite(recipeId: Long): Flow<Boolean> = favoriteRecipeDao.observeIsFavorite(recipeId)
 
     override suspend fun toggleFavorite(recipeId: Long) {
-        if (favoriteRecipeDao.getForRecipe(recipeId) != null) {
-            favoriteRecipeDao.deleteForRecipe(recipeId)
-        } else {
-            favoriteRecipeDao.insert(FavoriteRecipeEntity(recipeId = recipeId, createdAtEpochMillis = System.currentTimeMillis()))
+        val now = System.currentTimeMillis()
+        val existing = favoriteRecipeDao.getForRecipeIncludingDeleted(recipeId)
+        when {
+            existing == null -> favoriteRecipeDao.insert(FavoriteRecipeEntity(recipeId = recipeId, createdAtEpochMillis = now))
+            existing.deletedAt == null -> favoriteRecipeDao.softDeleteForRecipe(recipeId, now)
+            else -> favoriteRecipeDao.restore(recipeId, now)
         }
     }
 }

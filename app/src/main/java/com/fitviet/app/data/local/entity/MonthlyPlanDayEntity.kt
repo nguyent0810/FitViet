@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.fitviet.app.data.local.SyncIds
 
 /** One calendar day within a [MonthlyPlanWeekEntity] — unlike [ProgramDayEntity] (one row per
  * ISO weekday, repeating forever), this is one row per real calendar date, since a monthly plan
@@ -18,7 +19,7 @@ import androidx.room.PrimaryKey
             onDelete = ForeignKey.CASCADE,
         ),
     ],
-    indices = [Index("monthlyPlanWeekId"), Index("effectiveEpochDay")],
+    indices = [Index("monthlyPlanWeekId"), Index("effectiveEpochDay"), Index(value = ["uuid"], unique = true)],
 )
 data class MonthlyPlanDayEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -39,4 +40,10 @@ data class MonthlyPlanDayEntity(
     val muscleGroupCodes: List<String> = emptyList(),
     /** [com.fitviet.app.domain.MonthlyPlanDayStatus.name]. */
     val status: String,
+    /** P1-12 sync identity: stable across devices, unlike [id]. */
+    val uuid: String = SyncIds.newUuid(),
+    /** Last local write (epoch millis). A trigger bumps it on every UPDATE, see [com.fitviet.app.data.local.SyncSchema]. */
+    val updatedAt: Long = System.currentTimeMillis(),
+    /** Soft-delete time. A row with a value is hidden from every read query. */
+    val deletedAt: Long? = null,
 )

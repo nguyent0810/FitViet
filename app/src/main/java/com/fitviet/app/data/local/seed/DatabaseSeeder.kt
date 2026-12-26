@@ -2,12 +2,13 @@ package com.fitviet.app.data.local.seed
 
 import androidx.room.withTransaction
 import com.fitviet.app.data.local.FitVietDatabase
+import com.fitviet.app.data.local.entity.MealPlanTemplateEntity
 import com.fitviet.app.data.local.entity.ProgramDayEntity
 import com.fitviet.app.data.local.entity.ProgramExerciseEntity
-import com.fitviet.app.data.local.entity.MealPlanTemplateEntity
 import com.fitviet.app.data.local.entity.RecipeEntity
 import com.fitviet.app.data.local.entity.RecipeIngredientEntity
 import com.fitviet.app.data.local.entity.RecipeVariantEntity
+import com.fitviet.app.domain.FoodSource
 import com.fitviet.app.domain.MealPlanTemplateCodec
 import com.fitviet.app.domain.RecipeInstructionsCodec
 
@@ -43,7 +44,7 @@ class DatabaseSeeder(private val database: FitVietDatabase) {
     }
 
     private suspend fun seedMissingExercises() {
-        val existingNames = database.exerciseDao().getAllOnce().map { it.nameVi }.toSet()
+        val existingNames = database.exerciseDao().getAllOnce().filterNot { it.isCustom }.map { it.nameVi }.toSet()
         val missing = SeedData.exercises.filter { it.nameVi !in existingNames }
         if (missing.isNotEmpty()) database.exerciseDao().insertAll(missing)
     }
@@ -55,7 +56,7 @@ class DatabaseSeeder(private val database: FitVietDatabase) {
      * [seedMissingRecipes] would silently resolve most recipes against a food catalog missing
      * most of their ingredients). */
     private suspend fun seedMissingFoods() {
-        val existingNames = database.foodDao().getAllOnce().map { it.nameVi }.toSet()
+        val existingNames = database.foodDao().getAllOnce().filter { it.source == FoodSource.SEED.name }.map { it.nameVi }.toSet()
         val missing = SeedData.foods.filter { it.nameVi !in existingNames }
         if (missing.isNotEmpty()) database.foodDao().insertAll(missing)
     }
@@ -85,7 +86,7 @@ class DatabaseSeeder(private val database: FitVietDatabase) {
     private suspend fun seedMissingProgramSchedules() {
         val existingPrograms = database.programDao().getAllOnce()
         if (existingPrograms.isEmpty()) return
-        val exerciseIdByName = database.exerciseDao().getAllOnce().associateBy({ it.nameVi }, { it.id })
+        val exerciseIdByName = database.exerciseDao().getAllOnce().filterNot { it.isCustom }.associateBy({ it.nameVi }, { it.id })
 
         SeedData.programs.forEachIndexed { index, programSeed ->
             val program = existingPrograms.firstOrNull { it.titleVi == programSeed.titleVi } ?: return@forEachIndexed
@@ -130,7 +131,7 @@ class DatabaseSeeder(private val database: FitVietDatabase) {
     private suspend fun seedMissingRecipes() {
         if (database.recipeDao().count() > 0) return
 
-        val foodIdByName = database.foodDao().getAllOnce().associateBy({ it.nameVi }, { it.id })
+        val foodIdByName = database.foodDao().getAllOnce().filter { it.source == FoodSource.SEED.name }.associateBy({ it.nameVi }, { it.id })
 
         SeedData.recipes.forEach { recipeSeed ->
             val recipeId = database.recipeDao().insertAll(

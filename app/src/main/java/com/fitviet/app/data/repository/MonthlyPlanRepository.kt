@@ -397,7 +397,7 @@ class RoomMonthlyPlanRepository(
         val input = baseInput.copy(exclusionExerciseIds = baseInput.exclusionExerciseIds + currentExerciseIds)
         val newExercises = MonthlyPlanGenerator.generateDayExercises(input, slot, PlanPhase.valueOf(week.phase), week.weekIndex)
 
-        monthlyPlanExerciseDao.deleteForDay(day.id)
+        monthlyPlanExerciseDao.softDeleteForDay(day.id, System.currentTimeMillis())
         if (newExercises.isNotEmpty()) monthlyPlanExerciseDao.insertAll(newExercises.map { it.toEntity(day.id) })
         return RegenerateResult.Success
     }
@@ -434,7 +434,7 @@ class RoomMonthlyPlanRepository(
             onlyTier = com.fitviet.app.domain.ExerciseTier.valueOf(target.tier),
         ).singleOrNull() ?: return@withTransaction RegenerateResult.NotFound
 
-        monthlyPlanExerciseDao.deleteAll(listOf(target))
+        monthlyPlanExerciseDao.softDeleteByIds(listOf(target.id), System.currentTimeMillis())
         monthlyPlanExerciseDao.insertAll(listOf(replacement.toEntity(day.id).copy(orderIndex = target.orderIndex, tier = target.tier)))
         RegenerateResult.Success
     }
@@ -625,8 +625,7 @@ class RoomMonthlyPlanRepository(
                         weekIndex = rowWeek.weekIndex,
                     )
                     if (newWeight <= (row.targetWeightKg ?: 0.0)) return@forEach
-                    monthlyPlanExerciseDao.deleteAll(listOf(row))
-                    monthlyPlanExerciseDao.insertAll(listOf(row.copy(targetWeightKg = newWeight)))
+                    monthlyPlanExerciseDao.update(row.copy(targetWeightKg = newWeight))
                 }
             }
         }
@@ -703,7 +702,8 @@ class RoomMonthlyPlanRepository(
         val recentExerciseUsage = setLogDao.observeRecentExerciseUsage(usageSinceMillis).first()
             .associate { it.exerciseId to Instant.ofEpochMilli(it.completedAt).atZone(zone).toLocalDate() }
 
-        val breakdown = setLogDao.observeCompletedSetBreakdown().first()
+        val recentSince = today.minusDays(7)
+        val breakdown = setLogDao.observeCompletedSetBreakdown(recentSince.atStartOfDay(zone).toInstant().toEpochMilli()).first()
         val completedSets = breakdown.map {
             CompletedSet(
                 date = Instant.ofEpochMilli(it.completedAt).atZone(zone).toLocalDate(),
@@ -712,7 +712,7 @@ class RoomMonthlyPlanRepository(
                 volumeKg = it.weightKg * it.reps,
             )
         }
-        val recentSetCountByMuscleGroup = WorkoutCompositionCalculator.muscleGroupWorkload(completedSets, today.minusDays(7))
+        val recentSetCountByMuscleGroup = WorkoutCompositionCalculator.muscleGroupWorkload(completedSets, recentSince)
             .associate { it.muscleGroup.name to it.setCount }
 
         return MonthlyPlanGenerationInput(

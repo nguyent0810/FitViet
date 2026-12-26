@@ -167,7 +167,7 @@ class ProfileRepository(
     }
 
     suspend fun deleteMeasurement(id: Long) {
-        measurementDao.deleteById(id)
+        measurementDao.softDeleteById(id, System.currentTimeMillis())
         recomputeNutritionTargets()
     }
 

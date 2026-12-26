@@ -9,16 +9,16 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface MealPlanDayDao {
-    @Query("SELECT * FROM meal_plan_days WHERE userMealPlanId = :userMealPlanId ORDER BY dayOfWeek")
+    @Query("SELECT * FROM meal_plan_days WHERE userMealPlanId = :userMealPlanId AND deletedAt IS NULL ORDER BY dayOfWeek")
     fun observeForPlan(userMealPlanId: Long): Flow<List<MealPlanDayEntity>>
 
-    @Query("SELECT * FROM meal_plan_days WHERE userMealPlanId = :userMealPlanId ORDER BY dayOfWeek")
+    @Query("SELECT * FROM meal_plan_days WHERE userMealPlanId = :userMealPlanId AND deletedAt IS NULL ORDER BY dayOfWeek")
     suspend fun getForPlan(userMealPlanId: Long): List<MealPlanDayEntity>
 
-    @Query("SELECT * FROM meal_plan_days WHERE id = :id")
+    @Query("SELECT * FROM meal_plan_days WHERE id = :id AND deletedAt IS NULL")
     suspend fun getById(id: Long): MealPlanDayEntity?
 
-    @Query("SELECT * FROM meal_plan_days WHERE userMealPlanId = :userMealPlanId AND dayOfWeek = :dayOfWeek")
+    @Query("SELECT * FROM meal_plan_days WHERE userMealPlanId = :userMealPlanId AND dayOfWeek = :dayOfWeek AND deletedAt IS NULL")
     suspend fun getForPlanAndDay(userMealPlanId: Long, dayOfWeek: Int): MealPlanDayEntity?
 
     @Insert

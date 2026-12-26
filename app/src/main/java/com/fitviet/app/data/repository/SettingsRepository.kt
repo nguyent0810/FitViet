@@ -62,6 +62,10 @@ class SettingsRepository(
             resetDao.deleteAllSplitTemplates()
             resetDao.deleteAllUserMealPlans()
             resetDao.deleteAllFavoriteRecipes()
+            resetDao.deleteAllWorkoutTemplates()
+            resetDao.deleteAllCustomExercises()
+            resetDao.deleteAllUserFoods()
+            resetDao.clearFoodUsage()
             settingsDao.upsert(SettingsEntity())
         }
     }

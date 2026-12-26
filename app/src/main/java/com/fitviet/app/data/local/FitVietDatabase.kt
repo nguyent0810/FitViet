@@ -25,6 +25,7 @@ import com.fitviet.app.data.local.dao.MonthlyPlanWeekDao
 import com.fitviet.app.data.local.dao.ProgramDao
 import com.fitviet.app.data.local.dao.ProgramDayDao
 import com.fitviet.app.data.local.dao.ProgramExerciseDao
+import com.fitviet.app.data.local.dao.ProgressPhotoDao
 import com.fitviet.app.data.local.dao.RecipeDao
 import com.fitviet.app.data.local.dao.RecipeIngredientDao
 import com.fitviet.app.data.local.dao.RecipeVariantDao
@@ -35,6 +36,7 @@ import com.fitviet.app.data.local.dao.SettingsDao
 import com.fitviet.app.data.local.dao.SplitTemplateDao
 import com.fitviet.app.data.local.dao.UserMealPlanDao
 import com.fitviet.app.data.local.dao.WorkoutSessionDao
+import com.fitviet.app.data.local.dao.WorkoutTemplateDao
 import com.fitviet.app.data.local.entity.CommunityPostEntity
 import com.fitviet.app.data.local.entity.ExerciseEntity
 import com.fitviet.app.data.local.entity.FavoriteRecipeEntity
@@ -51,6 +53,7 @@ import com.fitviet.app.data.local.entity.MonthlyPlanWeekEntity
 import com.fitviet.app.data.local.entity.ProgramDayEntity
 import com.fitviet.app.data.local.entity.ProgramEntity
 import com.fitviet.app.data.local.entity.ProgramExerciseEntity
+import com.fitviet.app.data.local.entity.ProgressPhotoEntity
 import com.fitviet.app.data.local.entity.RecipeEntity
 import com.fitviet.app.data.local.entity.RecipeIngredientEntity
 import com.fitviet.app.data.local.entity.RecipeVariantEntity
@@ -60,6 +63,8 @@ import com.fitviet.app.data.local.entity.SettingsEntity
 import com.fitviet.app.data.local.entity.SplitTemplateEntity
 import com.fitviet.app.data.local.entity.UserMealPlanEntity
 import com.fitviet.app.data.local.entity.WorkoutSessionEntity
+import com.fitviet.app.data.local.entity.WorkoutTemplateEntity
+import com.fitviet.app.data.local.entity.WorkoutTemplateExerciseEntity
 
 @Database(
     entities = [
@@ -88,6 +93,9 @@ import com.fitviet.app.data.local.entity.WorkoutSessionEntity
         MealPlanDayEntity::class,
         MealPlanMealEntity::class,
         FavoriteRecipeEntity::class,
+        WorkoutTemplateEntity::class,
+        WorkoutTemplateExerciseEntity::class,
+        ProgressPhotoEntity::class,
     ],
     // MIGRATION POLICY (schema v24 onwards): v23 is the last version whose upgrade path was "wipe
     // and reseed". From v23 on, EVERY schema change bumps SCHEMA_VERSION *and* ships a real
@@ -171,6 +179,9 @@ import com.fitviet.app.data.local.entity.WorkoutSessionEntity
     // v26 (MIGRATION_25_26): new `settings.ascendingSets` column.
     // v27 (MIGRATION_26_27): `workout_sessions.endedEarly`, the body profile + nutrition target
     // columns on `settings`, and removal of empty open sessions.
+    // v28 (MIGRATION_27_28): sync readiness (uuid/updatedAt/deletedAt + soft delete, see SyncSchema),
+    // warm-up sets, free/backdated sessions, workout templates, custom exercises, free-form food
+    // logging, more body measurements, progress photos and hot-path indexes.
     version = FitVietDatabase.SCHEMA_VERSION,
     exportSchema = true,
 )
@@ -202,6 +213,8 @@ abstract class FitVietDatabase : RoomDatabase() {
     abstract fun mealPlanMealDao(): MealPlanMealDao
     abstract fun favoriteRecipeDao(): FavoriteRecipeDao
     abstract fun resetDao(): ResetDao
+    abstract fun workoutTemplateDao(): WorkoutTemplateDao
+    abstract fun progressPhotoDao(): ProgressPhotoDao
 
     companion object {
         const val DATABASE_NAME = "fitviet.db"
@@ -209,7 +222,7 @@ abstract class FitVietDatabase : RoomDatabase() {
         /** The single source of truth for the schema version — used by the `@Database` annotation
          * above and by [com.fitviet.app.data.backup.BackupManager] to reject backups written by a
          * newer app. Bumping it requires a new `Migration` (see the policy comment above). */
-        const val SCHEMA_VERSION = 27
+        const val SCHEMA_VERSION = 28
 
         /** The oldest version a real [Migration] chain exists from. Anything older is rebuilt
          * destructively; a backup older than this is refused rather than silently wiped. */
@@ -277,8 +290,100 @@ abstract class FitVietDatabase : RoomDatabase() {
             }
         }
 
+        /** Best existing "last changed" time per table for the v28 `updatedAt` backfill; tables not
+         * listed get the migration time. */
+        private val UPDATED_AT_BACKFILL: Map<String, String> = mapOf(
+            "workout_sessions" to "COALESCE(completedAt, startedAt)",
+            "set_logs" to "(SELECT COALESCE(s.completedAt, s.startedAt) FROM workout_sessions s WHERE s.id = set_logs.sessionId)",
+            "meals" to "epochDay * 86400000",
+            "measurements" to "epochDay * 86400000",
+            "monthly_plans" to "createdAtEpochMillis",
+            "favorite_recipes" to "createdAtEpochMillis",
+            "user_meal_plans" to "createdAtEpochMillis",
+        )
+
+        /**
+         * v27 -> v28 — prepares the data layer for the Phase-1 features in one step:
+         *  - P1-12: `uuid` (backfilled with random v4 UUIDs, unique index), `updatedAt` (backfilled
+         *    from the best existing timestamp) and `deletedAt` on every [SyncSchema.SYNCED_TABLES]
+         *    table that already exists;
+         *  - P1-4: `set_logs.isWarmup`;
+         *  - P1-3: `workout_sessions.source` (sessions without a plan day become FREE) and `notes`,
+         *    plus the `workout_templates` / `workout_template_exercises` tables;
+         *  - P1-7: `exercises.isCustom`;
+         *  - P1-5/P1-6: `meals.entryType/foodId/recipeId/grams/servings`, `foods.isFavorite/
+         *    lastUsedAt/barcode`;
+         *  - P1-9: `measurements.hipsCm/thighCm/bodyFatPercent` and the `progress_photos` table;
+         *  - indexes on `workout_sessions.startedAt/completedAt`, `meals.epochDay`,
+         *    `measurements.epochDay`, `foods.lastUsedAt`.
+         * The `updatedAt` triggers are created on open, not here (see [SyncSchema.createTriggers]).
+         */
+        val MIGRATION_27_28: Migration = object : Migration(27, 28) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE set_logs ADD COLUMN isWarmup INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE workout_sessions ADD COLUMN source TEXT NOT NULL DEFAULT 'PLAN'")
+                db.execSQL("ALTER TABLE workout_sessions ADD COLUMN notes TEXT")
+                db.execSQL("UPDATE workout_sessions SET source = 'FREE' WHERE monthlyPlanDayId IS NULL")
+                db.execSQL("ALTER TABLE exercises ADD COLUMN isCustom INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE meals ADD COLUMN entryType TEXT NOT NULL DEFAULT 'MANUAL'")
+                db.execSQL("ALTER TABLE meals ADD COLUMN foodId INTEGER")
+                db.execSQL("ALTER TABLE meals ADD COLUMN recipeId INTEGER")
+                db.execSQL("ALTER TABLE meals ADD COLUMN grams REAL")
+                db.execSQL("ALTER TABLE meals ADD COLUMN servings REAL")
+                db.execSQL("ALTER TABLE foods ADD COLUMN isFavorite INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE foods ADD COLUMN lastUsedAt INTEGER")
+                db.execSQL("ALTER TABLE foods ADD COLUMN barcode TEXT")
+                db.execSQL("ALTER TABLE measurements ADD COLUMN hipsCm REAL")
+                db.execSQL("ALTER TABLE measurements ADD COLUMN thighCm REAL")
+                db.execSQL("ALTER TABLE measurements ADD COLUMN bodyFatPercent REAL")
+
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `workout_templates` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`name` TEXT NOT NULL, `notes` TEXT, `createdAt` INTEGER NOT NULL, `lastUsedAt` INTEGER, " +
+                        "`uuid` TEXT NOT NULL, `updatedAt` INTEGER NOT NULL, `deletedAt` INTEGER)",
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `workout_template_exercises` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`templateId` INTEGER NOT NULL, `exerciseId` INTEGER NOT NULL, `orderIndex` INTEGER NOT NULL, " +
+                        "`targetSets` INTEGER NOT NULL, `targetRepsMin` INTEGER NOT NULL, `targetRepsMax` INTEGER NOT NULL, " +
+                        "`targetWeightKg` REAL, `restSeconds` INTEGER, `supersetGroup` TEXT, " +
+                        "`uuid` TEXT NOT NULL, `updatedAt` INTEGER NOT NULL, `deletedAt` INTEGER, " +
+                        "FOREIGN KEY(`templateId`) REFERENCES `workout_templates`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , " +
+                        "FOREIGN KEY(`exerciseId`) REFERENCES `exercises`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_workout_template_exercises_templateId` ON `workout_template_exercises` (`templateId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_workout_template_exercises_exerciseId` ON `workout_template_exercises` (`exerciseId`)")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `progress_photos` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`takenAt` INTEGER NOT NULL, `filePath` TEXT NOT NULL, `pose` TEXT, `note` TEXT, " +
+                        "`uuid` TEXT NOT NULL, `updatedAt` INTEGER NOT NULL, `deletedAt` INTEGER)",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_progress_photos_takenAt` ON `progress_photos` (`takenAt`)")
+
+                val newTables = setOf("workout_templates", "workout_template_exercises", "progress_photos")
+                for (table in SyncSchema.SYNCED_TABLES) {
+                    if (table !in newTables) {
+                        db.execSQL("ALTER TABLE `$table` ADD COLUMN uuid TEXT NOT NULL DEFAULT ''")
+                        db.execSQL("ALTER TABLE `$table` ADD COLUMN updatedAt INTEGER NOT NULL DEFAULT 0")
+                        db.execSQL("ALTER TABLE `$table` ADD COLUMN deletedAt INTEGER")
+                        val updatedAt = UPDATED_AT_BACKFILL[table]
+                            ?.let { "COALESCE($it, ${SyncSchema.NOW_MILLIS_SQL})" }
+                            ?: SyncSchema.NOW_MILLIS_SQL
+                        db.execSQL("UPDATE `$table` SET uuid = ${SyncSchema.RANDOM_UUID_SQL}, updatedAt = $updatedAt")
+                    }
+                    db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_${table}_uuid` ON `$table` (`uuid`)")
+                }
+
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_workout_sessions_startedAt` ON `workout_sessions` (`startedAt`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_workout_sessions_completedAt` ON `workout_sessions` (`completedAt`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_meals_epochDay` ON `meals` (`epochDay`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_measurements_epochDay` ON `measurements` (`epochDay`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_foods_lastUsedAt` ON `foods` (`lastUsedAt`)")
+            }
+        }
+
         /** Every real migration, in order — used by [build] and by the migration test. */
-        val ALL_MIGRATIONS: Array<Migration> get() = arrayOf(MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27)
+        val ALL_MIGRATIONS: Array<Migration> get() = arrayOf(MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28)
 
         @Volatile private var instance: FitVietDatabase? = null
 
@@ -331,6 +436,11 @@ abstract class FitVietDatabase : RoomDatabase() {
         private fun build(appContext: Context): FitVietDatabase =
             Room.databaseBuilder(appContext, FitVietDatabase::class.java, DATABASE_NAME)
                 .addMigrations(*ALL_MIGRATIONS)
+                .addCallback(
+                    object : Callback() {
+                        override fun onOpen(db: SupportSQLiteDatabase) = SyncSchema.createTriggers(db)
+                    },
+                )
                 // Pre-v23 databases only ever existed on pre-release builds: rebuild + reseed.
                 .fallbackToDestructiveMigrationFrom(*(1 until OLDEST_MIGRATABLE_VERSION).toList().toIntArray())
                 // No downgrade fallback: a database from a newer app version is never wiped. The app

@@ -1,7 +1,9 @@
 package com.fitviet.app.data.local.entity
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.fitviet.app.data.local.SyncIds
 
 /**
  * A workout-reminder row (feature #5, Gate 38). Each enabled row with at least one day selected is
@@ -10,7 +12,10 @@ import androidx.room.PrimaryKey
  * through [com.fitviet.app.reminders.ReminderScheduler], and
  * [com.fitviet.app.domain.nextTriggerAt] is the single definition of when a row fires next.
  */
-@Entity(tableName = "reminders")
+@Entity(
+    tableName = "reminders",
+    indices = [Index(value = ["uuid"], unique = true)],
+)
 data class ReminderEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val hour: Int = DEFAULT_HOUR,
@@ -33,6 +38,12 @@ data class ReminderEntity(
      * everywhere (scheduling and UI alike) — it never needs to be cleared for the reminder to
      * resume, though "Bỏ hoãn" and re-enabling the reminder both reset it to null. */
     val snoozedUntilEpochDay: Long? = null,
+    /** P1-12 sync identity: stable across devices, unlike [id]. */
+    val uuid: String = SyncIds.newUuid(),
+    /** Last local write (epoch millis). A trigger bumps it on every UPDATE, see [com.fitviet.app.data.local.SyncSchema]. */
+    val updatedAt: Long = System.currentTimeMillis(),
+    /** Soft-delete time. A row with a value is hidden from every read query. */
+    val deletedAt: Long? = null,
 ) {
     companion object {
         const val DEFAULT_HOUR = 7

@@ -2,8 +2,8 @@ package com.fitviet.app.data.repository
 
 import com.fitviet.app.data.local.dao.MealDao
 import com.fitviet.app.data.local.dao.SettingsDao
-import com.fitviet.app.data.local.entity.SettingsEntity
 import com.fitviet.app.data.local.entity.MealEntity
+import com.fitviet.app.data.local.entity.SettingsEntity
 import com.fitviet.app.domain.NutritionCalculator
 import com.fitviet.app.domain.NutritionTargets
 import com.fitviet.app.domain.NutritionTotals
@@ -103,5 +103,5 @@ class NutritionRepository(
         )
     }
 
-    suspend fun removeMeal(meal: MealEntity) = mealDao.delete(meal)
+    suspend fun removeMeal(meal: MealEntity) = mealDao.softDelete(meal.id, System.currentTimeMillis())
 }

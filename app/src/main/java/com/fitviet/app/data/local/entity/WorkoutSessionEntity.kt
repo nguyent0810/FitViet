@@ -4,6 +4,8 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.fitviet.app.data.local.SyncIds
+import com.fitviet.app.domain.WorkoutSessionSource
 
 /** A logged (or in-progress) workout session — the 1e flow produces one of these on completion. */
 @Entity(
@@ -22,7 +24,7 @@ import androidx.room.PrimaryKey
             onDelete = ForeignKey.SET_NULL,
         ),
     ],
-    indices = [Index("programId"), Index("monthlyPlanDayId")],
+    indices = [Index("programId"), Index("monthlyPlanDayId"), Index("startedAt"), Index("completedAt"), Index(value = ["uuid"], unique = true)],
 )
 data class WorkoutSessionEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -42,4 +44,13 @@ data class WorkoutSessionEntity(
      * [com.fitviet.app.data.repository.WorkoutRepository.STALE_SESSION_MILLIS]. Such a session gets a
      * [completedAt] (so its real sets count in history) but no PR hook ran for it. */
     val endedEarly: Boolean = false,
+    /** How the session came to be: a [WorkoutSessionSource] name (plan day, free workout, backdated log). */
+    val source: String = WorkoutSessionSource.PLAN.name,
+    val notes: String? = null,
+    /** P1-12 sync identity: stable across devices, unlike [id]. */
+    val uuid: String = SyncIds.newUuid(),
+    /** Last local write (epoch millis). A trigger bumps it on every UPDATE, see [com.fitviet.app.data.local.SyncSchema]. */
+    val updatedAt: Long = System.currentTimeMillis(),
+    /** Soft-delete time. A row with a value is hidden from every read query. */
+    val deletedAt: Long? = null,
 )
