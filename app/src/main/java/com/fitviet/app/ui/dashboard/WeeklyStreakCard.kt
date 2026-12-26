@@ -67,6 +67,7 @@ import com.fitviet.app.domain.WeekOutcome
 import com.fitviet.app.domain.WeekStreakState
 import com.fitviet.app.domain.WeeklyRing
 import com.fitviet.app.ui.common.rememberReducedMotion
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrShapes
@@ -119,7 +120,7 @@ internal fun WeeklyStreakCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(text = stringResource(R.string.w3_home_see_progress), style = HrType.labelS, color = HrColors.Accent)
-                Icon(imageVector = HomeIcons.Chevron, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(16.dp))
+                Icon(imageVector = FitVietIcons.ChevronRight, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(16.dp))
             }
         }
 
@@ -191,7 +192,7 @@ private fun PausedBanner(reasonRes: Int, endText: String, onResume: () -> Unit) 
             .padding(start = 12.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(imageVector = StreakIcons.Pause, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(18.dp))
+        Icon(imageVector = FitVietIcons.Pause, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(18.dp))
         Text(
             text = stringResource(R.string.w1c_paused_chip, stringResource(reasonRes), endText),
             style = HrType.labelS,
@@ -268,7 +269,7 @@ private fun StreakTile(weeks: Int, buffers: Int, onClick: () -> Unit, modifier: 
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(imageVector = HomeIcons.Flame, contentDescription = null, tint = if (accent) HrColors.Accent else HrColors.TextLow, modifier = Modifier.size(14.dp))
+            Icon(imageVector = FitVietIcons.Flame, contentDescription = null, tint = if (accent) HrColors.Accent else HrColors.TextLow, modifier = Modifier.size(14.dp))
             Spacer(Modifier.width(2.dp))
             AnimatedContent(
                 targetState = weeks,
@@ -280,7 +281,7 @@ private fun StreakTile(weeks: Int, buffers: Int, onClick: () -> Unit, modifier: 
             if (buffers > 0) {
                 Spacer(Modifier.width(4.dp))
                 repeat(buffers) {
-                    Icon(imageVector = StreakIcons.Shield, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(12.dp))
+                    Icon(imageVector = FitVietIcons.Shield, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(12.dp))
                 }
             }
         }
@@ -353,7 +354,7 @@ private fun WeekDayCircle(cell: WeekDayCell, modifier: Modifier = Modifier) {
         WeekDayCellState.DONE -> WeekDayCircleStyle(HrColors.SurfaceAccent, HrColors.BorderAccentDim, HrColors.Accent, "✓")
         WeekDayCellState.EMPTY -> WeekDayCircleStyle(null, HrColors.Border, HrColors.TextFaint, "–")
         WeekDayCellState.UPCOMING -> WeekDayCircleStyle(null, HrColors.BorderSoft, HrColors.TextFaint, null)
-        WeekDayCellState.PAUSED -> WeekDayCircleStyle(HrColors.SurfaceAccent.copy(alpha = 0.5f), HrColors.Border, HrColors.TextLow, null, StreakIcons.Pause)
+        WeekDayCellState.PAUSED -> WeekDayCircleStyle(HrColors.SurfaceAccent.copy(alpha = 0.5f), HrColors.Border, HrColors.TextLow, null, FitVietIcons.Pause)
     }
     val dayName = stringResource(cell.date.dayOfWeek.longLabelRes())
     val description = stringResource(

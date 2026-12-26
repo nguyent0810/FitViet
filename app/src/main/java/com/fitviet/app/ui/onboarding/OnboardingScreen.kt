@@ -87,9 +87,9 @@ import com.fitviet.app.domain.NutritionTargetsCalculator
 import com.fitviet.app.domain.SplitTemplate
 import com.fitviet.app.domain.defaultSplitTemplateFor
 import com.fitviet.app.ui.common.HrBackChip
-import com.fitviet.app.ui.common.HrIcons
 import com.fitviet.app.ui.common.pressScale
 import com.fitviet.app.ui.common.rememberReducedMotion
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.nutrition.BodyProfileSheet
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
@@ -296,9 +296,9 @@ private fun StepTitle(@StringRes kicker: Int?, @StringRes title: Int, @StringRes
 private fun GoalStep(selected: NutritionGoal, onSelect: (NutritionGoal) -> Unit) {
     StepTitle(kicker = R.string.onboarding_kicker, title = R.string.w3_onboarding_goal_title, subtitle = R.string.w3_onboarding_value_prop)
     val cards = listOf(
-        ChoiceCard(NutritionGoal.BULK, R.string.goal_muscle_gain_title, R.string.w3_onboarding_goal_bulk_body, OnboardingIcons.Muscle),
-        ChoiceCard(NutritionGoal.CUT, R.string.goal_fat_loss_title, R.string.w3_onboarding_goal_cut_body, OnboardingIcons.Flame),
-        ChoiceCard(NutritionGoal.MAINTAIN, R.string.onboarding_goal_maintain_pill, R.string.w3_onboarding_goal_maintain_body, OnboardingIcons.Heart),
+        ChoiceCard(NutritionGoal.BULK, R.string.goal_muscle_gain_title, R.string.w3_onboarding_goal_bulk_body, FitVietIcons.Muscle),
+        ChoiceCard(NutritionGoal.CUT, R.string.goal_fat_loss_title, R.string.w3_onboarding_goal_cut_body, FitVietIcons.Flame),
+        ChoiceCard(NutritionGoal.MAINTAIN, R.string.onboarding_goal_maintain_pill, R.string.w3_onboarding_goal_maintain_body, FitVietIcons.Heart),
     )
     ChoiceList(cards = cards, selected = selected, onSelect = onSelect)
     ValuePoints()
@@ -308,8 +308,8 @@ private fun GoalStep(selected: NutritionGoal, onSelect: (NutritionGoal) -> Unit)
 private fun TrainingStep(equipmentProfile: String?, daysPerWeek: Int, onEquipment: (String?) -> Unit, onDays: (Int) -> Unit) {
     StepTitle(kicker = null, title = R.string.w3_onboarding_where_title, subtitle = R.string.w3_onboarding_where_subtitle)
     val cards = listOf(
-        ChoiceCard<String?>(null, R.string.programs_filter_gym, R.string.w3_onboarding_gym_body, OnboardingIcons.Gym),
-        ChoiceCard<String?>(EquipmentProfiles.HOME_DUMBBELLS, R.string.programs_filter_home, R.string.w3_onboarding_home_body, OnboardingIcons.Home),
+        ChoiceCard<String?>(null, R.string.programs_filter_gym, R.string.w3_onboarding_gym_body, FitVietIcons.Barbell),
+        ChoiceCard<String?>(EquipmentProfiles.HOME_DUMBBELLS, R.string.programs_filter_home, R.string.w3_onboarding_home_body, FitVietIcons.House),
     )
     ChoiceList(cards = cards, selected = equipmentProfile, onSelect = onEquipment)
     Spacer(Modifier.height(4.dp))
@@ -346,9 +346,9 @@ private fun ExperienceStep(level: ExerciseDifficulty, displayName: String, onLev
     val focusManager = LocalFocusManager.current
     StepTitle(kicker = null, title = R.string.w3_onboarding_level_title, subtitle = R.string.w3_onboarding_level_subtitle)
     val cards = listOf(
-        ChoiceCard(ExerciseDifficulty.BEGINNER, R.string.exercise_difficulty_beginner, R.string.w3_onboarding_level_beginner_body, OnboardingIcons.Level1),
-        ChoiceCard(ExerciseDifficulty.INTERMEDIATE, R.string.exercise_difficulty_intermediate, R.string.w3_onboarding_level_intermediate_body, OnboardingIcons.Level2),
-        ChoiceCard(ExerciseDifficulty.ADVANCED, R.string.exercise_difficulty_advanced, R.string.w3_onboarding_level_advanced_body, OnboardingIcons.Level3),
+        ChoiceCard(ExerciseDifficulty.BEGINNER, R.string.exercise_difficulty_beginner, R.string.w3_onboarding_level_beginner_body, FitVietIcons.Level1),
+        ChoiceCard(ExerciseDifficulty.INTERMEDIATE, R.string.exercise_difficulty_intermediate, R.string.w3_onboarding_level_intermediate_body, FitVietIcons.Level2),
+        ChoiceCard(ExerciseDifficulty.ADVANCED, R.string.exercise_difficulty_advanced, R.string.w3_onboarding_level_advanced_body, FitVietIcons.Level3),
     )
     ChoiceList(cards = cards, selected = level, onSelect = onLevel)
     Spacer(Modifier.height(4.dp))
@@ -414,7 +414,7 @@ private fun SummaryStep(
             modifier = Modifier.size(40.dp).clip(CircleShape).background(HrColors.SurfaceAccent),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(imageVector = if (profile != null) HrIcons.Check else OnboardingIcons.Scale, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(22.dp))
+            Icon(imageVector = if (profile != null) FitVietIcons.Check else FitVietIcons.Scale, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(22.dp))
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(text = stringResource(R.string.w3_onboarding_body_title), style = HrType.labelL, color = HrColors.TextHi)
@@ -480,7 +480,7 @@ private fun ValuePoints() {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
         listOf(R.string.w3_onboarding_value_1, R.string.w3_onboarding_value_2, R.string.w3_onboarding_value_3).forEach { res ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Icon(imageVector = HrIcons.Check, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(18.dp))
+                Icon(imageVector = FitVietIcons.Check, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(18.dp))
                 Text(text = stringResource(res), style = HrType.bodyS, color = HrColors.TextMid)
             }
         }

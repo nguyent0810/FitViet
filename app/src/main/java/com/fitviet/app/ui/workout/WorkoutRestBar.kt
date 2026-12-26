@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fitviet.app.R
 import com.fitviet.app.ui.common.rememberReducedMotion
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrShapes
@@ -163,7 +164,7 @@ internal fun RestBackgroundHint(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(WorkoutIcons.Bolt, contentDescription = null, tint = HrColors.TextLow, modifier = Modifier.size(16.dp))
+        Icon(FitVietIcons.Timer, contentDescription = null, tint = HrColors.TextLow, modifier = Modifier.size(16.dp))
         Text(text = text, style = HrType.caption, color = HrColors.TextLow, modifier = Modifier.weight(1f))
         Text(text = stringResource(R.string.wp_rest_hint_fix), style = HrType.labelXS, color = HrColors.Accent)
     }

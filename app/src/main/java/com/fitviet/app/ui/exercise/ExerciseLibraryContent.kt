@@ -66,8 +66,8 @@ import com.fitviet.app.domain.ExerciseDifficulty
 import com.fitviet.app.domain.ExerciseSort
 import com.fitviet.app.domain.MuscleGroup
 import com.fitviet.app.ui.common.HrEmptyState
-import com.fitviet.app.ui.common.HrIcons
 import com.fitviet.app.ui.common.HrLoading
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
@@ -220,7 +220,7 @@ fun ExerciseLibraryContent(
             state.results.isEmpty() -> HrEmptyState(
                 title = stringResource(if (state.totalCount == 0) R.string.handbook_exercises_empty else R.string.w3_library_no_results),
                 body = if (state.totalCount == 0) null else stringResource(R.string.w3_library_no_results_body),
-                icon = ExerciseIcons.Search,
+                icon = FitVietIcons.Search,
                 actionLabel = if (state.totalCount == 0) null else stringResource(R.string.w3_library_clear),
                 onAction = if (state.totalCount == 0) null else clear,
             )
@@ -271,13 +271,13 @@ private fun CreateCustomExerciseRow(onClick: () -> Unit, modifier: Modifier = Mo
             modifier = Modifier.size(40.dp).clip(CircleShape).background(HrColors.AccentFill),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(imageVector = ExerciseIcons.Plus, contentDescription = null, tint = HrColors.OnAccent, modifier = Modifier.size(20.dp))
+            Icon(imageVector = FitVietIcons.Plus, contentDescription = null, tint = HrColors.OnAccent, modifier = Modifier.size(20.dp))
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(text = stringResource(R.string.custom_exercise_title), style = HrType.labelL, color = HrColors.Accent)
             Text(text = stringResource(R.string.custom_exercise_entry_subtitle), style = HrType.bodyXS, color = HrColors.TextLow)
         }
-        Icon(imageVector = ExerciseIcons.Chevron, contentDescription = null, tint = HrColors.TextFaint, modifier = Modifier.size(18.dp))
+        Icon(imageVector = FitVietIcons.ChevronRight, contentDescription = null, tint = HrColors.TextFaint, modifier = Modifier.size(18.dp))
     }
 }
 
@@ -298,7 +298,7 @@ private fun LibrarySearchField(initialText: String, onTextChange: (String) -> Un
             .padding(start = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(imageVector = ExerciseIcons.Search, contentDescription = null, tint = HrColors.TextLow, modifier = Modifier.size(20.dp))
+        Icon(imageVector = FitVietIcons.Search, contentDescription = null, tint = HrColors.TextLow, modifier = Modifier.size(20.dp))
         Box(modifier = Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 12.dp), contentAlignment = Alignment.CenterStart) {
             if (text.isEmpty()) {
                 Text(text = stringResource(R.string.w3_library_search_hint), style = HrType.bodyM, color = HrColors.TextFaint, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -327,7 +327,7 @@ private fun LibrarySearchField(initialText: String, onTextChange: (String) -> Un
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(imageVector = HrIcons.Close, contentDescription = stringResource(R.string.w3_library_search_clear_cd), tint = HrColors.TextLow, modifier = Modifier.size(18.dp))
+                Icon(imageVector = FitVietIcons.Close, contentDescription = stringResource(R.string.w3_library_search_clear_cd), tint = HrColors.TextLow, modifier = Modifier.size(18.dp))
             }
         }
     }
@@ -347,7 +347,7 @@ private fun FilterButton(activeCount: Int, onClick: () -> Unit, modifier: Modifi
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Icon(imageVector = ExerciseIcons.Filter, contentDescription = null, tint = if (activeCount > 0) HrColors.Accent else HrColors.TextMid, modifier = Modifier.size(18.dp))
+        Icon(imageVector = FitVietIcons.Filter, contentDescription = null, tint = if (activeCount > 0) HrColors.Accent else HrColors.TextMid, modifier = Modifier.size(18.dp))
         Text(text = label, style = HrType.labelS, color = if (activeCount > 0) HrColors.Accent else HrColors.TextMid, maxLines = 1)
     }
 }
@@ -403,7 +403,7 @@ fun ExerciseLibraryRow(exercise: ExerciseEntity, onClick: () -> Unit, modifier: 
             Text(text = meta, style = HrType.bodyXS, color = HrColors.TextLow, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (level != null) DifficultyMeter(level = level)
         }
-        Icon(imageVector = ExerciseIcons.Chevron, contentDescription = null, tint = HrColors.TextFaint, modifier = Modifier.size(18.dp))
+        Icon(imageVector = FitVietIcons.ChevronRight, contentDescription = null, tint = HrColors.TextFaint, modifier = Modifier.size(18.dp))
     }
 }
 

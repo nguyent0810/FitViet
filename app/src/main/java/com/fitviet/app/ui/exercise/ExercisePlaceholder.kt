@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.ExerciseEntity
 import com.fitviet.app.domain.MuscleGroup
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrType
 
@@ -53,7 +54,7 @@ fun ExercisePlaceholder(exercise: ExerciseEntity, large: Boolean, modifier: Modi
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = ExerciseIcons.forMuscleGroup(group),
+                imageVector = FitVietIcons.forMuscleGroup(group),
                 contentDescription = null,
                 tint = HrColors.Accent.copy(alpha = 0.10f),
                 modifier = Modifier
@@ -73,7 +74,7 @@ fun ExercisePlaceholder(exercise: ExerciseEntity, large: Boolean, modifier: Modi
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = ExerciseIcons.forMuscleGroup(group),
+                        imageVector = FitVietIcons.forMuscleGroup(group),
                         contentDescription = null,
                         tint = HrColors.Accent,
                         modifier = Modifier.size(32.dp),
@@ -91,7 +92,7 @@ fun ExercisePlaceholder(exercise: ExerciseEntity, large: Boolean, modifier: Modi
     } else {
         Box(modifier = modifier.background(background), contentAlignment = Alignment.Center) {
             Icon(
-                imageVector = ExerciseIcons.forMuscleGroup(group),
+                imageVector = FitVietIcons.forMuscleGroup(group),
                 contentDescription = null,
                 tint = HrColors.Accent.copy(alpha = 0.75f),
                 modifier = Modifier.size(26.dp).align(Alignment.Center).offset(y = (-5).dp),

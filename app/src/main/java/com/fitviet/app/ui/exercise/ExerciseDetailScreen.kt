@@ -71,6 +71,7 @@ import com.fitviet.app.ui.common.HrBackChip
 import com.fitviet.app.ui.common.HrEmptyState
 import com.fitviet.app.ui.common.HrLoading
 import com.fitviet.app.ui.common.rememberReducedMotion
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
@@ -348,7 +349,7 @@ private fun AddToTodayBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (!isInTodaySession) {
-                Icon(imageVector = ExerciseIcons.Plus, contentDescription = null, tint = textColor, modifier = Modifier.size(18.dp))
+                Icon(imageVector = FitVietIcons.Plus, contentDescription = null, tint = textColor, modifier = Modifier.size(18.dp))
                 Box(Modifier.width(8.dp))
             }
             Text(
@@ -411,7 +412,7 @@ private fun HowToTabContent(guide: ExerciseInstructions.Split) {
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(imageVector = ExerciseIcons.Warning, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(20.dp))
+                    Icon(imageVector = FitVietIcons.AlertCircle, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(20.dp))
                     Text(text = stringResource(R.string.w3_exercise_mistakes_title), style = HrType.titleS, color = HrColors.TextHi, modifier = Modifier.semantics { heading() })
                 }
                 guide.mistakes.forEach { line ->
@@ -485,7 +486,7 @@ private fun ProgressTabContent(progress: ExerciseProgressSummary, sessionCount: 
         HrEmptyState(
             title = stringResource(R.string.w3_exercise_progress_empty_title),
             body = stringResource(R.string.exercise_progress_empty),
-            icon = ExerciseIcons.Trophy,
+            icon = FitVietIcons.Trophy,
             modifier = Modifier.padding(top = 0.dp),
         )
         return
@@ -673,7 +674,7 @@ private fun AlternativesSection(alternatives: List<ExerciseEntity>, onOpenExerci
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Column(modifier = Modifier.padding(horizontal = HrDimens.ScreenPaddingHorizontal)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(imageVector = ExerciseIcons.Swap, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(20.dp))
+                Icon(imageVector = FitVietIcons.Swap, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(20.dp))
                 Text(text = stringResource(R.string.w3_exercise_alternatives_title), style = HrType.titleM, color = HrColors.TextHi, modifier = Modifier.semantics { heading() })
             }
             Text(text = stringResource(R.string.w3_exercise_alternatives_body), style = HrType.bodyS, color = HrColors.TextLow)

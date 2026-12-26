@@ -61,6 +61,7 @@ import com.fitviet.app.domain.WeekStreak
 import com.fitviet.app.domain.WeekStreakState
 import com.fitviet.app.ui.common.HrSelectableChip
 import com.fitviet.app.ui.common.pressScale
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrShapes
@@ -125,7 +126,7 @@ private fun StreakHero(streak: WeekStreakState) {
                 .border(1.dp, HrColors.BorderAccentDim, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(imageVector = HomeIcons.Flame, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(32.dp))
+            Icon(imageVector = FitVietIcons.Flame, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(32.dp))
         }
         Text(
             text = pluralStringResource(R.plurals.w1c_streak_value, streak.weeks, streak.weeks),
@@ -161,13 +162,13 @@ private fun StreakHero(streak: WeekStreakState) {
 private fun StatsRow(streak: WeekStreakState) {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         SheetStat(
-            icon = StreakIcons.Trophy,
+            icon = FitVietIcons.Trophy,
             label = stringResource(R.string.w1c_sheet_best),
             value = pluralStringResource(R.plurals.w1c_streak_value, streak.best, streak.best),
             modifier = Modifier.weight(1f),
         )
         SheetStat(
-            icon = StreakIcons.Shield,
+            icon = FitVietIcons.Shield,
             label = stringResource(R.string.w1c_sheet_buffers),
             value = stringResource(R.string.w1c_sheet_buffers_value, streak.buffers, WeekStreak.MAX_BUFFERS),
             modifier = Modifier.weight(1f),
@@ -231,8 +232,8 @@ private data class OutcomeStyle(val bg: Color, val border: Color, val content: C
 @Composable
 private fun outcomeStyle(outcome: WeekOutcome): OutcomeStyle = when (outcome) {
     WeekOutcome.MET -> OutcomeStyle(HrColors.AccentFill, HrColors.AccentFill, HrColors.OnAccent, null)
-    WeekOutcome.SAVED -> OutcomeStyle(HrColors.SurfaceAccent, HrColors.BorderAccentDim, HrColors.Accent, StreakIcons.Shield)
-    WeekOutcome.FROZEN -> OutcomeStyle(HrColors.SurfaceAccent.copy(alpha = 0.5f), HrColors.Border, HrColors.TextLow, StreakIcons.Pause)
+    WeekOutcome.SAVED -> OutcomeStyle(HrColors.SurfaceAccent, HrColors.BorderAccentDim, HrColors.Accent, FitVietIcons.Shield)
+    WeekOutcome.FROZEN -> OutcomeStyle(HrColors.SurfaceAccent.copy(alpha = 0.5f), HrColors.Border, HrColors.TextLow, FitVietIcons.Pause)
     WeekOutcome.MISSED -> OutcomeStyle(Color.Transparent, HrColors.Border, HrColors.TextFaint, null)
     WeekOutcome.PENDING -> OutcomeStyle(Color.Transparent, HrColors.Accent, HrColors.Accent, null)
 }
@@ -303,7 +304,7 @@ private fun PauseSection(
     ) {
         val pause = streak.activePause
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(imageVector = StreakIcons.Pause, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(20.dp))
+            Icon(imageVector = FitVietIcons.Pause, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
             Text(
                 text = stringResource(if (pause != null) R.string.w1c_pause_active_title else R.string.w1c_pause_title),

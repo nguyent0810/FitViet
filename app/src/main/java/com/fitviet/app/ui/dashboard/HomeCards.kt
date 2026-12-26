@@ -39,6 +39,7 @@ import com.fitviet.app.domain.DayPeriod
 import com.fitviet.app.domain.KcalSummary
 import com.fitviet.app.domain.UpcomingReminder
 import com.fitviet.app.domain.avatarInitials
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.profile.AvatarStyle
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
@@ -115,7 +116,7 @@ private fun HomeAvatar(name: String, avatarId: Int, onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         if (initials.isEmpty()) {
-            Icon(imageVector = HomeIcons.Person, contentDescription = null, tint = style.content, modifier = Modifier.size(24.dp))
+            Icon(imageVector = FitVietIcons.Person, contentDescription = null, tint = style.content, modifier = Modifier.size(24.dp))
         } else {
             Text(text = initials, style = if (initials.length > 1) HrType.titleS else HrType.titleM, color = style.content, maxLines = 1)
         }
@@ -178,7 +179,7 @@ internal fun NutritionMiniCard(summary: KcalSummary, onClick: () -> Unit) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(modifier = Modifier.size(36.dp).clip(CircleShape).background(HrColors.SurfaceAccent), contentAlignment = Alignment.Center) {
-                Icon(imageVector = HomeIcons.Bowl, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(20.dp))
+                Icon(imageVector = FitVietIcons.Bowl, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(20.dp))
             }
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
@@ -243,11 +244,11 @@ internal fun ReminderRow(upcoming: UpcomingReminder?, today: LocalDate, onClick:
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(imageVector = HomeIcons.Bell, contentDescription = null, tint = if (upcoming != null) HrColors.Accent else HrColors.TextLow, modifier = Modifier.size(22.dp))
+        Icon(imageVector = FitVietIcons.Bell, contentDescription = null, tint = if (upcoming != null) HrColors.Accent else HrColors.TextLow, modifier = Modifier.size(22.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(text = text, style = HrType.labelM, color = HrColors.TextHi)
             if (label.isNotEmpty()) Text(text = label, style = HrType.bodyXS, color = HrColors.TextLow, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Icon(imageVector = HomeIcons.Chevron, contentDescription = null, tint = HrColors.TextFaint, modifier = Modifier.size(18.dp))
+        Icon(imageVector = FitVietIcons.ChevronRight, contentDescription = null, tint = HrColors.TextFaint, modifier = Modifier.size(18.dp))
     }
 }

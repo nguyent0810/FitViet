@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.fitviet.app.R
 import com.fitviet.app.domain.CoachInsight
 import com.fitviet.app.ui.common.pressScale
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrShapes
@@ -117,7 +118,7 @@ internal fun CoachCard(insight: CoachInsight, onAction: (CoachAction) -> Unit, o
                 modifier = Modifier.size(28.dp).clip(CircleShape).background(HrColors.SurfaceAccent),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(imageVector = StreakIcons.Spark, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(16.dp))
+                Icon(imageVector = FitVietIcons.Spark, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(16.dp))
             }
             Spacer(Modifier.width(8.dp))
             Text(
@@ -134,7 +135,7 @@ internal fun CoachCard(insight: CoachInsight, onAction: (CoachAction) -> Unit, o
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = StreakIcons.Close,
+                    imageVector = FitVietIcons.Close,
                     contentDescription = stringResource(R.string.w1c_coach_hide),
                     tint = HrColors.TextLow,
                     modifier = Modifier.size(18.dp),

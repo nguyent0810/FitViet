@@ -82,6 +82,7 @@ import com.fitviet.app.ui.common.HrEmptyState
 import com.fitviet.app.ui.common.HrMessageKind
 import com.fitviet.app.ui.common.LocalHrMessenger
 import com.fitviet.app.ui.common.pressScale
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Danger
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
@@ -195,6 +196,7 @@ fun ProgressPhotosScreen(viewModel: ProgressPhotosViewModel, onBack: () -> Unit)
                     HrEmptyState(
                         title = stringResource(R.string.photos_empty_title),
                         body = stringResource(R.string.photos_empty_body),
+                        icon = FitVietIcons.Camera,
                         actionLabel = stringResource(R.string.photos_take_first),
                         onAction = takePhoto,
                         modifier = Modifier

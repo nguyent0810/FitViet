@@ -2,12 +2,12 @@ package com.fitviet.app.ui.legal
 
 import android.content.Context
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,12 +39,15 @@ fun AboutScreen(onBack: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
+            // The launcher icon as the home screen shows it: both adaptive layers, the 108dp canvas
+            // scaled so its central 72dp fills the tile (same in light and dark theme).
             Box(
-                modifier = Modifier.size(88.dp).clip(HrShapes.CardHero).background(HrColors.BgDeep),
+                modifier = Modifier.size(88.dp).clip(HrShapes.CardHero),
                 contentAlignment = Alignment.Center,
             ) {
                 // Decorative: the app name right below says the same thing.
-                Image(painter = painterResource(R.drawable.ic_launcher_foreground), contentDescription = null, modifier = Modifier.size(88.dp))
+                Image(painter = painterResource(R.drawable.ic_launcher_background), contentDescription = null, modifier = Modifier.requiredSize(132.dp))
+                Image(painter = painterResource(R.drawable.ic_launcher_foreground), contentDescription = null, modifier = Modifier.requiredSize(132.dp))
             }
             Text(
                 text = stringResource(R.string.app_name),

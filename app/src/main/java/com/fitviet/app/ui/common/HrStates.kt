@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.fitviet.app.R
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
 import com.fitviet.app.ui.theme.HrShapes
@@ -50,7 +51,7 @@ fun HrEmptyState(
     title: String,
     modifier: Modifier = Modifier,
     body: String? = null,
-    icon: ImageVector? = HrIcons.Tray,
+    icon: ImageVector? = FitVietIcons.Tray,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
     compact: Boolean = false,
@@ -81,7 +82,7 @@ fun HrErrorState(
 ) {
     HrStateLayout(
         modifier = modifier,
-        icon = HrIcons.Alert.takeUnless { compact },
+        icon = FitVietIcons.Alert.takeUnless { compact },
         iconTint = HrColors.Danger,
         title = title,
         body = body,
