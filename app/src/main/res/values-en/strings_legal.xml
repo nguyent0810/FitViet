@@ -34,11 +34,6 @@
     <string name="about_version">Version %1$s (build %2$d)</string>
     <string name="about_body">FitViet builds monthly training plans, logs every set, suggests weights and plans Vietnamese meals. It is free for the community, has no ads, needs no account and works fully offline.</string>
     <string name="about_offline_note">Your data stays on this phone.</string>
-    <string name="credits_title">Content credits</string>
-    <string name="credits_fonts_heading">Fonts</string>
-    <string name="credits_fonts_intro">The following fonts are used under the SIL Open Font License 1.1.</string>
-    <string name="credits_license_show">Show the full OFL 1.1 license</string>
-    <string name="credits_license_hide">Hide license</string>
     <string name="db_newer_title">Please update FitViet</string>
     <string name="db_newer_body">The data on this phone was created by a newer version of FitViet than the one installed (data version %1$d, this version supports up to %2$d). To keep your data safe, the app will not open it.\n\nPlease install the latest version. No data has been deleted.</string>
     <string name="db_newer_open_store">Open the app store</string>

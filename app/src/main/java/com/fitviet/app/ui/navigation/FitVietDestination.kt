@@ -62,8 +62,9 @@ sealed class FitVietDestination(val route: String) {
     data object About : FitVietDestination("settings/about")
     data object MedicalDisclaimer : FitVietDestination("settings/health-notice")
 
-    /** Content credits (fonts now; exercise media and recipes later). Route name is fixed: other
-     * features link to "credits". */
+
+    /** "Ghi công nội dung / Content credits": licences and authors of the bundled exercise illustrations
+     * and fonts (see `ui/credits/CreditsScreen.kt`). */
     data object Credits : FitVietDestination("credits")
 
     /** Exercise library grouped by muscle group + a static food reference grouped by ingredient

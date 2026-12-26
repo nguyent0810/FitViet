@@ -34,11 +34,6 @@
     <string name="about_version">Phiên bản %1$s (bản dựng %2$d)</string>
     <string name="about_body">FitViet tạo kế hoạch tập theo tháng, ghi lại từng set, gợi ý mức tạ và thực đơn món Việt. Ứng dụng miễn phí cho cộng đồng, không quảng cáo, không cần tài khoản và chạy hoàn toàn ngoại tuyến.</string>
     <string name="about_offline_note">Dữ liệu của bạn chỉ nằm trên máy này.</string>
-    <string name="credits_title">Ghi công nội dung</string>
-    <string name="credits_fonts_heading">Phông chữ</string>
-    <string name="credits_fonts_intro">Các phông chữ sau được dùng theo Giấy phép SIL Open Font License 1.1.</string>
-    <string name="credits_license_show">Xem toàn văn giấy phép OFL 1.1</string>
-    <string name="credits_license_hide">Ẩn giấy phép</string>
     <string name="db_newer_title">Cần cập nhật FitViet</string>
     <string name="db_newer_body">Dữ liệu trên máy được tạo bởi một phiên bản FitViet mới hơn bản đang cài (dữ liệu phiên bản %1$d, bản này hỗ trợ đến %2$d). Để không mất dữ liệu, ứng dụng sẽ không mở dữ liệu đó.\n\nHãy cài lại phiên bản mới nhất. Không có dữ liệu nào bị xóa.</string>
     <string name="db_newer_open_store">Mở cửa hàng ứng dụng</string>

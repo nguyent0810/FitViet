@@ -38,6 +38,7 @@ import com.fitviet.app.ui.calendar.WorkoutCalendarScreen
 import com.fitviet.app.ui.calendar.WorkoutCalendarViewModel
 import com.fitviet.app.ui.community.CommunityScreen
 import com.fitviet.app.ui.community.CommunityViewModel
+import com.fitviet.app.ui.credits.CreditsScreen
 import com.fitviet.app.ui.dashboard.DashboardScreen
 import com.fitviet.app.ui.dashboard.DashboardViewModel
 import com.fitviet.app.ui.diary.DiaryScreen
@@ -67,7 +68,6 @@ import com.fitviet.app.ui.nutrition.plan.PlanViewModel
 import com.fitviet.app.ui.nutrition.recipedetail.RecipeDetailScreen
 import com.fitviet.app.ui.nutrition.recipedetail.RecipeDetailViewModel
 import com.fitviet.app.ui.legal.AboutScreen
-import com.fitviet.app.ui.legal.CreditsScreen
 import com.fitviet.app.ui.legal.MedicalDisclaimerDialog
 import com.fitviet.app.ui.legal.MedicalDisclaimerScreen
 import com.fitviet.app.ui.legal.PrivacyPolicyScreen

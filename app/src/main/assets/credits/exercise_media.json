@@ -1,0 +1,2485 @@
+{
+ "version": 1,
+ "generated": "2026-12-26",
+ "licenses": {
+  "CC BY-SA 3.0": {
+   "name": "Creative Commons Attribution-ShareAlike 3.0 Unported",
+   "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "CC BY-SA 4.0": {
+   "name": "Creative Commons Attribution-ShareAlike 4.0 International",
+   "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  }
+ },
+ "files": [
+  {
+   "file": "wger_68.webp",
+   "exercises": [
+    "Barbell Bench Press"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/73/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/192/Bench-press-1.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_70.webp",
+   "exercises": [
+    "Barbell Bench Press"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/73/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/192/Bench-press-2.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_173.webp",
+   "exercises": [
+    "Dumbbell Shoulder Press"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/567/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/123/dumbbell-shoulder-press-large-1.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_174.webp",
+   "exercises": [
+    "Dumbbell Shoulder Press"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/567/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/123/dumbbell-shoulder-press-large-2.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_128.webp",
+   "exercises": [
+    "Cable Fly"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/323/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/71/Cable-crossover-1.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_127.webp",
+   "exercises": [
+    "Cable Fly"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/323/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/71/Cable-crossover-2.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_178.webp",
+   "exercises": [
+    "Lateral Raise",
+    "Seated Side Lateral Raise"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/348/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/148/lateral-dumbbell-raises-large-1.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_177.webp",
+   "exercises": [
+    "Lateral Raise",
+    "Seated Side Lateral Raise"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/348/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/148/lateral-dumbbell-raises-large-2.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0122_relaxation.webp",
+   "exercises": [
+    "Barbell Squat"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0122-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0122-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0122_tension.webp",
+   "exercises": [
+    "Barbell Squat"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0122-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0122-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0099_relaxation.webp",
+   "exercises": [
+    "Barbell Deadlift"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0099-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0099-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0099_tension.webp",
+   "exercises": [
+    "Barbell Deadlift"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0099-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0099-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_84.webp",
+   "exercises": [
+    "Bent Over Barbell Row"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/83/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/109/Barbell-rear-delt-row-1.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_90.webp",
+   "exercises": [
+    "Bent Over Barbell Row"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/83/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/109/Barbell-rear-delt-row-2.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_27.webp",
+   "exercises": [
+    "Barbell Curl"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/91/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/74/Bicep-curls-1.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_28.webp",
+   "exercises": [
+    "Barbell Curl"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/91/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/74/Bicep-curls-2.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0205_relaxation.webp",
+   "exercises": [
+    "Triceps Pushdown"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0205-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0205-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0205_tension.webp",
+   "exercises": [
+    "Triceps Pushdown"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0205-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0205-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0127_relaxation.webp",
+   "exercises": [
+    "Leg Press"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0127-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0127-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0127_tension.webp",
+   "exercises": [
+    "Leg Press"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0127-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0127-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0115_relaxation.webp",
+   "exercises": [
+    "Dumbbell Lunges"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0115-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0115-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0115_tension.webp",
+   "exercises": [
+    "Dumbbell Lunges"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0115-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0115-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_3.webp",
+   "exercises": [
+    "Crunches"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/167/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/91/Crunches-1.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP.",
+   "note": "Author field is empty on wger.de; the drawing belongs to the Everkinetic series uploaded alongside it."
+  },
+  {
+   "file": "wger_4.webp",
+   "exercises": [
+    "Crunches"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/167/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/91/Crunches-2.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0077_relaxation.webp",
+   "exercises": [
+    "Pushups"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0077-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0077-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0077_tension.webp",
+   "exercises": [
+    "Pushups"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0077-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0077-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0109_relaxation.webp",
+   "exercises": [
+    "Barbell Glute Bridge",
+    "Single Leg Glute Bridge",
+    "Butt Lift (Bridge)"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0109-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0109-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0109_tension.webp",
+   "exercises": [
+    "Barbell Glute Bridge",
+    "Single Leg Glute Bridge",
+    "Butt Lift (Bridge)"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0109-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0109-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0112_relaxation.webp",
+   "exercises": [
+    "One-Legged Cable Kickback"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0112-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0112-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0112_tension.webp",
+   "exercises": [
+    "One-Legged Cable Kickback"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0112-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0112-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0137_relaxation.webp",
+   "exercises": [
+    "Step-up with Knee Raise"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0137-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0137-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0137_tension.webp",
+   "exercises": [
+    "Step-up with Knee Raise"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0137-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0137-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_23.webp",
+   "exercises": [
+    "Dumbbell Bicep Curl"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/92/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/81/Biceps-curl-1.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_24.webp",
+   "exercises": [
+    "Dumbbell Bicep Curl"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/92/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/81/Biceps-curl-2.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_47.webp",
+   "exercises": [
+    "Hammer Curls"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/272/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/86/Bicep-hammer-curl-1.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_48.webp",
+   "exercises": [
+    "Hammer Curls"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/272/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/86/Bicep-hammer-curl-2.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0220_relaxation.webp",
+   "exercises": [
+    "Concentration Curls"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0220-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0220-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0220_tension.webp",
+   "exercises": [
+    "Concentration Curls"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0220-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0220-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0214_relaxation.webp",
+   "exercises": [
+    "Incline Dumbbell Curl"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0214-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0214-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0214_tension.webp",
+   "exercises": [
+    "Incline Dumbbell Curl"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0214-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0214-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_93.webp",
+   "exercises": [
+    "Preacher Curl"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/465/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/193/Preacher-curl-3-1.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_94.webp",
+   "exercises": [
+    "Preacher Curl"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/465/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/193/Preacher-curl-3-2.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0226_relaxation.webp",
+   "exercises": [
+    "EZ-Bar Curl"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0226-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0226-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0226_tension.webp",
+   "exercises": [
+    "EZ-Bar Curl"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0226-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0226-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_51.webp",
+   "exercises": [
+    "Cable Hammer Curls - Rope Attachment"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/275/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/138/Hammer-curls-with-rope-1.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_52.webp",
+   "exercises": [
+    "Cable Hammer Curls - Rope Attachment"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/275/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/138/Hammer-curls-with-rope-2.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_19.webp",
+   "exercises": [
+    "Standing Biceps Cable Curl"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/95/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/129/Standing-biceps-curl-1.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_20.webp",
+   "exercises": [
+    "Standing Biceps Cable Curl"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/95/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/129/Standing-biceps-curl-2.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0253_relaxation.webp",
+   "exercises": [
+    "Machine Bicep Curl"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0253-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0253-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0253_tension.webp",
+   "exercises": [
+    "Machine Bicep Curl"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0253-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0253-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0251_relaxation.webp",
+   "exercises": [
+    "Zottman Curl"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0251-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0251-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0251_tension.webp",
+   "exercises": [
+    "Zottman Curl"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0251-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0251-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0218_relaxation.webp",
+   "exercises": [
+    "Close-Grip EZ Bar Curl"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0218-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0218-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0218_tension.webp",
+   "exercises": [
+    "Close-Grip EZ Bar Curl"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0218-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0218-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0257_relaxation.webp",
+   "exercises": [
+    "Reverse Barbell Curl"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0257-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0257-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0257_tension.webp",
+   "exercises": [
+    "Reverse Barbell Curl"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0257-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0257-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0206_relaxation.webp",
+   "exercises": [
+    "Triceps Pushdown - Rope Attachment"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0206-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0206-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0206_tension.webp",
+   "exercises": [
+    "Triceps Pushdown - Rope Attachment"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0206-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0206-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_15.webp",
+   "exercises": [
+    "Close-Grip Barbell Bench Press"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/76/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/88/Narrow-grip-bench-press-1.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_16.webp",
+   "exercises": [
+    "Close-Grip Barbell Bench Press"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/76/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/88/Narrow-grip-bench-press-2.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_60.webp",
+   "exercises": [
+    "EZ-Bar Skullcrusher"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/246/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/84/Lying-close-grip-triceps-press-to-chin-1.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_61.webp",
+   "exercises": [
+    "EZ-Bar Skullcrusher"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/246/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/84/Lying-close-grip-triceps-press-to-chin-2.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_35.webp",
+   "exercises": [
+    "Bench Dips"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/197/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/83/Bench-dips-1.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_36.webp",
+   "exercises": [
+    "Bench Dips"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/197/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/83/Bench-dips-2.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0172_relaxation.webp",
+   "exercises": [
+    "Dips - Triceps Version"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0172-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0172-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0172_tension.webp",
+   "exercises": [
+    "Dips - Triceps Version"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0172-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0172-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0198_relaxation.webp",
+   "exercises": [
+    "Standing Dumbbell Triceps Extension"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0198-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0198-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0198_tension.webp",
+   "exercises": [
+    "Standing Dumbbell Triceps Extension"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0198-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0198-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0204_relaxation.webp",
+   "exercises": [
+    "Tricep Dumbbell Kickback"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0204-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0204-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0204_tension.webp",
+   "exercises": [
+    "Tricep Dumbbell Kickback"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0204-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0204-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0181_relaxation.webp",
+   "exercises": [
+    "Lying Dumbbell Tricep Extension"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0181-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0181-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0181_tension.webp",
+   "exercises": [
+    "Lying Dumbbell Tricep Extension"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0181-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0181-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0210_relaxation.webp",
+   "exercises": [
+    "Machine Triceps Extension"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0210-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0210-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0210_tension.webp",
+   "exercises": [
+    "Machine Triceps Extension"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0210-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0210-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0171_relaxation.webp",
+   "exercises": [
+    "Dip Machine"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0171-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0171-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0171_tension.webp",
+   "exercises": [
+    "Dip Machine"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0171-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0171-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_171.webp",
+   "exercises": [
+    "Barbell Shoulder Press",
+    "Seated Barbell Military Press"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/566/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/119/seated-barbell-shoulder-press-large-1.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_172.webp",
+   "exercises": [
+    "Barbell Shoulder Press",
+    "Seated Barbell Military Press"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/566/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/119/seated-barbell-shoulder-press-large-2.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0033_relaxation.webp",
+   "exercises": [
+    "Front Dumbbell Raise"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0033-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0033-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0033_tension.webp",
+   "exercises": [
+    "Front Dumbbell Raise"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0033-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0033-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0032_relaxation.webp",
+   "exercises": [
+    "Reverse Flyes"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0032-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0032-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0032_tension.webp",
+   "exercises": [
+    "Reverse Flyes"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0032-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0032-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0017_relaxation.webp",
+   "exercises": [
+    "Cable Rear Delt Fly"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0017-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0017-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0017_tension.webp",
+   "exercises": [
+    "Cable Rear Delt Fly"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0017-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0017-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0014_relaxation.webp",
+   "exercises": [
+    "Upright Barbell Row"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0014-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0014-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0014_tension.webp",
+   "exercises": [
+    "Upright Barbell Row"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0014-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0014-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0008_relaxation.webp",
+   "exercises": [
+    "Front Cable Raise"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0008-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0008-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0008_tension.webp",
+   "exercises": [
+    "Front Cable Raise"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0008-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0008-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_140.webp",
+   "exercises": [
+    "Reverse Crunch"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/377/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/125/Leg-raises-1.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_139.webp",
+   "exercises": [
+    "Reverse Crunch"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/377/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/125/Leg-raises-2.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0288_relaxation.webp",
+   "exercises": [
+    "Cable Crunch"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0288-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0288-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0288_tension.webp",
+   "exercises": [
+    "Cable Crunch"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0288-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0288-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0113_relaxation.webp",
+   "exercises": [
+    "Side Bridge"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0113-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0113-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0113_tension.webp",
+   "exercises": [
+    "Side Bridge"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0113-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0113-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0284_relaxation.webp",
+   "exercises": [
+    "Air Bike"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0284-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0284-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0284_tension.webp",
+   "exercises": [
+    "Air Bike"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0284-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0284-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0286_relaxation.webp",
+   "exercises": [
+    "Ab Roller"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0286-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0286-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0286_tension.webp",
+   "exercises": [
+    "Ab Roller"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0286-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0286-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_135.webp",
+   "exercises": [
+    "Decline Crunch"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/171/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/56/Decline-crunch-1.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_136.webp",
+   "exercises": [
+    "Decline Crunch"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/171/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/56/Decline-crunch-2.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_129.webp",
+   "exercises": [
+    "Barbell Incline Bench Press - Medium Grip"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/538/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/41/Incline-bench-press-1.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_130.webp",
+   "exercises": [
+    "Barbell Incline Bench Press - Medium Grip"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/538/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/41/Incline-bench-press-2.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_115.webp",
+   "exercises": [
+    "Decline Barbell Bench Press"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/185/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/100/Decline-bench-press-1.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_116.webp",
+   "exercises": [
+    "Decline Barbell Bench Press"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/185/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/100/Decline-bench-press-2.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_113.webp",
+   "exercises": [
+    "Dumbbell Bench Press"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/75/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/97/Dumbbell-bench-press-1.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_114.webp",
+   "exercises": [
+    "Dumbbell Bench Press"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/75/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/97/Dumbbell-bench-press-2.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_105.webp",
+   "exercises": [
+    "Incline Dumbbell Press"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/537/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/16/Incline-press-1.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_106.webp",
+   "exercises": [
+    "Incline Dumbbell Press"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/537/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/16/Incline-press-2.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0052_relaxation.webp",
+   "exercises": [
+    "Decline Dumbbell Bench Press"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0052-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0052-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0052_tension.webp",
+   "exercises": [
+    "Decline Dumbbell Bench Press"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0052-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0052-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0056_relaxation.webp",
+   "exercises": [
+    "Dumbbell Flyes"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0056-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0056-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0056_tension.webp",
+   "exercises": [
+    "Dumbbell Flyes"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0056-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0056-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0062_relaxation.webp",
+   "exercises": [
+    "Incline Dumbbell Flyes"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0062-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0062-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0062_tension.webp",
+   "exercises": [
+    "Incline Dumbbell Flyes"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0062-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0062-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0066_relaxation.webp",
+   "exercises": [
+    "Machine Bench Press"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0066-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0066-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0066_tension.webp",
+   "exercises": [
+    "Machine Bench Press"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0066-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0066-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_112.webp",
+   "exercises": [
+    "Butterfly"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/135/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/98/Butterfly-machine-1.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_111.webp",
+   "exercises": [
+    "Butterfly"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/135/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/98/Butterfly-machine-2.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0054_relaxation.webp",
+   "exercises": [
+    "Dips - Chest Version"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0054-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0054-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0054_tension.webp",
+   "exercises": [
+    "Dips - Chest Version"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0054-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0054-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0057_relaxation.webp",
+   "exercises": [
+    "Flat Bench Cable Flyes"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0057-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0057-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0057_tension.webp",
+   "exercises": [
+    "Flat Bench Cable Flyes"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0057-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0057-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0087_relaxation.webp",
+   "exercises": [
+    "Pullups"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0087-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0087-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0087_tension.webp",
+   "exercises": [
+    "Pullups"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0087-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0087-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_73.webp",
+   "exercises": [
+    "Chin-Up"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/152/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/152/6c1a7459-266d-491a-bd50-7cbaea2bc771.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_75.webp",
+   "exercises": [
+    "Chin-Up"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/152/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/152/b2c5a9f9-8beb-41f7-841c-9664d22a427e.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_144.webp",
+   "exercises": [
+    "Seated Cable Rows"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/394/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/143/Cable-seated-rows-1.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_143.webp",
+   "exercises": [
+    "Seated Cable Rows"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/394/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/143/Cable-seated-rows-2.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_77.webp",
+   "exercises": [
+    "T-Bar Row with Handle"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/513/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/106/T-bar-row-1.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_79.webp",
+   "exercises": [
+    "T-Bar Row with Handle"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/513/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/106/T-bar-row-2.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0096_relaxation.webp",
+   "exercises": [
+    "Close-Grip Front Lat Pulldown"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0096-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0096-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0096_tension.webp",
+   "exercises": [
+    "Close-Grip Front Lat Pulldown"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0096-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0096-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_43.webp",
+   "exercises": [
+    "Barbell Shrug"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/571/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/150/Barbell-shrugs-1.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_44.webp",
+   "exercises": [
+    "Barbell Shrug"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/571/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/150/Barbell-shrugs-2.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_40.webp",
+   "exercises": [
+    "Dumbbell Shrug"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/572/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/151/Dumbbell-shrugs-1.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_39.webp",
+   "exercises": [
+    "Dumbbell Shrug"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/572/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/151/Dumbbell-shrugs-2.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_11.webp",
+   "exercises": [
+    "Hyperextensions (Back Extensions)"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/301/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/128/Hyperextensions-1.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_12.webp",
+   "exercises": [
+    "Hyperextensions (Back Extensions)"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/301/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/128/Hyperextensions-2.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_146.webp",
+   "exercises": [
+    "Rack Pulls"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/484/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/161/Dead-lifts-1.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_145.webp",
+   "exercises": [
+    "Rack Pulls"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/484/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/161/Dead-lifts-2.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0086_relaxation.webp",
+   "exercises": [
+    "Inverted Row"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0086-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0086-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0086_tension.webp",
+   "exercises": [
+    "Inverted Row"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0086-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0086-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_149.webp",
+   "exercises": [
+    "Front Squat (Clean Grip)"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/257/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/191/Front-squat-1-857x1024.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_150.webp",
+   "exercises": [
+    "Front Squat (Clean Grip)"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/257/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/191/Front-squat-2-857x1024.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0130_relaxation.webp",
+   "exercises": [
+    "Goblet Squat"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0130-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0130-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0130_tension.webp",
+   "exercises": [
+    "Goblet Squat"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0130-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0130-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0114_relaxation.webp",
+   "exercises": [
+    "Barbell Lunge"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0114-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0114-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0114_tension.webp",
+   "exercises": [
+    "Barbell Lunge"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0114-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0114-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0142_relaxation.webp",
+   "exercises": [
+    "Leg Extensions"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0142-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0142-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0142_tension.webp",
+   "exercises": [
+    "Leg Extensions"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0142-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0142-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_179.webp",
+   "exercises": [
+    "Lying Leg Curls"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/365/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/154/lying-leg-curl-machine-large-1.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_180.webp",
+   "exercises": [
+    "Lying Leg Curls"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/365/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/154/lying-leg-curl-machine-large-2.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_181.webp",
+   "exercises": [
+    "Seated Leg Curl"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/366/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/117/seated-leg-curl-large-1.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "wger_182.webp",
+   "exercises": [
+    "Seated Leg Curl"
+   ],
+   "author": "Everkinetic",
+   "authorUrl": null,
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "provider": "wger.de",
+   "source": "https://wger.de/en/exercise/366/view/",
+   "originalUrl": "https://wger.de/media/exercise-images/117/seated-leg-curl-large-2.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0118_relaxation.webp",
+   "exercises": [
+    "Romanian Deadlift"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0118-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0118-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0118_tension.webp",
+   "exercises": [
+    "Romanian Deadlift"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0118-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0118-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0282_relaxation.webp",
+   "exercises": [
+    "Standing Calf Raises"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0282-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0282-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0282_tension.webp",
+   "exercises": [
+    "Standing Calf Raises"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0282-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0282-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0279_relaxation.webp",
+   "exercises": [
+    "Seated Calf Raise"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0279-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0279-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0279_tension.webp",
+   "exercises": [
+    "Seated Calf Raise"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0279-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0279-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0156_relaxation.webp",
+   "exercises": [
+    "Thigh Abductor"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0156-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0156-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0156_tension.webp",
+   "exercises": [
+    "Thigh Abductor"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0156-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0156-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0157_relaxation.webp",
+   "exercises": [
+    "Thigh Adductor"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0157-relaxation.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0157-relaxation.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "ek_0157_tension.webp",
+   "exercises": [
+    "Thigh Adductor"
+   ],
+   "author": "Greg Priday (Everkinetic)",
+   "authorUrl": "https://github.com/everkinetic/data",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "provider": "Everkinetic (github.com/everkinetic/data)",
+   "source": "https://github.com/everkinetic/data/blob/main/dist/png/0157-tension.png",
+   "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0157-tension.png",
+   "modified": true,
+   "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  }
+ ]
+}
