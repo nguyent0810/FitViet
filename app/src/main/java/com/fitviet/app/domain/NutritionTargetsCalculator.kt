@@ -42,6 +42,7 @@ object NutritionTargetsCalculator {
     private const val CUT_KCAL_PER_KG = 26.0
     private const val MAINTAIN_KCAL_PER_KG = 30.0
     private const val BULK_KCAL_PER_KG = 34.0
+    private const val WEIGHT_GAIN_KCAL_PER_KG = 37.0
 
     // The design brief states this outright — not a judgment call.
     private const val PROTEIN_G_PER_KG = 2.0
@@ -49,6 +50,11 @@ object NutritionTargetsCalculator {
     // Goal adjustment applied to TDEE: a moderate 20 % deficit to cut, a lean 10 % surplus to bulk.
     private const val CUT_FACTOR = 0.80
     private const val BULK_FACTOR = 1.10
+
+    // W1-F "Tăng cân": a larger, still controlled surplus for people who start out thin — about
+    // +300–450 kcal on a typical 2,000–3,000 kcal TDEE, the range usually advised for gaining
+    // mostly lean mass at a beginner's rate (roughly 0.25–0.5 kg a week).
+    const val WEIGHT_GAIN_FACTOR = 1.15
 
     // Protein per kg of body weight: higher while cutting (muscle retention) and bulking than for
     // maintenance. Fat is a fixed share of kcal; carbs take what is left.
@@ -68,16 +74,25 @@ object NutritionTargetsCalculator {
     const val MIN_WEIGHT_KG = 30.0
     const val MAX_WEIGHT_KG = 300.0
 
-    fun defaultKcalTarget(weightKg: Double, goal: NutritionGoal): Int {
+    /** [weightGain] only matters for [NutritionGoal.BULK]: the "Tăng cân" goal's larger surplus. */
+    fun defaultKcalTarget(weightKg: Double, goal: NutritionGoal, weightGain: Boolean = false): Int {
         val kcalPerKg = when (goal) {
             NutritionGoal.CUT -> CUT_KCAL_PER_KG
             NutritionGoal.MAINTAIN -> MAINTAIN_KCAL_PER_KG
-            NutritionGoal.BULK -> BULK_KCAL_PER_KG
+            NutritionGoal.BULK -> if (weightGain) WEIGHT_GAIN_KCAL_PER_KG else BULK_KCAL_PER_KG
         }
         return (weightKg * kcalPerKg).roundToInt()
     }
 
     fun defaultProteinTargetG(weightKg: Double): Int = (weightKg * PROTEIN_G_PER_KG).roundToInt()
+
+    /** The multiplier applied to TDEE for [goal]: below 1 is a deficit, above 1 a surplus.
+     * [weightGain] only changes [NutritionGoal.BULK]. */
+    fun goalFactor(goal: NutritionGoal, weightGain: Boolean = false): Double = when (goal) {
+        NutritionGoal.CUT -> CUT_FACTOR
+        NutritionGoal.MAINTAIN -> 1.0
+        NutritionGoal.BULK -> if (weightGain) WEIGHT_GAIN_FACTOR else BULK_FACTOR
+    }
 
     /** Mifflin–St Jeor resting energy: 10·kg + 6.25·cm − 5·age, +5 for men, −161 for women. */
     fun bmr(sex: BiologicalSex, ageYears: Int, heightCm: Double, weightKg: Double): Double {
@@ -89,17 +104,15 @@ object NutritionTargetsCalculator {
     }
 
     /** Daily kcal and macro targets for [profile] in [currentYear]. Age, height and weight are
-     * clamped to sane ranges so a typo can't produce a negative or absurd target. */
-    fun targetsFor(profile: BodyProfile, currentYear: Int): NutritionTargets {
+     * clamped to sane ranges so a typo can't produce a negative or absurd target. [weightGain]
+     * (the onboarding "Tăng cân" goal) swaps the lean-bulk surplus for [WEIGHT_GAIN_FACTOR]; it is
+     * ignored unless the goal is [NutritionGoal.BULK]. */
+    fun targetsFor(profile: BodyProfile, currentYear: Int, weightGain: Boolean = false): NutritionTargets {
         val age = (currentYear - profile.birthYear).coerceIn(MIN_AGE, MAX_AGE)
         val heightCm = profile.heightCm.coerceIn(MIN_HEIGHT_CM, MAX_HEIGHT_CM)
         val weightKg = profile.weightKg.coerceIn(MIN_WEIGHT_KG, MAX_WEIGHT_KG)
         val tdee = bmr(profile.sex, age, heightCm, weightKg) * profile.activityLevel.multiplier
-        val goalFactor = when (profile.goal) {
-            NutritionGoal.CUT -> CUT_FACTOR
-            NutritionGoal.MAINTAIN -> 1.0
-            NutritionGoal.BULK -> BULK_FACTOR
-        }
+        val goalFactor = goalFactor(profile.goal, weightGain)
         val kcal = (tdee * goalFactor).roundToInt().coerceAtLeast(MIN_KCAL)
         val proteinPerKg = when (profile.goal) {
             NutritionGoal.CUT -> CUT_PROTEIN_G_PER_KG

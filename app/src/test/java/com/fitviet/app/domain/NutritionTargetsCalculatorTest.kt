@@ -129,4 +129,45 @@ class NutritionTargetsCalculatorTest {
         assertEquals(ActivityLevel.ACTIVE, ActivityLevel.fromStored("ACTIVE"))
         assertEquals(null, ActivityLevel.fromStored("ATHLETE"))
     }
+
+    // ---- W1-F "Tăng cân" ----
+
+    @Test
+    fun `weight gain swaps the lean bulk surplus for a larger one`() {
+        // A thin man: 21, 170 cm, 52 kg, lightly active. BMR 10*52 + 6.25*170 - 5*21 + 5 = 1482.5,
+        // TDEE x 1.375 = 2038.4 kcal.
+        val thin = profile(BiologicalSex.MALE, 2005, 170.0, 52.0, ActivityLevel.LIGHT, NutritionGoal.BULK)
+        val leanBulk = NutritionTargetsCalculator.targetsFor(thin, currentYear = 2026)
+        val gain = NutritionTargetsCalculator.targetsFor(thin, currentYear = 2026, weightGain = true)
+        assertEquals(2242, leanBulk.kcal) // x 1.10
+        assertEquals(2344, gain.kcal) // x 1.15
+        assertEquals(leanBulk.proteinG, gain.proteinG)
+        assertTrue(gain.carbG > leanBulk.carbG)
+    }
+
+    @Test
+    fun `weight gain is ignored unless the goal is bulk`() {
+        for (goal in listOf(NutritionGoal.CUT, NutritionGoal.MAINTAIN)) {
+            val p = profile(BiologicalSex.FEMALE, 2000, 158.0, 45.0, ActivityLevel.MODERATE, goal)
+            assertEquals(
+                NutritionTargetsCalculator.targetsFor(p, currentYear = 2026),
+                NutritionTargetsCalculator.targetsFor(p, currentYear = 2026, weightGain = true),
+            )
+        }
+    }
+
+    @Test
+    fun `goal factors are a 20 percent deficit, maintenance, a 10 and a 15 percent surplus`() {
+        assertEquals(0.80, NutritionTargetsCalculator.goalFactor(NutritionGoal.CUT), 1e-9)
+        assertEquals(1.00, NutritionTargetsCalculator.goalFactor(NutritionGoal.MAINTAIN), 1e-9)
+        assertEquals(1.10, NutritionTargetsCalculator.goalFactor(NutritionGoal.BULK), 1e-9)
+        assertEquals(1.15, NutritionTargetsCalculator.goalFactor(NutritionGoal.BULK, weightGain = true), 1e-9)
+        assertEquals(0.80, NutritionTargetsCalculator.goalFactor(NutritionGoal.CUT, weightGain = true), 1e-9)
+    }
+
+    @Test
+    fun `weight gain default kcal target without a body profile is higher than bulk`() {
+        assertEquals(2590, NutritionTargetsCalculator.defaultKcalTarget(70.0, NutritionGoal.BULK, weightGain = true))
+        assertEquals(1820, NutritionTargetsCalculator.defaultKcalTarget(70.0, NutritionGoal.CUT, weightGain = true))
+    }
 }

@@ -205,15 +205,9 @@ object ProgramPresets {
         else -> null
     }
 
-    /** The stricter of two equipment profiles: no equipment < home dumbbells < full gym (null).
-     * The user's own answer limits what they own; the program's limits what it is about. */
-    fun stricterProfile(a: String?, b: String?): String? = if (rank(a) <= rank(b)) a else b
-
-    private fun rank(profile: String?): Int = when (profile) {
-        EquipmentProfiles.NO_EQUIPMENT -> 0
-        EquipmentProfiles.HOME_DUMBBELLS -> 1
-        else -> 2
-    }
+    /** The stricter of two equipment profiles (see [EquipmentProfiles.stricter]). The user's own
+     * answer limits what they own; the program's limits what it is about. */
+    fun stricterProfile(a: String?, b: String?): String? = EquipmentProfiles.stricter(a, b)
 
     /** Ids in [catalog] a program must never pick. */
     fun exclusionIds(preset: ProgramPreset?, catalog: List<ExerciseEntity>): Set<Long> {

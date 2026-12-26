@@ -132,6 +132,15 @@ object FitVietIcons {
     /** A house — training at home (the nav [Home] shape, so the two read as the same "home"). */
     val House: ImageVector by lazy { fvIcon("FvHouse") { stroke(HOUSE_LINES) } }
 
+    /** A figure hanging from a pull-up bar between two posts — training on park bars (W1-F). */
+    val PullUpBar: ImageVector by lazy {
+        fvIcon("FvPullUpBar") {
+            stroke("M3 5h18M5 5v15.5M19 5v15.5")
+            stroke("M8.5 5l2.3 6h2.4l2.3-6M12 11v4.5M12 15.5l-1.5 4M12 15.5l1.5 4")
+            stroke("M13.3 8.2a1.3 1.3 0 1 1-2.6 0 1.3 1.3 0 1 1 2.6 0z")
+        }
+    }
+
     val Level1: ImageVector by lazy { levelBars("FvLevel1", 1) }
     val Level2: ImageVector by lazy { levelBars("FvLevel2", 2) }
     val Level3: ImageVector by lazy { levelBars("FvLevel3", 3) }
@@ -151,6 +160,15 @@ object FitVietIcons {
         fvIcon("FvScale") {
             stroke("M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z")
             stroke("M8.5 10.5a3.5 3.5 0 0 1 7 0zM12 10.5l1.2-1.6")
+        }
+    }
+
+    /** The [Scale] with an upward arrow under its dial — the "gain weight" goal (W1-F). */
+    val ScaleUp: ImageVector by lazy {
+        fvIcon("FvScaleUp") {
+            stroke("M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z")
+            stroke("M8.5 10a3.5 3.5 0 0 1 7 0z")
+            stroke("M12 17.5v-4.2M10.1 15.1l1.9-1.9 1.9 1.9")
         }
     }
 

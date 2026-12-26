@@ -16,6 +16,10 @@ object EquipmentProfiles {
     const val NO_EQUIPMENT = "NO_EQUIPMENT"
     const val HOME_DUMBBELLS = "HOME_DUMBBELLS"
 
+    /** W1-F — "Xà, công viên": a pull-up bar, parallel bars, a low fixed bar and a park bench, plus
+     * the lifter's own body. No machines, no barbells, no dumbbells. */
+    const val BAR_PARK = "BAR_PARK"
+
     private val PROFILES: Map<String, Set<String>> = mapOf(
         NO_EQUIPMENT to setOf("Không thiết bị"),
         HOME_DUMBBELLS to setOf(
@@ -29,6 +33,16 @@ object EquipmentProfiles {
             "Bục/ghế",
             "Ghế",
             "Ghế/bục",
+        ),
+        BAR_PARK to setOf(
+            "Không thiết bị",
+            "Xà đơn",
+            "Xà kép",
+            "Thanh đòn cố định",
+            "Ghế",
+            "Bục/ghế",
+            "Ghế/bục",
+            "Dây nhảy",
         ),
     )
 
@@ -74,5 +88,20 @@ object EquipmentProfiles {
         if (profileKey == null) return true
         val allowed = PROFILES[profileKey] ?: return true
         return equipment in allowed
+    }
+
+    /** The profile that allows only what both [a] and [b] allow, as one of the named profiles: the
+     * user's answer limits what they own, a program's limits what it is about. Null is unconstrained
+     * (a full gym). Home dumbbells and the bar/park profile only share bodyweight work, so together
+     * they narrow to [NO_EQUIPMENT]. Unknown keys count as unconstrained, like [allows]. */
+    fun stricter(a: String?, b: String?): String? {
+        val ka = a?.takeIf { it in PROFILES }
+        val kb = b?.takeIf { it in PROFILES }
+        return when {
+            ka == null -> kb
+            kb == null || ka == kb -> ka
+            // Any two different named profiles share only bodyweight work.
+            else -> NO_EQUIPMENT
+        }
     }
 }

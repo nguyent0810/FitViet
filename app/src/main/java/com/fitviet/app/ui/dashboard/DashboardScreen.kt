@@ -82,6 +82,7 @@ import com.fitviet.app.util.formatCompactKg
 import com.fitviet.app.util.formatVi
 import com.fitviet.app.util.isoWeekNumber
 import com.fitviet.app.util.longLabelRes
+import com.fitviet.app.util.sessionLabelText
 import com.fitviet.app.util.shortLabelRes
 import java.time.Instant
 import java.time.LocalDate
@@ -307,7 +308,7 @@ private fun ResumeWorkoutCard(workout: ResumableWorkout, onResume: () -> Unit, o
             color = HrColors.Accent,
         )
         Text(
-            text = workout.dayLabel,
+            text = sessionLabelText(workout.dayLabel),
             style = HrType.displayS,
             color = HrColors.TextHi,
             modifier = Modifier.padding(top = 2.dp),
@@ -404,7 +405,7 @@ private fun TodayCard(
         when (card) {
             is TodayMonthlyPlanCard.Training -> {
                 Text(
-                    text = card.sessionType,
+                    text = sessionLabelText(card.sessionType),
                     style = HrType.displayM,
                     color = HrColors.TextHi,
                     modifier = Modifier.padding(top = 2.dp),
@@ -576,7 +577,7 @@ private fun MissedDayDialog(missedDay: MonthlyPlanDayEntity, onPushToday: () -> 
                     text = stringResource(
                         R.string.dashboard_missed_day_body,
                         stringResource(date.dayOfWeek.longLabelRes()),
-                        missedDay.sessionType.orEmpty(),
+                        sessionLabelText(missedDay.sessionType),
                     ),
                 )
                 Text(

@@ -271,6 +271,46 @@ class MonthlyPlanGeneratorTest {
     }
 
     @Test
+    fun `the bars and park profile never picks a machine, a barbell or any free weight`() {
+        // W1-F acceptance: "Xà, công viên" plans need nothing a park doesn't have.
+        val forbidden = listOf("Máy", "Tạ", "Thanh EZ", "cáp", "Đĩa", "Smith", "Khung", "Giàn", "Lốp", "Bao cát", "Bóng", "Dây kháng lực")
+        val catalogById = catalog.associateBy { it.id }
+        val builtInTemplates = SplitTemplate.entries.filterNot { it == SplitTemplate.CUSTOM }
+        for (template in builtInTemplates) {
+            for (days in 2..6) {
+                for (goal in TrainingGoal.entries) {
+                    val draft = MonthlyPlanGenerator.generate(
+                        baseInput(template, daysPerWeek = days, goal = goal, equipmentProfile = EquipmentProfiles.BAR_PARK),
+                    )
+                    val picked = draft.weeks.flatMap { it.days }.flatMap { it.exercises }.map { catalogById.getValue(it.exerciseId) }
+                    picked.forEach { exercise ->
+                        assertTrue(
+                            "$template/$days/$goal picked ${exercise.nameEn} (${exercise.equipment})",
+                            forbidden.none { exercise.equipment.contains(it, ignoreCase = true) },
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `the onboarding plan for bars and park fills every day and uses the bars`() {
+        val catalogById = catalog.associateBy { it.id }
+        for (days in 2..5) {
+            val draft = MonthlyPlanGenerator.generate(
+                baseInput(defaultSplitTemplateFor(days), daysPerWeek = days, level = ExerciseDifficulty.BEGINNER, equipmentProfile = EquipmentProfiles.BAR_PARK),
+            )
+            val training = draft.weeks.flatMap { it.days }.filterNot { it.isRestDay }
+            training.forEach { day ->
+                assertTrue("$days days: ${day.sessionType} has ${day.exercises.size} exercises", day.exercises.size >= 3)
+            }
+            val equipment = training.flatMap { it.exercises }.map { catalogById.getValue(it.exerciseId).equipment }.toSet()
+            assertTrue("$days days should use a pull-up bar, used $equipment", "Xà đơn" in equipment)
+        }
+    }
+
+    @Test
     fun `an unsupported daysPerWeek is rejected rather than silently producing a wrong plan`() {
         try {
             MonthlyPlanGenerator.generate(baseInput(SplitTemplate.PPL, daysPerWeek = 7))
