@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -45,7 +46,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.MealEntity
-import com.fitviet.app.domain.NutritionGoals
+import com.fitviet.app.domain.NutritionTargets
 import com.fitviet.app.domain.NutritionTotals
 import com.fitviet.app.ui.common.pressScale
 import com.fitviet.app.ui.common.rememberReducedMotion
@@ -88,7 +89,8 @@ fun NutritionScreen(
     ) {
         Text(text = stringResource(R.string.nutrition_title), fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 30.sp, color = HrColors.TextHi)
 
-        SummaryCard(totals = uiState.totals)
+        SummaryCard(totals = uiState.totals, targets = uiState.targets)
+        TargetsSourceRow(hasBodyProfile = uiState.hasBodyProfile, onClick = viewModel::openBodyProfileSheet)
 
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text(text = stringResource(R.string.nutrition_today_header), fontFamily = HrBody, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = HrColors.TextHi)
@@ -125,6 +127,45 @@ fun NutritionScreen(
             color = HrColors.TextFaint,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
+        )
+    }
+
+    uiState.bodyProfileForm?.let { form ->
+        BodyProfileSheet(
+            initial = form,
+            onSave = viewModel::saveBodyProfile,
+            onDismiss = viewModel::dismissBodyProfileSheet,
+            showSkip = uiState.isFirstBodyProfilePrompt,
+        )
+    }
+}
+
+/** P0-4 — says where the targets above come from, and opens the body-profile sheet. */
+@Composable
+private fun TargetsSourceRow(hasBodyProfile: Boolean, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = Dimens.MinTouchTarget)
+            .clip(HrShapes.ButtonSmall)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(if (hasBodyProfile) R.string.nutrition_targets_personal else R.string.nutrition_targets_default),
+            fontFamily = HrBody,
+            fontSize = 12.sp,
+            color = HrColors.TextLow,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = stringResource(if (hasBodyProfile) R.string.nutrition_targets_edit else R.string.nutrition_targets_personalise),
+            fontFamily = HrBody,
+            fontWeight = FontWeight.Bold,
+            fontSize = 12.sp,
+            color = HrColors.Accent,
         )
     }
 }
@@ -181,7 +222,7 @@ private fun LibraryLinkRow(onClick: () -> Unit) {
 }
 
 @Composable
-private fun SummaryCard(totals: NutritionTotals) {
+private fun SummaryCard(totals: NutritionTotals, targets: NutritionTargets) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -192,24 +233,24 @@ private fun SummaryCard(totals: NutritionTotals) {
         horizontalArrangement = Arrangement.spacedBy(18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        KcalRing(kcal = totals.kcal, percent = totals.kcalPercent)
+        KcalRing(kcal = totals.kcal, goalKcal = targets.kcal, percent = totals.kcalPercent(targets))
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             MacroBar(
                 label = stringResource(R.string.nutrition_macro_protein),
-                value = stringResource(R.string.nutrition_macro_value, totals.proteinG, NutritionGoals.PROTEIN_G),
-                percent = totals.proteinPercent,
+                value = stringResource(R.string.nutrition_macro_value, totals.proteinG, targets.proteinG),
+                percent = totals.proteinPercent(targets),
                 color = HrColors.Accent,
             )
             MacroBar(
                 label = stringResource(R.string.nutrition_macro_carb),
-                value = stringResource(R.string.nutrition_macro_value, totals.carbG, NutritionGoals.CARB_G),
-                percent = totals.carbPercent,
+                value = stringResource(R.string.nutrition_macro_value, totals.carbG, targets.carbG),
+                percent = totals.carbPercent(targets),
                 color = HrColors.MacroCarb,
             )
             MacroBar(
                 label = stringResource(R.string.nutrition_macro_fat),
-                value = stringResource(R.string.nutrition_macro_value, totals.fatG, NutritionGoals.FAT_G),
-                percent = totals.fatPercent,
+                value = stringResource(R.string.nutrition_macro_value, totals.fatG, targets.fatG),
+                percent = totals.fatPercent(targets),
                 color = HrColors.MacroFat,
             )
         }
@@ -222,7 +263,7 @@ private fun SummaryCard(totals: NutritionTotals) {
 private val SummaryCardShape = RoundedCornerShape(20.dp)
 
 @Composable
-private fun KcalRing(kcal: Int, percent: Int) {
+private fun KcalRing(kcal: Int, goalKcal: Int, percent: Int) {
     val reducedMotion = rememberReducedMotion()
     // Gate D2 — grows in from 0 on first composition, then re-animates to any later percent
     // change (e.g. logging another meal). animateFloatAsState was tried first but REJECTED on
@@ -276,7 +317,7 @@ private fun KcalRing(kcal: Int, percent: Int) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(text = formatVi(kcal), fontFamily = HrDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = HrColors.TextHi)
             Text(
-                text = stringResource(R.string.nutrition_kcal_of_goal, formatVi(NutritionGoals.KCAL)),
+                text = stringResource(R.string.nutrition_kcal_of_goal, formatVi(goalKcal)),
                 fontFamily = HrBody,
                 fontSize = 10.sp,
                 color = HrColors.TextLow,

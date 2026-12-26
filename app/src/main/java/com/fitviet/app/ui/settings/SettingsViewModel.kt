@@ -11,6 +11,8 @@ import com.fitviet.app.data.local.entity.SettingsEntity
 import com.fitviet.app.data.repository.ProfileRepository
 import com.fitviet.app.data.repository.RemindersRepository
 import com.fitviet.app.data.repository.SettingsRepository
+import com.fitviet.app.domain.BodyProfile
+import com.fitviet.app.domain.BodyProfileForm
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -95,6 +97,22 @@ class SettingsViewModel(
     fun setAscendingSets(ascending: Boolean) = viewModelScope.launch { profileRepository.setAscendingSets(ascending) }
 
     fun setRestSeconds(seconds: Int) = viewModelScope.launch { profileRepository.setRestSeconds(seconds) }
+
+    private val _bodyProfileForm = MutableStateFlow<BodyProfileForm?>(null)
+
+    /** P0-4 — non-null while the body-profile sheet is open (Settings › Dinh dưỡng). */
+    val bodyProfileForm: StateFlow<BodyProfileForm?> = _bodyProfileForm.asStateFlow()
+
+    fun openBodyProfileSheet() = viewModelScope.launch { _bodyProfileForm.value = profileRepository.getBodyProfileForm() }
+
+    fun dismissBodyProfileSheet() {
+        _bodyProfileForm.value = null
+    }
+
+    fun saveBodyProfile(profile: BodyProfile) {
+        _bodyProfileForm.value = null
+        viewModelScope.launch { profileRepository.saveBodyProfile(profile) }
+    }
 
     /** [uri] is the document the user just created through the system file picker. */
     fun exportBackup(uri: Uri) = runBackupOperation { BackupEvent.ExportFinished(backupManager.exportTo(uri)) }

@@ -16,6 +16,7 @@ import com.fitviet.app.domain.ExerciseSetRecord
 import com.fitviet.app.domain.MonthlyPlanProgress
 import com.fitviet.app.domain.MonthlyPlanTodayResolver
 import com.fitviet.app.domain.MuscleGroupWorkload
+import com.fitviet.app.domain.NutritionTargets
 import com.fitviet.app.domain.PersonalRecordCalculator
 import com.fitviet.app.domain.Recommendation
 import com.fitviet.app.domain.RecommendationCalculator
@@ -34,6 +35,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 
 data class DashboardData(
     val today: LocalDate,
@@ -93,6 +95,10 @@ data class DashboardData(
      * [com.fitviet.app.domain.StreakMilestones.crossedMilestone] without a second settings
      * subscription. */
     val lastCelebratedStreakDays: Int,
+    /** P0-4 — today's kcal target: personalised from the body profile, or the default. */
+    val kcalGoal: Int = NutritionTargets.DEFAULT.kcal,
+    /** P0-1 — an interrupted workout Dashboard offers to resume, or null. */
+    val resumableWorkout: ResumableWorkout? = null,
 )
 
 /** Output of the first 5-source `combine{}` in [DashboardRepository.observe] — chained through two
@@ -190,7 +196,11 @@ class DashboardRepository(
             // Completed-set breakdown (feature #5's muscle-group workload + Gate 2c's weekly PR
             // count) joins as a third flow rather than folding into the combine above, same "past
             // 5 flows, no typed overload" reason as Stage1Data's doc.
-            combine(stage1Flow, planFlow, setLogDao.observeCompletedSetBreakdown()) { stage1, planData, setBreakdown ->
+            val resumableFlow = workoutSessionDao
+                .observeResumableSession(System.currentTimeMillis() - WorkoutRepository.STALE_SESSION_MILLIS)
+                .map { row -> row?.let { ResumableWorkout(it.sessionId, it.monthlyPlanDayId, it.dayLabel, it.startedAt, it.setCount) } }
+
+            combine(stage1Flow, planFlow, setLogDao.observeCompletedSetBreakdown(), resumableFlow) { stage1, planData, setBreakdown, resumable ->
                 val completedSets = setBreakdown.map { row ->
                     CompletedSet(
                         date = Instant.ofEpochMilli(row.completedAt).atZone(zone).toLocalDate(),
@@ -242,6 +252,8 @@ class DashboardRepository(
                         .filter { it.date in windowStart..stage1.today }
                         .sumOf { it.volumeKg },
                     lastCelebratedStreakDays = stage1.settings.lastCelebratedStreakDays,
+                    kcalGoal = stage1.settings.nutritionTargets().kcal,
+                    resumableWorkout = resumable,
                 )
             }
         }.flowOn(Dispatchers.Default)
@@ -252,6 +264,10 @@ class DashboardRepository(
      * data emission. Read-modify-write rather than a targeted `@Query UPDATE`, matching this DAO's
      * existing single-row upsert idiom (see [com.fitviet.app.data.repository.ProgramRepository]'s
      * `dismissSupersetHint`). */
+    /** P0-1 — "Kết thúc buổi này" on the resume card: closes the interrupted session as ended
+     * early, keeping its sets. */
+    suspend fun endInterruptedSession(sessionId: Long) = workoutSessionDao.endSessionEarly(sessionId)
+
     suspend fun celebrateStreakMilestone(streakDays: Int) {
         val current = settingsDao.get() ?: SettingsEntity()
         // maxOf, not a plain overwrite — this is a lifetime high-water mark (see

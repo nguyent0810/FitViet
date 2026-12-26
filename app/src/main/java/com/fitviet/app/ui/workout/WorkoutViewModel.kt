@@ -17,7 +17,9 @@ import com.fitviet.app.domain.SessionPersonalRecord
 import com.fitviet.app.domain.TodayMonthlyPlanCard
 import com.fitviet.app.ui.common.PR_BADGE_PREFIX
 import java.time.LocalDate
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,6 +48,9 @@ private const val MAX_REST_SECONDS = 600
 // setEditableReps) — three digits is the most the stepper's value slot and the entry dialog show.
 private const val MAX_EDITABLE_WEIGHT_KG = 999.5
 private const val MAX_EDITABLE_REPS = 999
+
+/** What to insert as the session row once the first set is logged (P0-2). */
+private data class PendingSessionStart(val dayLabel: String, val startedAtMillis: Long, val monthlyPlanDayId: Long)
 
 data class WorkoutUiState(
     val isLoading: Boolean = true,
@@ -142,11 +147,19 @@ class WorkoutViewModel(
     private val defaultRestSeconds: suspend () -> Int = { DEFAULT_REST_SECONDS },
     // The user's "Kiểu set" setting, also read once per session start.
     private val useAscendingSets: suspend () -> Boolean = { false },
+    // Wall clock for the session row's timestamps and the resume staleness check (P0-1/P0-2).
+    // Injectable for the same reason as elapsedRealtimeMillis.
+    private val currentTimeMillis: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(WorkoutUiState())
     val uiState: StateFlow<WorkoutUiState> = _uiState.asStateFlow()
 
-    private var sessionId: Long = 0L
+    /** The running session's row id. P0-2: the row is created lazily, by the first [persistSet]
+     * (or by [finishSession] if nothing was logged), so opening the screen and leaving leaves no
+     * row behind — until then this is null and [pendingSessionStart] holds what to insert. A
+     * resumed session (P0-1) starts with an already-completed deferred of its existing id. */
+    private var sessionIdDeferred: Deferred<Long>? = null
+    private var pendingSessionStart: PendingSessionStart? = null
     /** The monthly-plan day the RUNNING session was actually started for — set by
      * [runMonthlyPlanDaySession] for both entry points. [finishSession]'s PR-bump hook must use
      * this, not the constructor's [monthlyPlanDayId]: that one is null on the no-arg route
@@ -254,18 +267,95 @@ class WorkoutViewModel(
             return
         }
         sessionRestSeconds = defaultRestSeconds().coerceIn(MIN_REST_SECONDS, MAX_REST_SECONDS)
-        sessionId = workoutRepository.startSession(
-            dayLabel = resolved.titleVi,
-            startedAtMillis = System.currentTimeMillis(),
-            monthlyPlanDayId = monthlyPlanDayId,
-        )
         activeSessionDayId = monthlyPlanDayId
-        _uiState.value = resetForBlock(
-            WorkoutUiState(blocks = blocks, isLoading = false, dayLabel = resolved.titleVi, sessionRestSeconds = sessionRestSeconds),
-            0,
-            blocks.firstOrNull(),
-        )
+        val base = WorkoutUiState(blocks = blocks, isLoading = false, dayLabel = resolved.titleVi, sessionRestSeconds = sessionRestSeconds)
+        val nowMillis = currentTimeMillis()
+        // P0-1 — reopening a day whose session was interrupted (process death, app swiped away)
+        // continues that session instead of starting a second one. "Làm lại" (allowRestart) is an
+        // explicit fresh start, so it never resumes.
+        val open = if (allowRestart) null else workoutRepository.findOpenSession(monthlyPlanDayId, nowMillis)
+        if (open != null) {
+            sessionIdDeferred = CompletableDeferred(open.sessionId)
+            pendingSessionStart = null
+            val resumed = resumedState(base, open.sets)
+            startElapsedTicker(alreadyElapsedMillis = (nowMillis - open.startedAtMillis).coerceAtLeast(0L))
+            if (resumed != null) {
+                _uiState.value = resumed
+            } else {
+                // Every planned set was already logged; only the completion write was lost.
+                _uiState.value = resetForBlock(base, blocks.lastIndex, blocks.last()).copy(
+                    sessionTotalVolumeKg = open.sets.sumOf { it.weightKg * it.reps },
+                    sessionTotalSets = open.sets.size,
+                )
+                finishInFlight = true
+                finishSession()
+            }
+            return
+        }
+        sessionIdDeferred = null
+        pendingSessionStart = PendingSessionStart(resolved.titleVi, nowMillis, monthlyPlanDayId)
+        _uiState.value = resetForBlock(base, 0, blocks.firstOrNull())
         startElapsedTicker()
+    }
+
+    /** P0-1 — [base] (a freshly built session at block 0) moved to where a session that already
+     * logged [sets] left off: the first block with sets still to do, at its next set, with the
+     * logged values and the session totals restored. Straight blocks replay the same per-set rules
+     * [completeCurrentSet] applies (ascending re-plan, weight carry-over), so the resumed set
+     * suggests exactly what it would have without the interruption. The rest timer that may have
+     * been running is not restored: the user lands on the next set. Null when every block is done. */
+    private fun resumedState(base: WorkoutUiState, sets: List<LoggedSet>): WorkoutUiState? {
+        val totals = base.copy(
+            sessionTotalVolumeKg = sets.sumOf { it.weightKg * it.reps },
+            sessionTotalSets = sets.size,
+        )
+        val setsByOrder = sets.groupBy { it.exerciseOrder }
+        var order = 0
+        base.blocks.forEachIndexed { index, block ->
+            when (block) {
+                is WorkoutBlockPlan.Straight -> {
+                    val done = setsByOrder[order].orEmpty().sortedBy { it.setIndex }
+                    order += 1
+                    if (done.size < block.plan.plannedSets.size) return resumeStraightBlock(totals, index, block.plan, done)
+                }
+                is WorkoutBlockPlan.Superset -> {
+                    val doneA = setsByOrder[order].orEmpty().size
+                    val doneB = setsByOrder[order + 1].orEmpty().size
+                    order += 2
+                    if (doneB < block.plan.totalRounds) {
+                        // A round is A then B; an A without its B means B is next.
+                        val onB = doneA > doneB
+                        val planned = if (onB) block.plan.plannedB else block.plan.plannedA
+                        return resetForBlock(totals, index, block).copy(
+                            supersetRound = doneB + 1,
+                            supersetSub = if (onB) 1 else 0,
+                            editableWeightKg = planned.weightKg,
+                            editableReps = planned.reps,
+                        )
+                    }
+                }
+            }
+        }
+        return null
+    }
+
+    private fun resumeStraightBlock(state: WorkoutUiState, index: Int, block: StraightBlockPlan, done: List<LoggedSet>): WorkoutUiState {
+        var plan = block
+        var weightKg = block.plannedSets.first().weightKg
+        done.forEachIndexed { setIndex, set ->
+            val plannedSets = plannedSetsAfter(plan, setIndex, PlannedSet(set.weightKg, set.reps))
+            val next = plannedSets[setIndex + 1]
+            weightKg = if (next.weightKg == plannedSets[setIndex].weightKg) set.weightKg else next.weightKg.coerceAtMost(MAX_EDITABLE_WEIGHT_KG)
+            plan = plan.copy(plannedSets = plannedSets)
+        }
+        val replanned = WorkoutBlockPlan.Straight(plan)
+        return resetForBlock(state, index, replanned).copy(
+            blocks = state.blocks.mapIndexed { i, existing -> if (i == index) replanned else existing },
+            currentSetIndex = done.size,
+            editableWeightKg = weightKg,
+            editableReps = plan.plannedSets[done.size].reps,
+            loggedSetsThisExercise = done,
+        )
     }
 
     /** Redesign Gate 1c — the no-arg entry point's replacement for the old duration picker. Reuses
@@ -348,6 +438,11 @@ class WorkoutViewModel(
         // job's `isActive` check and never clear the latch, silently swallowing every retry tap.
         sessionFinishJob?.cancel()
         finishInFlight = false
+        // The session being replaced is closed as ended early (a no-op if it already finished), so
+        // its sets are kept but it can't be offered for resuming next to the new one.
+        sessionIdDeferred?.let { previous -> viewModelScope.launch { workoutRepository.endSessionEarly(previous.await()) } }
+        sessionIdDeferred = null
+        pendingSessionStart = null
         if (monthlyPlanDayId != null) {
             _uiState.value = WorkoutUiState()
             startMonthlyPlanDaySession(monthlyPlanDayId, allowRestart = true)
@@ -691,14 +786,15 @@ class WorkoutViewModel(
         val finalElapsedSeconds = sessionElapsedSecondsNow()
         _uiState.update { it.copy(sessionElapsedSeconds = finalElapsedSeconds) }
         val state = _uiState.value
-        val targetSessionId = sessionId
-        // Captured now, same reason as targetSessionId: resetWorkout() can start another session
+        val targetSession = ensureSession() ?: return
+        // Captured now, same reason as targetSession: resetWorkout() can start another session
         // (for the same or, in principle, another day) before this coroutine reaches the hook.
         val completedDayId = activeSessionDayId
         sessionFinishJob = viewModelScope.launch {
             val setLogJobs = pendingSetLogJobs.toList()
             pendingSetLogJobs.clear()
             setLogJobs.forEach { it.join() }
+            val targetSessionId = targetSession.await()
             workoutRepository.completeSession(
                 sessionId = targetSessionId,
                 completedAtMillis = System.currentTimeMillis(),
@@ -828,18 +924,29 @@ class WorkoutViewModel(
                 sessionTotalSets = it.sessionTotalSets + 1,
             )
         }
-        // Capture now: resetWorkout() can replace the ViewModel's current session id before a
+        // Capture now: resetWorkout() can replace the ViewModel's current session before a
         // suspended/queued insert actually invokes the repository.
-        val targetSessionId = sessionId
-        pendingSetLogJobs += viewModelScope.launch { workoutRepository.logSet(targetSessionId, set) }
+        val targetSession = ensureSession() ?: return
+        pendingSetLogJobs += viewModelScope.launch { workoutRepository.logSet(targetSession.await(), set) }
+    }
+
+    /** The running session's id, inserting its row on first use (P0-2). Null only if no session
+     * was ever started on this screen, which no logging path can reach. */
+    private fun ensureSession(): Deferred<Long>? {
+        sessionIdDeferred?.let { return it }
+        val start = pendingSessionStart ?: return null
+        pendingSessionStart = null
+        return viewModelScope.async {
+            workoutRepository.startSession(start.dayLabel, start.startedAtMillis, start.monthlyPlanDayId)
+        }.also { sessionIdDeferred = it }
     }
 
     /** Same clock-based scheme as the rest countdown (see the "Rest clock" section's own doc): the
      * ticker only decides WHEN to refresh the header, the value itself is always "now minus the
      * session's start timestamp", so time spent with the device asleep is counted rather than lost. */
-    private fun startElapsedTicker() {
+    private fun startElapsedTicker(alreadyElapsedMillis: Long = 0L) {
         elapsedJob?.cancel()
-        sessionStartedAtMillis = elapsedRealtimeMillis()
+        sessionStartedAtMillis = elapsedRealtimeMillis() - alreadyElapsedMillis
         elapsedJob = viewModelScope.launch {
             while (true) {
                 val elapsedMillis = (elapsedRealtimeMillis() - sessionStartedAtMillis).coerceAtLeast(0L)

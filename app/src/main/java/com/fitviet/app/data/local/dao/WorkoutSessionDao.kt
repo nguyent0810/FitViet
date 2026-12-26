@@ -4,8 +4,29 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
+import com.fitviet.app.data.local.FitVietDatabase
 import com.fitviet.app.data.local.entity.WorkoutSessionEntity
 import kotlinx.coroutines.flow.Flow
+
+/** SQL shared with `FitVietMigrationTest`, which runs it against a real SQLite database. */
+object WorkoutSessionSql {
+    /** See [WorkoutSessionDao.closeStaleSessions]. */
+    const val CLOSE_STALE_SESSIONS =
+        "UPDATE workout_sessions SET endedEarly = 1, completedAt = startedAt, " +
+            "totalVolumeKg = (SELECT COALESCE(SUM(l.weightKg * l.reps), 0) FROM set_logs l " +
+            "WHERE l.sessionId = workout_sessions.id AND l.isDone = 1) " +
+            "WHERE completedAt IS NULL AND startedAt < :cutoffMillis " +
+            "AND EXISTS (SELECT 1 FROM set_logs l WHERE l.sessionId = workout_sessions.id)"
+}
+
+/** One row of [WorkoutSessionDao.observeResumableSession]. */
+data class ResumableSessionRow(
+    val sessionId: Long,
+    val monthlyPlanDayId: Long,
+    val dayLabel: String,
+    val startedAt: Long,
+    val setCount: Int,
+)
 
 @Dao
 interface WorkoutSessionDao {
@@ -79,6 +100,55 @@ interface WorkoutSessionDao {
         """,
     )
     fun observeCompletedMonthlyPlanDayIds(monthlyPlanId: Long): Flow<List<Long>>
+
+    /** P0-1 — the most recent unfinished session for this plan day that has at least one logged
+     * set: the one reopening that day's workout resumes. Empty open sessions are ignored (they hold
+     * nothing to resume and v27 no longer creates them). */
+    @Query(
+        """
+        SELECT * FROM workout_sessions s
+        WHERE s.monthlyPlanDayId = :monthlyPlanDayId AND s.completedAt IS NULL
+        AND EXISTS (SELECT 1 FROM set_logs l WHERE l.sessionId = s.id)
+        ORDER BY s.startedAt DESC LIMIT 1
+        """,
+    )
+    suspend fun findOpenSessionForMonthlyPlanDay(monthlyPlanDayId: Long): WorkoutSessionEntity?
+
+    /** P0-1 — Dashboard's "Tiếp tục buổi tập" card: the most recent unfinished plan-day session with
+     * logged sets started at or after [sinceMillis], with its set count. */
+    @Query(
+        """
+        SELECT s.id AS sessionId, s.monthlyPlanDayId AS monthlyPlanDayId, s.dayLabel AS dayLabel,
+               s.startedAt AS startedAt,
+               (SELECT COUNT(*) FROM set_logs l WHERE l.sessionId = s.id) AS setCount
+        FROM workout_sessions s
+        WHERE s.completedAt IS NULL AND s.monthlyPlanDayId IS NOT NULL AND s.startedAt >= :sinceMillis
+        AND EXISTS (SELECT 1 FROM set_logs l WHERE l.sessionId = s.id)
+        ORDER BY s.startedAt DESC LIMIT 1
+        """,
+    )
+    fun observeResumableSession(sinceMillis: Long): Flow<ResumableSessionRow?>
+
+    /** P0-2 — closes every unfinished session with logged sets that started before [cutoffMillis]:
+     * it is marked [WorkoutSessionEntity.endedEarly], stamped completed at its start time (so its
+     * real sets land on the day they were lifted) and given the volume of those sets. */
+    @Query(WorkoutSessionSql.CLOSE_STALE_SESSIONS)
+    suspend fun closeStaleSessions(cutoffMillis: Long): Int
+
+    /** P0-2 — closes one unfinished session the same way [closeStaleSessions] does, used when the
+     * user deliberately restarts a day mid-session. No-op for a finished session. */
+    @Query(
+        """
+        UPDATE workout_sessions SET endedEarly = 1, completedAt = startedAt,
+            totalVolumeKg = (SELECT COALESCE(SUM(l.weightKg * l.reps), 0) FROM set_logs l WHERE l.sessionId = workout_sessions.id AND l.isDone = 1)
+        WHERE id = :sessionId AND completedAt IS NULL
+        """,
+    )
+    suspend fun endSessionEarly(sessionId: Long)
+
+    /** P0-2 — see [com.fitviet.app.data.local.FitVietDatabase.DELETE_EMPTY_OPEN_SESSIONS_SQL]. */
+    @Query(FitVietDatabase.DELETE_EMPTY_OPEN_SESSIONS_SQL)
+    suspend fun deleteEmptyOpenSessions(): Int
 
     @Insert
     suspend fun insert(session: WorkoutSessionEntity): Long

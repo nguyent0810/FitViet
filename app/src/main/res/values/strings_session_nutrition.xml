@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- P0-1 (resume workout) and P0-4 (personalised nutrition targets). Kept in their own file so
+     parallel work on strings.xml doesn't conflict. English in values-en/strings_session_nutrition.xml. -->
+<resources>
+    <!-- Dashboard: resume an interrupted workout -->
+    <string name="dashboard_resume_label">BUỔI TẬP DANG DỞ</string>
+    <plurals name="dashboard_resume_meta">
+        <item quantity="other">Đã ghi %1$d set · bắt đầu lúc %2$s</item>
+    </plurals>
+    <string name="dashboard_resume_cta">TIẾP TỤC BUỔI TẬP →</string>
+    <string name="dashboard_resume_end">Kết thúc buổi này</string>
+    <string name="dashboard_resume_end_confirm_title">Kết thúc buổi tập?</string>
+    <string name="dashboard_resume_end_confirm_body">Các set đã ghi vẫn được giữ lại, buổi tập được đánh dấu là kết thúc sớm.</string>
+    <string name="dashboard_resume_end_confirm_yes">Kết thúc</string>
+    <string name="dashboard_resume_end_confirm_cancel">Huỷ</string>
+
+    <!-- Nutrition: targets source -->
+    <string name="nutrition_targets_personal">Mục tiêu theo hồ sơ của bạn</string>
+    <string name="nutrition_targets_default">Mục tiêu mặc định 2.200 kcal</string>
+    <string name="nutrition_targets_edit">Sửa ›</string>
+    <string name="nutrition_targets_personalise">Cá nhân hoá ›</string>
+
+    <!-- Body profile sheet -->
+    <string name="body_profile_title">Hồ sơ cơ thể</string>
+    <string name="body_profile_subtitle">Dùng để tính calo và macro mỗi ngày (công thức Mifflin–St Jeor).</string>
+    <string name="body_profile_sex">Giới tính</string>
+    <string name="body_profile_sex_male">Nam</string>
+    <string name="body_profile_sex_female">Nữ</string>
+    <string name="body_profile_birth_year">Năm sinh</string>
+    <string name="body_profile_height">Chiều cao (cm)</string>
+    <string name="body_profile_weight">Cân nặng (kg)</string>
+    <string name="body_profile_activity">Mức vận động</string>
+    <string name="body_profile_activity_sedentary">Ít vận động</string>
+    <string name="body_profile_activity_sedentary_desc">Ngồi nhiều, hầu như không tập</string>
+    <string name="body_profile_activity_light">Nhẹ</string>
+    <string name="body_profile_activity_light_desc">Tập 1–3 buổi mỗi tuần</string>
+    <string name="body_profile_activity_moderate">Vừa</string>
+    <string name="body_profile_activity_moderate_desc">Tập 3–5 buổi mỗi tuần</string>
+    <string name="body_profile_activity_active">Nhiều</string>
+    <string name="body_profile_activity_active_desc">Tập 6–7 buổi mỗi tuần</string>
+    <string name="body_profile_activity_very_active">Rất nhiều</string>
+    <string name="body_profile_activity_very_active_desc">Tập nặng hằng ngày hoặc lao động chân tay</string>
+    <string name="body_profile_goal">Mục tiêu</string>
+    <string name="body_profile_goal_cut">Giảm mỡ</string>
+    <string name="body_profile_goal_maintain">Duy trì</string>
+    <string name="body_profile_goal_bulk">Tăng cơ</string>
+    <string name="body_profile_preview">%1$s kcal · đạm %2$dg · tinh bột %3$dg · béo %4$dg</string>
+    <string name="body_profile_incomplete">Điền đủ thông tin hợp lệ để xem mục tiêu.</string>
+    <string name="body_profile_save">Lưu mục tiêu</string>
+    <string name="body_profile_skip">Để sau</string>
+
+    <!-- Settings entry point -->
+    <string name="settings_section_nutrition">DINH DƯỠNG</string>
+    <string name="settings_body_profile_row">Hồ sơ cơ thể &amp; mục tiêu</string>
+    <string name="settings_body_profile_value">%1$s kcal</string>
+    <string name="settings_body_profile_missing">Chưa có</string>
+</resources>

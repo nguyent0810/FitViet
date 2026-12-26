@@ -90,6 +90,24 @@ data class SettingsEntity(
     /** Schema v26 — "Kiểu set": true = each set heavier with fewer reps, false = all sets alike.
      * Same rule as [restSeconds]: the SQL default lives only in the migration. */
     val ascendingSets: Boolean = false,
+    /** Schema v27 — the body profile behind the personalised nutrition targets (P0-4). All null
+     * until the user fills in the body-profile sheet; the goal is [selectedGoal] and the weight is
+     * the latest [MeasurementEntity.weightKg]. [bodySex]/[activityLevel] hold enum `.name`s
+     * ([com.fitviet.app.domain.BiologicalSex], [com.fitviet.app.domain.ActivityLevel]). */
+    val bodySex: String? = null,
+    val birthYear: Int? = null,
+    val heightCm: Double? = null,
+    val activityLevel: String? = null,
+    /** Schema v27 — daily targets computed from the body profile by
+     * `NutritionTargetsCalculator.targetsFor`, refreshed whenever the profile or the latest weight
+     * changes. Null = no profile yet; readers then fall back to `NutritionTargets.DEFAULT`. */
+    val targetKcal: Int? = null,
+    val targetProteinG: Int? = null,
+    val targetCarbG: Int? = null,
+    val targetFatG: Int? = null,
+    /** Schema v27 — true once the body-profile sheet has been shown on the Nutrition tab (saved or
+     * skipped), so it is only offered automatically once. Same SQL-default rule as [restSeconds]. */
+    val bodyProfilePrompted: Boolean = false,
 ) {
     companion object {
         const val SINGLETON_ID = 0

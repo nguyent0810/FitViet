@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dashboard: resume an interrupted workout -->
+    <string name="dashboard_resume_label">UNFINISHED WORKOUT</string>
+    <plurals name="dashboard_resume_meta">
+        <item quantity="one">%1$d set logged · started at %2$s</item>
+        <item quantity="other">%1$d sets logged · started at %2$s</item>
+    </plurals>
+    <string name="dashboard_resume_cta">RESUME WORKOUT →</string>
+    <string name="dashboard_resume_end">End this workout</string>
+    <string name="dashboard_resume_end_confirm_title">End this workout?</string>
+    <string name="dashboard_resume_end_confirm_body">The sets you logged are kept and the workout is marked as ended early.</string>
+    <string name="dashboard_resume_end_confirm_yes">End</string>
+    <string name="dashboard_resume_end_confirm_cancel">Cancel</string>
+
+    <!-- Nutrition: targets source -->
+    <string name="nutrition_targets_personal">Targets from your profile</string>
+    <string name="nutrition_targets_default">Default target 2,200 kcal</string>
+    <string name="nutrition_targets_edit">Edit ›</string>
+    <string name="nutrition_targets_personalise">Personalise ›</string>
+
+    <!-- Body profile sheet -->
+    <string name="body_profile_title">Body profile</string>
+    <string name="body_profile_subtitle">Used to calculate your daily calories and macros (Mifflin–St Jeor equation).</string>
+    <string name="body_profile_sex">Sex</string>
+    <string name="body_profile_sex_male">Male</string>
+    <string name="body_profile_sex_female">Female</string>
+    <string name="body_profile_birth_year">Year of birth</string>
+    <string name="body_profile_height">Height (cm)</string>
+    <string name="body_profile_weight">Weight (kg)</string>
+    <string name="body_profile_activity">Activity level</string>
+    <string name="body_profile_activity_sedentary">Sedentary</string>
+    <string name="body_profile_activity_sedentary_desc">Mostly sitting, little or no exercise</string>
+    <string name="body_profile_activity_light">Light</string>
+    <string name="body_profile_activity_light_desc">Exercise 1–3 times a week</string>
+    <string name="body_profile_activity_moderate">Moderate</string>
+    <string name="body_profile_activity_moderate_desc">Exercise 3–5 times a week</string>
+    <string name="body_profile_activity_active">Active</string>
+    <string name="body_profile_activity_active_desc">Exercise 6–7 times a week</string>
+    <string name="body_profile_activity_very_active">Very active</string>
+    <string name="body_profile_activity_very_active_desc">Hard daily training or a physical job</string>
+    <string name="body_profile_goal">Goal</string>
+    <string name="body_profile_goal_cut">Lose fat</string>
+    <string name="body_profile_goal_maintain">Maintain</string>
+    <string name="body_profile_goal_bulk">Build muscle</string>
+    <string name="body_profile_preview">%1$s kcal · protein %2$dg · carbs %3$dg · fat %4$dg</string>
+    <string name="body_profile_incomplete">Fill in valid values to see your targets.</string>
+    <string name="body_profile_save">Save targets</string>
+    <string name="body_profile_skip">Later</string>
+
+    <!-- Settings entry point -->
+    <string name="settings_section_nutrition">NUTRITION</string>
+    <string name="settings_body_profile_row">Body profile &amp; targets</string>
+    <string name="settings_body_profile_value">%1$s kcal</string>
+    <string name="settings_body_profile_missing">Not set</string>
+</resources>

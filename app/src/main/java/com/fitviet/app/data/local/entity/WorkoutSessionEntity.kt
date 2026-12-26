@@ -37,4 +37,9 @@ data class WorkoutSessionEntity(
     val completedAt: Long? = null,
     val totalVolumeKg: Double = 0.0,
     val durationSeconds: Int = 0,
+    /** Schema v27 — true when the session was closed automatically rather than finished by the
+     * user: it had logged sets but was left open for more than
+     * [com.fitviet.app.data.repository.WorkoutRepository.STALE_SESSION_MILLIS]. Such a session gets a
+     * [completedAt] (so its real sets count in history) but no PR hook ran for it. */
+    val endedEarly: Boolean = false,
 )

@@ -38,6 +38,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -52,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.MonthlyPlanDayEntity
+import com.fitviet.app.data.repository.ResumableWorkout
 import com.fitviet.app.domain.DayVolume
 import com.fitviet.app.domain.StatsRange
 import com.fitviet.app.domain.TodayMonthlyPlanCard
@@ -78,7 +80,10 @@ import com.fitviet.app.util.formatVi
 import com.fitviet.app.util.isoWeekNumber
 import com.fitviet.app.util.longLabelRes
 import com.fitviet.app.util.shortLabelRes
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 /**
  * Redesign Gate 2c — full visual rebuild against mock variant "2a" (the one marked "ĐÃ CHỌN ✓" in
@@ -162,7 +167,16 @@ fun DashboardScreen(
         GreetingHeader(today = today, displayName = uiState.displayName, avatarId = uiState.avatarId, onAvatarClick = onOpenProfile)
 
         val monthlyPlanCard = uiState.todayMonthlyPlanCard
-        if (monthlyPlanCard != TodayMonthlyPlanCard.NoPlan) {
+        val resumable = uiState.resumableWorkout
+        if (resumable != null) {
+            // P0-1 — an interrupted workout takes the Today card's place until it is resumed
+            // (which continues the same session) or ended.
+            ResumeWorkoutCard(
+                workout = resumable,
+                onResume = { onStartMonthlyPlanDay(resumable.monthlyPlanDayId) },
+                onEnd = viewModel::endResumableWorkout,
+            )
+        } else if (monthlyPlanCard != TodayMonthlyPlanCard.NoPlan) {
             TodayCard(
                 card = monthlyPlanCard,
                 dayOfPlan = uiState.dayOfPlan,
@@ -306,6 +320,86 @@ private fun GreetingHeader(today: LocalDate, displayName: String, avatarId: Int,
                 // applied by the outer modifier, are kept.
                 .clickable(role = Role.Button, onClick = onAvatarClick)
                 .clearAndSetSemantics { contentDescription = profileLabel },
+        )
+    }
+}
+
+/** P0-1 — "Tiếp tục buổi tập": same hero shell as [TodayCard], for a session that has logged
+ * sets but was never finished (the app was closed or killed mid-workout). */
+@Composable
+private fun ResumeWorkoutCard(workout: ResumableWorkout, onResume: () -> Unit, onEnd: () -> Unit) {
+    var confirmEnd by remember { mutableStateOf(false) }
+    val startedAt = remember(workout.startedAtMillis) {
+        Instant.ofEpochMilli(workout.startedAtMillis).atZone(ZoneId.systemDefault()).toLocalTime()
+            .format(DateTimeFormatter.ofPattern("HH:mm"))
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(HrShapes.CardHero)
+            .background(Brush.linearGradient(listOf(HrColors.GradientCardStart, HrColors.GradientCardEnd), start = Offset(0f, 0f)))
+            .border(1.dp, HrColors.BorderGradient, HrShapes.CardHero)
+            .padding(22.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.dashboard_resume_label),
+            fontFamily = HrBody,
+            fontWeight = FontWeight.Bold,
+            fontSize = 11.sp,
+            letterSpacing = 1.5.sp,
+            color = HrColors.Accent,
+        )
+        Text(
+            text = workout.dayLabel,
+            fontFamily = HrDisplay,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = 34.sp,
+            lineHeight = 38.sp,
+            color = HrColors.TextHi,
+            modifier = Modifier.padding(top = 2.dp),
+        )
+        Text(
+            text = pluralStringResource(R.plurals.dashboard_resume_meta, workout.setCount, workout.setCount, startedAt),
+            fontFamily = HrBody,
+            fontSize = 14.sp,
+            color = HrColors.TextLow,
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 14.dp)
+                .pressScale(onClick = onResume)
+                .clip(HrShapes.ButtonCta)
+                .background(HrColors.Accent)
+                .padding(vertical = 18.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = stringResource(R.string.dashboard_resume_cta),
+                fontFamily = HrDisplay,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 18.sp,
+                color = HrColors.OnAccent,
+            )
+        }
+        Row(modifier = Modifier.fillMaxWidth().padding(top = 2.dp), horizontalArrangement = Arrangement.Center) {
+            TodayCardLink(text = stringResource(R.string.dashboard_resume_end), onClick = { confirmEnd = true })
+        }
+    }
+    if (confirmEnd) {
+        AlertDialog(
+            onDismissRequest = { confirmEnd = false },
+            title = { Text(stringResource(R.string.dashboard_resume_end_confirm_title)) },
+            text = { Text(stringResource(R.string.dashboard_resume_end_confirm_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmEnd = false
+                    onEnd()
+                }) { Text(stringResource(R.string.dashboard_resume_end_confirm_yes)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmEnd = false }) { Text(stringResource(R.string.dashboard_resume_end_confirm_cancel)) }
+            },
         )
     }
 }

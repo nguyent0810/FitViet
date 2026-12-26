@@ -4,6 +4,12 @@ import com.fitviet.app.data.local.dao.MeasurementDao
 import com.fitviet.app.data.local.dao.SettingsDao
 import com.fitviet.app.data.local.entity.MeasurementEntity
 import com.fitviet.app.data.local.entity.SettingsEntity
+import com.fitviet.app.domain.ActivityLevel
+import com.fitviet.app.domain.BiologicalSex
+import com.fitviet.app.domain.BodyProfile
+import com.fitviet.app.domain.BodyProfileForm
+import com.fitviet.app.domain.NutritionGoal
+import com.fitviet.app.domain.NutritionTargetsCalculator
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.flow.Flow
@@ -74,6 +80,73 @@ class ProfileRepository(
                 armCm = armCm,
             ),
         )
+        recomputeNutritionTargets()
+    }
+
+    /** P0-4 — saves the body profile from the Nutrition tab's sheet (or Profile's entry point) and
+     * the daily targets computed from it. The goal is the app-wide [SettingsEntity.selectedGoal].
+     * A weight that differs from the latest measurement is recorded as today's measurement, so the
+     * weight history and the targets agree. */
+    suspend fun saveBodyProfile(profile: BodyProfile) {
+        val weightKg = profile.weightKg
+        val latest = measurementDao.getLatestTwo().firstOrNull()
+        if (latest?.weightKg != weightKg) {
+            val today = LocalDate.now().toEpochDay()
+            if (latest != null && latest.epochDay == today) {
+                measurementDao.update(latest.copy(weightKg = weightKg))
+            } else {
+                measurementDao.insert(MeasurementEntity(epochDay = today, weightKg = weightKg))
+            }
+        }
+        val targets = NutritionTargetsCalculator.targetsFor(profile, LocalDate.now().year)
+        updateSettings {
+            it.copy(
+                bodySex = profile.sex.name,
+                birthYear = profile.birthYear,
+                heightCm = profile.heightCm,
+                activityLevel = profile.activityLevel.name,
+                selectedGoal = profile.goal.name,
+                targetKcal = targets.kcal,
+                targetProteinG = targets.proteinG,
+                targetCarbG = targets.carbG,
+                targetFatG = targets.fatG,
+                bodyProfilePrompted = true,
+            )
+        }
+    }
+
+    /** P0-4 — the Nutrition tab offered the body-profile sheet and the user skipped it: don't
+     * offer it automatically again (it stays reachable from Profile). */
+    suspend fun markBodyProfilePrompted() = updateSettings { it.copy(bodyProfilePrompted = true) }
+
+    /** P0-4 — the body-profile sheet's starting values: what is stored, plus the latest weight. */
+    suspend fun getBodyProfileForm(): BodyProfileForm {
+        val settings = getSettings()
+        return BodyProfileForm.from(
+            sex = BiologicalSex.fromStored(settings.bodySex),
+            birthYear = settings.birthYear,
+            heightCm = settings.heightCm,
+            weightKg = measurementDao.getLatestTwo().firstOrNull { it.weightKg != null }?.weightKg,
+            activityLevel = ActivityLevel.fromStored(settings.activityLevel),
+            goal = NutritionGoal.fromStored(settings.selectedGoal),
+        )
+    }
+
+    /** Recomputes the stored targets after the latest weight changed. Only for a complete body
+     * profile; without one (or without any weight) the stored values are left as they are. */
+    private suspend fun recomputeNutritionTargets() {
+        val settings = settingsDao.get() ?: return
+        val weightKg = measurementDao.getLatestTwo().firstOrNull { it.weightKg != null }?.weightKg ?: return
+        val profile = settings.bodyProfile(weightKg) ?: return
+        val targets = NutritionTargetsCalculator.targetsFor(profile, LocalDate.now().year)
+        settingsDao.upsert(
+            settings.copy(
+                targetKcal = targets.kcal,
+                targetProteinG = targets.proteinG,
+                targetCarbG = targets.carbG,
+                targetFatG = targets.fatG,
+            ),
+        )
     }
 
     /** Corrects an existing check-in's values in place. [epochDay] is kept as-is — editing fixes a
@@ -90,14 +163,30 @@ class ProfileRepository(
                 armCm = armCm,
             ),
         )
+        recomputeNutritionTargets()
     }
 
     suspend fun deleteMeasurement(id: Long) {
         measurementDao.deleteById(id)
+        recomputeNutritionTargets()
     }
 
     private suspend fun updateSettings(transform: (SettingsEntity) -> SettingsEntity) {
         val current = settingsDao.get() ?: SettingsEntity()
         settingsDao.upsert(transform(current))
     }
+}
+
+/** P0-4 — the stored body profile with [weightKg], or null while any part of it is missing. */
+fun SettingsEntity.bodyProfile(weightKg: Double): BodyProfile? {
+    val sex = BiologicalSex.fromStored(bodySex) ?: return null
+    val activity = ActivityLevel.fromStored(activityLevel) ?: return null
+    return BodyProfile(
+        sex = sex,
+        birthYear = birthYear ?: return null,
+        heightCm = heightCm ?: return null,
+        weightKg = weightKg,
+        activityLevel = activity,
+        goal = NutritionGoal.fromStored(selectedGoal),
+    )
 }

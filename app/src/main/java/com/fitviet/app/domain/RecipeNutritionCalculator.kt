@@ -13,7 +13,7 @@ data class RecipeIngredientWithFood(val grams: Double, val food: FoodEntity)
  * (grams × [FoodEntity]'s per-100g values), never hardcoded or AI-estimated, per the Nutrition
  * backend's core requirement. Reuses [NutritionTotals] (this package's existing plain
  * kcal/protein/carb/fat shape from the food-log feature) — its `kcalPercent`/etc. getters (which
- * compare against the fixed daily [NutritionGoals]) are simply unused here; they're not a
+ * take the daily [NutritionTargets]) are simply unused here; they're not a
  * meaningful concept for a single recipe or serving.
  */
 object RecipeNutritionCalculator {

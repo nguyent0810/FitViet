@@ -1,14 +1,19 @@
 package com.fitviet.app.data.repository
 
 import com.fitviet.app.data.local.dao.MealDao
+import com.fitviet.app.data.local.dao.SettingsDao
+import com.fitviet.app.data.local.entity.SettingsEntity
 import com.fitviet.app.data.local.entity.MealEntity
 import com.fitviet.app.domain.NutritionCalculator
+import com.fitviet.app.domain.NutritionTargets
 import com.fitviet.app.domain.NutritionTotals
 import com.fitviet.app.domain.RecipeWithNutrition
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 
@@ -17,20 +22,55 @@ private const val ADDED_MEAL_SLOT = "Bữa phụ"
 data class NutritionData(
     val meals: List<MealEntity>,
     val totals: NutritionTotals,
+    /** The user's daily targets (P0-4) — personalised once a body profile exists, otherwise
+     * [NutritionTargets.DEFAULT]. */
+    val targets: NutritionTargets = NutritionTargets.DEFAULT,
+    /** True once the user has filled in the body profile the targets are computed from. */
+    val hasBodyProfile: Boolean = false,
+    /** True once the body-profile sheet has been offered (saved or skipped). */
+    val bodyProfilePrompted: Boolean = false,
 )
 
-class NutritionRepository(private val mealDao: MealDao) {
+/** The stored personalised targets, or the default when the profile was never filled in. */
+fun SettingsEntity.nutritionTargets(): NutritionTargets {
+    val kcal = targetKcal ?: return NutritionTargets.DEFAULT
+    return NutritionTargets(
+        kcal = kcal,
+        proteinG = targetProteinG ?: NutritionTargets.DEFAULT.proteinG,
+        carbG = targetCarbG ?: NutritionTargets.DEFAULT.carbG,
+        fatG = targetFatG ?: NutritionTargets.DEFAULT.fatG,
+    )
+}
+
+class NutritionRepository(
+    private val mealDao: MealDao,
+    private val settingsDao: SettingsDao,
+) {
     @OptIn(ExperimentalCoroutinesApi::class)
     fun observe(): Flow<NutritionData> {
         val zone = ZoneId.systemDefault()
 
         // Re-subscribes to today's meals on midnight rollover — same pattern as DashboardRepository.
+        val settingsFlow = settingsDao.observe()
+            .map { it ?: SettingsEntity() }
+            .map { Triple(it.nutritionTargets(), it.targetKcal != null, it.bodyProfilePrompted) }
+            .distinctUntilChanged()
         return dayTicker(zone).flatMapLatest { today ->
-            mealDao.observeForDay(today.toEpochDay()).map { meals ->
-                NutritionData(meals = meals, totals = NutritionCalculator.compute(meals))
+            combine(mealDao.observeForDay(today.toEpochDay()), settingsFlow) { meals, (targets, hasProfile, prompted) ->
+                NutritionData(
+                    meals = meals,
+                    totals = NutritionCalculator.compute(meals),
+                    targets = targets,
+                    hasBodyProfile = hasProfile,
+                    bodyProfilePrompted = prompted,
+                )
             }
         }
     }
+
+    /** The user's daily targets (P0-4), live. */
+    fun observeTargets(): Flow<NutritionTargets> =
+        settingsDao.observe().map { (it ?: SettingsEntity()).nutritionTargets() }.distinctUntilChanged()
 
     // Gate 5b-i — a real recipe logged from the "Món & thực đơn" library. This (and the overload
     // below) is the ONLY way a meal gets logged: the old "+ Thêm món" preset rotation, which

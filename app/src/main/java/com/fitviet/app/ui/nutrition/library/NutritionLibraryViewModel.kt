@@ -12,10 +12,10 @@ import com.fitviet.app.data.repository.MealPlanOperationResult
 import com.fitviet.app.data.repository.MealPlanRepository
 import com.fitviet.app.data.repository.MealPlanUserWizardChoices
 import com.fitviet.app.data.repository.NutritionRepository
+import com.fitviet.app.data.repository.nutritionTargets
 import com.fitviet.app.data.repository.RecipeFilter
 import com.fitviet.app.data.repository.RecipeRepository
 import com.fitviet.app.domain.NutritionGoal
-import com.fitviet.app.domain.NutritionGoals
 import com.fitviet.app.domain.NutritionTargetsCalculator
 import com.fitviet.app.domain.RecipeWithNutrition
 import com.fitviet.app.util.normalizeVietnamese
@@ -136,11 +136,14 @@ class NutritionLibraryViewModel(
         val settings = settingsDao.get()
         val weightKg = measurementDao.observeLatest().first()?.weightKg ?: DEFAULT_BODY_WEIGHT_KG
         val goal = NutritionGoal.fromStored(settings?.selectedGoal)
+        // P0-4 — with a body profile, the wizard starts from the user's own daily targets; the
+        // per-kg heuristic is only the fallback without one.
+        val personalTargets = settings?.takeIf { it.targetKcal != null }?.nutritionTargets()
         wizardState.update {
             it.copy(
                 goal = goal,
-                kcalTarget = NutritionTargetsCalculator.defaultKcalTarget(weightKg, goal),
-                proteinTargetG = NutritionTargetsCalculator.defaultProteinTargetG(weightKg),
+                kcalTarget = personalTargets?.kcal ?: NutritionTargetsCalculator.defaultKcalTarget(weightKg, goal),
+                proteinTargetG = personalTargets?.proteinG ?: NutritionTargetsCalculator.defaultProteinTargetG(weightKg),
             )
         }
     }
@@ -209,18 +212,18 @@ class NutritionLibraryViewModel(
 
     private data class LibraryStage2(
         val stage1: LibraryStage1,
-        val kcalToday: Int,
+        val kcalRemainingToday: Int,
         val activePlan: UserMealPlanEntity?,
         val wizard: PlanWizardState,
     )
 
     private val stage2: Flow<LibraryStage2> = stage1
-        .combine(nutritionRepository.observe()) { stage, nutritionData -> stage to nutritionData.totals.kcal }
-        .combine(mealPlanRepository.observeActivePlan()) { (stage, kcalToday), activePlan -> Triple(stage, kcalToday, activePlan) }
-        .combine(wizardState) { (stage, kcalToday, activePlan), wizard -> LibraryStage2(stage, kcalToday, activePlan, wizard) }
+        .combine(nutritionRepository.observe()) { stage, nutritionData -> stage to (nutritionData.targets.kcal - nutritionData.totals.kcal).coerceAtLeast(0) }
+        .combine(mealPlanRepository.observeActivePlan()) { (stage, kcalRemaining), activePlan -> Triple(stage, kcalRemaining, activePlan) }
+        .combine(wizardState) { (stage, kcalRemaining, activePlan), wizard -> LibraryStage2(stage, kcalRemaining, activePlan, wizard) }
 
     val uiState: StateFlow<LibraryUiState> = stage2
-        .combine(actionFlags) { (stage, kcalToday, activePlan, wizard), flags ->
+        .combine(actionFlags) { (stage, kcalRemaining, activePlan, wizard), flags ->
             val normalizedQuery = stage.query.takeIf { it.isNotBlank() }?.let(::normalizeVietnamese)
             val isSearching = normalizedQuery != null
             // Review finding (Gate 5b-i) — with no search active, `recipesFlow` returns the WHOLE
@@ -252,7 +255,7 @@ class NutritionLibraryViewModel(
                 templates = matchingTemplates,
                 matchedGoal = stage.goal,
                 matchedTemplate = if (isSearching) null else stage.templates.firstOrNull { it.goalCode == stage.goal.name },
-                kcalRemainingToday = (NutritionGoals.KCAL - kcalToday).coerceAtLeast(0),
+                kcalRemainingToday = kcalRemaining,
                 isApplyingTemplate = flags.applyingTemplate,
                 activePlanSummary = activePlan?.let {
                     ActivePlanSummary(

@@ -35,19 +35,19 @@ class NutritionCalculatorTest {
     fun `percent is the value's share of its goal`() {
         val totals = NutritionTotals(kcal = 1100, proteinG = 70, carbG = 125, fatG = 35)
 
-        assertEquals(50, totals.kcalPercent)
-        assertEquals(50, totals.proteinPercent)
-        assertEquals(50, totals.carbPercent)
-        assertEquals(50, totals.fatPercent)
+        assertEquals(50, totals.kcalPercent(NutritionTargets.DEFAULT))
+        assertEquals(50, totals.proteinPercent(NutritionTargets.DEFAULT))
+        assertEquals(50, totals.carbPercent(NutritionTargets.DEFAULT))
+        assertEquals(50, totals.fatPercent(NutritionTargets.DEFAULT))
     }
 
     @Test
     fun `percent caps at 100 once a goal is exceeded`() {
         val totals = NutritionTotals(kcal = 5000, proteinG = 999, carbG = 999, fatG = 999)
 
-        assertEquals(100, totals.kcalPercent)
-        assertEquals(100, totals.proteinPercent)
-        assertEquals(100, totals.carbPercent)
-        assertEquals(100, totals.fatPercent)
+        assertEquals(100, totals.kcalPercent(NutritionTargets.DEFAULT))
+        assertEquals(100, totals.proteinPercent(NutritionTargets.DEFAULT))
+        assertEquals(100, totals.carbPercent(NutritionTargets.DEFAULT))
+        assertEquals(100, totals.fatPercent(NutritionTargets.DEFAULT))
     }
 }

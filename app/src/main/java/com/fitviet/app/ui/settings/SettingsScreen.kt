@@ -49,6 +49,7 @@ import com.fitviet.app.data.local.entity.SettingsEntity
 import com.fitviet.app.ui.common.HrBackChip
 import com.fitviet.app.ui.common.SettingsRow
 import com.fitviet.app.ui.navigation.FitVietDestination
+import com.fitviet.app.ui.nutrition.BodyProfileSheet
 import com.fitviet.app.ui.profile.displayNameOrFallback
 import com.fitviet.app.ui.theme.Danger
 import com.fitviet.app.ui.theme.DangerBorder
@@ -58,6 +59,7 @@ import com.fitviet.app.ui.theme.HrBody
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
+import com.fitviet.app.util.formatVi
 import kotlinx.coroutines.delay
 
 /** Lets the "restored, restarting" toast be seen before the process goes away. */
@@ -75,6 +77,7 @@ fun SettingsScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isBackupBusy by viewModel.isBackupBusy.collectAsStateWithLifecycle()
     val backupEvent by viewModel.backupEvent.collectAsStateWithLifecycle()
+    val bodyProfileForm by viewModel.bodyProfileForm.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val versionName = remember(context) { appVersionName(context) }
 
@@ -147,6 +150,21 @@ fun SettingsScreen(
             )
         }
 
+        SectionLabel(text = stringResource(R.string.settings_section_nutrition))
+        SettingsCard {
+            SettingsRow(
+                label = stringResource(R.string.settings_body_profile_row),
+                value = (
+                    uiState.settings.targetKcal?.let { stringResource(R.string.settings_body_profile_value, formatVi(it)) }
+                        ?: stringResource(R.string.settings_body_profile_missing)
+                    ) + " ›",
+                valueColor = HrColors.Accent,
+                valueBold = true,
+                onClick = viewModel::openBodyProfileSheet,
+                showDivider = false,
+            )
+        }
+
         SectionLabel(text = stringResource(R.string.settings_section_notifications))
         NotificationsSection(reminderCount = uiState.reminderCount, onOpenReminders = onOpenReminders)
 
@@ -187,6 +205,15 @@ fun SettingsScreen(
                 showRestPicker = false
             },
             onDismiss = { showRestPicker = false },
+        )
+    }
+
+    bodyProfileForm?.let { form ->
+        BodyProfileSheet(
+            initial = form,
+            onSave = viewModel::saveBodyProfile,
+            onDismiss = viewModel::dismissBodyProfileSheet,
+            showSkip = false,
         )
     }
 
