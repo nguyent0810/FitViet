@@ -425,6 +425,7 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                         container.settingsRepository,
                         container.remindersRepository,
                         container.backupManager,
+                        container.dataExportManager,
                     ),
                 )
                 SettingsScreen(

@@ -7,6 +7,10 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.fitviet.app.data.backup.BackupManager
 import com.fitviet.app.data.backup.BackupResult
+import com.fitviet.app.data.export.BackupReminder
+import com.fitviet.app.data.export.CsvExportResult
+import com.fitviet.app.data.export.DataExportManager
+import com.fitviet.app.data.export.ExportLabels
 import com.fitviet.app.data.local.entity.SettingsEntity
 import com.fitviet.app.data.repository.ProfileRepository
 import com.fitviet.app.data.repository.RemindersRepository
@@ -43,14 +47,20 @@ sealed interface BackupEvent {
     data class ExportFinished(val result: BackupResult) : BackupEvent
 
     data class RestoreFinished(val result: BackupResult) : BackupEvent
+
+    /** W1-D — the CSV zip export finished. */
+    data class CsvExportFinished(val result: CsvExportResult) : BackupEvent
 }
+
+/** W1-D — which Settings › Dữ liệu file operation is running (only one at a time). */
+enum class DataOperation { Backup, Restore, CsvExport }
 
 /**
  * Backs `ui/settings/SettingsScreen.kt` (feature #6, Gate 37). Read/write for language, units and
  * the rest time between sets all delegate to [ProfileRepository] — those settings already lived
  * there since Gate 6 and moving *where they're edited from* in the UI doesn't change *who owns the
  * data*. [SettingsRepository] is only consulted for the destructive reset, [BackupManager] for
- * backup/restore.
+ * backup/restore, [DataExportManager] for the CSV export and the backup reminder (W1-D).
  *
  * Reset navigation note: after [SettingsRepository.resetAppData] flips `SettingsEntity.onboardingCompleted`
  * back to `false`, simply letting that propagate through `FitVietNavHost`'s existing
@@ -66,6 +76,7 @@ class SettingsViewModel(
     private val settingsRepository: SettingsRepository,
     private val remindersRepository: RemindersRepository,
     private val backupManager: BackupManager,
+    private val dataExportManager: DataExportManager,
 ) : ViewModel() {
     private val showResetConfirmDialog = MutableStateFlow(false)
     private val resetComplete = MutableStateFlow(false)
@@ -81,11 +92,33 @@ class SettingsViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
-    private val _isBackupBusy = MutableStateFlow(false)
+    private val _dataOperation = MutableStateFlow<DataOperation?>(null)
 
-    /** True while an export or restore is running — the screen disables both rows so a second
-     * tap can't start an overlapping file operation. */
-    val isBackupBusy: StateFlow<Boolean> = _isBackupBusy.asStateFlow()
+    /** Non-null while a backup, restore or CSV export is running — the screen disables the file
+     * rows so a second tap can't start an overlapping file operation, and labels the busy one. */
+    val dataOperation: StateFlow<DataOperation?> = _dataOperation.asStateFlow()
+
+    private val _backupReminder = MutableStateFlow<BackupReminder?>(null)
+
+    /** W1-D — "time to back up" banner in Settings › Dữ liệu (see BackupReminderPolicy). */
+    val backupReminder: StateFlow<BackupReminder?> = _backupReminder.asStateFlow()
+
+    private val _lastBackupAt = MutableStateFlow(dataExportManager.preferences.lastBackupAt)
+    val lastBackupAt: StateFlow<Long?> = _lastBackupAt.asStateFlow()
+
+    init {
+        refreshBackupReminder()
+    }
+
+    private fun refreshBackupReminder() {
+        viewModelScope.launch { _backupReminder.value = dataExportManager.backupReminder() }
+    }
+
+    /** "Để sau" on the backup reminder: hide it for a week. */
+    fun snoozeBackupReminder() {
+        dataExportManager.snoozeReminder()
+        _backupReminder.value = null
+    }
 
     private val _backupEvent = MutableStateFlow<BackupEvent?>(null)
     val backupEvent: StateFlow<BackupEvent?> = _backupEvent.asStateFlow()
@@ -115,23 +148,38 @@ class SettingsViewModel(
     }
 
     /** [uri] is the document the user just created through the system file picker. */
-    fun exportBackup(uri: Uri) = runBackupOperation { BackupEvent.ExportFinished(backupManager.exportTo(uri)) }
+    fun exportBackup(uri: Uri) = runBackupOperation(DataOperation.Backup) {
+        val result = backupManager.exportTo(uri)
+        if (result == BackupResult.Success) {
+            dataExportManager.recordBackup()
+            _lastBackupAt.value = dataExportManager.preferences.lastBackupAt
+            _backupReminder.value = null
+        }
+        BackupEvent.ExportFinished(result)
+    }
+
+    /** W1-D — [uri] is the .zip the user just created; [labels] are resolved in the UI's locale. */
+    fun exportCsv(uri: Uri, labels: ExportLabels) = runBackupOperation(DataOperation.CsvExport) {
+        BackupEvent.CsvExportFinished(dataExportManager.exportCsv(uri, labels))
+    }
 
     /** [uri] is the document the user picked and then confirmed replacing their data with. On
      * success the backup is only *staged*; the screen restarts the app to apply it. */
-    fun restoreBackup(uri: Uri) = runBackupOperation { BackupEvent.RestoreFinished(backupManager.restoreFrom(uri)) }
+    fun restoreBackup(uri: Uri) = runBackupOperation(DataOperation.Restore) {
+        BackupEvent.RestoreFinished(backupManager.restoreFrom(uri))
+    }
 
     fun consumeBackupEvent() {
         _backupEvent.value = null
     }
 
-    private fun runBackupOperation(operation: suspend () -> BackupEvent) {
-        if (!_isBackupBusy.compareAndSet(expect = false, update = true)) return
+    private fun runBackupOperation(kind: DataOperation, operation: suspend () -> BackupEvent) {
+        if (!_dataOperation.compareAndSet(expect = null, update = kind)) return
         viewModelScope.launch {
             try {
                 _backupEvent.value = operation()
             } finally {
-                _isBackupBusy.value = false
+                _dataOperation.value = null
             }
         }
     }
@@ -167,10 +215,11 @@ class SettingsViewModel(
         private val settingsRepository: SettingsRepository,
         private val remindersRepository: RemindersRepository,
         private val backupManager: BackupManager,
+        private val dataExportManager: DataExportManager,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            SettingsViewModel(profileRepository, settingsRepository, remindersRepository, backupManager) as T
+            SettingsViewModel(profileRepository, settingsRepository, remindersRepository, backupManager, dataExportManager) as T
     }
 
     private companion object {

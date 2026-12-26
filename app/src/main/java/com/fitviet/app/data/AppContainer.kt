@@ -3,6 +3,8 @@ package com.fitviet.app.data
 import android.content.Context
 import android.util.Log
 import com.fitviet.app.data.backup.BackupManager
+import com.fitviet.app.data.export.DataExportManager
+import com.fitviet.app.data.export.DataPreferences
 import com.fitviet.app.data.legal.LegalPreferences
 import com.fitviet.app.data.local.FitVietDatabase
 import com.fitviet.app.data.local.seed.BundledFood
@@ -140,6 +142,9 @@ class AppContainer(
     val legalPreferences = LegalPreferences(context)
     /** Whole-database backup/restore to a user-picked file (Settings › Dữ liệu). */
     val backupManager = BackupManager(context.applicationContext, database)
+
+    /** W1-D — CSV export and the backup reminder (Settings › Dữ liệu). */
+    val dataExportManager = DataExportManager(context.applicationContext, database, DataPreferences.create(context))
     /** Arms/cancels the real `AlarmManager` alarms behind workout reminders. Exposed only for
      * wiring — go through [remindersRepository], which serialises scheduling with its own writes. */
     val reminderScheduler: ReminderScheduler = AlarmReminderScheduler(context, database.reminderDao())
