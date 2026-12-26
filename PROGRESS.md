@@ -3037,6 +3037,222 @@ Screenshots (MuMu, light/dark): `docs/ui/w3-progress-health/`.
 - **Known limits**: a soft-deleted session is not removed from Health Connect (measurement deletes are); no photo
   pose picker yet; Health Connect permission/write flows are unit-tested only (no HC on the emulator).
 
+## W4: crash reports (P1-15) and performance (P1-13) (2026-12-26)
+
+Screenshots (MuMu): `docs/ui/w4-acra-perf/`. Measurements: `docs/perf/2026-12-26-baseline.md`.
+Maintainer steps (mailbox, retrace, Play data safety): `docs/release.md`.
+
+- **Crash reports (ACRA 5.13.1, `acra-dialog` + `acra-mail`, no network).** `CrashReporting.init` runs in
+  `FitVietApp.attachBaseContext`; in ACRA's `:acra` process `onCreate` stops right after (no database,
+  reminders or Health Connect). After a crash `crash/CrashReportActivity` (ACRA `reportDialogClass`, Compose,
+  saved theme, app language via AppCompat) asks "Gửi qua email" / "Không gửi"; sending opens the email app
+  with the report as plain text in the body; on a phone without an email app it says so and only offers
+  "Đóng" (report deleted). "Không gửi" deletes the report. Report fields: `CrashReporting.REPORT_FIELDS` only (no
+  SharedPreferences, logcat, ids, file paths; `CrashReportPreferencesTest` guards `FORBIDDEN_FIELDS`).
+  ACRA's AutoService processor dependency is excluded (it broke R8 and added Guava).
+  The merged manifest has **no `android.permission.INTERNET`** (`aapt2 dump permissions`).
+- **OWNER MUST SET** `crash_report_email` (`res/values/strings_w4_acra_perf.xml`), currently the placeholder
+  `crash-reports@fitviet.invalid`.
+- **Settings › Quyền riêng tư › Gửi báo cáo lỗi** (`CrashReportPreferences`, `crash_reporting.xml`, ACRA's
+  own `acra.enable` key so ACRA follows it live): on (default) = ask after each crash, off = never.
+  Privacy policy (in-app + `docs/privacy-policy.md`) has a "Báo cáo lỗi" section.
+- **Splash** (`core-splashscreen` 1.2.0): `Theme.FitViet.Starting.{Dark,Light,System}`; manifest uses Dark
+  (the default theme); on Android 13+ MainActivity calls `setSplashScreenTheme` so the next launch matches the
+  theme chosen in Settings. Held while `databaseReady` is pending, at most 500 ms.
+- **Seed gating** (`data/local/seed/SeedGate`): `DatabaseSeeder.seedIfNeeded()` skips the whole catalog diff
+  and the 277 KB food JSON parse while the stamp (seed revision + food dataset `version` + package
+  `lastUpdateTime`) matches and programs/exercises exist. Restoring a backup clears the stamp
+  (`FitVietDatabase.open`); `seed_state.xml` is excluded from cloud backup. Bump `version` in
+  `vn_foods.json` when editing it, or `SeedGate.SEED_REVISION` when seeding logic must re-run.
+- **Fonts:** `FitVietTypography` (Material defaults for dialogs/sheets) now uses Archivo (`HrBody`); Be
+  Vietnam Pro (5 files) and Anton were deleted with their OFL texts and credits entries.
+- **Baseline profile + benchmarks:** `:baselineprofile` (androidx.baselineprofile 1.4.1, generator for the
+  `nonMinifiedRelease` variant under package `com.fitviet.app.baselineprofile`) and `:macrobenchmark`
+  (cold start to Home, scroll Programs, scroll exercise library, open Nutrition quick-add) against the
+  new `benchmark` build type (release + R8, debug-signed, package `com.fitviet.app.benchmark`,
+  profileable). The generated profile is committed in `app/src/release/generated/baselineProfiles/`
+  (generated on the rooted MuMu emulator, Android 12; covers start-up, Home, Programs, Nutrition and
+  Progress, not yet the exercise library and quick-add) and also used by the benchmark build type.
+  On MuMu the cold-start benchmark cannot drop caches, so `tools/perf/coldstart.sh` measures it by hand.
+  Always run them with `ANDROID_SERIAL=<serial>`.
+- **Recomposition:** `HomeHeader` takes date + day period instead of a fresh `LocalDateTime` (it recomposed
+  on every Home update); `compose_stability.conf` declares the java.time value types stable.
+
+## R2 W1-D: CSV export and Settings › Dữ liệu; W3-G: import from Hevy / Strong (2026-12-26)
+
+Screenshots (MuMu, dark/light, one English) and a real exported zip: `docs/ui/r2-w1d/`.
+
+- **Settings › Dữ liệu** (`ui/settings/DataSection.kt`): backup-reminder card, then Sao lưu / Khôi phục /
+  Xuất bảng tính (CSV) / Nhập từ Hevy hoặc Strong, a collapsible "Dữ liệu của bạn ở đâu?" card, and the
+  reset button with a one-line consequence. The busy row says what is running ("Đang lưu…", "Đang xuất…").
+  The backup row shows the last backup date.
+- **CSV export** (`data/export/`): `CsvExporter` writes `buoi_tap.csv` (one row per done set of finished
+  sessions), `so_do.csv`, `dinh_duong.csv` (English UI: workouts/measurements/nutrition.csv) into one zip
+  created with ACTION_CREATE_DOCUMENT. Dialect (`CsvFormat`): UTF-8 BOM, `;`, CRLF, the locale's decimal
+  separator, ISO dates, formula-injection guard (leading `'` before `= + - @`). `ExportDataSource` reads
+  with its own SQL (no DAO or schema change). 5,000 sets export in well under 2 s on the JVM (test).
+- **Backup reminder** (`BackupReminderPolicy`, `DataPreferences` in SharedPreferences `data_section`):
+  shown when finished sessions were created/edited after the last backup and the last backup (or, never
+  backed up, the oldest such session) is ≥ 30 days old; "Để sau" hides it for 7 days; a successful backup
+  clears it. Re-evaluated whenever Settings resumes.
+- **W3-G import** (`data/importer/`, `ui/settings/ImportScreen.kt`, route `settings/import`): reads Hevy
+  (`exercise_title`, `start_time`, `weight_kg|weight_lbs`, `set_type`) and Strong (`Date`, `Workout Name`,
+  `Exercise Name`, `Set Order` W/D/F, optional `Weight Unit`) CSVs; rows without reps (cardio, timers) are
+  skipped and counted. `ExerciseMatcher` matches names to the library by word set (plurals, joined words,
+  bracketed equipment ignored when the library name has none, ~70 aliases); exact matches import silently,
+  close ones are suggested, others default to "Tạo bài riêng" (custom exercise, muscle group guessed).
+  Review step: counts, date range, kg/lb (forced choice shown when the file doesn't say), per-exercise
+  picker (library search / create / skip). Imported sessions are finished `BACKDATED` sessions with a
+  uuid derived from app + start time + title, so re-importing the same file adds nothing. One transaction.
+- Sample input files (fictional): `app/src/test/resources/import/`.
+- Known limits: if an imported session is deleted, re-importing the file does not bring it back (its uuid
+  still exists as a soft-deleted row). The Hevy/Strong formats were built from their public column layout,
+  not from a real export file.
+
+## W1-E: Accessibility and type foundation (2026-12-27)
+
+Screenshots (MuMu, dark/light, font scale 1.0/1.3/2.0): `docs/ui/r2-w1e/`.
+
+- **Contrast, full matrix** (`HrPaletteContrastTest`): every text token (textHi, textMid, textLow, textFaint,
+  accent, accentHover, danger) on every text surface (bg, bgDeep, surface, surfaceInput, surfaceAccent, both
+  hero-gradient stops, btnCircle) must reach 4.5:1; accent, danger and the macro bars must reach 3:1 against
+  the surfaces and tracks they are drawn on. The test lists every failing pair at once. Decorative tokens are
+  exempt on purpose and named in the test (glyphFaint, border*, dangerBorder, the barDim track).
+- **Tokens changed to pass:** dark `textFaint` #7A8268 → #848C72 (was 4.0:1 on gradientCardStart), dark
+  `danger` #E5484D → #EC5A5E (was 4.1:1 on gradientCardStart, 4.2:1 on btnCircle), light `macroCarb`
+  #7FA82A → #5F8C10 and `macroFat` #B4CF6A → #8A7420 (were 2.2:1 and 1.4:1 against the bar track). Light
+  fat is now a warm olive rather than a pale lime tint: on white a pale tint cannot reach 3:1.
+- **Type floor 12sp:** `HrType.MinTextSize` 11 → 12sp; `caption` and `overline` 11/14 → 12/16sp;
+  `FitVietTypography.labelSmall` (Material fallback) 9 → 12sp. `HrTypeTest` checks every HrType tier and every
+  Material typography role against the floor.
+- **No new tiny text:** `FontSizeDebtTest` scans `app/src/main/java` (except `ui/theme/`) for a literal
+  `fontSize = N.sp` with N < 12. The 38 existing lines in 19 files are listed per file in
+  `docs/qa/font-debt.txt`; a file may not exceed its count, an unlisted file may have none, and entries for
+  deleted files fail the build. W3-A/B/C pay the list down to zero (replace with an HrType tier, lower the
+  count). A size routed through a variable (`val s = 10.sp`) is not caught; review for it.
+- **`Modifier.hrMinTouchTarget()`** (`ui/common/HrTouchTarget.kt`): a 48dp floor (not a fixed size) for
+  anything tappable; used by `HrSelectableChip`, the snackbar action and the rest bar buttons.
+- **Rest bar** (`ui/workout/WorkoutRestBar.kt`): the dark-surface/dark-text bar in
+  `docs/ui/w3-workout-player/32-rest-bar-light.png` came from the old `SurfaceRaised` background, which
+  69f1caa had already replaced with `SurfaceAccent`; it does not reproduce on master. What remained on light:
+  the −15/+15 buttons had no visible edge (BtnCircle on SurfaceAccent ≈1:1) and the ring track was barely
+  there. Buttons now have a white face (light) or BtnCircle (dark) with a BorderAccentDim outline; the ring
+  track uses BorderSoft. The type room also showed the time spilling out of the fixed 58dp ring at font scale
+  2.0; the ring now grows to fit the measured time (58dp minimum, unchanged at 1.0).
+- **PR banner** (`WorkoutScreen.LivePrBanner`): moved from 64dp down (it covered the exercise name for 2.6 s)
+  to 4dp, over the session header; the body is one line (TalkBack still reads it whole).
+- **Type test room** (debug builds only, `app/src/debug/.../TypeTestRoomActivity`): every HrType tier with
+  stacked diacritics, text colours on surfaces, and the rest bar in both states. Launch with
+  `adb shell am start -n com.fitviet.app/com.fitviet.app.debug.TypeTestRoomActivity --es theme light --ei part 0`
+  (`part` 0 = large tiers, 1 = small tiers + colours, 2 = rest bar). Add `--ef fontScale 1.3` (or 2.0) to
+  render at another font scale through a local `LocalDensity` override, so the shared emulator's global
+  `font_scale` never changes; the screenshots in `docs/ui/r2-w1e/type-room-*` were taken that way.
+- **Finding for W3 (not fixed here):** the display tiers have tight line heights (displayXL 56/60, displayL
+  48/54, displayM 36/40, displayS 30/34). Stacked capital diacritics (Ễ, Ẩ, Ỗ) on the first line rise above
+  the line box and overlap whatever sits directly above (see `type-room-large-dark-1.0.png`). Digits and
+  lowercase words are fine, which covers today's uses (countdown, "XONG!", hero numbers), but a Vietnamese
+  title set in a display tier (Today card session name, Dinh dưỡng title) needs ≥8dp clear space above it,
+  or a headline tier. Raising the tokens would shift every big number in the app, so it was left for the
+  screen sweeps to decide.
+- **Screenshots:** `rest-bar-before-{dark,light}` / `rest-bar-after-{dark,light}` (type room, both rest
+  states), `rest-bar-after-light-scale2.0`, `rest-bar-after-dark-scale1.3`, `rest-bar-live-light-done` and `pr-banner-after-{dark,light}`
+  (real workout flow on MuMu: the PR banner over the header, exercise name visible; compare
+  `docs/ui/w3-workout-player/33-live-pr-light.png`), `type-room-{large,small}-{dark,light}-{1.0,1.3,2.0}`.
+
+### W1-E contrast table
+
+Ratios are WCAG 2.x; computed from `HrPalettes` as of this change.
+
+**Dark — text (min 4.5:1)**
+
+| text \ surface | bg | bgDeep | surface | surfaceInput | surfaceAccent | gradientCardStart | gradientCardEnd | btnCircle |
+|---|---|---|---|---|---|---|---|---|
+| textHi | 17.42 | 17.64 | 16.56 | 16.96 | 15.78 | 14.47 | 16.73 | 14.82 |
+| textMid | 11.77 | 11.92 | 11.18 | 11.46 | 10.66 | 9.77 | 11.30 | 10.01 |
+| textLow | 6.38 | 6.46 | 6.06 | 6.21 | 5.78 | 5.30 | 6.13 | 5.43 |
+| textFaint | 5.52 | 5.59 | 5.25 | 5.38 | 5.00 | 4.59 | 5.30 | 4.70 |
+| accent | 14.93 | 15.12 | 14.19 | 14.54 | 13.52 | 12.40 | 14.34 | 12.70 |
+| accentHover | 16.74 | 16.96 | 15.91 | 16.30 | 15.16 | 13.91 | 16.08 | 14.24 |
+| danger | 5.72 | 5.80 | 5.44 | 5.57 | 5.18 | 4.75 | 5.50 | 4.87 |
+
+| other text pair | ratio |
+|---|---|
+| onAccent on accentFill | 13.69 |
+| danger on dangerSurface | 5.36 |
+| textHi on dangerSurface | 16.31 |
+| snackbar text (Dark.textHi) on surfaceRaised | 13.79 |
+| snackbar action (Dark.accent) on surfaceRaised | 11.82 |
+
+**Dark — graphics / UI components (min 3:1)**
+
+| mark \ surface | bg | surface | surfaceInput | surfaceAccent | btnCircle | barDim | border |
+|---|---|---|---|---|---|---|---|
+| accent | 14.93 | 14.19 | 14.54 | 13.52 | 12.70 | 11.18 | 11.96 |
+| macroCarb | 15.92 | 15.13 | 15.50 | 14.42 | 13.54 | 11.91 | 12.75 |
+| macroFat | 17.84 | 16.96 | 17.37 | 16.16 | 15.18 | 13.35 | 14.29 |
+| danger | 5.72 | 5.44 | 5.57 | 5.18 | 4.87 | 4.28 | 4.58 |
+
+onAccent icon vs accentFill: 13.69
+
+**Light — text (min 4.5:1)**
+
+| text \ surface | bg | bgDeep | surface | surfaceInput | surfaceAccent | gradientCardStart | gradientCardEnd | btnCircle |
+|---|---|---|---|---|---|---|---|---|
+| textHi | 16.44 | 15.26 | 17.72 | 15.67 | 15.78 | 14.95 | 16.74 | 15.07 |
+| textMid | 9.88 | 9.16 | 10.64 | 9.41 | 9.48 | 8.98 | 10.06 | 9.05 |
+| textLow | 6.50 | 6.03 | 7.01 | 6.20 | 6.24 | 5.91 | 6.62 | 5.96 |
+| textFaint | 5.10 | 4.74 | 5.50 | 4.86 | 4.90 | 4.64 | 5.20 | 4.68 |
+| accent | 5.81 | 5.39 | 6.26 | 5.54 | 5.58 | 5.28 | 5.92 | 5.33 |
+| accentHover | 7.84 | 7.27 | 8.45 | 7.47 | 7.52 | 7.13 | 7.98 | 7.19 |
+| danger | 5.22 | 4.84 | 5.62 | 4.97 | 5.01 | 4.74 | 5.31 | 4.78 |
+
+| other text pair | ratio |
+|---|---|
+| onAccent on accentFill | 13.69 |
+| danger on dangerSurface | 4.95 |
+| textHi on dangerSurface | 15.61 |
+| snackbar text (Dark.textHi) on surfaceRaised | 14.29 |
+| snackbar action (Dark.accent) on surfaceRaised | 12.25 |
+
+**Light — graphics / UI components (min 3:1)**
+
+| mark \ surface | bg | surface | surfaceInput | surfaceAccent | btnCircle | barDim | border |
+|---|---|---|---|---|---|---|---|
+| accent | 5.81 | 6.26 | 5.54 | 5.58 | 5.33 | 4.91 | 4.84 |
+| macroCarb | 3.71 | 4.00 | 3.54 | 3.56 | 3.41 | 3.14 | 3.09 |
+| macroFat | 4.24 | 4.57 | 4.04 | 4.07 | 3.88 | 3.58 | 3.53 |
+| danger | 5.22 | 5.62 | 4.97 | 5.01 | 4.78 | 4.41 | 4.34 |
+
+onAccent icon vs accentFill: 13.69
+
+## W1-C: week streak, "Tạm nghỉ" and coach hints on Home (round 2, 2026-12-27)
+
+Screenshots (MuMu, dark/light): `docs/ui/r2-w1c/`.
+
+- **One streak, in weeks** (`domain/WeekStreak`, `data/repository/WeekStreakRepository`): a Monday–Sunday
+  week counts when its sessions reach the weekly goal (active plan's days/week, else the onboarding choice).
+  The running week never breaks a streak. The first, partial week and partly paused weeks ask for
+  ceil(goal × counting days / 7). Every 4 met weeks bank a buffer week (max 2) that covers a missed week
+  automatically. Goal changes are recorded from their week on, so judged weeks keep their old goal.
+  Home, the Progress tab (`ProgressRepository`) and the finish screen (`WorkoutRepository.getCurrentWeekStreak`)
+  all read this one source. "Chuỗi ngày" is gone everywhere.
+- **Tạm nghỉ** (pause): reason (Ốm, Chấn thương, Đi xa, Nghỉ Tết, Lý do khác) and 1/2/4 weeks, from the
+  streak sheet; paused days are frozen (no count, no break). "Tập lại" ends it (a pause started today
+  disappears; an older one ends yesterday). Stored with the goal history, the celebrated milestone and
+  hidden coach hints in SharedPreferences `week_streak.xml` (`data/preferences/StreakPreferences`), no
+  schema change. Not in the manual backup; "Reset app data" does not clear it yet.
+- **Milestones**: 2/4/8/12/26/52 weeks, remembered per streak run (`CelebratedMilestone(runStart, weeks)`),
+  so they fire again after a reset. The old `settings.lastCelebratedStreakDays` column is now unused.
+- **Home** (`WeeklyStreakCard`, `StreakSheet`, `CoachCard`): calendar-week ring and Mon–Sun circles (upcoming
+  and paused days have their own look), streak tile with buffer shields (opens the sheet: best, buffers,
+  last 8 weeks, Tạm nghỉ), PRs and kg this week. Before the first session the three stats become "Buổi đầu
+  tiên sẽ mở các chỉ số này".
+- **Coach hints** (`domain/CoachInsights`, replaces the 8 generic tips): neglected major muscle group (none in
+  14 days, trained before, user active), stalled lift (last 3 training days below the earlier best e1RM),
+  sessions left this week, lifetime-tonnage milestone within one typical session, low protein (logged days
+  only, < 80 % of target), deload week ahead. One hint at a time, each with one action, "hide for today".
+  Hidden entirely when nothing applies. Gated by the existing `showRecommendationCard` setting.
+- New strings: `res/values*/strings_w1c.xml`. New icons in `FitVietIcons`: Shield, Pause, Spark.
 ## W4: End-to-end safety net with Maestro (P1-14, 2026-12-26)
 
 - `.maestro/` holds 8 Maestro flows (onboarding, workout core, resume after kill, free + backdated,

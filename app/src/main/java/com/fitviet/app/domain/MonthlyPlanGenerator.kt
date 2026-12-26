@@ -415,9 +415,22 @@ object MonthlyPlanGenerator {
         }
         if (baseCandidates.isEmpty()) return null
 
-        val tierFiltered = filterByTier(baseCandidates, group, tier)
-            .ifEmpty { filterByTier(baseCandidates, group, fallbackTier(tier)) }
-            .ifEmpty { baseCandidates }
+        // W1-F — a profile built around particular equipment (the bars in "Xà, công viên") puts
+        // those exercises first for the compound and first accessory slots, so a park plan is a
+        // bar plan rather than mostly floor work. Capped one level above the user's own.
+        val signature = if (tier in SIGNATURE_TIERS) {
+            baseCandidates.filter {
+                EquipmentProfiles.isSignature(input.equipmentProfile, it.equipment) &&
+                    difficultyRank(it.difficultyCode) <= input.level.ordinal + 1
+            }
+        } else {
+            emptyList()
+        }
+        val tierFiltered = signature.ifEmpty {
+            filterByTier(baseCandidates, group, tier)
+                .ifEmpty { filterByTier(baseCandidates, group, fallbackTier(tier)) }
+                .ifEmpty { baseCandidates }
+        }
 
         // Recency soft-rank doubles as both the "fatigue" and "variety" ranks the design calls out
         // separately — the only per-exercise signal actually available is last-used date
@@ -441,6 +454,11 @@ object MonthlyPlanGenerator {
             exercise = chosen,
         )
     }
+
+    private val SIGNATURE_TIERS = setOf(ExerciseTier.MAIN_COMPOUND, ExerciseTier.SECONDARY_COMPOUND, ExerciseTier.TARGETED_ACCESSORY)
+
+    private fun difficultyRank(code: String): Int =
+        ExerciseDifficulty.entries.firstOrNull { it.name == code }?.ordinal ?: ExerciseDifficulty.INTERMEDIATE.ordinal
 
     // ---- (d) week-to-week progression ----
 

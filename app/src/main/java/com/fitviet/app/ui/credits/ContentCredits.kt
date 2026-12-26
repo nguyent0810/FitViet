@@ -5,6 +5,13 @@ import org.json.JSONObject
 /** Path of the exercise-media attribution file inside the APK's assets. */
 const val EXERCISE_MEDIA_CREDITS_ASSET = "credits/exercise_media.json"
 
+/**
+ * Licence id of the illustrations FitViet drew itself (tools/exercise-media/generated: a parametric figure
+ * rendered from pose keyframes). They are not third-party works, so they carry no external licence or source
+ * link; the credits screen lists them in their own "Hình minh hoạ do FitViet tạo" section.
+ */
+const val OWN_WORK_LICENSE_ID = "Own work (FitViet)"
+
 /** A licence referenced by one or more credited files, keyed by its short id (e.g. "CC BY-SA 3.0"). */
 data class CreditLicense(val id: String, val name: String, val url: String)
 
@@ -24,17 +31,27 @@ data class MediaCredit(
     val modified: Boolean,
     val changes: String,
     val note: String?,
-)
+) {
+    /** True for FitViet's own generated drawings ([OWN_WORK_LICENSE_ID]). */
+    val isOwnWork: Boolean get() = licenseId == OWN_WORK_LICENSE_ID
+}
 
 data class ExerciseMediaCredits(val licenses: Map<String, CreditLicense>, val files: List<MediaCredit>) {
-    /** Files grouped by licence, licences in id order, files in exercise-name order inside each group. */
+    /** Third-party files grouped by licence, licences in id order, files in exercise-name order inside each
+     * group. FitViet's own drawings are excluded: see [ownWork]. */
     fun groupedByLicense(): List<Pair<CreditLicense, List<MediaCredit>>> =
-        files.groupBy { it.licenseId }
+        files.filterNot { it.isOwnWork }.groupBy { it.licenseId }
             .toSortedMap()
             .map { (id, credits) ->
                 val license = licenses[id] ?: CreditLicense(id = id, name = id, url = "")
                 license to credits.sortedBy { it.exercises.firstOrNull().orEmpty() }
             }
+
+    /** FitViet's own generated drawings, in exercise-name order. */
+    fun ownWork(): List<MediaCredit> = files.filter { it.isOwnWork }.sortedBy { it.exercises.firstOrNull().orEmpty() }
+
+    /** Distinct exercise names illustrated by FitViet's own drawings (each exercise ships two frames). */
+    fun ownWorkExercises(): List<String> = ownWork().flatMap { it.exercises }.distinct().sorted()
 
     companion object {
         val Empty = ExerciseMediaCredits(emptyMap(), emptyList())
@@ -81,8 +98,6 @@ const val OFL_URL = "https://openfontlicense.org/"
 
 /** Mirrors licenses/fonts/OFL-*.txt (the full licence texts ship in the repo). */
 val BUNDLED_FONTS: List<FontCredit> = listOf(
-    FontCredit("Anton", "Copyright 2020 The Anton Project Authors", "https://github.com/googlefonts/AntonFont"),
     FontCredit("Archivo", "Copyright 2020 The Archivo Project Authors", "https://github.com/Omnibus-Type/Archivo"),
-    FontCredit("Be Vietnam Pro", "Copyright 2021 The Be Vietnam Pro Project Authors", "https://github.com/bettergui/BeVietnamPro"),
     FontCredit("Bricolage Grotesque", "Copyright 2022 The Bricolage Grotesque Project Authors", "https://github.com/ateliertriay/bricolage"),
 )

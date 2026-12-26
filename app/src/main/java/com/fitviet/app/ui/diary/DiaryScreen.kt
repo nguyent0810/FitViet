@@ -77,6 +77,7 @@ import com.fitviet.app.ui.common.RangePills
 import com.fitviet.app.ui.common.entranceFade
 import com.fitviet.app.ui.common.pressScale
 import com.fitviet.app.ui.common.rememberReducedMotion
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.profile.MetricChips
 import com.fitviet.app.ui.profile.MetricLineChart
 import com.fitviet.app.ui.profile.MetricReadingGrid
@@ -90,6 +91,7 @@ import com.fitviet.app.util.formatOneDecimal
 import com.fitviet.app.util.formatVi
 import com.fitviet.app.util.isoWeekNumber
 import com.fitviet.app.util.labelRes
+import com.fitviet.app.util.sessionLabelText
 import com.fitviet.app.util.shortLabelRes
 import java.time.Instant
 import java.time.ZoneId
@@ -136,6 +138,7 @@ fun DiaryScreen(
                 HrEmptyState(
                     title = stringResource(R.string.diary_empty_title),
                     body = stringResource(R.string.progress_empty_body),
+                    icon = FitVietIcons.Progress,
                     actionLabel = stringResource(R.string.diary_empty_action),
                     onAction = onStartWorkout,
                     modifier = Modifier.card(),
@@ -790,7 +793,7 @@ private fun HistoryCard(sessions: List<WorkoutSessionEntity>, onOpenCalendar: ()
                     }
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(text = session.dayLabel, style = HrType.labelM, color = HrColors.TextHi, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(text = sessionLabelText(session.dayLabel), style = HrType.labelM, color = HrColors.TextHi, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
                         text = stringResource(R.string.diary_recent_meta, (session.durationSeconds / 60).toString(), formatVi(session.totalVolumeKg)),
                         style = HrType.caption,

@@ -1,7 +1,8 @@
 Exercise illustrations: sources and licences
 ============================================
 
-Files: app/src/main/res/drawable-nodpi/*.webp (164 files, used by 86 of the 155 seeded exercises).
+Files: app/src/main/res/drawable-nodpi/*.webp. Everkinetic drawings (wger_*, ek_*) cover 141 of the 272
+seeded exercises; FitViet's own drawings (gen_*) cover the other 131.
 Per-file attribution (author, licence, source page, original URL, changes made) is in
 app/src/main/assets/credits/exercise_media.json and shown in the app on the
 "Ghi công nội dung / Content credits" screen (nav route `credits`).
@@ -34,8 +35,18 @@ derivative-source URL points at a commercial site, and all other user uploads, b
 visual check found many of them copied from commercial or stock sources. See the mapping
 report for details.
 
-Exercises with no licensed image show the app's built-in placeholder (initial letter and
-"Chưa có hình minh hoạ / No illustration yet").
+FitViet's own drawings (gen_<exercise>_1.webp / gen_<exercise>_2.webp, 262 files for 131 exercises)
+-------------------------------------------------------------------------------------------------
+Exercises with no licensed Everkinetic image use drawings FitViet made itself with the figure generator in
+tools/exercise-media/generated (a parametric human figure posed by keyframes, rendered with Canvas in
+headless Chrome). They are FitViet's own work, not adapted from any third-party image, and are credited in
+exercise_media.json with licence "Own work (FitViet)" and author "FitViet (generated, own work)"; the credits
+screen lists them under "Hình minh hoạ do FitViet tạo / Illustrations made by FitViet". The generator follows
+the approach of doorlessai/explainer-video (MIT, commit 59c67820c7d50dedc981f2fb9fe688d1c129d707); its MIT
+notice is reproduced in tools/exercise-media/generated/README.md. No code from it ships in the app.
+
+An exercise with neither kind of image (e.g. one added later) shows the app's built-in placeholder (initial
+letter and "Chưa có hình minh hoạ / No illustration yet").
 
 Earlier versions of the app bundled photos from github.com/yuhonas/free-exercise-db. Those
 photos are not public domain and have been removed. The free-exercise-db JSON data that is

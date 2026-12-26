@@ -19,13 +19,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,22 +35,31 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fitviet.app.R
+import com.fitviet.app.ui.common.hrMinTouchTarget
 import com.fitviet.app.ui.common.rememberReducedMotion
-import com.fitviet.app.ui.theme.Dimens
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.HrType
+import com.fitviet.app.ui.theme.tabular
 import com.fitviet.app.util.formatMinutesSeconds
 import com.fitviet.app.ui.common.TestTags
 import androidx.compose.ui.platform.testTag
+
+private val RING_MIN_SIZE = 58.dp
+
+/** Stroke (5dp) + canvas padding (3dp) + a 3dp gap, on both sides. */
+private val RING_TEXT_INSET = 22.dp
 
 /**
  * P1-2 — the sticky rest bar (plan §4.1): a countdown ring, what comes next, −15 s / +15 s and
@@ -69,7 +79,19 @@ internal fun RestBar(
     val animated by animateFloatAsState(fraction, if (reducedMotion) tween(0) else tween(900), label = "restRing")
     val timeText = formatMinutesSeconds(secondsRemaining)
     val restA11y = stringResource(R.string.wp_rest_a11y, timeText)
-    val ringTrack = HrColors.BarDim
+    // W1-E: BarDim almost vanished on the light SurfaceAccent (1.1:1), so the ring read as a bare
+    // arc. BorderSoft keeps the empty track visible in both themes; the arc itself stays ≥3:1.
+    val ringTrack = HrColors.BorderSoft
+    // W1-E: the ring was a fixed 58dp, so at font scale 2.0 "0:59" spilled out of it. It now grows to
+    // fit the time (measured on an all-zero template so the ring doesn't jump as digits change).
+    val timeStyle = HrType.labelL.tabular()
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val template = timeText.map { if (it.isDigit()) '0' else it }.joinToString("")
+    val ringSize = remember(template, density) {
+        val textWidth = with(density) { measurer.measure(template, timeStyle).size.width.toDp() }
+        maxOf(RING_MIN_SIZE, textWidth + RING_TEXT_INSET)
+    }
     val ringColor = HrColors.Accent
     Column(
         modifier = Modifier
@@ -82,7 +104,7 @@ internal fun RestBar(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier = Modifier
-                    .size(58.dp)
+                    .size(ringSize)
                     .semantics { contentDescription = restA11y; liveRegion = LiveRegionMode.Polite },
                 contentAlignment = Alignment.Center,
             ) {
@@ -93,7 +115,7 @@ internal fun RestBar(
                     drawArc(ringTrack, 0f, 360f, false, topLeft, arcSize, style = Stroke(stroke))
                     drawArc(ringColor, -90f, 360f * animated, false, topLeft, arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
                 }
-                Text(text = timeText, style = HrType.labelL.copy(fontFeatureSettings = "tnum"), color = HrColors.TextHi)
+                Text(text = timeText, style = timeStyle, color = HrColors.TextHi, maxLines = 1, softWrap = false)
             }
             Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
                 Text(text = stringResource(R.string.workout_rest_title).uppercase(), style = HrType.overline, color = HrColors.Accent)
@@ -110,7 +132,7 @@ internal fun RestBar(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .heightIn(min = Dimens.MinTouchTarget)
+                    .hrMinTouchTarget()
                     .clip(HrShapes.ButtonSmall)
                     .background(HrColors.AccentFill)
                     .clickable(role = Role.Button, onClick = onSkip)
@@ -126,11 +148,16 @@ internal fun RestBar(
 
 @Composable
 private fun RestRoundButton(text: String, description: String, onClick: () -> Unit) {
+    // W1-E: on light, BtnCircle on SurfaceAccent was ~1:1, so the −15/+15 buttons had no visible
+    // edge. A white face plus an accent-dim outline gives them a shape in both themes.
+    val face = if (HrColors.isLight) HrColors.Surface else HrColors.BtnCircle
     Box(
         modifier = Modifier
-            .size(width = 76.dp, height = Dimens.MinTouchTarget)
+            .widthIn(min = 76.dp)
+            .hrMinTouchTarget()
             .clip(HrShapes.ButtonSmall)
-            .background(HrColors.BtnCircle)
+            .background(face)
+            .border(1.dp, HrColors.BorderAccentDim, HrShapes.ButtonSmall)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
@@ -166,7 +193,7 @@ internal fun RestBackgroundHint(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(WorkoutIcons.Bolt, contentDescription = null, tint = HrColors.TextLow, modifier = Modifier.size(16.dp))
+        Icon(FitVietIcons.Timer, contentDescription = null, tint = HrColors.TextLow, modifier = Modifier.size(16.dp))
         Text(text = text, style = HrType.caption, color = HrColors.TextLow, modifier = Modifier.weight(1f))
         Text(text = stringResource(R.string.wp_rest_hint_fix), style = HrType.labelXS, color = HrColors.Accent)
     }

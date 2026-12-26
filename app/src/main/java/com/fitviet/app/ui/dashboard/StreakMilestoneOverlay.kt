@@ -27,6 +27,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -56,7 +57,8 @@ private data class BurstParticle(
 )
 
 /**
- * Gate D4 — a full-screen "kinetic" celebration moment (per the Premium Moments pass-2 direction
+ * W1-C — celebrates a week-streak milestone ([com.fitviet.app.domain.StreakMilestones]: 2/4/8/12/26/52
+ * weeks), once per streak run. Gate D4 — a full-screen "kinetic" celebration moment (per the Premium Moments pass-2 direction
  * 1b treatment: single burst, full-bleed gradient — distinct from [com.fitviet.app.ui.workout
  * .SessionFinishedContent]'s falling-rain confetti, which stays direction 1a per that gate's own
  * per-screen assignment). Shown by [DashboardScreen] whenever [DashboardUiState.streakMilestone]
@@ -68,7 +70,7 @@ private data class BurstParticle(
  * user must explicitly resolve like [MissedDayDialog], so both exits are equally valid.
  */
 @Composable
-fun StreakMilestoneOverlay(streakDays: Int, milestone: Int, onDismiss: () -> Unit) {
+fun StreakMilestoneOverlay(streakWeeks: Int, milestone: Int, onDismiss: () -> Unit) {
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
@@ -108,21 +110,21 @@ fun StreakMilestoneOverlay(streakDays: Int, milestone: Int, onDismiss: () -> Uni
                         .padding(horizontal = 20.dp, vertical = 10.dp),
                 ) {
                     Text(
-                        text = stringResource(R.string.streak_milestone_badge, milestone),
+                        text = stringResource(R.string.w1c_milestone_badge, milestone),
                         style = HrType.labelM,
                         fontWeight = FontWeight.Bold,
                         color = HrColors.OnAccent,
                     )
                 }
                 Text(
-                    text = stringResource(R.string.streak_milestone_headline, streakDays),
+                    text = pluralStringResource(R.plurals.w1c_milestone_headline, streakWeeks, streakWeeks),
                     style = HrType.displayL,
                     color = HrColors.Accent,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 20.dp),
                 )
                 Text(
-                    text = stringResource(R.string.streak_milestone_subtitle, streakDays),
+                    text = pluralStringResource(R.plurals.w1c_milestone_subtitle, streakWeeks, streakWeeks),
                     style = HrType.bodyM,
                     color = HrColors.TextMid,
                     textAlign = TextAlign.Center,
@@ -134,12 +136,12 @@ fun StreakMilestoneOverlay(streakDays: Int, milestone: Int, onDismiss: () -> Uni
                         .padding(top = 28.dp)
                         .clip(HrShapes.ButtonCta)
                         .background(HrColors.AccentFill)
-                        .clickable(onClick = onDismiss)
+                        .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onDismiss)
                         .padding(vertical = 16.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = stringResource(R.string.streak_milestone_cta),
+                        text = stringResource(R.string.w1c_milestone_cta),
                         style = HrType.button,
                         color = HrColors.OnAccent,
                     )

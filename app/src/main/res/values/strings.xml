@@ -42,40 +42,40 @@
     <string name="onboarding_equipment_label">BẠN TẬP Ở ĐÂU</string>
     <string name="onboarding_days_label">SỐ BUỔI / TUẦN</string>
     <string name="onboarding_note">Trình độ, kiểu chia buổi, cân nặng… app tự ước lượng và học dần từ các buổi tập — chỉnh sau trong Hồ sơ nếu muốn.</string>
-    <string name="onboarding_submit">Tạo plan &amp; vào tập →</string>
+    <string name="onboarding_submit">Tạo lịch &amp; vào tập →</string>
     <string name="onboarding_footer">Không cần tài khoản · dữ liệu lưu trên máy</string>
     <string name="level_beginner">Mới bắt đầu</string>
     <string name="level_intermediate">Trung cấp</string>
     <string name="level_advanced">Nâng cao</string>
 
     <!-- Split templates — QuickGenerateScreen's own picker (onboarding no longer asks about split) -->
-    <string name="split_ppl_title">Push – Pull – Legs</string>
-    <string name="split_ppl_sub">Đẩy · Kéo · Chân — cân bằng, hợp 3 hoặc 6 buổi/tuần</string>
-    <string name="split_upper_lower_title">Upper – Lower</string>
-    <string name="split_upper_lower_sub">Thân trên · thân dưới — mỗi nhóm cơ 2 lần/tuần với 4 buổi</string>
-    <string name="split_bro_title">Bro split</string>
-    <string name="split_bro_sub">Mỗi ngày 1–2 nhóm cơ — tập sâu, pump tốt</string>
-    <string name="split_phul_title">PHUL</string>
-    <string name="split_phul_sub">Sức mạnh &amp; Phì đại xen kẽ — hợp 4 buổi/tuần</string>
-    <string name="split_fullbody_title">Full body</string>
-    <string name="split_fullbody_sub">Toàn thân mỗi buổi — hợp người mới, 2–3 buổi/tuần</string>
+    <string name="split_ppl_title">Đẩy · Kéo · Chân</string>
+    <string name="split_ppl_sub">Push – Pull – Legs: cân bằng, hợp 3 hoặc 6 buổi/tuần</string>
+    <string name="split_upper_lower_title">Thân trên · Thân dưới</string>
+    <string name="split_upper_lower_sub">Upper – Lower: mỗi nhóm cơ 2 lần/tuần với 4 buổi</string>
+    <string name="split_bro_title">Chia nhóm cơ</string>
+    <string name="split_bro_sub">Bro split: mỗi ngày 1–2 nhóm cơ, tập sâu, pump tốt</string>
+    <string name="split_phul_title">Sức mạnh · Tăng cơ</string>
+    <string name="split_phul_sub">PHUL: buổi sức mạnh và buổi tăng cơ xen kẽ, hợp 4 buổi/tuần</string>
+    <string name="split_fullbody_title">Toàn thân</string>
+    <string name="split_fullbody_sub">Full body: tập toàn thân mỗi buổi, hợp người mới, 2–3 buổi/tuần</string>
 
     <!-- "Hit &amp; Run" (Gate 63+) — Generate sheet (redesign Gate 3c: was a full-screen "Quick
          Generate" destination, now a bottom sheet — see GenerateSheet.kt's own doc). -->
-    <string name="quick_generate_title">Plan tháng mới</string>
+    <string name="quick_generate_title">Kế hoạch tháng mới</string>
     <string name="quick_generate_subtitle">Điền sẵn từ hồ sơ — sửa nếu muốn, hoặc tạo luôn</string>
     <string name="quick_generate_goal_label">MỤC TIÊU</string>
     <string name="quick_generate_split_label">KIỂU CHIA BUỔI</string>
     <string name="quick_generate_days_label">SỐ BUỔI / TUẦN</string>
     <string name="quick_generate_split_readonly">Kiểu chia buổi: %1$s — app chọn theo số buổi</string>
     <string name="quick_generate_change_split">Đổi kiểu chia</string>
-    <string name="quick_generate_cta_with_month">Tạo plan tháng %1$d →</string>
+    <string name="quick_generate_cta_with_month">Tạo kế hoạch tháng %1$d →</string>
     <string name="quick_generate_generating">Đang tạo lịch…</string>
     <string name="quick_generate_error">Chưa tạo được lịch tập. Thử lại sau giây lát nhé.</string>
     <!-- Redesign Gate 2c — Dashboard's empty-state card (mock's exact copy). -->
     <string name="dashboard_generate_cta_title">Chưa có kế hoạch</string>
     <string name="dashboard_generate_cta_body">Trả lời sẵn từ hồ sơ của bạn — chỉ cần xác nhận</string>
-    <string name="dashboard_generate_cta_button">Tạo plan tháng · 30 giây</string>
+    <string name="dashboard_generate_cta_button">Tạo kế hoạch tháng · 30 giây</string>
     <string name="programs_generate_cta_title">Tạo lịch tháng tự động</string>
     <string name="programs_generate_cta_body">Không cần tự chọn bài tập — Hit &amp; Run lên lịch cả tháng cho bạn</string>
     <string name="programs_generate_cta_button">Tạo ngay</string>
@@ -147,10 +147,8 @@
     <string name="dashboard_already_completed_title">Đã hoàn thành hôm nay</string>
     <string name="dashboard_already_completed_meta">Hẹn gặp lại vào buổi tiếp theo</string>
     <string name="dashboard_workout_in_progress">Đang tập · %1$s — chạm để kết thúc</string>
-    <string name="dashboard_stat_streak">Chuỗi ngày</string>
+    <string name="dashboard_stat_streak">Chuỗi tuần</string>
     <string name="dashboard_stat_sessions_this_week">Buổi/tuần</string>
-    <string name="dashboard_stat_volume_this_week">Kg tuần</string>
-    <string name="dashboard_stat_pr">PR</string>
     <string name="dashboard_weekly_volume_title">Khối lượng</string>
     <string name="dashboard_bar_rest">Nghỉ</string>
     <!-- Redesign Gate 2c — "Tuần này" 7-circle card. -->
@@ -167,25 +165,7 @@
     <string name="dashboard_nutrition_title">Dinh dưỡng hôm nay</string>
     <string name="dashboard_nutrition_progress">%1$s / %2$s kcal</string>
 
-    <!-- Dashboard recommendation card (feature 6) -->
-    <string name="recommendation_title">Gợi ý hôm nay</string>
-    <string name="recommendation_come_back">Đã hơn 1 tuần bạn chưa tập — quay lại thôi!</string>
-    <string name="recommendation_streak_praise">Chuỗi %1$d ngày liên tiếp — giữ vững phong độ nhé!</string>
-    <string name="recommendation_measurement_reminder">Đã lâu chưa cập nhật số đo — ghé Hồ sơ để cập nhật nhé!</string>
-    <string name="recommendation_tip_1">Khởi động kỹ trước khi tập để giảm chấn thương.</string>
-    <string name="recommendation_tip_2">Ngủ đủ giấc giúp cơ bắp phục hồi tốt hơn.</string>
-    <string name="recommendation_tip_3">Uống đủ nước trong và sau buổi tập.</string>
-    <string name="recommendation_tip_4">Tăng dần khối lượng tạ để cơ thể thích nghi.</string>
-    <string name="recommendation_tip_5">Ăn đủ đạm để hỗ trợ phục hồi cơ bắp.</string>
-    <string name="recommendation_tip_6">Nghỉ ngơi giữa các buổi tập cùng nhóm cơ.</string>
-    <string name="recommendation_tip_7">Ghi lại buổi tập giúp bạn theo dõi tiến bộ rõ ràng hơn.</string>
 
-    <!-- Streak Milestone overlay (Gate D4) -->
-    <string name="streak_milestone_badge">Cột mốc %1$d ngày</string>
-    <string name="streak_milestone_headline">%1$d ngày liên tiếp!</string>
-    <string name="streak_milestone_subtitle">Bạn đã tập luyện đều đặn %1$d ngày liên tiếp. Cứ giữ vững phong độ này nhé!</string>
-    <string name="streak_milestone_cta">Tuyệt vời!</string>
-    <string name="recommendation_tip_8">Kỹ thuật đúng quan trọng hơn khối lượng tạ nặng.</string>
 
     <!-- 1c Programs list -->
     <string name="programs_title">Giáo án tập luyện</string>
@@ -249,13 +229,13 @@
     <string name="programs_export_button">Chia sẻ</string>
     <string name="programs_export_chooser_title">Chia sẻ giáo án</string>
     <string name="programs_export_failed">Không tạo được tệp giáo án, vui lòng thử lại.</string>
-    <string name="programs_replace_plan_title">Thay thế plan hiện tại?</string>
-    <string name="programs_replace_plan_body">Tạo plan từ \"%1$s\" sẽ thay thế lịch tháng đang hoạt động của bạn.</string>
-    <string name="programs_replace_plan_confirm">Tạo plan mới</string>
+    <string name="programs_replace_plan_title">Thay kế hoạch hiện tại?</string>
+    <string name="programs_replace_plan_body">Tạo kế hoạch từ \"%1$s\" sẽ thay lịch tập tháng bạn đang dùng.</string>
+    <string name="programs_replace_plan_confirm">Tạo kế hoạch mới</string>
     <string name="programs_regenerate_body">Tạo lại sẽ thay thế lịch tháng đang hoạt động của bạn.</string>
 
     <!-- Redesign Phase 3a — Kế hoạch tab's plan progress/today/upcoming cluster. -->
-    <string name="programs_plan_label">PLAN THÁNG %1$d · %2$s · TUẦN %3$d/%4$d</string>
+    <string name="programs_plan_label">KẾ HOẠCH THÁNG %1$d · %2$s · TUẦN %3$d/%4$d</string>
     <string name="programs_plan_regenerate_link">Tạo lại ⟳</string>
     <string name="programs_plan_sessions_completed">%1$d/%2$d buổi hoàn thành</string>
     <string name="programs_today_label_with_day">HÔM NAY · NGÀY %1$d</string>
@@ -322,8 +302,8 @@
     <string name="workout_session_finished_title">XONG!</string>
     <!-- "Buổi N/M" (this plan's session progress, see WorkoutViewModel.readSessionPlanProgress)
          plus the existing streak stat, when a plan row is resolvable; streak-only otherwise. -->
-    <string name="workout_session_finished_subtitle_with_plan">Buổi %1$d/%2$d · chuỗi %3$d ngày liên tiếp</string>
-    <string name="workout_session_finished_subtitle_streak_only">Chuỗi %1$d ngày liên tiếp</string>
+    <string name="workout_session_finished_subtitle_with_plan">Buổi %1$d/%2$d · chuỗi %3$d tuần</string>
+    <string name="workout_session_finished_subtitle_streak_only">Chuỗi %1$d tuần</string>
     <string name="workout_back_to_home">Về Hôm nay</string>
     <string name="workout_share_button">Chia sẻ buổi tập</string>
     <string name="workout_share_chooser_title">Chia sẻ buổi tập</string>
@@ -774,7 +754,9 @@
     <string name="credits_title">Ghi công nội dung</string>
     <string name="credits_intro">FitViet dùng hình minh hoạ, dữ liệu dinh dưỡng và phông chữ có giấy phép mở. Chạm vào một mục để mở trang nguồn.</string>
     <string name="credits_section_exercise_media">Hình minh hoạ bài tập</string>
-    <string name="credits_modified_note">Mọi hình đã được chỉnh sửa: cắt, đổi kích thước, đặt trên nền trắng và chuyển sang WebP. Bản chỉnh sửa giữ nguyên giấy phép gốc.</string>
+    <string name="credits_modified_note">Mọi hình từ nguồn bên ngoài đã được chỉnh sửa: cắt, đổi kích thước, đặt trên nền trắng và chuyển sang WebP. Bản chỉnh sửa giữ nguyên giấy phép gốc.</string>
+    <string name="credits_own_work_title">Hình minh hoạ do FitViet tạo</string>
+    <string name="credits_own_work_body">%1$d bài tập (%2$d hình) chưa có hình minh hoạ có giấy phép mở nên FitViet tự vẽ bằng công cụ dựng hình riêng: một hình người tham số tạo dáng theo từng bài. Đây là tác phẩm của FitViet, không lấy từ nguồn bên ngoài.</string>
     <string name="credits_placeholder_note">Bài tập chưa có hình đúng giấy phép sẽ hiện ô thay thế.</string>
     <string name="credits_load_error">Không tải được danh sách ghi công.</string>
     <string name="credits_file_count">%1$s · %2$d tệp</string>

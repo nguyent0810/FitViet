@@ -9,6 +9,10 @@
   "CC BY-SA 4.0": {
    "name": "Creative Commons Attribution-ShareAlike 4.0 International",
    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "Own work (FitViet)": {
+   "name": "FitViet (own work)",
+   "url": ""
   }
  },
  "files": [
@@ -4074,6 +4078,4198 @@
    "originalUrl": "https://raw.githubusercontent.com/everkinetic/data/main/dist/png/0241-tension.png",
    "modified": true,
    "changes": "Cropped to the figure, scaled, placed on a white 800x533 canvas and converted to lossy WebP."
+  },
+  {
+   "file": "gen_abs_bird_dog_1.webp",
+   "exercises": [
+    "Bird Dog"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_abs_bird_dog_2.webp",
+   "exercises": [
+    "Bird Dog"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_abs_cable_woodchop_1.webp",
+   "exercises": [
+    "Cable Woodchop"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_abs_cable_woodchop_2.webp",
+   "exercises": [
+    "Cable Woodchop"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_abs_captains_chair_knee_raise_1.webp",
+   "exercises": [
+    "Captain's Chair Knee Raise"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_abs_captains_chair_knee_raise_2.webp",
+   "exercises": [
+    "Captain's Chair Knee Raise"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_abs_crunch_machine_1.webp",
+   "exercises": [
+    "Ab Crunch Machine"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_abs_crunch_machine_2.webp",
+   "exercises": [
+    "Ab Crunch Machine"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_abs_dead_bug_1.webp",
+   "exercises": [
+    "Dead Bug"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_abs_dead_bug_2.webp",
+   "exercises": [
+    "Dead Bug"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_abs_hanging_leg_raise_1.webp",
+   "exercises": [
+    "Hanging Leg Raise"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_abs_hanging_leg_raise_2.webp",
+   "exercises": [
+    "Hanging Leg Raise"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_abs_hollow_hold_1.webp",
+   "exercises": [
+    "Hollow Body Hold"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_abs_hollow_hold_2.webp",
+   "exercises": [
+    "Hollow Body Hold"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_abs_mountain_climber_1.webp",
+   "exercises": [
+    "Mountain Climber"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_abs_mountain_climber_2.webp",
+   "exercises": [
+    "Mountain Climber"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_abs_pallof_press_1.webp",
+   "exercises": [
+    "Cable Pallof Press"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_abs_pallof_press_2.webp",
+   "exercises": [
+    "Cable Pallof Press"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_abs_plank_1.webp",
+   "exercises": [
+    "Plank"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_abs_plank_2.webp",
+   "exercises": [
+    "Plank"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_abs_plank_shoulder_tap_1.webp",
+   "exercises": [
+    "Plank Shoulder Tap"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_abs_plank_shoulder_tap_2.webp",
+   "exercises": [
+    "Plank Shoulder Tap"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_abs_russian_twist_1.webp",
+   "exercises": [
+    "Russian Twist"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_abs_russian_twist_2.webp",
+   "exercises": [
+    "Russian Twist"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_abs_situp_1.webp",
+   "exercises": [
+    "Sit-Up"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_abs_situp_2.webp",
+   "exercises": [
+    "Sit-Up"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_back_band_row_1.webp",
+   "exercises": [
+    "Seated Resistance Band Row"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_back_band_row_2.webp",
+   "exercises": [
+    "Seated Resistance Band Row"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_back_bent_over_one_arm_row_1.webp",
+   "exercises": [
+    "Bent Over One-Arm Long Bar Row"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_back_bent_over_one_arm_row_2.webp",
+   "exercises": [
+    "Bent Over One-Arm Long Bar Row"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_back_chest_supported_db_row_1.webp",
+   "exercises": [
+    "Chest-Supported Dumbbell Row"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_back_chest_supported_db_row_2.webp",
+   "exercises": [
+    "Chest-Supported Dumbbell Row"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_back_one_arm_dumbbell_row_1.webp",
+   "exercises": [
+    "One-Arm Dumbbell Row"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_back_one_arm_dumbbell_row_2.webp",
+   "exercises": [
+    "One-Arm Dumbbell Row"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_back_one_arm_lat_pulldown_1.webp",
+   "exercises": [
+    "One Arm Lat Pulldown"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_back_one_arm_lat_pulldown_2.webp",
+   "exercises": [
+    "One Arm Lat Pulldown"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_back_prone_ytw_1.webp",
+   "exercises": [
+    "Prone Y-T-W Raise"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_back_prone_ytw_2.webp",
+   "exercises": [
+    "Prone Y-T-W Raise"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_back_seated_machine_row_1.webp",
+   "exercises": [
+    "Seated Machine Row"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_back_seated_machine_row_2.webp",
+   "exercises": [
+    "Seated Machine Row"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_air_bike_machine_1.webp",
+   "exercises": [
+    "Fan Air Bike"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_air_bike_machine_2.webp",
+   "exercises": [
+    "Fan Air Bike"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_battle_rope_1.webp",
+   "exercises": [
+    "Battle Rope Waves"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_battle_rope_2.webp",
+   "exercises": [
+    "Battle Rope Waves"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_burpee_1.webp",
+   "exercises": [
+    "Burpee"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_burpee_2.webp",
+   "exercises": [
+    "Burpee"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_elliptical_1.webp",
+   "exercises": [
+    "Elliptical Trainer"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_elliptical_2.webp",
+   "exercises": [
+    "Elliptical Trainer"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_high_knees_1.webp",
+   "exercises": [
+    "High Knees"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_high_knees_2.webp",
+   "exercises": [
+    "High Knees"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_incline_walk_1.webp",
+   "exercises": [
+    "Incline Treadmill Walk"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_incline_walk_2.webp",
+   "exercises": [
+    "Incline Treadmill Walk"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_jumping_jack_1.webp",
+   "exercises": [
+    "Jumping Jack"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_jumping_jack_2.webp",
+   "exercises": [
+    "Jumping Jack"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_prowler_sprint_1.webp",
+   "exercises": [
+    "Prowler Sprint"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_prowler_sprint_2.webp",
+   "exercises": [
+    "Prowler Sprint"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_recumbent_bike_1.webp",
+   "exercises": [
+    "Recumbent Bike"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_recumbent_bike_2.webp",
+   "exercises": [
+    "Recumbent Bike"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_rope_jumping_1.webp",
+   "exercises": [
+    "Rope Jumping"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_rope_jumping_2.webp",
+   "exercises": [
+    "Rope Jumping"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_rowing_1.webp",
+   "exercises": [
+    "Rowing, Stationary"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_rowing_2.webp",
+   "exercises": [
+    "Rowing, Stationary"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_shadow_boxing_1.webp",
+   "exercises": [
+    "Shadow Boxing"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_shadow_boxing_2.webp",
+   "exercises": [
+    "Shadow Boxing"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_stairmaster_1.webp",
+   "exercises": [
+    "Stairmaster"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_stairmaster_2.webp",
+   "exercises": [
+    "Stairmaster"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_stationary_bike_1.webp",
+   "exercises": [
+    "Bicycling, Stationary"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_stationary_bike_2.webp",
+   "exercises": [
+    "Bicycling, Stationary"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_step_mill_1.webp",
+   "exercises": [
+    "Step Mill"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_step_mill_2.webp",
+   "exercises": [
+    "Step Mill"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_trail_run_1.webp",
+   "exercises": [
+    "Trail Running/Walking"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_trail_run_2.webp",
+   "exercises": [
+    "Trail Running/Walking"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_treadmill_run_1.webp",
+   "exercises": [
+    "Running, Treadmill"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_treadmill_run_2.webp",
+   "exercises": [
+    "Running, Treadmill"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_treadmill_walk_1.webp",
+   "exercises": [
+    "Walking, Treadmill"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_cardio_treadmill_walk_2.webp",
+   "exercises": [
+    "Walking, Treadmill"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_chest_dumbbell_floor_press_1.webp",
+   "exercises": [
+    "Dumbbell Floor Press"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_chest_dumbbell_floor_press_2.webp",
+   "exercises": [
+    "Dumbbell Floor Press"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_chest_incline_machine_press_1.webp",
+   "exercises": [
+    "Incline Chest Press Machine"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_chest_incline_machine_press_2.webp",
+   "exercises": [
+    "Incline Chest Press Machine"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_chest_incline_pushup_1.webp",
+   "exercises": [
+    "Incline Push-Up"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_chest_incline_pushup_2.webp",
+   "exercises": [
+    "Incline Push-Up"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_chest_knee_pushup_1.webp",
+   "exercises": [
+    "Knee Push-Up"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_chest_knee_pushup_2.webp",
+   "exercises": [
+    "Knee Push-Up"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_chest_low_cable_fly_1.webp",
+   "exercises": [
+    "Low-to-High Cable Fly"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_chest_low_cable_fly_2.webp",
+   "exercises": [
+    "Low-to-High Cable Fly"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_chest_pushup_wide_1.webp",
+   "exercises": [
+    "Push-Up Wide"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_chest_pushup_wide_2.webp",
+   "exercises": [
+    "Push-Up Wide"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_delt_arnold_press_1.webp",
+   "exercises": [
+    "Arnold Dumbbell Press"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_delt_arnold_press_2.webp",
+   "exercises": [
+    "Arnold Dumbbell Press"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_delt_band_lateral_raise_1.webp",
+   "exercises": [
+    "Resistance Band Lateral Raise"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_delt_band_lateral_raise_2.webp",
+   "exercises": [
+    "Resistance Band Lateral Raise"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_delt_cable_external_rotation_1.webp",
+   "exercises": [
+    "Cable External Rotation"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_delt_cable_external_rotation_2.webp",
+   "exercises": [
+    "Cable External Rotation"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_delt_cable_lateral_raise_1.webp",
+   "exercises": [
+    "Single-Arm Cable Lateral Raise"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_delt_cable_lateral_raise_2.webp",
+   "exercises": [
+    "Single-Arm Cable Lateral Raise"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_delt_cable_shoulder_press_1.webp",
+   "exercises": [
+    "Cable Shoulder Press"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_delt_cable_shoulder_press_2.webp",
+   "exercises": [
+    "Cable Shoulder Press"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_delt_face_pull_1.webp",
+   "exercises": [
+    "Face Pull"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_delt_face_pull_2.webp",
+   "exercises": [
+    "Face Pull"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_delt_machine_shoulder_press_1.webp",
+   "exercises": [
+    "Machine Shoulder Press"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_delt_machine_shoulder_press_2.webp",
+   "exercises": [
+    "Machine Shoulder Press"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_delt_pike_pushup_1.webp",
+   "exercises": [
+    "Pike Push-Up"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_delt_pike_pushup_2.webp",
+   "exercises": [
+    "Pike Push-Up"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_delt_push_press_1.webp",
+   "exercises": [
+    "Push Press"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_delt_push_press_2.webp",
+   "exercises": [
+    "Push Press"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_delt_reverse_pec_deck_1.webp",
+   "exercises": [
+    "Reverse Pec Deck"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_delt_reverse_pec_deck_2.webp",
+   "exercises": [
+    "Reverse Pec Deck"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_delt_standing_military_press_1.webp",
+   "exercises": [
+    "Standing Military Press"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_delt_standing_military_press_2.webp",
+   "exercises": [
+    "Standing Military Press"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_forearm_barbell_wrist_curl_down_1.webp",
+   "exercises": [
+    "Palms-Down Wrist Curl Over A Bench"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_forearm_barbell_wrist_curl_down_2.webp",
+   "exercises": [
+    "Palms-Down Wrist Curl Over A Bench"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_forearm_barbell_wrist_curl_up_1.webp",
+   "exercises": [
+    "Palms-Up Barbell Wrist Curl Over A Bench"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_forearm_barbell_wrist_curl_up_2.webp",
+   "exercises": [
+    "Palms-Up Barbell Wrist Curl Over A Bench"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_forearm_cable_wrist_curl_1.webp",
+   "exercises": [
+    "Cable Wrist Curl"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_forearm_cable_wrist_curl_2.webp",
+   "exercises": [
+    "Cable Wrist Curl"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_forearm_dead_hang_1.webp",
+   "exercises": [
+    "Dead Hang"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_forearm_dead_hang_2.webp",
+   "exercises": [
+    "Dead Hang"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_forearm_dumbbell_wrist_curl_down_1.webp",
+   "exercises": [
+    "Seated Dumbbell Palms-Down Wrist Curl"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_forearm_dumbbell_wrist_curl_down_2.webp",
+   "exercises": [
+    "Seated Dumbbell Palms-Down Wrist Curl"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_forearm_dumbbell_wrist_curl_up_1.webp",
+   "exercises": [
+    "Seated Dumbbell Palms-Up Wrist Curl"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_forearm_dumbbell_wrist_curl_up_2.webp",
+   "exercises": [
+    "Seated Dumbbell Palms-Up Wrist Curl"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_forearm_finger_curls_1.webp",
+   "exercises": [
+    "Finger Curls"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_forearm_finger_curls_2.webp",
+   "exercises": [
+    "Finger Curls"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_forearm_plate_pinch_1.webp",
+   "exercises": [
+    "Plate Pinch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_forearm_plate_pinch_2.webp",
+   "exercises": [
+    "Plate Pinch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_forearm_rickshaw_carry_1.webp",
+   "exercises": [
+    "Rickshaw Carry"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_forearm_rickshaw_carry_2.webp",
+   "exercises": [
+    "Rickshaw Carry"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_forearm_wrist_roller_1.webp",
+   "exercises": [
+    "Wrist Roller"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_forearm_wrist_roller_2.webp",
+   "exercises": [
+    "Wrist Roller"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_func_atlas_stones_1.webp",
+   "exercises": [
+    "Atlas Stones"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_func_atlas_stones_2.webp",
+   "exercises": [
+    "Atlas Stones"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_func_clean_1.webp",
+   "exercises": [
+    "Clean"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_func_clean_2.webp",
+   "exercises": [
+    "Clean"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_func_clean_and_jerk_1.webp",
+   "exercises": [
+    "Clean and Jerk"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_func_clean_and_jerk_2.webp",
+   "exercises": [
+    "Clean and Jerk"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_func_db_thruster_1.webp",
+   "exercises": [
+    "Dumbbell Thruster"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_func_db_thruster_2.webp",
+   "exercises": [
+    "Dumbbell Thruster"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_func_farmers_walk_1.webp",
+   "exercises": [
+    "Farmer's Walk"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_func_farmers_walk_2.webp",
+   "exercises": [
+    "Farmer's Walk"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_func_hang_clean_1.webp",
+   "exercises": [
+    "Hang Clean"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_func_hang_clean_2.webp",
+   "exercises": [
+    "Hang Clean"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_func_kettlebell_swing_1.webp",
+   "exercises": [
+    "Kettlebell Swing"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_func_kettlebell_swing_2.webp",
+   "exercises": [
+    "Kettlebell Swing"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_func_med_ball_slam_1.webp",
+   "exercises": [
+    "Medicine Ball Slam"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_func_med_ball_slam_2.webp",
+   "exercises": [
+    "Medicine Ball Slam"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_func_sandbag_load_1.webp",
+   "exercises": [
+    "Sandbag Load"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_func_sandbag_load_2.webp",
+   "exercises": [
+    "Sandbag Load"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_func_sled_push_1.webp",
+   "exercises": [
+    "Sled Push"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_func_sled_push_2.webp",
+   "exercises": [
+    "Sled Push"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_func_snatch_1.webp",
+   "exercises": [
+    "Snatch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_func_snatch_2.webp",
+   "exercises": [
+    "Snatch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_func_tire_flip_1.webp",
+   "exercises": [
+    "Tire Flip"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_func_tire_flip_2.webp",
+   "exercises": [
+    "Tire Flip"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_func_yoke_walk_1.webp",
+   "exercises": [
+    "Yoke Walk"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_func_yoke_walk_2.webp",
+   "exercises": [
+    "Yoke Walk"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_glute_band_hip_extension_1.webp",
+   "exercises": [
+    "Hip Extension with Bands"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_glute_band_hip_extension_2.webp",
+   "exercises": [
+    "Hip Extension with Bands"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_glute_band_lateral_walk_1.webp",
+   "exercises": [
+    "Banded Lateral Walk"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_glute_band_lateral_walk_2.webp",
+   "exercises": [
+    "Banded Lateral Walk"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_glute_barbell_hip_thrust_1.webp",
+   "exercises": [
+    "Barbell Hip Thrust"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_glute_barbell_hip_thrust_2.webp",
+   "exercises": [
+    "Barbell Hip Thrust"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_glute_cable_abduction_1.webp",
+   "exercises": [
+    "Standing Cable Hip Abduction"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_glute_cable_abduction_2.webp",
+   "exercises": [
+    "Standing Cable Hip Abduction"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_glute_clamshell_1.webp",
+   "exercises": [
+    "Clamshell"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_glute_clamshell_2.webp",
+   "exercises": [
+    "Clamshell"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_glute_curtsy_lunge_1.webp",
+   "exercises": [
+    "Curtsy Lunge"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_glute_curtsy_lunge_2.webp",
+   "exercises": [
+    "Curtsy Lunge"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_glute_db_hip_thrust_1.webp",
+   "exercises": [
+    "Dumbbell Hip Thrust"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_glute_db_hip_thrust_2.webp",
+   "exercises": [
+    "Dumbbell Hip Thrust"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_glute_fire_hydrant_1.webp",
+   "exercises": [
+    "Fire Hydrant"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_glute_fire_hydrant_2.webp",
+   "exercises": [
+    "Fire Hydrant"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_glute_frog_pump_1.webp",
+   "exercises": [
+    "Frog Pump"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_glute_frog_pump_2.webp",
+   "exercises": [
+    "Frog Pump"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_glute_kickback_1.webp",
+   "exercises": [
+    "Glute Kickback"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_glute_kickback_2.webp",
+   "exercises": [
+    "Glute Kickback"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_glute_machine_hip_thrust_1.webp",
+   "exercises": [
+    "Hip Thrust Machine"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_glute_machine_hip_thrust_2.webp",
+   "exercises": [
+    "Hip Thrust Machine"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_glute_physioball_bridge_1.webp",
+   "exercises": [
+    "Physioball Hip Bridge"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_glute_physioball_bridge_2.webp",
+   "exercises": [
+    "Physioball Hip Bridge"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_glute_pull_through_1.webp",
+   "exercises": [
+    "Pull Through"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_glute_pull_through_2.webp",
+   "exercises": [
+    "Pull Through"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_glute_seated_band_abduction_1.webp",
+   "exercises": [
+    "Seated Band Hip Abduction"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_glute_seated_band_abduction_2.webp",
+   "exercises": [
+    "Seated Band Hip Abduction"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_glute_single_leg_rdl_1.webp",
+   "exercises": [
+    "Single-Leg Dumbbell Romanian Deadlift"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_glute_single_leg_rdl_2.webp",
+   "exercises": [
+    "Single-Leg Dumbbell Romanian Deadlift"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_lat_pulldown_1.webp",
+   "exercises": [
+    "Wide-Grip Lat Pulldown"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_lat_pulldown_2.webp",
+   "exercises": [
+    "Wide-Grip Lat Pulldown"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_legs_bodyweight_reverse_lunge_1.webp",
+   "exercises": [
+    "Bodyweight Reverse Lunge"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_legs_bodyweight_reverse_lunge_2.webp",
+   "exercises": [
+    "Bodyweight Reverse Lunge"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_legs_bodyweight_squat_1.webp",
+   "exercises": [
+    "Bodyweight Squat"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_legs_bodyweight_squat_2.webp",
+   "exercises": [
+    "Bodyweight Squat"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_legs_bulgarian_split_squat_1.webp",
+   "exercises": [
+    "Dumbbell Bulgarian Split Squat"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_legs_bulgarian_split_squat_2.webp",
+   "exercises": [
+    "Dumbbell Bulgarian Split Squat"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_legs_db_calf_raise_1.webp",
+   "exercises": [
+    "Standing Dumbbell Calf Raise"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_legs_db_calf_raise_2.webp",
+   "exercises": [
+    "Standing Dumbbell Calf Raise"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_legs_db_romanian_deadlift_1.webp",
+   "exercises": [
+    "Dumbbell Romanian Deadlift"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_legs_db_romanian_deadlift_2.webp",
+   "exercises": [
+    "Dumbbell Romanian Deadlift"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_legs_glute_ham_raise_1.webp",
+   "exercises": [
+    "Glute Ham Raise"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_legs_glute_ham_raise_2.webp",
+   "exercises": [
+    "Glute Ham Raise"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_legs_jump_squat_1.webp",
+   "exercises": [
+    "Jump Squat"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_legs_jump_squat_2.webp",
+   "exercises": [
+    "Jump Squat"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_legs_lateral_lunge_1.webp",
+   "exercises": [
+    "Lateral Lunge"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_legs_lateral_lunge_2.webp",
+   "exercises": [
+    "Lateral Lunge"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_legs_single_leg_calf_raise_1.webp",
+   "exercises": [
+    "Single-Leg Calf Raise"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_legs_single_leg_calf_raise_2.webp",
+   "exercises": [
+    "Single-Leg Calf Raise"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_legs_sumo_deadlift_1.webp",
+   "exercises": [
+    "Sumo Deadlift"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_legs_sumo_deadlift_2.webp",
+   "exercises": [
+    "Sumo Deadlift"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_legs_wall_sit_1.webp",
+   "exercises": [
+    "Wall Sit"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_legs_wall_sit_2.webp",
+   "exercises": [
+    "Wall Sit"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_butterfly_1.webp",
+   "exercises": [
+    "Butterfly Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_butterfly_2.webp",
+   "exercises": [
+    "Butterfly Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_calf_wall_1.webp",
+   "exercises": [
+    "Calf Stretch Hands Against Wall"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_calf_wall_2.webp",
+   "exercises": [
+    "Calf Stretch Hands Against Wall"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_cat_1.webp",
+   "exercises": [
+    "Cat Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_cat_2.webp",
+   "exercises": [
+    "Cat Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_chest_front_shoulder_1.webp",
+   "exercises": [
+    "Chest And Front Of Shoulder Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_chest_front_shoulder_2.webp",
+   "exercises": [
+    "Chest And Front Of Shoulder Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_childs_pose_1.webp",
+   "exercises": [
+    "Child's Pose"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_childs_pose_2.webp",
+   "exercises": [
+    "Child's Pose"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_cobra_1.webp",
+   "exercises": [
+    "Cobra Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_cobra_2.webp",
+   "exercises": [
+    "Cobra Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_deep_squat_hold_1.webp",
+   "exercises": [
+    "Deep Squat Hold"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_deep_squat_hold_2.webp",
+   "exercises": [
+    "Deep Squat Hold"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_doorway_chest_1.webp",
+   "exercises": [
+    "Doorway Chest Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_doorway_chest_2.webp",
+   "exercises": [
+    "Doorway Chest Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_figure_four_1.webp",
+   "exercises": [
+    "Lying Figure-4 Glute Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_figure_four_2.webp",
+   "exercises": [
+    "Lying Figure-4 Glute Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_groin_back_1.webp",
+   "exercises": [
+    "Groin and Back Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_groin_back_2.webp",
+   "exercises": [
+    "Groin and Back Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_hamstring_1.webp",
+   "exercises": [
+    "Hamstring Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_hamstring_2.webp",
+   "exercises": [
+    "Hamstring Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_hip_flexor_1.webp",
+   "exercises": [
+    "Kneeling Hip Flexor Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_hip_flexor_2.webp",
+   "exercises": [
+    "Kneeling Hip Flexor Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_neck_side_1.webp",
+   "exercises": [
+    "Neck Side Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_neck_side_2.webp",
+   "exercises": [
+    "Neck Side Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_open_book_1.webp",
+   "exercises": [
+    "Open Book Thoracic Rotation"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_open_book_2.webp",
+   "exercises": [
+    "Open Book Thoracic Rotation"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_pigeon_1.webp",
+   "exercises": [
+    "Pigeon Pose"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_pigeon_2.webp",
+   "exercises": [
+    "Pigeon Pose"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_quad_1.webp",
+   "exercises": [
+    "Quad Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_quad_2.webp",
+   "exercises": [
+    "Quad Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_seated_calf_1.webp",
+   "exercises": [
+    "Seated Calf Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_seated_calf_2.webp",
+   "exercises": [
+    "Seated Calf Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_shoulder_1.webp",
+   "exercises": [
+    "Shoulder Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_shoulder_2.webp",
+   "exercises": [
+    "Shoulder Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_shoulder_dislocate_1.webp",
+   "exercises": [
+    "Stick Shoulder Dislocates"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_shoulder_dislocate_2.webp",
+   "exercises": [
+    "Stick Shoulder Dislocates"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_standing_lateral_1.webp",
+   "exercises": [
+    "Standing Lateral Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_standing_lateral_2.webp",
+   "exercises": [
+    "Standing Lateral Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_triceps_1.webp",
+   "exercises": [
+    "Triceps Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_triceps_2.webp",
+   "exercises": [
+    "Triceps Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_upper_back_1.webp",
+   "exercises": [
+    "Upper Back Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_upper_back_2.webp",
+   "exercises": [
+    "Upper Back Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_worlds_greatest_1.webp",
+   "exercises": [
+    "World's Greatest Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_stretch_worlds_greatest_2.webp",
+   "exercises": [
+    "World's Greatest Stretch"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_triceps_band_pushdown_1.webp",
+   "exercises": [
+    "Resistance Band Triceps Pushdown"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_triceps_band_pushdown_2.webp",
+   "exercises": [
+    "Resistance Band Triceps Pushdown"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_triceps_close_grip_dumbbell_press_1.webp",
+   "exercises": [
+    "Close-Grip Dumbbell Press"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_triceps_close_grip_dumbbell_press_2.webp",
+   "exercises": [
+    "Close-Grip Dumbbell Press"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_triceps_overhead_rope_extension_1.webp",
+   "exercises": [
+    "Triceps Overhead Extension with Rope"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
+  },
+  {
+   "file": "gen_triceps_overhead_rope_extension_2.webp",
+   "exercises": [
+    "Triceps Overhead Extension with Rope"
+   ],
+   "author": "FitViet (generated, own work)",
+   "authorUrl": null,
+   "license": "Own work (FitViet)",
+   "licenseUrl": "",
+   "provider": "FitViet",
+   "source": "tools/exercise-media/generated",
+   "originalUrl": "",
+   "modified": false,
+   "changes": "",
+   "note": "Drawn by FitViet's figure generator (parametric figure posed by keyframes, rendered with Canvas in headless Chrome)."
   }
  ]
 }

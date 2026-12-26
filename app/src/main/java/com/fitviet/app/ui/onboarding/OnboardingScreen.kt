@@ -82,14 +82,15 @@ import com.fitviet.app.R
 import com.fitviet.app.domain.BodyProfileForm
 import com.fitviet.app.domain.EquipmentProfiles
 import com.fitviet.app.domain.ExerciseDifficulty
-import com.fitviet.app.domain.NutritionGoal
 import com.fitviet.app.domain.NutritionTargetsCalculator
+import com.fitviet.app.domain.OnboardingGoal
+import com.fitviet.app.domain.PlanRationale
 import com.fitviet.app.domain.SplitTemplate
 import com.fitviet.app.domain.defaultSplitTemplateFor
 import com.fitviet.app.ui.common.HrBackChip
-import com.fitviet.app.ui.common.HrIcons
 import com.fitviet.app.ui.common.pressScale
 import com.fitviet.app.ui.common.rememberReducedMotion
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.nutrition.BodyProfileSheet
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrColors
@@ -98,7 +99,7 @@ import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.ui.theme.PillShape
 import com.fitviet.app.util.labelRes
-import com.fitviet.app.util.titleRes
+import kotlin.math.absoluteValue
 import java.time.LocalDate
 import com.fitviet.app.ui.common.TestTags
 import androidx.compose.ui.platform.testTag
@@ -123,7 +124,7 @@ private data class ChoiceCard<T>(val value: T, @StringRes val title: Int, @Strin
 @Composable
 fun OnboardingScreen(
     viewModel: OnboardingViewModel,
-    /** [startNow] true = "Tạo plan & tập luôn", false = "Tạo plan, tập sau". */
+    /** [startNow] true = "Tạo lịch & vào tập", false = "Tạo lịch, tập sau". */
     onSubmit: (startNow: Boolean) -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -217,7 +218,7 @@ fun OnboardingScreen(
         val initial = remember(uiState.bodyProfile, uiState.goal) {
             uiState.bodyProfile?.let {
                 BodyProfileForm.from(it.sex, it.birthYear, it.heightCm, it.weightKg, it.activityLevel, it.goal)
-            } ?: BodyProfileForm(goal = uiState.goal)
+            } ?: BodyProfileForm(goal = uiState.goal.nutritionGoal)
         }
         BodyProfileSheet(
             initial = initial,
@@ -295,13 +296,9 @@ private fun StepTitle(@StringRes kicker: Int?, @StringRes title: Int, @StringRes
 }
 
 @Composable
-private fun GoalStep(selected: NutritionGoal, onSelect: (NutritionGoal) -> Unit) {
+private fun GoalStep(selected: OnboardingGoal, onSelect: (OnboardingGoal) -> Unit) {
     StepTitle(kicker = R.string.onboarding_kicker, title = R.string.w3_onboarding_goal_title, subtitle = R.string.w3_onboarding_value_prop)
-    val cards = listOf(
-        ChoiceCard(NutritionGoal.BULK, R.string.goal_muscle_gain_title, R.string.w3_onboarding_goal_bulk_body, OnboardingIcons.Muscle),
-        ChoiceCard(NutritionGoal.CUT, R.string.goal_fat_loss_title, R.string.w3_onboarding_goal_cut_body, OnboardingIcons.Flame),
-        ChoiceCard(NutritionGoal.MAINTAIN, R.string.onboarding_goal_maintain_pill, R.string.w3_onboarding_goal_maintain_body, OnboardingIcons.Heart),
-    )
+    val cards = OnboardingGoal.entries.map { goal -> ChoiceCard(goal, goal.titleRes(), goal.bodyRes(), goal.icon()) }
     ChoiceList(cards = cards, selected = selected, onSelect = onSelect)
     ValuePoints()
 }
@@ -309,10 +306,9 @@ private fun GoalStep(selected: NutritionGoal, onSelect: (NutritionGoal) -> Unit)
 @Composable
 private fun TrainingStep(equipmentProfile: String?, daysPerWeek: Int, onEquipment: (String?) -> Unit, onDays: (Int) -> Unit) {
     StepTitle(kicker = null, title = R.string.w3_onboarding_where_title, subtitle = R.string.w3_onboarding_where_subtitle)
-    val cards = listOf(
-        ChoiceCard<String?>(null, R.string.programs_filter_gym, R.string.w3_onboarding_gym_body, OnboardingIcons.Gym),
-        ChoiceCard<String?>(EquipmentProfiles.HOME_DUMBBELLS, R.string.programs_filter_home, R.string.w3_onboarding_home_body, OnboardingIcons.Home),
-    )
+    val cards = ONBOARDING_EQUIPMENT.map { profile ->
+        ChoiceCard(profile, equipmentTitleRes(profile), equipmentBodyRes(profile), equipmentIcon(profile))
+    }
     ChoiceList(cards = cards, selected = equipmentProfile, onSelect = onEquipment)
     Spacer(Modifier.height(4.dp))
     SectionLabel(R.string.w3_onboarding_days_title)
@@ -348,9 +344,9 @@ private fun ExperienceStep(level: ExerciseDifficulty, displayName: String, onLev
     val focusManager = LocalFocusManager.current
     StepTitle(kicker = null, title = R.string.w3_onboarding_level_title, subtitle = R.string.w3_onboarding_level_subtitle)
     val cards = listOf(
-        ChoiceCard(ExerciseDifficulty.BEGINNER, R.string.exercise_difficulty_beginner, R.string.w3_onboarding_level_beginner_body, OnboardingIcons.Level1),
-        ChoiceCard(ExerciseDifficulty.INTERMEDIATE, R.string.exercise_difficulty_intermediate, R.string.w3_onboarding_level_intermediate_body, OnboardingIcons.Level2),
-        ChoiceCard(ExerciseDifficulty.ADVANCED, R.string.exercise_difficulty_advanced, R.string.w3_onboarding_level_advanced_body, OnboardingIcons.Level3),
+        ChoiceCard(ExerciseDifficulty.BEGINNER, R.string.exercise_difficulty_beginner, R.string.w3_onboarding_level_beginner_body, FitVietIcons.Level1),
+        ChoiceCard(ExerciseDifficulty.INTERMEDIATE, R.string.exercise_difficulty_intermediate, R.string.w3_onboarding_level_intermediate_body, FitVietIcons.Level2),
+        ChoiceCard(ExerciseDifficulty.ADVANCED, R.string.exercise_difficulty_advanced, R.string.w3_onboarding_level_advanced_body, FitVietIcons.Level3),
     )
     ChoiceList(cards = cards, selected = level, onSelect = onLevel)
     Spacer(Modifier.height(4.dp))
@@ -391,16 +387,18 @@ private fun SummaryStep(
         SummaryRow(label = R.string.onboarding_goal_label, value = stringResource(state.goal.titleRes()), onEdit = { onEditStep(0) })
         SummaryRow(
             label = R.string.onboarding_equipment_label,
-            value = stringResource(if (state.equipmentProfile == null) R.string.programs_filter_gym else R.string.programs_filter_home),
+            value = stringResource(equipmentTitleRes(state.equipmentProfile)),
             onEdit = { onEditStep(1) },
         )
         SummaryRow(label = R.string.w3_onboarding_level_label, value = stringResource(state.level.labelRes()), onEdit = { onEditStep(2) })
     }
 
+    WhyThisPlanCard(PlanRationale.of(state.goal, state.equipmentProfile, state.daysPerWeek))
+
     // Optional body profile — personal kcal targets from day one; skippable, editable later.
     val profile = state.bodyProfile
     val currentYear = remember { LocalDate.now().year }
-    val kcal = profile?.let { NutritionTargetsCalculator.targetsFor(it, currentYear).kcal }
+    val kcal = profile?.let { NutritionTargetsCalculator.targetsFor(it, currentYear, weightGain = state.goal.weightGain).kcal }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -416,7 +414,7 @@ private fun SummaryStep(
             modifier = Modifier.size(40.dp).clip(CircleShape).background(HrColors.SurfaceAccent),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(imageVector = if (profile != null) HrIcons.Check else OnboardingIcons.Scale, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(22.dp))
+            Icon(imageVector = if (profile != null) FitVietIcons.Check else FitVietIcons.Scale, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(22.dp))
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(text = stringResource(R.string.w3_onboarding_body_title), style = HrType.labelL, color = HrColors.TextHi)
@@ -482,7 +480,7 @@ private fun ValuePoints() {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
         listOf(R.string.w3_onboarding_value_1, R.string.w3_onboarding_value_2, R.string.w3_onboarding_value_3).forEach { res ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Icon(imageVector = HrIcons.Check, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(18.dp))
+                Icon(imageVector = FitVietIcons.Check, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(18.dp))
                 Text(text = stringResource(res), style = HrType.bodyS, color = HrColors.TextMid)
             }
         }
@@ -600,6 +598,105 @@ private fun BottomActions(isLastStep: Boolean, isSubmitting: Boolean, onNext: ()
             modifier = Modifier.fillMaxWidth(),
         )
     }
+}
+
+/** W1-F — the "why this plan fits you" card on the summary: three short lines, one each for how
+ * often every muscle is trained, what the goal changes, and what equipment it needs. */
+@Composable
+private fun WhyThisPlanCard(rationale: PlanRationale) {
+    val frequency = if (rationale.timesPerMuscleMin == rationale.timesPerMuscleMax) {
+        rationale.timesPerMuscleMin.toString()
+    } else {
+        stringResource(R.string.w1f_why_range, rationale.timesPerMuscleMin, rationale.timesPerMuscleMax)
+    }
+    val percent = rationale.goal.calorieAdjustmentPercent.absoluteValue
+    val goalLine = when (rationale.goal) {
+        OnboardingGoal.BUILD_MUSCLE -> stringResource(R.string.w1f_why_goal_build)
+        OnboardingGoal.GAIN_WEIGHT -> stringResource(R.string.w1f_why_goal_gain, percent)
+        OnboardingGoal.LOSE_FAT -> stringResource(R.string.w1f_why_goal_lose, percent)
+        OnboardingGoal.STAY_HEALTHY -> stringResource(R.string.w1f_why_goal_healthy)
+    }
+    val equipmentLine = stringResource(
+        when (rationale.equipmentProfile) {
+            null -> R.string.w1f_why_equipment_gym
+            EquipmentProfiles.BAR_PARK -> R.string.w1f_why_equipment_bar_park
+            else -> R.string.w1f_why_equipment_home
+        },
+    )
+    val lines = listOf(
+        FitVietIcons.Calendar to stringResource(R.string.w1f_why_frequency, frequency),
+        rationale.goal.icon() to goalLine,
+        equipmentIcon(rationale.equipmentProfile) to equipmentLine,
+    )
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(HrShapes.CardRegular)
+            .background(HrColors.Surface)
+            .border(1.dp, HrColors.Border, HrShapes.CardRegular)
+            .semantics(mergeDescendants = true) { }
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(text = stringResource(R.string.w1f_why_title), style = HrType.overline, color = HrColors.Accent, modifier = Modifier.semantics { heading() })
+        lines.forEach { (icon, text) ->
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(
+                    modifier = Modifier.size(28.dp).clip(CircleShape).background(HrColors.SurfaceAccent),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(imageVector = icon, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(16.dp))
+                }
+                Text(text = text, style = HrType.bodyS, color = HrColors.TextMid, modifier = Modifier.weight(1f).padding(top = 4.dp))
+            }
+        }
+    }
+}
+
+/** Onboarding's three answers to "Bạn tập ở đâu?": gym (unconstrained), home, bars/park. */
+private val ONBOARDING_EQUIPMENT: List<String?> = listOf(null, EquipmentProfiles.HOME_DUMBBELLS, EquipmentProfiles.BAR_PARK)
+
+@StringRes
+private fun equipmentTitleRes(profile: String?): Int = when (profile) {
+    null -> R.string.programs_filter_gym
+    EquipmentProfiles.BAR_PARK -> R.string.w1f_equipment_bar_park_title
+    else -> R.string.programs_filter_home
+}
+
+@StringRes
+private fun equipmentBodyRes(profile: String?): Int = when (profile) {
+    null -> R.string.w3_onboarding_gym_body
+    EquipmentProfiles.BAR_PARK -> R.string.w1f_equipment_bar_park_body
+    else -> R.string.w3_onboarding_home_body
+}
+
+private fun equipmentIcon(profile: String?): ImageVector = when (profile) {
+    null -> FitVietIcons.Barbell
+    EquipmentProfiles.BAR_PARK -> FitVietIcons.PullUpBar
+    else -> FitVietIcons.House
+}
+
+@StringRes
+private fun OnboardingGoal.titleRes(): Int = when (this) {
+    OnboardingGoal.BUILD_MUSCLE -> R.string.goal_muscle_gain_title
+    OnboardingGoal.GAIN_WEIGHT -> R.string.w1f_goal_gain_weight_title
+    OnboardingGoal.LOSE_FAT -> R.string.goal_fat_loss_title
+    OnboardingGoal.STAY_HEALTHY -> R.string.onboarding_goal_maintain_pill
+}
+
+@StringRes
+private fun OnboardingGoal.bodyRes(): Int = when (this) {
+    OnboardingGoal.BUILD_MUSCLE -> R.string.w3_onboarding_goal_bulk_body
+    OnboardingGoal.GAIN_WEIGHT -> R.string.w1f_goal_gain_weight_body
+    OnboardingGoal.LOSE_FAT -> R.string.w3_onboarding_goal_cut_body
+    OnboardingGoal.STAY_HEALTHY -> R.string.w3_onboarding_goal_maintain_body
+}
+
+private fun OnboardingGoal.icon(): ImageVector = when (this) {
+    OnboardingGoal.BUILD_MUSCLE -> FitVietIcons.Muscle
+    OnboardingGoal.GAIN_WEIGHT -> FitVietIcons.ScaleUp
+    OnboardingGoal.LOSE_FAT -> FitVietIcons.Flame
+    OnboardingGoal.STAY_HEALTHY -> FitVietIcons.Heart
 }
 
 @StringRes

@@ -1,6 +1,11 @@
 package com.fitviet.app.ui.dashboard
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -32,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,8 +68,10 @@ import com.fitviet.app.domain.WeekDayCell
 import com.fitviet.app.domain.WeekDayCellState
 import com.fitviet.app.ui.common.HrAutoShrinkText
 import com.fitviet.app.ui.common.HrSelectableChip
+import com.fitviet.app.ui.common.LocalHrMessenger
 import com.fitviet.app.ui.common.pressScale
 import com.fitviet.app.ui.common.tiltOnDrag
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.profile.AvatarStyle
 import com.fitviet.app.ui.profile.MonogramAvatar
 import com.fitviet.app.ui.profile.avatarInitial
@@ -81,12 +89,13 @@ import com.fitviet.app.util.formatCompactKg
 import com.fitviet.app.util.formatVi
 import com.fitviet.app.util.isoWeekNumber
 import com.fitviet.app.util.longLabelRes
+import com.fitviet.app.util.sessionLabelText
 import com.fitviet.app.util.shortLabelRes
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
+import com.fitviet.app.domain.DayPeriod
 import com.fitviet.app.domain.KcalSummary
-import com.fitviet.app.domain.WeeklyRing
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import com.fitviet.app.ui.common.TestTags
@@ -97,12 +106,14 @@ import androidx.compose.ui.platform.testTag
  *  1. greeting by time of day + avatar (initials / person glyph);
  *  2. the hero: "Tiếp tục buổi tập" when a session is open, else today's session card (or the
  *     "create a plan" card) — unchanged behaviour;
- *  3. "Tuần này": weekly ring (sessions vs target days), streak / PR / volume and the 7 day circles;
+ *  3. "Tuần này" ([WeeklyStreakCard], W1-C): this calendar week vs the weekly goal, the shared week
+ *     streak (tap: [StreakSheet] with buffer weeks and "Tạm nghỉ"), PRs / volume this week, Mon–Sun
+ *     circles; then the coach card ([CoachCard]) when one of the user's own signals applies;
  *  4. quick actions (empty workout, past workout, log a meal, update weight);
  *  5. at most two secondary cards: nutrition (kcal left vs personal target, hidden by the Settings
  *     toggle) and the next reminder.
- * The per-week volume chart left Home for the Progress tab; the Settings toggles for the retired
- * recommendation/muscle-balance cards stay wired in the data layer but unrendered (as before).
+ * The per-week volume chart left Home for the Progress tab. `showRecommendationCard` now gates the
+ * coach card; the muscle-balance toggle stays wired in the data layer but unrendered (as before).
  * Card composables live in HomeCards.kt.
  */
 @Composable
@@ -155,6 +166,9 @@ fun DashboardScreen(
     onQuickUpdateWeight: () -> Unit = {},
     onOpenNutrition: () -> Unit = {},
     onOpenReminders: () -> Unit = {},
+    // W1-C — coach card actions: an exercise's detail (stalled lift) and a muscle group's exercises.
+    onOpenExercise: (exerciseId: Long) -> Unit = {},
+    onOpenMuscleGroup: (muscleGroupCode: String) -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     // Not `remember`ed: recomputed each recomposition (including the ones the repository's
@@ -165,6 +179,8 @@ fun DashboardScreen(
     // state (which sheet is showing), the same "screen owns its own dialog visibility" pattern
     // MissedDayDialog's own null-check below already uses, just for a sheet instead of a dialog.
     var isGenerateSheetOpen by remember { mutableStateOf(false) }
+    var isStreakSheetOpen by rememberSaveable { mutableStateOf(false) }
+    val messenger = LocalHrMessenger.current
     val openGenerateSheet = {
         quickGenerateViewModel.refreshPrefill()
         isGenerateSheetOpen = true
@@ -178,7 +194,13 @@ fun DashboardScreen(
             .padding(start = HrDimens.ScreenPaddingHorizontal, end = HrDimens.ScreenPaddingHorizontal, top = 16.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(HrDimens.CardGapVertical),
     ) {
-        HomeHeader(now = now, displayName = uiState.displayName, avatarId = uiState.avatarId, onAvatarClick = onOpenProfile)
+        HomeHeader(
+            today = now.toLocalDate(),
+            period = DayPeriod.of(now.toLocalTime()),
+            displayName = uiState.displayName,
+            avatarId = uiState.avatarId,
+            onAvatarClick = onOpenProfile,
+        )
 
         val monthlyPlanCard = uiState.todayMonthlyPlanCard
         val resumable = uiState.resumableWorkout
@@ -212,22 +234,57 @@ fun DashboardScreen(
             EmptyPlanCard(onClick = openGenerateSheet)
         }
 
-        WeeklyProgressCard(
-            ring = WeeklyRing.of(done = uiState.sessionsRolling7Day, target = uiState.weeklySessionTarget),
-            streakDays = uiState.stats.streakDays,
-            prCount = uiState.prCountThisWeek,
-            volumeKg = uiState.volumeRolling7DayKg,
-            cells = uiState.weekDayCells,
-            todayCard = monthlyPlanCard,
-            onOpenProgress = onOpenDiary,
-        )
+        val streak = uiState.weekStreak
+        if (streak != null) {
+            WeeklyStreakCard(
+                streak = streak,
+                prCount = uiState.prCountThisWeek,
+                volumeKg = uiState.volumeThisWeekKg,
+                cells = uiState.weekDayCells,
+                todayCard = monthlyPlanCard,
+                onOpenProgress = onOpenDiary,
+                onOpenStreak = { isStreakSheetOpen = true },
+                onResume = {
+                    viewModel.endPause()
+                    messenger.show(R.string.w1c_pause_ended)
+                },
+            )
+        }
+
+        // W1-C — one coach hint from the user's own data (hidden when none applies).
+        AnimatedVisibility(
+            visible = uiState.showRecommendationCard && uiState.coachInsight != null,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically(),
+        ) {
+            // Keep the last hint while the exit animation runs.
+            var shown by remember { mutableStateOf(uiState.coachInsight) }
+            uiState.coachInsight?.let { shown = it }
+            shown?.let { insight ->
+                CoachCard(
+                    insight = insight,
+                    onAction = { action ->
+                        when (action) {
+                            CoachAction.StartWorkout -> (monthlyPlanCard as? TodayMonthlyPlanCard.Training)
+                                ?.let { onStartMonthlyPlanDay(it.dayId) }
+                                ?: onQuickEmptyWorkout()
+                            CoachAction.ViewPlan -> onViewMonthlyPlan()
+                            CoachAction.OpenNutrition -> onOpenNutrition()
+                            is CoachAction.OpenExercise -> onOpenExercise(action.exerciseId)
+                            is CoachAction.OpenMuscleGroup -> onOpenMuscleGroup(action.muscleGroupCode)
+                        }
+                    },
+                    onHide = { viewModel.hideInsight(insight) },
+                )
+            }
+        }
 
         QuickActionsRow(
             actions = listOf(
-                QuickAction(HomeIcons.Play, R.string.w3_home_quick_empty, onQuickEmptyWorkout, TestTags.HOME_QUICK_EMPTY),
-                QuickAction(HomeIcons.CalendarPast, R.string.w3_home_quick_backdated, onQuickBackdatedWorkout, TestTags.HOME_QUICK_BACKDATED),
-                QuickAction(HomeIcons.Bowl, R.string.w3_home_quick_meal, onQuickLogMeal, TestTags.HOME_QUICK_MEAL),
-                QuickAction(HomeIcons.Scale, R.string.w3_home_quick_weight, onQuickUpdateWeight, TestTags.HOME_QUICK_WEIGHT),
+                QuickAction(FitVietIcons.Play, R.string.w3_home_quick_empty, onQuickEmptyWorkout, TestTags.HOME_QUICK_EMPTY),
+                QuickAction(FitVietIcons.CalendarPast, R.string.w3_home_quick_backdated, onQuickBackdatedWorkout, TestTags.HOME_QUICK_BACKDATED),
+                QuickAction(FitVietIcons.Bowl, R.string.w3_home_quick_meal, onQuickLogMeal, TestTags.HOME_QUICK_MEAL),
+                QuickAction(FitVietIcons.Scale, R.string.w3_home_quick_weight, onQuickUpdateWeight, TestTags.HOME_QUICK_WEIGHT),
             ),
         )
 
@@ -248,7 +305,7 @@ fun DashboardScreen(
     val streakMilestone = uiState.streakMilestone
     if (streakMilestone != null) {
         StreakMilestoneOverlay(
-            streakDays = uiState.stats.streakDays,
+            streakWeeks = uiState.weekStreak?.weeks ?: streakMilestone,
             milestone = streakMilestone,
             onDismiss = viewModel::dismissStreakMilestone,
         )
@@ -264,6 +321,25 @@ fun DashboardScreen(
                 },
             )
         }
+    }
+
+    val sheetStreak = uiState.weekStreak
+    if (isStreakSheetOpen && sheetStreak != null) {
+        StreakSheet(
+            streak = sheetStreak,
+            today = now.toLocalDate(),
+            onDismiss = { isStreakSheetOpen = false },
+            onStartPause = { weeks, reason, endLabel ->
+                viewModel.startPause(weeks, reason)
+                isStreakSheetOpen = false
+                messenger.show(R.string.w1c_pause_started, endLabel)
+            },
+            onEndPause = {
+                viewModel.endPause()
+                isStreakSheetOpen = false
+                messenger.show(R.string.w1c_pause_ended)
+            },
+        )
     }
 
     if (isGenerateSheetOpen) {
@@ -308,7 +384,7 @@ private fun ResumeWorkoutCard(workout: ResumableWorkout, onResume: () -> Unit, o
             color = HrColors.Accent,
         )
         Text(
-            text = workout.dayLabel,
+            text = sessionLabelText(workout.dayLabel),
             style = HrType.displayS,
             color = HrColors.TextHi,
             modifier = Modifier.padding(top = 2.dp),
@@ -406,7 +482,7 @@ private fun TodayCard(
         when (card) {
             is TodayMonthlyPlanCard.Training -> {
                 Text(
-                    text = card.sessionType,
+                    text = sessionLabelText(card.sessionType),
                     style = HrType.displayM,
                     color = HrColors.TextHi,
                     modifier = Modifier.padding(top = 2.dp),
@@ -578,7 +654,7 @@ private fun MissedDayDialog(missedDay: MonthlyPlanDayEntity, onPushToday: () -> 
                     text = stringResource(
                         R.string.dashboard_missed_day_body,
                         stringResource(date.dayOfWeek.longLabelRes()),
-                        missedDay.sessionType.orEmpty(),
+                        sessionLabelText(missedDay.sessionType),
                     ),
                 )
                 Text(

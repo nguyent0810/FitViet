@@ -25,6 +25,8 @@
         <!-- P1-10: this device's Health Connect link (switch + sync watermarks). Permissions are per
              device, so a restored copy must not claim to be connected. -->
         <exclude domain="sharedpref" path="health_connect.xml" />
+        <!-- P1-13: stamp of the last catalog seed of THIS device's database (SeedGate). -->
+        <exclude domain="sharedpref" path="seed_state.xml" />
     </cloud-backup>
     <!-- No <device-transfer> section: a device-to-device transfer copies everything. -->
 </data-extraction-rules>

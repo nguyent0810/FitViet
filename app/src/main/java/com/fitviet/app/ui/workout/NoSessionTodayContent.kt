@@ -47,6 +47,7 @@ import com.fitviet.app.R
 import com.fitviet.app.data.repository.WorkoutTemplateSummary
 import com.fitviet.app.ui.common.HrBackChip
 import com.fitviet.app.ui.common.HrSelectableChip
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
 import com.fitviet.app.ui.theme.HrShapes
@@ -102,14 +103,14 @@ fun NoSessionTodayContent(
                 modifier = Modifier.padding(top = 12.dp),
             )
             HubOption(
-                icon = WorkoutIcons.Bolt,
+                icon = FitVietIcons.Bolt,
                 title = stringResource(R.string.wp_hub_free_title),
                 body = stringResource(R.string.wp_hub_free_body),
                 primary = true,
                 onClick = onStartFree,
             )
             HubOption(
-                icon = WorkoutIcons.Calendar,
+                icon = FitVietIcons.Calendar,
                 title = stringResource(R.string.wp_hub_backdated_title),
                 body = stringResource(R.string.wp_hub_backdated_body),
                 onClick = onOpenBackdated,
@@ -181,12 +182,12 @@ private fun TemplateRow(template: WorkoutTemplateSummary, onStart: () -> Unit, o
             .padding(start = 14.dp, top = 6.dp, bottom = 6.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(WorkoutIcons.Bookmark, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(20.dp))
+        Icon(FitVietIcons.Template, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(20.dp))
         Column(modifier = Modifier.weight(1f).padding(horizontal = 12.dp)) {
             Text(template.name, style = HrType.labelL, color = HrColors.TextHi, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(pluralStringResource(R.plurals.wp_hub_template_meta, template.exerciseCount, template.exerciseCount), style = HrType.bodyXS, color = HrColors.TextLow)
         }
-        IconTapTarget(WorkoutIcons.Trash, stringResource(R.string.wp_hub_template_delete), { confirmDelete = true }, tint = HrColors.TextLow)
+        IconTapTarget(FitVietIcons.Trash, stringResource(R.string.wp_hub_template_delete), { confirmDelete = true }, tint = HrColors.TextLow)
     }
     if (confirmDelete) {
         AlertDialog(

@@ -7,7 +7,6 @@ import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -53,7 +52,7 @@ fun HrSelectableChip(
     val interactionSource = remember { MutableInteractionSource() }
     Box(
         modifier = modifier
-            .sizeIn(minWidth = Dimens.MinTouchTarget, minHeight = Dimens.MinTouchTarget)
+            .hrMinTouchTarget()
             .selectable(
                 selected = selected,
                 interactionSource = interactionSource,

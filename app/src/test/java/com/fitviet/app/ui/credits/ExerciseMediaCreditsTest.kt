@@ -83,19 +83,50 @@ class ExerciseMediaCreditsTest {
 
     @Test
     fun everyCreditEntryIsCompleteAndOpenlyLicensed() {
-        val allowed = setOf("CC0 1.0", "CC BY 4.0", "CC BY 3.0", "CC BY-SA 3.0", "CC BY-SA 4.0")
+        val allowed = setOf("CC0 1.0", "CC BY 4.0", "CC BY 3.0", "CC BY-SA 3.0", "CC BY-SA 4.0", OWN_WORK_LICENSE_ID)
         bundledCredits.files.forEach { credit ->
             assertTrue("${credit.file}: licence ${credit.licenseId}", credit.licenseId in allowed)
             assertTrue("${credit.file}: licence missing from table", credit.licenseId in bundledCredits.licenses)
             assertTrue("${credit.file}: author", credit.author.isNotBlank())
-            assertTrue("${credit.file}: source", credit.source.startsWith("https://"))
             assertTrue("${credit.file}: exercises", credit.exercises.isNotEmpty())
-            // Every file was cropped/resized/converted; CC BY-SA requires saying so.
-            assertTrue("${credit.file}: modified", credit.modified && credit.changes.isNotBlank())
+            if (credit.isOwnWork) {
+                // FitViet's own drawings: generated files, named gen_*, credited to FitViet.
+                assertTrue("${credit.file}: own work file name", credit.file.startsWith("gen_"))
+                assertTrue("${credit.file}: own work author", credit.author.startsWith("FitViet"))
+                assertTrue("${credit.file}: own work source", credit.source.isNotBlank())
+            } else {
+                assertTrue("${credit.file}: source", credit.source.startsWith("https://"))
+                // Every third-party file was cropped/resized/converted; CC BY-SA requires saying so.
+                assertTrue("${credit.file}: modified", credit.modified && credit.changes.isNotBlank())
+                assertFalse("${credit.file}: gen_ is reserved for FitViet's own drawings", credit.file.startsWith("gen_"))
+            }
             val text = "${credit.author} ${credit.source} ${credit.originalUrl} ${credit.provider}".lowercase()
             assertFalse("${credit.file}: free-exercise-db images must never ship", "free-exercise-db" in text || "yuhonas" in text)
         }
-        bundledCredits.licenses.values.forEach { assertTrue(it.url.startsWith("https://")) }
+        bundledCredits.licenses.forEach { (id, license) ->
+            if (id != OWN_WORK_LICENSE_ID) assertTrue(license.url.startsWith("https://"))
+        }
+    }
+
+    @Test
+    fun ownWork_isListedSeparatelyFromThirdPartyLicences() {
+        val json = sample.replace(
+            "\"files\": [",
+            "\"files\": [{\"file\": \"gen_b_2.webp\", \"exercises\": [\"Plank\"], \"author\": \"FitViet (generated, own work)\", " +
+                "\"license\": \"$OWN_WORK_LICENSE_ID\", \"provider\": \"FitViet\", \"source\": \"tools\", \"originalUrl\": \"\", " +
+                "\"modified\": false, \"changes\": \"\"}, " +
+                "{\"file\": \"gen_b_1.webp\", \"exercises\": [\"Plank\"], \"author\": \"FitViet (generated, own work)\", " +
+                "\"license\": \"$OWN_WORK_LICENSE_ID\", \"provider\": \"FitViet\", \"source\": \"tools\", \"originalUrl\": \"\", " +
+                "\"modified\": false, \"changes\": \"\"}, " +
+                "{\"file\": \"gen_a_1.webp\", \"exercises\": [\"Burpee\"], \"author\": \"FitViet (generated, own work)\", " +
+                "\"license\": \"$OWN_WORK_LICENSE_ID\", \"provider\": \"FitViet\", \"source\": \"tools\", \"originalUrl\": \"\", " +
+                "\"modified\": false, \"changes\": \"\"},",
+        )
+        val credits = ExerciseMediaCredits.parse(json)
+        assertEquals(listOf("CC BY-SA 3.0", "CC BY-SA 4.0"), credits.groupedByLicense().map { it.first.id })
+        assertEquals(3, credits.ownWork().size)
+        assertTrue(credits.ownWork().all { it.isOwnWork })
+        assertEquals(listOf("Burpee", "Plank"), credits.ownWorkExercises())
     }
 
     @Test

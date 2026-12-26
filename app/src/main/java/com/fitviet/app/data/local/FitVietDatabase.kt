@@ -9,6 +9,7 @@ import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.fitviet.app.data.backup.RestoreStaging
+import com.fitviet.app.data.local.seed.SharedPreferencesSeedStampStore
 import com.fitviet.app.data.local.dao.CommunityPostDao
 import com.fitviet.app.data.local.dao.ExerciseDao
 import com.fitviet.app.data.local.dao.FavoriteRecipeDao
@@ -415,6 +416,9 @@ abstract class FitVietDatabase : RoomDatabase() {
         private fun open(appContext: Context): FitVietDatabase {
             val databaseFile = appContext.getDatabasePath(DATABASE_NAME)
             if (!RestoreStaging.applyPending(databaseFile)) return build(appContext)
+            // P1-13: the restored file may predate newer catalog content, so the next seed check must
+            // run in full instead of trusting the stamp written for the replaced database.
+            SharedPreferencesSeedStampStore.clear(appContext)
 
             val restored = build(appContext)
             return try {

@@ -21,7 +21,8 @@ data class WeekSummary(
     val volumeKg: Double,
     val minutes: Int,
     /** Consecutive weeks with at least one session, ending this week (or last week while this week
-     * has no session yet, so Monday morning doesn't break a streak). */
+     * has no session yet, so Monday morning doesn't break a streak). The Progress tab overrides it
+     * with the shared goal-based week streak (W1-C, `WeekStreakRepository`) so it matches Home. */
     val weekStreak: Int,
 ) {
     val goalFraction: Float get() = (sessions.toFloat() / goal).coerceIn(0f, 1f)

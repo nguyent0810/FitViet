@@ -1,0 +1,13 @@
+{
+  "name": "fitviet-exercise-figures",
+  "private": true,
+  "type": "module",
+  "description": "Renders FitViet's own exercise line drawings (parametric figure posed by keyframes) to PNG with headless Chrome.",
+  "license": "UNLICENSED",
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.50.1"
+  }
+}

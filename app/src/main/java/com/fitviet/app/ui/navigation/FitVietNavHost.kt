@@ -94,6 +94,8 @@ import com.fitviet.app.ui.programs.ProgramsViewModel
 import com.fitviet.app.ui.quickgenerate.QuickGenerateViewModel
 import com.fitviet.app.ui.reminders.RemindersScreen
 import com.fitviet.app.ui.reminders.RemindersViewModel
+import com.fitviet.app.ui.settings.ImportScreen
+import com.fitviet.app.ui.settings.ImportViewModel
 import com.fitviet.app.ui.settings.SettingsScreen
 import com.fitviet.app.ui.settings.SettingsViewModel
 import com.fitviet.app.ui.theme.HrColors
@@ -271,6 +273,8 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     onQuickUpdateWeight = { navController.navigate(FitVietDestination.ProfileMeasure.route) },
                     onOpenNutrition = { navController.navigateToTab(FitVietDestination.Nutrition) },
                     onOpenReminders = { navController.navigate(FitVietDestination.Reminders.route) },
+                    onOpenExercise = { id -> navController.navigate(FitVietDestination.ExerciseDetail.createRoute(id)) },
+                    onOpenMuscleGroup = { code -> navController.navigate(FitVietDestination.HandbookMuscleGroup.createRoute(code)) },
                 )
             }
             composable(FitVietDestination.MonthlyPlanDetail.route) {
@@ -430,6 +434,7 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                         container.settingsRepository,
                         container.remindersRepository,
                         container.backupManager,
+                        container.dataExportManager,
                     ),
                 )
                 SettingsScreen(
@@ -449,9 +454,16 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     onOpenLegalPage = { route -> navController.navigate(route) },
                     healthConnectEnabled = container.healthConnectManager.enabled.collectAsStateWithLifecycle().value,
                     onOpenHealthConnect = { navController.navigate(FitVietDestination.HealthConnect.route) },
+                    onOpenImport = { navController.navigate(FitVietDestination.DataImport.route) },
                     themeMode = container.themePreferences.mode.collectAsStateWithLifecycle().value,
                     onThemeModeChange = container.themePreferences::setMode,
+                    crashReportsEnabled = container.crashReportPreferences.mode.collectAsStateWithLifecycle().value.catchesCrashes,
+                    onCrashReportsChange = container.crashReportPreferences::setEnabled,
                 )
+            }
+            composable(FitVietDestination.DataImport.route) {
+                val viewModel: ImportViewModel = viewModel(factory = ImportViewModel.Factory(container.workoutImporter))
+                ImportScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
             }
             composable(FitVietDestination.HealthConnect.route) {
                 val context = LocalContext.current

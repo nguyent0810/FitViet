@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import com.fitviet.app.R
 import com.fitviet.app.domain.CaloriesCalculator
 import com.fitviet.app.domain.MuscleGroup
+import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.util.labelRes
 import com.fitviet.app.ui.common.HrAutoShrinkText
@@ -67,6 +68,7 @@ import com.fitviet.app.ui.theme.Motion
 import com.fitviet.app.util.buildSessionShareText
 import com.fitviet.app.util.formatMinutesSeconds
 import com.fitviet.app.util.formatVi
+import com.fitviet.app.util.sessionLabelText
 import com.fitviet.app.util.shareTextIntent
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -167,7 +169,7 @@ fun SessionFinishedContent(uiState: WorkoutUiState, onBackToHome: () -> Unit, on
                 textAlign = TextAlign.Center,
             )
             Text(
-                text = uiState.dayLabel,
+                text = sessionLabelText(uiState.dayLabel),
                 style = HrType.titleM,
                 color = HrColors.TextHi,
                 textAlign = TextAlign.Center,
@@ -208,7 +210,7 @@ fun SessionFinishedContent(uiState: WorkoutUiState, onBackToHome: () -> Unit, on
                 FinishedSection(title = stringResource(R.string.wp_finished_prs, uiState.sessionPrs.size)) {
                     uiState.sessionPrs.forEach { pr ->
                         Row(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(WorkoutIcons.Trophy, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(18.dp))
+                            Icon(FitVietIcons.Trophy, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(18.dp))
                             Text(pr.exerciseName, style = HrType.labelM, color = HrColors.TextHi, modifier = Modifier.weight(1f).padding(start = 8.dp))
                             Text(stringResource(R.string.workout_weight_kg, formatSetWeight(pr.weightKg)), style = HrType.titleS, color = HrColors.Accent)
                         }
@@ -389,7 +391,7 @@ private fun ConfettiOverlay(modifier: Modifier = Modifier) {
 private fun sessionShareText(uiState: WorkoutUiState): String {
     val kcal = CaloriesCalculator.estimateKcal(uiState.sessionElapsedSeconds)
     return buildSessionShareText(
-        headline = stringResource(R.string.workout_share_text_headline, uiState.dayLabel),
+        headline = stringResource(R.string.workout_share_text_headline, sessionLabelText(uiState.dayLabel)),
         stats = stringResource(
             R.string.workout_share_text_stats,
             uiState.sessionTotalSets,
