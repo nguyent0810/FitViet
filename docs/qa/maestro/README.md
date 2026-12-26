@@ -17,7 +17,9 @@ P1-14 safety net: if one of them breaks, a core workflow is broken for users.
 Every flow starts from a fresh install state (`clearState`), so flows don't depend on each other and
 can run in any order. Shared steps are in `.maestro/common/`.
 
-Latest local run: `results/report.xml` (JUnit) and `results/screenshots/`.
+Latest local run (2026-12-26, MuMu Player, Android 12, 1080×1920, Maestro 2.14.0): **8/8 passed**.
+JUnit report in `results/report.xml`, named screenshots in `results/screenshots/`. Flows were run
+one at a time on a shared emulator and their reports merged into one file.
 
 ## Install Maestro (once)
 
@@ -82,4 +84,6 @@ artifact.
 On a machine where other tools also drive the emulator (UI Automator, instrumentation tests such as
 the baseline profile generator), Maestro's on-device driver can be killed mid-run ("Device server
 died" or "driver did not start up in time"). Wait until the other run ends and rerun the failed
-flow; it is not a flow failure.
+flow; it is not a flow failure. Other tools may also install their own build over
+`com.fitviet.app` or bring another app to the front mid-flow: reinstall this branch's debug APK and
+rerun.

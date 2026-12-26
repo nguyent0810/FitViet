@@ -3036,3 +3036,16 @@ Screenshots (MuMu, light/dark): `docs/ui/w3-progress-health/`.
   Uses `connect-client 1.1.0-beta01`: 1.1.0 stable needs compileSdk 36 / AGP 8.9.1.
 - **Known limits**: a soft-deleted session is not removed from Health Connect (measurement deletes are); no photo
   pose picker yet; Health Connect permission/write flows are unit-tested only (no HC on the emulator).
+
+## W4: End-to-end safety net with Maestro (P1-14, 2026-12-26)
+
+- `.maestro/` holds 8 Maestro flows (onboarding, workout core, resume after kill, free + backdated,
+  nutrition quick-add/undo, measurements, theme + legal pages, exercise library). Each starts from
+  `clearState`; shared setup is in `.maestro/common/`. Last local run on MuMu: 8/8 passed
+  (`docs/qa/maestro/results/`).
+- Stable selectors: `ui/common/TestTags.kt` lists every Compose `testTag` the flows use. The nav host
+  Scaffold sets `testTagsAsResourceId`; sheets/dialogs are separate windows and must set it again
+  (done in `UpdateMeasurementSheet`). Renaming a tag means updating the flows.
+- How to install/run: `docs/qa/maestro/README.md`, `tools/e2e/install-maestro.sh` (pinned release +
+  SHA-256 check), `tools/e2e/run-e2e.sh`. CI: `.github/workflows/e2e.yml` (API 31 emulator with KVM,
+  nightly + manual, no secrets); not part of the per-push CI.
