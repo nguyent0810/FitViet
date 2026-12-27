@@ -122,7 +122,7 @@ object EquipmentGeometry {
             EquipmentKind.STABILITY_BALL -> painter.part { sphere(p, if (item.size > 0f) item.size else 32f, Ink.PAD, shade = 0.08f) }
             EquipmentKind.PLATE -> {
                 val r = if (item.size > 0f) item.size else 20f
-                val axis = if (item.length >= 1f) f.xAxis else f.zAxis
+                val axis = when { item.length >= 2f -> f.yAxis; item.length >= 1f -> f.xAxis; else -> f.zAxis }
                 painter.part { cylinder(p - axis * 1.6f, p + axis * 1.6f, r, Ink.PLATE, hub = 3.5f) }
             }
             EquipmentKind.SLED -> sled(p, f, item, painter)
