@@ -143,4 +143,66 @@ class ExerciseCatalogTest {
         assertTrue(rows.take(SeedData.exercises.size).all { it.planEligible })
         assertTrue(catalog.exercises.count { !it.planEligible } > catalog.exercises.size / 2)
     }
+    private fun row(key: String) = rows.first { it.catalogKey == key }
+    private fun primary(e: ExerciseEntity) = e.primaryMuscle.substringBefore('·').trim()
+
+    @Test
+    fun `Kotlin seed renames and the catalog's former names agree`() {
+        val overlayFormer = catalog.formerNames.filterKeys { name -> SeedData.exercises.any { it.nameVi == name } }
+        assertEquals(SeedExerciseNames.FORMER_NAMES, overlayFormer)
+        val current = rows.map { CustomExerciseRules.nameKey(it.nameVi) }.toSet()
+        assertNone("former names still in use", catalog.formerNames.values.flatten().filter { CustomExerciseRules.nameKey(it) in current })
+    }
+
+    @Test
+    fun `olympic lifts use the Vietnamese weightlifting names`() {
+        // "cử giật" is the snatch, "cử đẩy" the clean & jerk; a clean on its own is "lật tạ".
+        assertEquals("Cử giật (Snatch)", row("snatch").nameVi)
+        assertEquals("Cử đẩy (Clean & Jerk)", row("clean-and-jerk").nameVi)
+        assertNone("olympic naming", problems { e ->
+            val key = e.catalogKey.orEmpty()
+            val name = e.nameVi.lowercase()
+            when {
+                e.movementPattern != MovementPattern.OLYMPIC.name -> null
+                "snatch" in key && "giật" !in name -> "snatch without giật"
+                "snatch" !in key && "giật" in name -> "giật on a lift that is not a snatch"
+                "clean" in key && "jerk" !in key && "lật" !in name -> "clean without lật"
+                else -> null
+            }
+        })
+    }
+
+    @Test
+    fun `the seated military press is a front press and nothing loads behind the neck`() {
+        val press = row("seated-barbell-military-press")
+        val split = ExerciseInstructions.split(press.instructions)
+        assertTrue((listOf(split.setup.orEmpty()) + split.steps).none { "gáy" in it })
+        assertTrue(press.nameVi.lowercase().let { "gáy" !in it && "neck" !in it })
+        assertNone("behind-the-neck aliases", problems { e -> e.aliases.firstOrNull { "behind the neck" in it.lowercase() } })
+        assertEquals(ExerciseDifficulty.INTERMEDIATE.name, press.difficultyCode)
+    }
+
+    @Test
+    fun `tibialis, serratus and rotator cuff exercises use their own muscle labels`() {
+        assertEquals("Cơ chày trước", primary(row("tibialis-raise")))
+        listOf("cable-external-rotation", "band-external-rotation", "side-lying-dumbbell-external-rotation", "cable-internal-rotation", "band-internal-rotation")
+            .forEach { assertEquals(it, "Cơ chóp xoay", primary(row(it))) }
+        listOf("barbell-incline-shoulder-raise", "dumbbell-incline-shoulder-raise", "scapular-push-up")
+            .forEach { assertEquals(it, "Cơ răng cưa trước", primary(row(it))) }
+        assertTrue("Cơ chóp xoay" in row("face-pull").secondaryMuscles)
+    }
+
+    @Test
+    fun `conventional deadlifts are hip-extensor primary with the lower back secondary, and stay in the back group`() {
+        val conventional = listOf("barbell-deadlift", "dumbbell-deadlift", "deficit-deadlift", "axle-deadlift", "kettlebell-deadlift")
+        conventional.forEach { key ->
+            val e = row(key)
+            assertTrue("$key primary ${e.primaryMuscle}", primary(e) in setOf("Mông", "Đùi sau"))
+            assertTrue("$key lower back", "Lưng dưới" in e.secondaryMuscles)
+        }
+        // The group drives weekly volume by group, the library grouping and the generator: unchanged,
+        // so those charts keep their history. Only the muscle map moves deadlift sets to the glutes.
+        assertEquals(MuscleGroup.BACK.name, row("barbell-deadlift").muscleGroupCode)
+        assertEquals(setOf(MuscleRegion.GLUTES), MuscleRegion.primaryOf(row("barbell-deadlift").primaryMuscle, row("barbell-deadlift").muscleGroupCode))
+    }
 }

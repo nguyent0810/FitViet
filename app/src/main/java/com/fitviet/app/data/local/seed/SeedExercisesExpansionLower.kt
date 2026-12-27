@@ -694,7 +694,7 @@ private val cardioMobilityFunctional: List<ExerciseEntity> = listOf(
         ),
     ),
     ex(
-        SeedExerciseNames.CARDIO_AIR_BIKE_MACHINE, "Fan Air Bike", MuscleGroup.CARDIO, COMPOUND, INTERMEDIATE, "Xe đạp tập",
+        SeedExerciseNames.CARDIO_AIR_BIKE_MACHINE, "Air Bike", MuscleGroup.CARDIO, COMPOUND, INTERMEDIATE, "Xe đạp tập",
         muscles = listOf("Đùi trước" to 0, "Vai" to 0, "Mông" to 0), sets = 4..8, reps = 15..30, rest = 60,
         showInvolvement = false,
         steps = listOf(

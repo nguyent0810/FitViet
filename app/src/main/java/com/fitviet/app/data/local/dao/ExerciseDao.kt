@@ -38,7 +38,7 @@ interface ExerciseDao {
     @Update
     suspend fun update(exercise: ExerciseEntity)
 
-    /** R2 — catalog refresh of seed rows (see `DatabaseSeeder.refreshCatalogRows`). */
+    /** R2 — catalog refresh of seed rows (see `DatabaseSeeder.syncExercises`). */
     @Update
     suspend fun updateAll(exercises: List<ExerciseEntity>)
 
