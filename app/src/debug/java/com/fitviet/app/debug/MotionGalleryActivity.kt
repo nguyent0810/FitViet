@@ -51,6 +51,8 @@ import kotlinx.coroutines.withContext
  * - grid (default): all authored exercises animating, each with its 56 dp still thumbnail.
  * - sheet: one exercise frozen at 6 points of the rep plus its still (device contact sheets).
  * - solo: one exercise animating large, with the measured scene-build cost per frame.
+ *
+ * `--es off strokes,radials` switches draw passes off for profiling (`dumpsys gfxinfo`).
  */
 class MotionGalleryActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -62,7 +64,6 @@ class MotionGalleryActivity : ComponentActivity() {
             when (it) {
                 "strokes" -> MotionRenderFlags.strokes = false
                 "radials" -> MotionRenderFlags.radials = false
-                "bands" -> MotionRenderFlags.bands = false
             }
         }
         val entries = MotionLibrary.load(this).values.toList()

@@ -13,7 +13,7 @@ data class Bounds(val minX: Float, val minY: Float, val maxX: Float, val maxY: F
 fun Scene.bounds(): Bounds {
     var minX = Float.MAX_VALUE; var minY = Float.MAX_VALUE; var maxX = -Float.MAX_VALUE; var maxY = -Float.MAX_VALUE
     for (op in ops) {
-        if (op.ink == Ink.SHADOW) continue
+        if (op.ink == Ink.SHADOW || !op.framed) continue
         val pts = op.path.pts
         var i = 0
         while (i < op.path.ptCount) {

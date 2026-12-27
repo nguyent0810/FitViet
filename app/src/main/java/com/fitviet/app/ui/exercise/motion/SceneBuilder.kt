@@ -3,15 +3,13 @@ package com.fitviet.app.ui.exercise.motion
 import com.fitviet.app.domain.MuscleRegion
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.sqrt
 
 /**
  * Draws a [Skeleton] as a stylised anatomical mannequin plus its equipment, depth-sorted for the
  * camera. The body is built from projected ellipsoids and tapered capsules grouped per body part;
  * each group is drawn as one union (outline pass under a fill pass), so a limb reads as one smooth
  * shape with a single clean contour. Muscle bellies shape the silhouette and carry the target-muscle
- * highlight; limbs get cylindrical light/core-shadow bands, and the whole body shares one light
- * gradient so groups meet without tonal seams.
+ * highlight, and the whole body shares one light gradient so groups meet without tonal seams.
  */
 class SceneBuilder(
     private val camera: Camera,
@@ -103,15 +101,13 @@ class SceneBuilder(
         val r: Float = 0f,
         val alpha: Float = 1f,
         val strokeOnly: Float = 0f,
-        /** Limb capsules: screen axis (x0, y0, x1, y1) and mean radius, for the cylindrical shading band. */
-        val band: FloatArray? = null,
         /** The same shape grown by half the outline width: filled in the outline pass (fills are far cheaper than strokes). */
         val outline: PathData? = null,
     )
 
     private class Patch(val path: PathData, val clip: PathData)
 
-    private class Group(val outlined: Boolean, val gradient: Boolean = true, val depthOverride: Float? = null, val body: Boolean = false) {
+    private class Group(val outlined: Boolean, val gradient: Boolean = true, val depthOverride: Float? = null, val body: Boolean = false, val framed: Boolean = true) {
         val prims = ArrayList<Prim>(14)
         var patch: Patch? = null
         var minX = Float.MAX_VALUE; var minY = Float.MAX_VALUE; var maxX = -Float.MAX_VALUE; var maxY = -Float.MAX_VALUE
@@ -123,6 +119,12 @@ class SceneBuilder(
 
     private fun emit(g: Group, ops: MutableList<Op>, bodyGradient: Gradient?, primaryAlpha: Float, secondaryAlpha: Float) {
         if (g.prims.isEmpty()) return
+        if (!g.framed) {
+            val local = ArrayList<Op>()
+            emit(Group(g.outlined, g.gradient, g.depth, g.body).also { it.prims += g.prims; it.minX = g.minX; it.maxX = g.maxX; it.minY = g.minY; it.maxY = g.maxY }, local, bodyGradient, primaryAlpha, secondaryAlpha)
+            local.mapTo(ops) { Op(it.path, it.ink, it.shade, it.alpha, it.gradient, it.radial, it.stroke, it.clip, framed = false) }
+            return
+        }
         val sorted = g.prims.sortedBy { it.depth }
         val gradient = when {
             g.body -> bodyGradient
@@ -172,19 +174,6 @@ class SceneBuilder(
         ops += formLights
     }
 
-    /** Cylindrical shading across a limb: a soft light on the lit flank, a core shadow on the other. */
-    private fun band(ops: MutableList<Op>, p: Prim, b: FloatArray) {
-        val dx = b[2] - b[0]; val dy = b[3] - b[1]
-        val l = sqrt(dx * dx + dy * dy)
-        if (l < 1e-3f) return
-        var nx = -dy / l; var ny = dx / l
-        if (nx * Projector.LIGHT_X + ny * Projector.LIGHT_Y < 0f) { nx = -nx; ny = -ny }
-        val mx = (b[0] + b[2]) / 2f; val my = (b[1] + b[3]) / 2f
-        val r = b[4]
-        ops += Op(p.path, Ink.HIGHLIGHT, gradient = Gradient(mx + nx * r, my + ny * r, mx + nx * r * 0.2f, my + ny * r * 0.2f, 0f, 0f, 0.15f, 0f))
-        ops += Op(p.path, Ink.SHADOW, gradient = Gradient(mx - nx * r * 0.3f, my - ny * r * 0.3f, mx - nx * r, my - ny * r, 0f, 0f, 0f, 0.22f))
-    }
-
     private fun Ink.isBodyTone() = this == Ink.BODY || this == Ink.BODY_FAR || this == Ink.SHOE || this == Ink.HAIR
 
     // ---------------------------------------------------------------- primitives
@@ -206,13 +195,13 @@ class SceneBuilder(
         return prim
     }
 
-    private fun Group.capsule(a: Vec3, ra: Float, b: Vec3, rb: Float, ink: Ink, shade: Float = 0f, depthBias: Float = 0f, shaded: Boolean = true): Prim {
+    private fun Group.capsule(a: Vec3, ra: Float, b: Vec3, rb: Float, ink: Ink, shade: Float = 0f, depthBias: Float = 0f): Prim {
         val path = PathData()
         val ax = proj.x(a); val ay = proj.y(a); val bx = proj.x(b); val by = proj.y(b)
         Shapes.capsule(path, ax, ay, ra, bx, by, rb)
         val grown = if (outlined) PathData().also { Shapes.capsule(it, ax, ay, ra + OUTLINE_GROW, bx, by, rb + OUTLINE_GROW) } else null
         extend(ax, ay, ra); extend(bx, by, rb)
-        val prim = Prim(path, proj.depth(lerp(a, b, 0.5f)) + depthBias, ink, shade, band = if (shaded) floatArrayOf(ax, ay, bx, by, (ra + rb) / 2f) else null, outline = grown)
+        val prim = Prim(path, proj.depth(lerp(a, b, 0.5f)) + depthBias, ink, shade, outline = grown)
         prims += prim
         return prim
     }
@@ -326,7 +315,7 @@ class SceneBuilder(
         g.ellipsoid(w + chest * Vec3(-9.2f, 16f, 0f), chest, 3f, 8.5f, 9.5f, ink, MuscleRegion.MID_BACK, -chest.xAxis)
         // Neck.
         val neckTop = sk.neckBase + sk.headFrame * Vec3(1.8f, 9.5f, 0f)
-        g.capsule(sk.neckBase, 6.8f, neckTop, 5.8f, ink, shaded = false)
+        g.capsule(sk.neckBase, 6.8f, neckTop, 5.8f, ink)
         out += g
         return TorsoParts(g, pelvis)
     }
@@ -467,21 +456,21 @@ class SceneBuilder(
                 bar.cylinder(p + Vec3(0f, h, -half), p + Vec3(0f, h, half), 1.8f, Ink.METAL)
                 out += bar
                 for (s in floatArrayOf(-1f, 1f)) {
-                    val post = Group(outlined = true)
+                    val post = Group(outlined = true, framed = false)
                     post.box(p + Vec3(-4f, (h + 6f) / 2f, s * (half + 3f)), Mat3.IDENTITY, 3f, (h + 6f) / 2f, 3f, Ink.FRAME)
                     post.box(p + Vec3(-4f, 1.5f, s * (half + 3f)), Mat3.IDENTITY, 30f, 1.5f, 4f, Ink.FRAME)
                     out += post
                 }
             }
             EquipmentKind.CABLE_STACK -> {
-                val g = Group(outlined = true)
-                val pulleyH = if (item.size > 0f) item.size else 190f
-                g.box(p + f * Vec3(0f, 105f, 0f), f, 10f, 105f, 13f, Ink.FRAME)
-                g.box(p + f * Vec3(3f, 40f, 0f), f, 8f, 26f, 9f, Ink.PLATE, shade = 0.05f)
+                val tower = Group(outlined = true, framed = false)
+                tower.box(p + f * Vec3(0f, 105f, 0f), f, 10f, 105f, 13f, Ink.FRAME)
+                tower.box(p + f * Vec3(3f, 40f, 0f), f, 8f, 26f, 9f, Ink.PLATE, shade = 0.05f)
+                out += tower
+                val g = Group(outlined = true, depthOverride = tower.depth + 0.01f)
                 val pulley = pulleyPoint(eq)
                 g.cylinder(pulley - f.zAxis * 1.5f, pulley + f.zAxis * 1.5f, 4.5f, Ink.METAL, hub = 1.5f)
                 out += g
-                @Suppress("UNUSED_VARIABLE") val unused = pulleyH
             }
             EquipmentKind.CABLE_HANDLE -> {
                 val g = Group(outlined = false)
@@ -501,7 +490,7 @@ class SceneBuilder(
                 out += g
             }
             EquipmentKind.MAT -> {
-                val g = Group(outlined = false, depthOverride = -9_000f)
+                val g = Group(outlined = false, depthOverride = -9_000f, framed = false)
                 val len = if (item.length > 0f) item.length else 180f
                 g.box(p + f * Vec3(0f, 0.6f, 0f), f, len / 2f, 0.6f, 30f, Ink.PAD, shade = 0.08f)
                 out += g

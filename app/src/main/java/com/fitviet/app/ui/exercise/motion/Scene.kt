@@ -99,6 +99,8 @@ class Op(
     val stroke: Float = 0f,
     /** Clip the op to this path (e.g. muscle definition kept inside its own outline). */
     val clip: PathData? = null,
+    /** False for scenery that may run off the card (rig posts, cable towers, the mat): framing ignores it. */
+    val framed: Boolean = true,
 )
 
 class Scene(val ops: List<Op>)

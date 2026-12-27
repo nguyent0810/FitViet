@@ -181,7 +181,6 @@ fun DrawScope.drawMotionScene(scene: Scene, palette: MotionPalette, bounds: Boun
         for (op in scene.ops) {
             if (op.stroke > 0f && !MotionRenderFlags.strokes) continue
             if (op.radial != null && !MotionRenderFlags.radials) continue
-            if (op.gradient != null && op.gradient.alpha1 + op.gradient.alpha0 < 1f && !MotionRenderFlags.bands) continue
             val path = op.path.into(cache.shape)
             val style = if (op.stroke > 0f) Stroke(width = op.stroke, cap = StrokeCap.Round, join = StrokeJoin.Round) else Fill
             val draw: DrawScope.() -> Unit = {
@@ -220,5 +219,4 @@ fun rememberMotionRuntime(exerciseNameVi: String): MotionRuntime? {
 object MotionRenderFlags {
     var strokes = true
     var radials = true
-    var bands = true
 }
