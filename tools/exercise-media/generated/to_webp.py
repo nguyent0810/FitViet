@@ -3,6 +3,11 @@
 # (8-level lossless, ../line_art_webp.py)
 # in app/src/main/res/drawable-nodpi/gen_<const>_<n>.webp, rewrites the own-work entries of
 # app/src/main/assets/credits/exercise_media.json and the generated block of EXERCISE_PHOTOS in ExerciseMedia.kt.
+import sys as _sys
+_sys.exit('RETIRED (r2-motion-wire): the app no longer ships exercise drawings; every exercise visual is drawn by '
+          'the motion engine (app/src/main/java/com/fitviet/app/ui/exercise/motion). This tool is kept for reference '
+          'only and must not write into app/ again.')
+
 import glob, json, os, re, sys
 from PIL import Image
 

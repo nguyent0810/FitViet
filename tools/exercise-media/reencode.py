@@ -2,6 +2,11 @@
 # Re-encodes every app/src/main/res/drawable-nodpi/*.webp with line_art_webp.save_line_art (the format all
 # generators now write). Dimensions stay 800x533; grey levels are snapped to 8. --check only reports files
 # that are not in that format yet (non-zero exit if any).
+import sys as _sys
+_sys.exit('RETIRED (r2-motion-wire): the app no longer ships exercise drawings; every exercise visual is drawn by '
+          'the motion engine (app/src/main/java/com/fitviet/app/ui/exercise/motion). This tool is kept for reference '
+          'only and must not write into app/ again.')
+
 import glob, os, sys
 from multiprocessing import Pool
 from PIL import Image

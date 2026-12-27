@@ -30,6 +30,16 @@ name: "08 Exercise library by muscle group, search, filter, detail, add to today
 # Detail, then add it to today's planned session.
 - tapOn: "Đẩy ngực tạ đơn"
 - assertVisible: "Dumbbell Bench Press"
+# r2-motion-wire: the hero is the motion engine's player: pause/play, speed, camera angle, muscle legend.
+- assertVisible: "Đẩy ngực tạ đơn, hình động minh hoạ kỹ thuật"
+- tapOn: "Tạm dừng chuyển động"
+- assertVisible: "Phát chuyển động"
+- tapOn: "Tốc độ phát 1×.*"
+- assertVisible: "Tốc độ phát 0,5×.*"
+- tapOn: "Chính diện"
+- assertVisible: "Cơ chính.*"
+- tapOn: "Phát chuyển động"
+- takeScreenshot: 08_exercise_detail_front
 - tapOn: "Thêm vào buổi hôm nay"
 - assertVisible: "Đã thêm vào cuối buổi hôm nay"
 - takeScreenshot: 08_exercise_detail_added

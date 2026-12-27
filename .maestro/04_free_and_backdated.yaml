@@ -36,7 +36,8 @@ name: "04 Free and backdated workouts from Home quick actions"
 - assertVisible: "Buổi tập đã qua · .*"
 - tapOn: "Thêm bài tập"
 - tapOn: "Tìm bài tập.*"
-- inputText: "squat"
+- inputText: "squat khong ta"
+# r2-motion-wire: the 975-row catalog has many matches for the short query; the full name keeps the target on screen.
 - tapOn: "Squat không tạ"
 - tapOn:
     id: "workout_primary_cta"
