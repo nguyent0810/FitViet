@@ -104,7 +104,7 @@ Tổng cộng 39 nhánh đã được review và merge, khoảng 2 270 file thay
 ## 5. Còn tồn đọng (đã ghi trong PROGRESS.md)
 
 - 15 chỗ dùng `BasicTextField(value, onValueChange)` đã lỗi thời. Chuyển sang TextFieldState cần đổi kiến trúc ViewModel, nên để đợt sau.
-- Một số tư thế tự vẽ chưa đẹp: clamshell, curtsy lunge, fire hydrant, front lever, muscle-up.
+- (Đã thay bằng hệ hoạt ảnh vòng 3, xem mục 7.)
 - Một vài tên bài tập còn tiếng Anh, ví dụ "Cable fly". Đây là thuật ngữ gym phổ biến, chưa đổi.
 - Baseline profile chưa sinh lại cho các màn mới của vòng 2.
 - Chưa có ảnh chụp giao diện tiếng Anh, mới chỉ kiểm tra bằng cách đọc file chuỗi.
@@ -114,8 +114,47 @@ Tổng cộng 39 nhánh đã được review và merge, khoảng 2 270 file thay
 
 1. **Beta kín**: phát hành qua Google Play internal testing cho 20–50 người tập thật, thu phản hồi bằng GitHub issues.
 2. **Backend Supabase (free tier)** khi cần đồng bộ nhiều máy. Schema đã sẵn sàng cho việc này.
-3. **Media**: thay dần các tư thế tự vẽ còn yếu bằng video hoặc ảnh có giấy phép CC.
+3. **Hoạt ảnh**: thêm khớp cổ tay và camera đi theo cho các bài di chuyển (xem mục 7).
 4. **Sau beta**: sinh lại baseline profile và đo trên 2–3 máy Android tầm trung phổ biến ở Việt Nam.
+
+## 7. Vòng 3: thư viện 975 bài và hệ hoạt ảnh thống nhất
+
+**Thư viện theo nhóm**
+- Bài tập duyệt theo 12 nhóm cơ, lọc theo dụng cụ và trình độ.
+- Thực phẩm duyệt theo 22 nhóm (11 nhóm món, 11 nhóm nguyên liệu), thêm nhanh vào bữa.
+
+**Thư viện bài tập: từ 295 lên 975 bài**
+- 373 bài gốc và 600 biến thể, chia thành 159 họ.
+- Phân loại theo 24 kiểu chuyển động và 43 loại dụng cụ.
+- Dữ liệu chữ lấy từ free-exercise-db (giấy phép Unlicense, có ghi công). Không dùng ảnh của nguồn này.
+- Dịch lại tên các bài cử tạ Olympic: "Cử giật", "Cử đẩy", "Lật tạ", "Đẩy tạ".
+
+**Hoạt ảnh hướng dẫn: một hệ thống cho mọi bài**
+- Engine tự viết, vẽ ngay trên máy, gồm:
+  - khung xương 3D, IK hai đoạn, giới hạn khớp;
+  - nhân vật vẽ liền một khối, có cơ trên đường viền, tóc, bàn tay nắm đòn, giày;
+  - cơ chính tô màu lime.
+- Phủ cả 975/975 bài: 13 bài viết tay, 962 bài tự suy ra từ dữ liệu phân loại, khoảng 330 biến thể chuyển động, khoảng 30 loại dụng cụ.
+- Có test bắt buộc mọi bài đều có hoạt ảnh và qua kiểm tra khớp, tiếp đất, độ mượt.
+- Dùng ở:
+  - danh sách: hình tĩnh có cache;
+  - màn chi tiết: phát/dừng, tốc độ 0.5×/1×, góc nghiêng, 3/4 hoặc chính diện, chú thích cơ;
+  - màn tập: tự dừng khi nghỉ, khi app ẩn hoặc khi hình bị khuất.
+- Bài tập tự tạo: chọn kiểu chuyển động, app gợi ý theo nhóm cơ và dụng cụ, xem trước hoạt ảnh ngay trong form.
+- Gỡ 578 hình cũ không đồng đều. APK bản release giảm từ 11,96 MB xuống 7,55 MB.
+- Cuộn danh sách 975 bài trên MuMu: tỉ lệ khung hình giật từ 21,5% xuống 0,1%. Giả lập dao động: chính bản cũ từng đo được cả 27% lẫn 21,5%.
+
+**Kiểm tra cuối vòng 3** (master `744c3f9`)
+- Build, lint và 1371 unit test đều đạt, 0 lỗi.
+- Maestro 10/10 flow đạt khi cài sạch trên MuMu (8 phút 19 giây).
+- Nâng cấp từ bản v29 đã có lịch sử tập lên v30: lịch sử còn nguyên, thư viện có 975 bài, không crash.
+
+**Hoạt ảnh còn yếu** (chi tiết trong design doc §9.4)
+- Dụng cụ vẽ tạm: lật lốp xe, búa tạ, máy leo cầu thang.
+- Chưa có khớp cổ tay, nên các bài cổ tay chỉ rung nhẹ cẳng tay.
+- Bài di chuyển (farmer carry, sled) chỉ bước tại chỗ.
+- Chưa vẽ dây kháng lực quấn quanh chân.
+- Ở góc nghiêng của bài đẩy ngực tạ đòn, đĩa tạ gần đè lên ngực.
 
 ## Tài liệu liên quan
 
@@ -123,4 +162,6 @@ Tổng cộng 39 nhánh đã được review và merge, khoảng 2 270 file thay
 - Nghiên cứu enterprise UX và plan vòng 2: `docs/research/2026-12-27-*.md`
 - Ảnh chụp trước/sau từng hạng mục: `docs/ui/*/`
 - Hiệu năng: `docs/perf/2026-12-27-w3d.md`
+- Hệ hoạt ảnh: `docs/research/2026-12-27-exercise-motion-system.md`, bảng hình `docs/ui/r2-motion-*/`
+- Mở rộng thư viện: `docs/research/2026-12-27-exercise-library-expansion.md`
 - Nhật ký chi tiết: `PROGRESS.md`
