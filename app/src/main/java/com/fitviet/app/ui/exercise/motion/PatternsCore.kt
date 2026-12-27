@@ -838,14 +838,11 @@ internal object CorePatterns {
         val ballX = 34f
         val eq = listOf(EquipmentItem("ball", EquipmentKind.STABILITY_BALL, Mount.Fixed(Vec3(ballX, 32f, 0f)), size = 32f))
         val top = 64f
-        var ax = -88f
         fun at(dx: Float, dz: Float): Pose {
             val sh = Vec3(ballX - 6f + dx, top + 3f + Body.UPPER_ARM, dz)
             val hand = LimbPose.hand(Vec3(ballX + 14f + dx, top - 4f, 6f), elbow = Vec3(1f, -0.9f, 0.15f))
-            return plankAt(sh, hand.copy(target = Vec3(hand.target.x, hand.target.y, 6f - dz)), hand.copy(target = Vec3(hand.target.x, hand.target.y, 6f + dz)), ankleX = ax + 8f, bend = 16f, eq = eq, effort = 1f)
+            return plankAt(sh, hand.copy(target = Vec3(hand.target.x, hand.target.y, 6f - dz)), hand.copy(target = Vec3(hand.target.x, hand.target.y, 6f + dz)), eq = eq, effort = 1f)
         }
-        val c0 = plankAt(Vec3(ballX - 6f, top + 3f + Body.UPPER_ARM, 0f), LimbPose.hand(Vec3(ballX + 14f, top - 4f, 6f), elbow = Vec3(1f, -0.9f, 0.15f)), eq = eq)
-        ax = c0.legR.target.x
         val n = at(5f, 0f); val e = at(0f, 5f); val so = at(-5f, 0f); val w = at(0f, -5f)
         return spec(req, mapOf("n" to n, "e" to e, "s" to so, "w" to w),
             listOf(Step("e", 0.6f, Easing.LINEAR), Step("s", 0.6f, Easing.LINEAR), Step("w", 0.6f, Easing.LINEAR), Step("n", 0.6f, Easing.LINEAR)),
