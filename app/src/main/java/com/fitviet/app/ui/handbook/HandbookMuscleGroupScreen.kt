@@ -97,15 +97,17 @@ fun HandbookMuscleGroupScreen(
     var showFilters by rememberSaveable { mutableStateOf(false) }
     val q = state.query
     val activeCount = (if (q.equipment.isNotEmpty()) 1 else 0) + (if (q.difficulties.isNotEmpty()) 1 else 0) +
+        (if (q.patterns.isNotEmpty()) 1 else 0) + (if (q.equipmentTypes.isNotEmpty()) 1 else 0) +
         (if (q.sort != ExerciseSort.RECOMMENDED) 1 else 0)
-    val filtered = q.equipment.isNotEmpty() || q.difficulties.isNotEmpty() || header.selectedRegion != null
+    val filtered = q.equipment.isNotEmpty() || q.difficulties.isNotEmpty() || q.patterns.isNotEmpty() ||
+        q.equipmentTypes.isNotEmpty() || header.selectedRegion != null
     val clearAll: () -> Unit = {
         actions.onClear()
         viewModel.selectRegion(null)
     }
     val listState = rememberLazyListState()
     // Keep the hero in view when a filter changes the list (the pinned chips stay where they are).
-    LaunchedEffect(q.equipment, q.difficulties, q.sort, header.selectedRegion) {
+    LaunchedEffect(q.equipment, q.difficulties, q.sort, q.patterns, q.equipmentTypes, header.selectedRegion) {
         if (listState.firstVisibleItemIndex > HEADER_ITEMS) listState.scrollToItem(HEADER_ITEMS)
     }
 
@@ -178,14 +180,15 @@ fun HandbookMuscleGroupScreen(
                     item(key = "sheet") {
                         FilterButton(activeCount = activeCount, onClick = { showFilters = true }, modifier = Modifier.padding(end = 2.dp))
                     }
-                    items(header.equipment, key = { "eq-${it.name}" }) { category ->
+                    // R2 — concrete equipment (main implement); the sheet adds movement patterns.
+                    items(header.equipment, key = { "eq-${it.name}" }) { type ->
                         LibraryChip(
-                            label = stringResource(category.labelRes()),
-                            selected = category in q.equipment,
+                            label = stringResource(type.labelRes()),
+                            selected = type in q.equipmentTypes,
                             role = Role.Checkbox,
                             onClick = {
                                 haptics.perform(HapticEvent.Tick)
-                                actions.onToggleEquipment(category)
+                                actions.onToggleEquipmentType(type)
                             },
                         )
                     }
