@@ -32,10 +32,11 @@ internal fun exerciseInitials(name: String): String =
         .joinToString("") { word -> String(Character.toChars(word.codePointAt(0))).uppercase() }
 
 /**
- * What an exercise without a licensed drawing shows: a soft accent gradient, the muscle group's
- * pictogram and the name's initials — so a list of new exercises still reads as designed rather
- * than "missing". [large] (detail hero / workout media) adds a "no illustration yet" caption and is
- * announced to TalkBack; the small list variant is decorative (its row already names the exercise).
+ * What an exercise the motion engine can't animate shows (in practice a user's own exercise without a
+ * movement pattern to derive from): a soft accent gradient, the muscle group's pictogram and the name's
+ * initials — so it still reads as designed rather than "missing". [large] (detail hero / workout media)
+ * adds a "no animation yet" caption and is announced to TalkBack; the small list variant is decorative
+ * (its row already names the exercise).
  *
  * Deliberately no `BoxWithConstraints`: [ExerciseMediaBox] is placed under `IntrinsicSize` parents,
  * where a subcomposition layout throws. The caller clips; the background pictogram may overflow.

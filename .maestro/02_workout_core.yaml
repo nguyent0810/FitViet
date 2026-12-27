@@ -32,7 +32,8 @@ tags: [smoke]
 - assertVisible: "Các bài của buổi"
 - tapOn: "Thêm bài tập"
 - tapOn: "Tìm bài tập.*"
-- inputText: "keo xa"
+- inputText: "keo xa ngua tay"
+# r2-motion-wire: the 975-row catalog has many matches for the short query; the full name keeps the target on screen.
 - tapOn: "Kéo xà ngửa tay"
 - assertVisible: "Bài 1/8 · 3/.* set"
 - tapOn:

@@ -9,6 +9,11 @@
 #       https://raw.githubusercontent.com/everkinetic/data/main/dist/png/ (keep it outside the repo).
 #       Writes the WebPs into out_webp_dir (copy them to app/src/main/res/drawable-nodpi/), updates
 #       app/src/main/assets/credits/exercise_media.json in place and prints the Kotlin map lines.
+import sys as _sys
+_sys.exit('RETIRED (r2-motion-wire): the app no longer ships exercise drawings; every exercise visual is drawn by '
+          'the motion engine (app/src/main/java/com/fitviet/app/ui/exercise/motion). This tool is kept for reference '
+          'only and must not write into app/ again.')
+
 import json, os, re, sys, io
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mapping import E, E_EXPANSION

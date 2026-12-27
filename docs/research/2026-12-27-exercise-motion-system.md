@@ -1,4 +1,4 @@
-# Exercise motion system (phase 1: prototype + quality gate; phase 2: whole catalog — see §9)
+# Exercise motion system (phase 1: prototype + quality gate; phase 2: whole catalog — see §9; wired into every screen — see §10)
 
 Branch `r2-motion-proto`, 2026-12-27. Code: `app/src/main/java/com/fitviet/app/ui/exercise/motion/`.
 Data: `app/src/main/assets/motion/specs/<group>.json` (phase 1: `exercises.json`, now split). Gallery (debug only):
@@ -484,3 +484,54 @@ chosen for every exercise).
   swings/cleans (bottoms-up looks like a normal clean), jumps slightly floaty (smooth easing for the 60 fps gate).
 - **Bands round the legs are not drawn** (banded bridge / clamshell / fire hydrant / abduction).
 - Muscle highlights come from the catalog's labels, so they are only as good as those labels.
+
+## 10. Wired into the app: the single source of exercise visuals (branch `r2-motion-wire`, 2026-12-27)
+
+The engine now draws every exercise image in production; the 578 bundled drawings (`ek_` / `wger_` / `gen_`,
+`res/drawable-nodpi`, ~6 MB) and their credits list are gone. Wiring lives in `ui/exercise/ExerciseMedia.kt`
+(lists, workout) and `ui/exercise/ExerciseHeroPlayer.kt` (detail hero); no engine file changed behaviour.
+
+| Surface | What it shows |
+|---|---|
+| Library (all exercises, muscle-group screens, handbook), exercise picker, program search results, monthly-plan day rows, workout preview cards, skills screens, detail "alternatives" | **Still** (`ExerciseThumbnail` / `ExerciseMediaBox(animate = false)`): the spec's `staticPose` |
+| Exercise detail | **Hero player** (`ExerciseHeroPlayer`): loop, play/pause, 0.5× / 1×, camera Side · 3/4 · Front, muscle legend |
+| Live workout (straight sets, superset) | **Animated** figure of the current exercise (`ExerciseMediaBox(animate = true)`) |
+| Custom exercise | derived like a catalog row when it carries a movement pattern; otherwise `ExercisePlaceholder` |
+
+- **Resolution** (`ExerciseMotion`): `MotionLibrary.runtimeFor(context, ExerciseEntity)` for every row (explicit
+  entry → family → derived). A custom row has no catalogKey, so it gets a synthetic one (`custom:<uuid>:<updatedAt>`)
+  and goes through the same derivation; today's custom form records no movement pattern, so customs show the
+  placeholder. Results (hits and misses) are memoised per key; any exception → placeholder, never a crash.
+  Resolving runs on `Dispatchers.Default` the first time an exercise is seen.
+- **Stills: render once, cache bitmaps.** A still is rendered off the main thread into an `ImageBitmap`
+  (`CanvasDrawScope` on a bitmap canvas, the same `drawMotionScene` the live canvas uses) with a *private*
+  `MotionRuntime` built from the shared spec (engine caches such as `MotionClip.solvedKeys` are not thread-safe, so the
+  shared runtime stays main-thread only). Cache: a byte-bounded `LruCache` keyed by (exercise key, width px,
+  height px, theme = isLight + paper + accent ARGB), 1/10 of the heap clamped to 4–32 MB (~200 thumbnails at 64 dp ×
+  3x), at most two renders in flight, trimmed on `onTrimMemory`. Fixed-size thumbnails know their pixel size on the
+  first composition, so a row scrolling back in is a synchronous cache hit (no placeholder flash); fill-width cards
+  remember their last measured size per exercise for the same effect. Scrolling the 975-row list therefore draws
+  bitmaps only: no scene builds or path rasterising on the UI thread.
+- **Animated canvas** (`ExerciseMotionCanvas`): the runtime for the chosen camera is prepared on `Dispatchers.Default`
+  (still + 40-sample loop framing forced there), then used on the main thread only. The loop framing is used for
+  the still too, so pressing play never makes the figure jump. The clock (`withFrameNanos`) runs only while
+  playing, the host is RESUMED (`repeatOnLifecycle`) and the canvas has on-screen bounds (`boundsInWindow`); the
+  clock is read only in the draw lambda. Pause freezes on the current frame. In the workout the figure stops during
+  rest (straight: `!isResting`; superset: only the active half animates, both are stills while resting).
+- **Hero controls**: camera presets are yaw 0 / 35 / 90 (`MotionAngle`); the preset nearest the authored camera is
+  selected first and renders the authored yaw exactly. Reduced motion starts paused on the still; the user's play
+  button still works. The legend swatches are `MotionPalette` colours for `MUSCLE_PRIMARY` (= `AccentFill`) and
+  `MUSCLE_SECONDARY`. Thumbnail → hero uses `hrSharedBounds` (container transform) on both ends.
+- **Perf (MuMu, `benchmark` build = release R8 config, 975-row "Tất cả bài tập" list, 20 flings down + 10 up, fresh
+  process, `dumpsys gfxinfo`)**: MuMu's GPU completion pacing swings between runs (the same baseline APK measured
+  27 % and 22 % legacy-janky in quiet runs, and ~19 ms/frame swap→complete in a busy run), so the UI-side stage times
+  are the stable comparison. Same-session back-to-back: **before** 21.5 % legacy janky (p90 19 ms), **after**
+  0.1 % (p90 5 ms); new-style "Janky frames" 0 % for both. Frame stages (last 120 frames, p50/p90): UI thread
+  1.47/2.35 ms before vs 1.03–1.15/1.64–1.75 ms after; RenderThread issue 0.64/1.15 vs 0.53/0.80 ms.
+- **Size**: release APK (unsigned, R8) **11.96 MB → 7.55 MB**.
+- **Credits**: the media-credits model, screen section and `assets/credits/exercise_media.json` are removed; the
+  screen keeps the "Hình minh hoạ bài tập" section with one line (vi + en) saying the animations are FitViet's own,
+  drawn in code by its motion engine. free-exercise-db (text, Unlicense), USDA, skill-tree sources and fonts stay.
+  `ContentCreditsTest` checks no exercise drawings ship and every file a credits asset names exists;
+  `ExerciseMotionWiringTest` checks every seeded row resolves through the production path. `tools/exercise-media/`
+  scripts that wrote into `app/` now exit with a "retired" message.

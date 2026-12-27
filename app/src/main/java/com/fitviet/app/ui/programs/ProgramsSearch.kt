@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.ExerciseEntity
+import com.fitviet.app.ui.exercise.ExerciseThumbnail
 import com.fitviet.app.domain.MuscleRegion
 import com.fitviet.app.ui.common.HrSelectableChip
 import com.fitviet.app.ui.common.musclemap.MuscleMapThumbnail
@@ -174,9 +175,11 @@ internal fun ExerciseResultRow(exercise: ExerciseEntity, onClick: () -> Unit) {
             .background(HrColors.Surface)
             .border(1.dp, HrColors.Border, HrShapes.CardRegular)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .semantics(mergeDescendants = true) {}
+            .padding(start = 8.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        ExerciseThumbnail(exercise = exercise, size = 48.dp, modifier = Modifier.padding(end = 12.dp))
         Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
             Text(text = exercise.nameVi, style = HrType.labelM, color = HrColors.TextHi)
             Text(text = exercise.primaryMuscle, style = HrType.bodyXS, color = HrColors.TextLow)

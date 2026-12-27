@@ -2,7 +2,7 @@ package com.fitviet.app.ui.exercise
 
 import com.fitviet.app.ui.common.SharedKeys
 import com.fitviet.app.ui.common.overlineCase
-import com.fitviet.app.ui.common.hrSharedElement
+import com.fitviet.app.ui.common.hrSharedBounds
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -158,8 +158,6 @@ private fun ExerciseDetailContent(
 ) {
     // rememberSaveable so the selected tab/frame survive rotation.
     var selectedTab by rememberSaveable { mutableStateOf(ExerciseDetailTab.HOW_TO) }
-    var pinnedFrame by rememberSaveable(exercise.id) { mutableStateOf<Int?>(null) }
-    val photoCount = remember(exercise.nameVi) { exercisePhotosFor(exercise.nameVi).size }
     // R2 — English UI shows the English instructions when the catalog has them.
     val english = (LocalConfiguration.current.locales[0] ?: Locale.ROOT).language == "en"
     val instructions = if (english && exercise.instructionsEn.isNotEmpty()) exercise.instructionsEn else exercise.instructions
@@ -177,14 +175,11 @@ private fun ExerciseDetailContent(
                 modifier = Modifier.padding(horizontal = HrDimens.ScreenPaddingHorizontal),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                ExerciseMediaBox(
+                // The motion engine's looping hero; continues the list thumbnail's container transform.
+                ExerciseHeroPlayer(
                     exercise = exercise,
-                    height = 220.dp,
-                    pinnedFrame = pinnedFrame,
-                    // W2-E — continues the library thumbnail's shared-element transition.
-                    modifier = Modifier.hrSharedElement(SharedKeys.exerciseMedia(exercise.id)),
+                    heroModifier = Modifier.hrSharedBounds(SharedKeys.exerciseMedia(exercise.id)),
                 )
-                if (photoCount >= 2) FrameSelector(pinnedFrame = pinnedFrame, onSelect = { pinnedFrame = it })
             }
 
             ExerciseHeader(exercise = exercise, modifier = Modifier.padding(horizontal = HrDimens.ScreenPaddingHorizontal))
@@ -257,42 +252,6 @@ private fun EditCustomButton(onClick: () -> Unit) {
         ) {
             Icon(imageVector = FitVietIcons.Pencil, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(16.dp))
             Text(text = stringResource(R.string.w3a_custom_edit), style = HrType.labelS, color = HrColors.Accent, modifier = Modifier.padding(start = 6.dp))
-        }
-    }
-}
-
-/** "Chuyển động · Bắt đầu · Kết thúc": loop the two frames, or hold one to study the position. */
-@Composable
-private fun FrameSelector(pinnedFrame: Int?, onSelect: (Int?) -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(PillShape)
-            .background(HrColors.Surface)
-            .border(1.dp, HrColors.Border, PillShape)
-            .padding(3.dp)
-            .selectableGroup(),
-    ) {
-        listOf(null to R.string.w3_frame_loop, 0 to R.string.w3_frame_start, 1 to R.string.w3_frame_end).forEach { (frame, labelRes) ->
-            val selected = pinnedFrame == frame
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = Dimens.MinTouchTarget - 6.dp)
-                    .clip(PillShape)
-                    .background(if (selected) HrColors.AccentFill else Color.Transparent)
-                    .selectable(selected = selected, role = Role.RadioButton, onClick = { onSelect(frame) }),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = stringResource(labelRes),
-                    style = HrType.labelS,
-                    color = if (selected) HrColors.OnAccent else HrColors.TextMid,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(horizontal = 6.dp),
-                )
-            }
         }
     }
 }
@@ -793,7 +752,8 @@ private fun AlternativesSection(alternatives: List<ExerciseEntity>, onOpenExerci
                     ExerciseThumbnail(
                         exercise = alternative,
                         size = 134.dp,
-                        modifier = Modifier.hrSharedElement(SharedKeys.exerciseMedia(alternative.id)).height(90.dp),
+                        height = 90.dp,
+                        modifier = Modifier.hrSharedBounds(SharedKeys.exerciseMedia(alternative.id)),
                     )
                     Text(text = alternative.nameVi, style = HrType.labelM, color = HrColors.TextHi, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 2.dp))
                     Text(text = alternative.equipment, style = HrType.caption, color = HrColors.TextLow, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 2.dp))

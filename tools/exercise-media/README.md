@@ -1,3 +1,8 @@
+> **Retired (r2-motion-wire, 2026-12-27).** The app no longer ships these drawings: every exercise visual is drawn at
+> runtime by the motion engine (`app/src/main/java/com/fitviet/app/ui/exercise/motion`, design doc
+> `docs/research/2026-12-27-exercise-motion-system.md` §10). The scripts that wrote into `app/` (`add_everkinetic.py`,
+> `generated/to_webp.py`, `reencode.py`) now exit immediately; the rest are kept for reference.
+
 # Exercise media pipeline
 
 Rebuilds `app/src/main/res/drawable-nodpi/*.webp`, `app/src/main/assets/credits/exercise_media.json` and

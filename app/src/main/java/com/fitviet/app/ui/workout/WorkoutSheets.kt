@@ -66,6 +66,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.ExerciseEntity
+import com.fitviet.app.ui.exercise.ExerciseThumbnail
 import com.fitviet.app.domain.MuscleGroup
 import com.fitviet.app.domain.PlateCalculator
 import com.fitviet.app.ui.common.HrEmptyState
@@ -351,6 +352,7 @@ private fun PickerRow(exercise: ExerciseEntity, onClick: () -> Unit) {
             .padding(horizontal = 6.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        ExerciseThumbnail(exercise = exercise, size = 48.dp, modifier = Modifier.padding(end = 12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(exercise.nameVi, style = HrType.labelL, color = HrColors.TextHi, maxLines = 2, overflow = TextOverflow.Ellipsis)
             val group = MuscleGroup.entries.firstOrNull { it.name == exercise.muscleGroupCode }

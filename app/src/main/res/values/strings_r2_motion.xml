@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- r2-motion-wire: the motion engine as the app's exercise visuals (player controls, legend, credits). -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="motion_play">Phát chuyển động</string>
+    <string name="motion_pause">Tạm dừng chuyển động</string>
+    <string name="motion_speed_normal">1×</string>
+    <string name="motion_speed_slow">0,5×</string>
+    <string name="motion_speed_a11y">Tốc độ phát %1$s. Chạm để đổi tốc độ</string>
+    <string name="motion_angle_label">Góc nhìn</string>
+    <string name="motion_angle_side">Nghiêng</string>
+    <string name="motion_angle_quarter" tools:ignore="TypographyFractions">3/4</string>
+    <string name="motion_angle_front">Chính diện</string>
+    <string name="motion_legend_primary">Cơ chính</string>
+    <string name="motion_legend_secondary">Cơ phụ</string>
+    <string name="motion_hero_cd">%1$s, hình động minh hoạ kỹ thuật</string>
+    <string name="credits_motion_title">Hình động do FitViet tự tạo</string>
+    <string name="credits_motion_body">Mọi hình minh hoạ và chuyển động bài tập được vẽ bằng mã, ngay trên máy, bởi bộ dựng chuyển động riêng của FitViet. Ứng dụng không dùng ảnh hay hình vẽ của bên thứ ba.</string>
+</resources>

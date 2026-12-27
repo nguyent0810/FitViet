@@ -102,10 +102,7 @@
 
     <!-- Exercise detail -->
     <string name="w3_exercise_not_found">Exercise not found</string>
-    <string name="w3_exercise_placeholder_cd">%1$s, no illustration yet</string>
-    <string name="w3_frame_loop">Motion</string>
-    <string name="w3_frame_start">Start</string>
-    <string name="w3_frame_end">End</string>
+    <string name="w3_exercise_placeholder_cd">%1$s, no animation yet</string>
     <string name="w3_exercise_mistakes_title">Cues &amp; common mistakes</string>
     <string name="w3_exercise_no_steps">No detailed instructions for this exercise yet.</string>
     <string name="w3_exercise_step_cd">Step %1$d</string>

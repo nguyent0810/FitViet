@@ -111,10 +111,7 @@
     <!-- Exercise detail -->
     <string name="w3_exercise_not_found">Không tìm thấy bài tập này</string>
     <!-- %1$s: exercise name -->
-    <string name="w3_exercise_placeholder_cd">%1$s, chưa có hình minh hoạ</string>
-    <string name="w3_frame_loop">Chuyển động</string>
-    <string name="w3_frame_start">Bắt đầu</string>
-    <string name="w3_frame_end">Kết thúc</string>
+    <string name="w3_exercise_placeholder_cd">%1$s, chưa có hình động</string>
     <string name="w3_exercise_mistakes_title">Lưu ý &amp; lỗi thường gặp</string>
     <string name="w3_exercise_no_steps">Bài này chưa có hướng dẫn chi tiết.</string>
     <!-- %1$d: step number -->
