@@ -862,7 +862,7 @@ class SceneBuilder(
                 g.cylinder(p - axis * 6f, p - axis * 12.5f, r, Ink.PLATE, hub = 1.8f)
                 out += g
             }
-            EquipmentKind.BENCH -> {
+            EquipmentKind.BENCH -> if (item.angle != 0f) EquipmentGeometry.draw(eq, sk, EquipmentCanvas(out)) else {
                 val h = if (item.size > 0f) item.size else 44f
                 val len = if (item.length > 0f) item.length else 120f
                 val pad = Group(outlined = true)
@@ -921,6 +921,29 @@ class SceneBuilder(
                 g.box(p + f * Vec3(0f, 0.6f, 0f), f, len / 2f, 0.6f, 30f, Ink.PAD, shade = 0.08f)
                 out += g
             }
+            // Phase-2 equipment: geometry lives in EquipmentGeometry, drawn with these primitives.
+            else -> EquipmentGeometry.draw(eq, sk, EquipmentCanvas(out))
+        }
+    }
+
+    /** [EquipmentPainter] over this builder's groups and primitives (same style as the built-in equipment). */
+    private inner class EquipmentCanvas(private val out: MutableList<Group>) : EquipmentPainter {
+        override fun part(outlined: Boolean, framed: Boolean, ghostInFront: Boolean, depth: Float?, build: EquipmentPart.() -> Unit) {
+            val g = Group(outlined = outlined, depthOverride = depth, framed = framed, ghostInFront = ghostInFront)
+            val part = object : EquipmentPart {
+                override fun cylinder(a: Vec3, b: Vec3, r: Float, ink: Ink, shade: Float, capShade: Float, hub: Float) = g.cylinder(a, b, r, ink, shade, capShade, hub)
+                override fun box(c: Vec3, frame: Mat3, hx: Float, hy: Float, hz: Float, ink: Ink, shade: Float) = g.box(c, frame, hx, hy, hz, ink, shade)
+                override fun sphere(c: Vec3, r: Float, ink: Ink, shade: Float) {
+                    g.ellipsoid(c, Mat3.IDENTITY, r, r, r, ink, shade = shade)
+                }
+                override fun capsule(a: Vec3, ra: Float, b: Vec3, rb: Float, ink: Ink, shade: Float) {
+                    g.capsule(a, ra, b, rb, ink, shade)
+                }
+                override fun line(a: Vec3, b: Vec3, width: Float, ink: Ink, alpha: Float) = g.line(a, b, width, ink, alpha)
+                override val projector: Projector get() = proj
+            }
+            part.build()
+            if (g.prims.isNotEmpty()) out += g
         }
     }
 

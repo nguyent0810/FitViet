@@ -204,7 +204,7 @@ class MotionSpecsTest {
 
     @Test
     fun `defaults apply when optional fields are missing`() {
-        val e = MotionLibraryJson.parseEntry(JSONObject("""{ "key": "burpee", "pattern": "cardio" }"""))
+        val e = MotionLibraryJson.parseEntry(JSONObject("""{ "key": "burpee", "pattern": "cardio", "params": { "variant": "burpee" } }"""))
         assertEquals("burpee", e.request.id)
         assertEquals(null, e.request.primary)
         val spec = MotionPatterns.build(e.request)

@@ -1,0 +1,9 @@
+{ "version": 1,
+  "group": "hinge",
+  "about": "Explicit motion entries for HINGE, LEG_ISOLATION. Rows not listed here are derived from their catalog fields (MotionDerivation). unsupported: catalog keys with no animation yet (must shrink to zero).",
+  "exercises": [
+    {"key": "barbell-deadlift", "nameVi": "Deadlift tạ đòn", "id": "conventional_deadlift", "pattern": "hinge", "position": "standing", "implement": "barbell", "params": {"stanceWidth": 13, "gripWidth": 27}},
+    {"key": "barbell-hip-thrust", "nameVi": "Đẩy hông tạ đòn", "id": "barbell_hip_thrust", "pattern": "hinge", "position": "supine", "implement": "barbell"}
+  ],
+  "unsupported": []
+}

@@ -188,3 +188,10 @@ dependencies {
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.ui.test.junit4)
 }
+
+// Motion spec tests read the bundled spec files and catalog from the source tree: make them test
+// inputs so editing only JSON re-runs the tests instead of reporting them up to date.
+tasks.withType<Test>().configureEach {
+    inputs.dir("src/main/assets/motion").withPropertyName("motionSpecs").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.file("src/main/assets/exercises/catalog.json").withPropertyName("exerciseCatalog").withPathSensitivity(PathSensitivity.RELATIVE)
+}

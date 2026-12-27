@@ -76,6 +76,8 @@ object JointLimits {
     val LUMBAR = -30f..45f
     val THORACIC = -20f..40f
     val NECK = -45f..50f
+    val TWIST = -50f..50f
+    val SIDE_BEND = -40f..40f
 
     /** Max IK miss (cm) before a "planted" hand or foot visibly leaves its target. */
     const val MAX_REACH_ERROR = 0.5f
@@ -103,6 +105,8 @@ object JointLimits {
         check("lumbar", pose.lumbar, LUMBAR)
         check("thoracic", pose.thoracic, THORACIC)
         check("neck", pose.neck, NECK)
+        check("twist", pose.twist, TWIST)
+        check("sideBend", pose.sideBend, SIDE_BEND)
         for (limb in Limb.entries) {
             val e = sk.limb(limb).reachError
             if (e > MAX_REACH_ERROR && !pose.limb(limb).soft) out += "${limb.name} misses its target by ${"%.1f".format(e)} cm"

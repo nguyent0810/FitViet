@@ -66,7 +66,7 @@ class MotionGalleryActivity : ComponentActivity() {
                 "radials" -> MotionRenderFlags.radials = false
             }
         }
-        val entries = MotionLibrary.load(this).values.toList()
+        val entries = MotionLibrary.load(this).entries.values.toList()
         val runtimes = entries.map { it.nameVi to MotionRuntime(MotionPatterns.build(it.request)) }
         setContent {
             FitVietTheme {
