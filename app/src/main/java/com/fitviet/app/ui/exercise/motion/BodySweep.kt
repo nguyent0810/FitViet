@@ -115,9 +115,10 @@ class Sweep private constructor(n: Int) {
 
         /**
          * Builds a sweep through [sections] (at least two). [roundA] / [roundB]: the first / last
-         * section is a joint end (semicircular cap of the section's own half-width).
+         * section is a joint end (semicircular cap of the section's own half-width). Other ends get a cap
+         * of at least [flatCapA] / [flatCapB] times the half-width.
          */
-        fun of(proj: Projector, sections: List<Section>, roundA: Boolean = true, roundB: Boolean = true): Sweep {
+        fun of(proj: Projector, sections: List<Section>, roundA: Boolean = true, roundB: Boolean = true, flatCapA: Float = 0.6f, flatCapB: Float = 0.6f): Sweep {
             val n = sections.size
             val s = Sweep(n)
             for (i in 0 until n) {
@@ -152,8 +153,8 @@ class Sweep private constructor(n: Int) {
                 s.wp[i] = max(0.2f, ext + off)
                 s.wm[i] = max(0.2f, ext - off)
             }
-            s.capA = capLength(proj, sections[0], -tx[0], -ty[0], (s.wp[0] + s.wm[0]) / 2f, roundA)
-            s.capB = capLength(proj, sections[n - 1], tx[n - 1], ty[n - 1], (s.wp[n - 1] + s.wm[n - 1]) / 2f, roundB)
+            s.capA = capLength(proj, sections[0], -tx[0], -ty[0], (s.wp[0] + s.wm[0]) / 2f, roundA, flatCapA)
+            s.capB = capLength(proj, sections[n - 1], tx[n - 1], ty[n - 1], (s.wp[n - 1] + s.wm[n - 1]) / 2f, roundB, flatCapB)
             for (i in 0 until n) {
                 val r = max(s.wp[i], s.wm[i])
                 s.minX = minOf(s.minX, s.cx[i] - r); s.maxX = max(s.maxX, s.cx[i] + r)
@@ -166,13 +167,13 @@ class Sweep private constructor(n: Int) {
             return s
         }
 
-        private fun capLength(proj: Projector, sec: Section, tx: Float, ty: Float, half: Float, round: Boolean): Float {
+        private fun capLength(proj: Projector, sec: Section, tx: Float, ty: Float, half: Float, round: Boolean, flat: Float): Float {
             if (round) return half
             val d3 = proj.right * tx + proj.up * ty
             val fp = sec.front dot d3
             val sp = sec.side dot d3
             val ext = sqrt((sec.rf * fp) * (sec.rf * fp) + (sec.rs * sp) * (sec.rs * sp))
-            return max(ext, half * 0.6f)
+            return max(ext, half * flat)
         }
     }
 }

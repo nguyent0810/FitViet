@@ -309,9 +309,9 @@ class SceneBuilder(
     /** A body part from cross-sections, with its contour, rim and lit copies. */
     private fun Group.sweep(
         sections: List<Section>, ink: Ink, shade: Float = 0f, roundA: Boolean = true, roundB: Boolean = true,
-        depthBias: Float = 0f, layer: Int = 0,
+        depthBias: Float = 0f, layer: Int = 0, flatCapA: Float = 0.6f,
     ): Prim {
-        val s = Sweep.of(proj, sections, roundA, roundB)
+        val s = Sweep.of(proj, sections, roundA, roundB, flatCapA)
         val path = PathData().also { s.emit(it) }
         val grown = if (outlined) PathData().also { s.emit(it, grow = OUTLINE_GROW) } else null
         val rim = if (outlined && body && solid) PathData().also { s.emit(it, grow = OUTLINE_GROW + RIM_WIDTH) } else null
@@ -517,10 +517,22 @@ class SceneBuilder(
         val g = Group(outlined = true, body = true)
         val f = sk.headFrame
         val h = sk.head
-        g.ellipsoid(h + f * Vec3(-0.8f, 1.6f, 0f), f, 9.4f, 9.9f, 7.8f, Ink.BODY)
-        g.ellipsoid(h + f * Vec3(3.4f, -3.6f, 0f), f * Mat3.rotZ(16f), 5.6f, 7.6f, 6.3f, Ink.BODY, depthBias = 0.01f)
-        g.ellipsoid(h + f * Vec3(-1f, -4.6f, 0f), f, 4.8f, 4.8f, 6.7f, Ink.BODY, depthBias = 0.005f)
-        g.ellipsoid(h + f * Vec3(8.9f, -1.8f, 0f), f * Mat3.rotZ(-22f), 1.2f, 2.1f, 1.0f, Ink.BODY, depthBias = 0.02f)
+        // One sweep from the chin to the crown: jaw tapering forward into the chin, cheekbones, the
+        // widest cranium above the ears, the crown.
+        fun hs(y: Float, rf: Float, rs: Float, cf: Float) = Section.inFrame(h, f, Vec3(0f, y, 0f), rf, rs, cf)
+        g.sweep(
+            listOf(
+                hs(-11f, 2.6f, 2.4f, 4.4f),
+                hs(-9f, 5.4f, 4.7f, 3.3f),
+                hs(-5.5f, 8.4f, 6.6f, 1.0f),
+                hs(-1.5f, 9.6f, 7.5f, 0.2f),
+                hs(3f, 9.7f, 7.8f, -0.4f),
+                hs(7.5f, 8.2f, 6.6f, -0.8f),
+                hs(10.2f, 4.2f, 3.6f, -1.0f),
+            ),
+            Ink.BODY, roundA = false, roundB = false,
+        )
+        g.ellipsoid(h + f * Vec3(9.9f, -2.2f, 0f), f * Mat3.rotZ(-22f), 1.2f, 2.0f, 1.0f, Ink.BODY, depthBias = 0.02f)
         hair(g, h + f * HAIR_CENTER, f)
         out += g
     }
@@ -571,7 +583,10 @@ class SceneBuilder(
             path.cubicTo(cx + gax + k * gqx, cy + gay + k * gqy, cx + gqx + k * gax, cy + gqy + k * gay, cx + gqx, cy + gqy)
             path.cubicTo(cx + gqx - k * gax, cy + gqy - k * gay, cx - gax + k * gqx, cy - gay + k * gqy, cx - gax, cy - gay)
             path.lineTo(cx - ax, cy - ay)
-            val vx = bx * s; val vy = by * s
+            // Seen edge-on the plane would give a ruler-straight hairline: keep a gentle arc towards the face.
+            val dl = sqrt(dx * dx + dy * dy).coerceAtLeast(1e-3f)
+            val bulge = HAIRLINE_ARC * sqrt(ax * ax + ay * ay)
+            val vx = bx * s - dx / dl * bulge; val vy = by * s - dy / dl * bulge
             path.cubicTo(cx - ax + k * vx, cy - ay + k * vy, cx + vx - k * ax, cy + vy - k * ay, cx + vx, cy + vy)
             path.cubicTo(cx + vx + k * ax, cy + vy + k * ay, cx + ax + k * vx, cy + ay + k * vy, cx + ax, cy + ay)
             path.close()
@@ -597,9 +612,14 @@ class SceneBuilder(
         fun up(t: Float, rf: Float, rs: Float, cf: Float = 0f, cs: Float = 0f) =
             Section(shoulder + upperAlong * (t * upperLen), upperAlong, front, outward, rf, rs, cf, cs)
         // Deltoid cap rounding over the shoulder, a pinch at its insertion, biceps / triceps belly, elbow.
+        // The dome over the shoulder is full with the arm down and shrinks as the arm rises (raised overhead,
+        // that end of the arm sits in the armpit, not on top of the shoulder).
+        val raise = (upperAlong dot sk.chestFrame.yAxis).coerceIn(-1f, 1f)
+        val domeCap = lerp(0.95f, 0.4f, ((raise + 0.6f) / 1.4f).coerceIn(0f, 1f))
+        val start = lerp(0.0f, 0.1f, ((raise + 0.2f) / 1.0f).coerceIn(0f, 1f))
         val upperArm = g.sweep(
             listOf(
-                up(-0.05f, 6.0f, 6.6f, cs = 0.2f),
+                up(start, 6.3f, 6.9f, cs = 0.5f),
                 up(0.08f, 7.2f, 8.3f, cs = 1.3f),
                 up(0.23f, 6.4f, 7.2f, cf = 0.2f, cs = 0.9f),
                 up(0.41f, 5.3f, 5.3f, cf = 0.1f),
@@ -607,7 +627,7 @@ class SceneBuilder(
                 up(0.83f, 5.1f, 4.6f, cf = 0.35f),
                 up(1f, ELBOW_R, ELBOW_R),
             ),
-            ink, roundA = false,
+            ink, roundA = false, flatCapA = domeCap,
         )
         val deltC = shoulder + upperAlong * 3.2f + outward * 1.8f
         g.muscle(deltC + front * 2.7f, upper, 3.9f, 7.4f, 4.8f, MuscleRegion.FRONT_DELTS, front, Belly(upperAlong, 0.6f), upperArm)
@@ -925,11 +945,12 @@ class SceneBuilder(
         const val GRIP_DISTANCE = 4.5f
 
         /** Hair ellipsoid in the head frame (a little larger than the cranium) and its hairline plane's normal. */
-        val HAIR_CENTER = Vec3(-0.25f, 1.25f, 0f)
-        const val HAIR_RX = 10.0f
-        const val HAIR_RY = 10.5f
+        val HAIR_CENTER = Vec3(-0.4f, 1.6f, 0f)
+        const val HAIR_RX = 10.1f
+        const val HAIR_RY = 11.2f
         const val HAIR_RZ = 8.2f
         val HAIRLINE_NORMAL = Vec3(0.69f, -0.72f, 0f)
+        const val HAIRLINE_ARC = 0.2f
 
         /** A part this much nearer than a lit muscle of its own chain is redrawn over it. */
         const val REDRAW_DEPTH = 3f
