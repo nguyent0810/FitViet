@@ -136,4 +136,70 @@ class ExerciseLibraryTest {
         val lone = exercise(99, "Cuốn cổ tay", MuscleGroup.FOREARM)
         assertTrue(ExerciseLibrary.alternatives(lone, indexed).isEmpty())
     }
+
+    // ---- R2: movement pattern / concrete equipment filters and variant families ----
+
+    private fun tagged(
+        base: ExerciseEntity,
+        pattern: MovementPattern,
+        codes: List<String>,
+        family: String? = null,
+        key: String? = null,
+    ) = base.copy(movementPattern = pattern.name, equipmentCodes = codes, familyKey = family, catalogKey = key)
+
+    private val r2Bench = tagged(bench, MovementPattern.HORIZONTAL_PUSH, listOf("BARBELL", "BENCH"), family = "bench", key = "bench")
+    private val r2DbBench = tagged(dbBench, MovementPattern.HORIZONTAL_PUSH, listOf("DUMBBELL", "BENCH"), family = "bench", key = "db-bench")
+    private val r2Fly = tagged(fly, MovementPattern.CHEST_FLY, listOf("CABLE"))
+    private val r2Squat = tagged(squat, MovementPattern.SQUAT, listOf("BARBELL", "RACK"))
+    private val r2All = listOf(r2Bench, r2DbBench, r2Fly, r2Squat, pushup)
+    private val r2Indexed = ExerciseLibrary.index(r2All)
+
+    @Test
+    fun `pattern filter keeps only exercises of the chosen patterns`() {
+        val result = ExerciseLibrary.apply(r2Indexed, ExerciseLibraryQuery(patterns = setOf(MovementPattern.HORIZONTAL_PUSH)))
+        assertEquals(setOf(1L, 2L), result.map { it.id }.toSet())
+        assertEquals(1, ExerciseLibraryQuery(patterns = setOf(MovementPattern.SQUAT)).activeFilterCount)
+    }
+
+    @Test
+    fun `equipment type filter matches the main implement, never an accessory like the bench`() {
+        val barbell = ExerciseLibrary.apply(r2Indexed, ExerciseLibraryQuery(equipmentTypes = setOf(EquipmentType.BARBELL)))
+        assertEquals(setOf(1L, 5L), barbell.map { it.id }.toSet())
+        val bench = ExerciseLibrary.apply(r2Indexed, ExerciseLibraryQuery(equipmentTypes = setOf(EquipmentType.BENCH)))
+        assertTrue(bench.isEmpty())
+        // An exercise without codes falls back to its text bucket (push-up: "Không thiết bị").
+        val bodyweight = ExerciseLibrary.apply(r2Indexed, ExerciseLibraryQuery(equipmentTypes = setOf(EquipmentType.BODYWEIGHT)))
+        assertEquals(listOf(4L), bodyweight.map { it.id })
+    }
+
+    @Test
+    fun `available patterns and equipment list what the library has`() {
+        assertEquals(
+            listOf(MovementPattern.SQUAT, MovementPattern.HORIZONTAL_PUSH, MovementPattern.CHEST_FLY),
+            ExerciseLibrary.availablePatterns(r2Indexed),
+        )
+        assertEquals(EquipmentType.BARBELL, ExerciseLibrary.availableEquipment(r2Indexed).first())
+        assertFalse(EquipmentType.BENCH in ExerciseLibrary.availableEquipment(r2Indexed))
+    }
+
+    @Test
+    fun `variantsOf lists the family base first and is empty for standalone exercises`() {
+        assertEquals(listOf(1L, 2L), ExerciseLibrary.variantsOf(r2DbBench, r2All).map { it.id })
+        assertTrue(ExerciseLibrary.variantsOf(r2Fly, r2All).isEmpty())
+        // A family whose other members are gone shows no chips.
+        assertTrue(ExerciseLibrary.variantsOf(r2DbBench, listOf(r2DbBench, r2Bench.copy(deletedAt = 1L))).isEmpty())
+    }
+
+    @Test
+    fun `alternatives leave out members of the same family`() {
+        val alternatives = ExerciseLibrary.alternatives(r2Bench, r2Indexed)
+        assertFalse(alternatives.any { it.id == 2L })
+        assertTrue(alternatives.any { it.id == 3L })
+    }
+
+    @Test
+    fun `search also finds an exercise by one of its aliases`() {
+        val withAlias = ExerciseLibrary.index(listOf(bench.copy(aliases = listOf("Bench Press (Barbell)", "Flat bench"))))
+        assertEquals(1, ExerciseLibrary.apply(withAlias, ExerciseLibraryQuery(text = "flat bench")).size)
+    }
 }

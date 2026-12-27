@@ -3,7 +3,13 @@ package com.fitviet.app.data.importer
 import java.text.Normalizer
 
 /** One exercise of FitViet's library as the matcher sees it. */
-data class LibraryExercise(val id: Long, val nameVi: String, val nameEn: String)
+data class LibraryExercise(
+    val id: Long,
+    val nameVi: String,
+    val nameEn: String,
+    /** R2 — other English names of the exercise (Hevy/Strong and free-exercise-db names). */
+    val aliases: List<String> = emptyList(),
+)
 
 sealed interface ExerciseMatch {
     /** Confident: same words (or a known alias), imported without asking. */
@@ -23,20 +29,30 @@ sealed interface ExerciseMatch {
  * simple plurals folded ("Curls" = "Curl"), joined forms unified ("Pull Up" = "Pullups"). The
  * equipment in brackets is ignored when the library name names no equipment ("Leg Press (Machine)"
  * = "Leg Press"), but two different pieces of equipment never match. [ALIASES] covers names that
- * differ by more than word order. Anything else gets the closest name (Jaccard ≥ 0.5) as a
+ * differ by more than word order; since R2 every catalog exercise also carries its own [LibraryExercise.aliases]
+ * (the names Hevy/Strong and free-exercise-db use), matched like names. Anything else gets the closest name (Jaccard ≥ 0.5) as a
  * suggestion, or [ExerciseMatch.None].
  */
 class ExerciseMatcher(library: List<LibraryExercise>) {
     private data class Entry(val exercise: LibraryExercise, val tokens: Set<String>, val core: Set<String>, val equipment: Set<String>)
 
-    private val entries: List<Entry> = library.flatMap { exercise ->
-        // Custom exercises carry the user's own name in both fields; match either.
-        listOf(exercise.nameEn, exercise.nameVi).distinct().map { name ->
-            val tokens = tokens(name)
-            Entry(exercise, tokens, tokens - EQUIPMENT, tokens intersect EQUIPMENT)
-        }
+    private fun entry(exercise: LibraryExercise, name: String): Entry {
+        val tokens = tokens(name)
+        return Entry(exercise, tokens, tokens - EQUIPMENT, tokens intersect EQUIPMENT)
     }
-    private val byKey: Map<String, LibraryExercise> = entries.associate { key(it.tokens) to it.exercise }
+
+    // Custom exercises carry the user's own name in both fields; match either.
+    private val nameEntries: List<Entry> = library.flatMap { exercise ->
+        listOf(exercise.nameEn, exercise.nameVi).distinct().map { entry(exercise, it) }
+    }
+    private val aliasEntries: List<Entry> = library.flatMap { exercise ->
+        exercise.aliases.filter { it.isNotBlank() }.map { entry(exercise, it) }
+    }
+    private val entries: List<Entry> = nameEntries + aliasEntries
+
+    /** An exercise's own name always wins over another exercise's alias with the same words. */
+    private val byKey: Map<String, LibraryExercise> =
+        aliasEntries.associate { key(it.tokens) to it.exercise } + nameEntries.associate { key(it.tokens) to it.exercise }
 
     fun match(importedName: String): ExerciseMatch {
         val tokens = tokens(importedName)

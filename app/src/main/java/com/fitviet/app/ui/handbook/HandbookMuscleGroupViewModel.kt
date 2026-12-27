@@ -4,8 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.fitviet.app.data.repository.HandbookRepository
-import com.fitviet.app.domain.EquipmentCategory
+import com.fitviet.app.domain.EquipmentType
 import com.fitviet.app.domain.ExerciseBrowse
+import com.fitviet.app.domain.ExerciseLibrary
 import com.fitviet.app.domain.ExerciseLibraryQuery
 import com.fitviet.app.domain.MuscleGroup
 import com.fitviet.app.domain.MuscleRegion
@@ -30,8 +31,8 @@ data class MuscleGroupHeaderState(
     val selectedRegion: MuscleRegion? = null,
     /** Regions the hero names: the selected one, else the group's own or (whole-body) its lit ones. */
     val namedRegions: List<MuscleRegion> = emptyList(),
-    /** Equipment buckets that occur in this group, for the quick chips. */
-    val equipment: List<EquipmentCategory> = emptyList(),
+    /** R2 — concrete main implements that occur in this group, most exercises first, for the quick chips. */
+    val equipment: List<EquipmentType> = emptyList(),
 )
 
 /**
@@ -63,7 +64,7 @@ class HandbookMuscleGroupViewModel(val group: MuscleGroup, repository: HandbookR
                 ExerciseBrowse.isWholeBody(group) -> tileLevels.filterValues { it >= NAMED_LEVEL }.keys.sortedBy { it.ordinal }
                 else -> MuscleRegion.ofGroup(group).toList()
             },
-            equipment = list.map { EquipmentCategory.classify(it.equipment) }.distinct().sortedBy { it.ordinal },
+            equipment = ExerciseLibrary.availableEquipment(ExerciseLibrary.index(list)),
         )
     }.flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MuscleGroupHeaderState())

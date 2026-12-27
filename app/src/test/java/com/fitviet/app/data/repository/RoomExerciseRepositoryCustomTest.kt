@@ -40,6 +40,7 @@ class RoomExerciseRepositoryCustomTest {
         override suspend fun update(exercise: ExerciseEntity) {
             rows.value = rows.value.map { if (it.id == exercise.id) exercise else it }
         }
+        override suspend fun updateAll(exercises: List<ExerciseEntity>) { exercises.forEach { update(it) } }
         override suspend fun softDeleteCustom(id: Long, nowMillis: Long) {
             rows.value = rows.value.map { if (it.id == id && it.isCustom && it.deletedAt == null) it.copy(deletedAt = nowMillis, updatedAt = nowMillis) else it }
         }

@@ -126,6 +126,16 @@ fun CreditsScreen(onBack: () -> Unit) {
             }
         }
 
+        // R2 — the exercise list/classification partly comes from free-exercise-db's text (Unlicense).
+        item(key = "exercise-data-title") { SectionTitle(stringResource(R.string.r2lib_credits_section)) }
+        item(key = "exercise-data") {
+            CreditCard(onClick = { uriHandler.openSafely(FREE_EXERCISE_DB_URL) }) {
+                Text(text = FREE_EXERCISE_DB_NAME, style = HrType.labelM, color = HrColors.TextHi)
+                Text(text = stringResource(R.string.r2lib_credits_body), style = HrType.bodyXS, color = HrColors.TextLow)
+                Text(text = stringResource(R.string.r2lib_credits_link), style = HrType.bodyXS, color = HrColors.Accent)
+            }
+        }
+
         // W3-F — the calisthenics skill trees follow these public progressions (text is FitViet's own).
         item(key = "skills-sources-title") { SectionTitle(stringResource(R.string.w3f_credits_section)) }
         item(key = "skills-sources") { BodyText(stringResource(R.string.w3f_sources_body)) }

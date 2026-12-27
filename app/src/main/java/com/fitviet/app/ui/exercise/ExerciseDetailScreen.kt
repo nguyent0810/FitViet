@@ -1,6 +1,7 @@
 package com.fitviet.app.ui.exercise
 
 import com.fitviet.app.ui.common.SharedKeys
+import com.fitviet.app.ui.common.overlineCase
 import com.fitviet.app.ui.common.hrSharedElement
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -49,7 +50,9 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
+import java.util.Locale
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.ExerciseEntity
@@ -90,6 +93,8 @@ fun ExerciseDetailScreen(
     onOpenExercise: (Long) -> Unit = {},
     /** W3-A — "Sửa" on a custom exercise; null hides it. */
     onEditCustom: ((Long) -> Unit)? = null,
+    /** R2 — a variant chip: show that family member instead of this one (replaces, not stacks). */
+    onSwitchVariant: (Long) -> Unit = onOpenExercise,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -126,6 +131,7 @@ fun ExerciseDetailScreen(
                 uiState = uiState,
                 onAddToToday = viewModel::addToToday,
                 onOpenExercise = onOpenExercise,
+                onSwitchVariant = onSwitchVariant,
             )
         }
     }
@@ -148,12 +154,16 @@ private fun ExerciseDetailContent(
     uiState: ExerciseDetailUiState,
     onAddToToday: () -> Unit,
     onOpenExercise: (Long) -> Unit,
+    onSwitchVariant: (Long) -> Unit,
 ) {
     // rememberSaveable so the selected tab/frame survive rotation.
     var selectedTab by rememberSaveable { mutableStateOf(ExerciseDetailTab.HOW_TO) }
     var pinnedFrame by rememberSaveable(exercise.id) { mutableStateOf<Int?>(null) }
     val photoCount = remember(exercise.nameVi) { exercisePhotosFor(exercise.nameVi).size }
-    val guide = remember(exercise.instructions) { ExerciseInstructions.split(exercise.instructions) }
+    // R2 — English UI shows the English instructions when the catalog has them.
+    val english = (LocalConfiguration.current.locales[0] ?: Locale.ROOT).language == "en"
+    val instructions = if (english && exercise.instructionsEn.isNotEmpty()) exercise.instructionsEn else exercise.instructions
+    val guide = remember(instructions) { ExerciseInstructions.split(instructions) }
 
     Column(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -178,6 +188,10 @@ private fun ExerciseDetailContent(
             }
 
             ExerciseHeader(exercise = exercise, modifier = Modifier.padding(horizontal = HrDimens.ScreenPaddingHorizontal))
+
+            if (uiState.variants.size >= 2) {
+                VariantChips(current = exercise, variants = uiState.variants, english = english, onSelect = onSwitchVariant)
+            }
 
             Row(
                 modifier = Modifier.padding(horizontal = HrDimens.ScreenPaddingHorizontal).height(IntrinsicSize.Min),
@@ -482,7 +496,8 @@ private fun HowToTabContent(guide: ExerciseInstructions.Split) {
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(text = stringResource(R.string.exercise_instructions_title), style = HrType.titleS, color = HrColors.TextHi, modifier = Modifier.semantics { heading() })
-            if (guide.steps.isEmpty()) {
+            guide.setup?.let { setup -> GuideNote(label = stringResource(R.string.r2lib_howto_setup), text = setup) }
+            if (guide.steps.isEmpty() && guide.setup == null) {
                 Text(text = stringResource(R.string.w3_exercise_no_steps), style = HrType.bodyM, color = HrColors.TextLow)
             }
             guide.steps.forEachIndexed { index, step ->
@@ -502,6 +517,83 @@ private fun HowToTabContent(guide: ExerciseInstructions.Split) {
                         Text(text = (index + 1).toString(), style = HrType.labelS, color = HrColors.Accent)
                     }
                     Text(text = step, style = HrType.bodyM, color = HrColors.TextMid, modifier = Modifier.weight(1f).padding(top = 4.dp))
+                }
+            }
+            guide.breathing?.let { breathing -> GuideNote(label = stringResource(R.string.r2lib_howto_breathing), text = breathing) }
+        }
+    }
+}
+
+/** R2 — the starting position / breathing line of the instruction template: a small overline
+ * label over the text, read as one item by TalkBack. */
+@Composable
+private fun GuideNote(label: String, text: String) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(HrShapes.CardRegular)
+            .background(HrColors.Bg)
+            .padding(horizontal = 12.dp, vertical = 10.dp)
+            .semantics(mergeDescendants = true) { },
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(text = label.overlineCase(), style = HrType.overline, color = HrColors.Accent)
+        Text(text = text, style = HrType.bodyM, color = HrColors.TextMid)
+    }
+}
+
+/**
+ * R2 — the exercise's variant family as a row of chips (base first). The current one is selected;
+ * tapping another shows it in place of this one. Labels are the short variant labels ("Tạ đơn",
+ * "Ghế nghiêng"), falling back to the name.
+ */
+@Composable
+private fun VariantChips(current: ExerciseEntity, variants: List<ExerciseEntity>, english: Boolean, onSelect: (Long) -> Unit) {
+    val haptics = rememberHrHaptics()
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = stringResource(R.string.r2lib_variants_title).overlineCase(),
+            style = HrType.overline,
+            color = HrColors.TextLow,
+            modifier = Modifier.padding(horizontal = HrDimens.ScreenPaddingHorizontal).semantics { heading() },
+        )
+        LazyRow(
+            modifier = Modifier.fillMaxWidth().selectableGroup(),
+            contentPadding = PaddingValues(horizontal = HrDimens.ScreenPaddingHorizontal),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            items(variants, key = { it.id }) { variant ->
+                val label = (if (english) variant.variantLabelEn else variant.variantLabelVi)?.takeIf { it.isNotBlank() } ?: variant.nameVi
+                val selected = variant.id == current.id
+                val currentCd = stringResource(R.string.r2lib_variant_current_cd, label)
+                Box(
+                    modifier = Modifier
+                        .heightIn(min = Dimens.MinTouchTarget)
+                        .clip(PillShape)
+                        .selectable(
+                            selected = selected,
+                            role = Role.RadioButton,
+                            onClick = {
+                                if (!selected) {
+                                    haptics.perform(HapticEvent.Tick)
+                                    onSelect(variant.id)
+                                }
+                            },
+                        )
+                        .semantics { if (selected) contentDescription = currentCd },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = label,
+                        style = HrType.labelS,
+                        color = if (selected) HrColors.OnAccent else HrColors.TextMid,
+                        maxLines = 1,
+                        modifier = Modifier
+                            .clip(PillShape)
+                            .background(if (selected) HrColors.AccentFill else HrColors.Surface)
+                            .border(1.dp, if (selected) HrColors.AccentFill else HrColors.Border, PillShape)
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                    )
                 }
             }
         }

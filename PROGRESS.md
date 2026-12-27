@@ -3944,3 +3944,42 @@ No schema change.
   real dataset: every category known, spot-checked traits). Maestro: 08 now opens a muscle group first;
   new 09 browses Thịt, sorts by protein, adds Ức gà to Bữa trưa, then searches "pho bo tai", adds and
   undoes.
+
+## R2: exercise library expansion (`r2-library-expansion`, schema v30, 2026-12-27)
+
+- **973 exercises** (was 295): 373 base + 600 variants in 159 families. 394 new ones written from the
+  free-exercise-db *text* (Unlicense; no images), 284 common staples FitViet wrote itself. Full method,
+  counts by pattern/muscle/equipment and the 192 dropped fedb entries with reasons:
+  `docs/research/2026-12-27-exercise-library-expansion.md`.
+- **Taxonomy** (`domain/ExerciseTaxonomy.kt`): `MovementPattern` (24, drives the library filter and the
+  runtime animation templates), `EquipmentType` (43, ordered list per exercise, main implement first, no
+  "other"), `Laterality`, `BodyPosition`, `GripType`, `GripWidth`, `StanceWidth`, `inclineDeg`. Muscle
+  labels gained "Mông bên", "Cơ gập hông", "Cổ" (mapped in `MuscleRegion.fromLabel`).
+- **Schema v30** (`MIGRATION_29_30`, additive): `exercises.catalogKey` (stable slug, key for per-exercise
+  data outside the DB, e.g. animation overrides), `movementPattern`, `laterality`, `equipmentCodes`,
+  `bodyPosition`, `gripType`, `gripWidth`, `stanceWidth`, `inclineDeg`, `familyKey` (= catalogKey of the
+  family base), `variantLabelVi/En`, `instructionsEn`, `aliases`, `planEligible`; index on `familyKey`.
+  Tests in `FitVietMigrationTest` (29→30 shape, rows/ids/updatedAt kept, 26→…→30 data, refresh-without-edit SQL).
+- **Seeding**: 295 Kotlin seeds stay (constants); `assets/exercises/catalog.json` holds their `overlay` plus
+  the 678 JSON-only exercises (`ExerciseCatalog`). `DatabaseSeeder` inserts missing rows by
+  `catalogKey`/`nameVi` and `refreshCatalogRows` rewrites changed catalog fields of seed rows with the
+  `exercises` updatedAt trigger dropped (not an edit). `SeedGate.SEED_REVISION` = 2. MuMu: first launch
+  876 ms, upgrade from v29 734 ms, off the main thread; upgrade kept every old id/uuid/updatedAt.
+  Regenerate the asset with `tools/exercise-library/build_catalog.py` (spec, validator, `fixes.json`).
+- **Instructions**: one template for all 973: `Tư thế bắt đầu: …`, steps, `Hơi thở: …`, `Lỗi thường gặp: …`
+  (English: `Setup:`, `Breathing:`, `Common mistake:`), parsed by `ExerciseInstructions.split`; the detail
+  shows setup/breathing as labelled notes and uses `instructionsEn` in the English UI.
+- **UI (small)**: filter sheet gains "Mẫu chuyển động" and concrete equipment chips (main implement,
+  most common first); the group screen's quick equipment chips use `EquipmentType`
+  (`ExerciseLibrary.availableEquipment`). Exercise detail shows the family as "Biến thể" chips (base first,
+  current selected, Tick haptic); a chip replaces the detail entry instead of stacking. "Bài thay thế" skips
+  family members. Search matches aliases. Screenshots: `docs/ui/r2-library-expansion/` (dark + light).
+- **Import**: `LibraryExercise.aliases`; an exercise's own name always beats another exercise's alias.
+- **Generator**: only `planEligible` exercises (all old seeds, 8 new ones).
+- **Credits**: Ghi công › "Dữ liệu bài tập" (free-exercise-db, Unlicense, from wrkout/exercises.json);
+  `licenses/exercise-data/UNLICENSE-free-exercise-db.txt` updated.
+- **Not done / follow-ups**: clean/snatch Vietnamese names look swapped (nameVi is the seed key; needs a
+  controlled rename by catalogKey); "Air Bike" name clash with the fan bike; no muscle label for tibialis /
+  serratus / rotator cuff; outdoor cardio uses BODYWEIGHT; new exercises show `ExercisePlaceholder` until
+  the pattern-based animation lands.
+

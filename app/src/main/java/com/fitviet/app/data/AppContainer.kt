@@ -12,6 +12,7 @@ import com.fitviet.app.data.legal.LegalPreferences
 import com.fitviet.app.data.local.FitVietDatabase
 import com.fitviet.app.data.local.seed.BundledFood
 import com.fitviet.app.data.local.seed.DatabaseSeeder
+import com.fitviet.app.data.local.seed.ExerciseCatalog
 import com.fitviet.app.data.local.seed.SeedGate
 import com.fitviet.app.data.local.seed.SeedGateInput
 import com.fitviet.app.data.local.seed.SharedPreferencesSeedStampStore
@@ -256,6 +257,7 @@ class AppContainer(
                 },
                 appUpdateTime = appUpdateTime(context),
             ),
+            exerciseCatalogJson = { assets.open(ExerciseCatalog.ASSET_PATH).bufferedReader().use { it.readText() } },
         ).seedIfNeeded()
         Log.i("AppContainer", "Catalog seed ${outcome.name.lowercase()} in ${SystemClock.elapsedRealtime() - seedStart} ms")
         // Housekeeping only: a failure here must not block every screen that awaits this.
