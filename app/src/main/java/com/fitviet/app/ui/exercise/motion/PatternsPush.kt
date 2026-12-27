@@ -77,87 +77,90 @@ internal object PushPatterns {
     }
 
     /** Keyword rules: which push template (and style) animates a catalog row. */
+    /** Keyword test on the row's own key only (a family key would leak the base's words, e.g. 'chest'). */
+    private fun MotionRow.k(vararg words: String) = words.any { key.contains(it) }
+
     fun variantOf(row: MotionRow): String? {
         val pos = row.position
         return when (row.pattern) {
             "HORIZONTAL_PUSH" -> when (pos) {
                 "SUPINE" -> when {
-                    row.named("pin-press") -> "bench:pin"
-                    row.named("squeeze-press") -> "bench:squeeze"
+                    row.k("pin-press") -> "bench:pin"
+                    row.k("squeeze-press") -> "bench:squeeze"
                     else -> "bench"
                 }
                 "KNEELING" -> "pushup:knee"
                 "LUNGE_STANCE" -> "standing_press"
                 "PLANK" -> "pushup" + when {
-                    row.named("archer") -> ":archer"
-                    row.named("band-push") -> ":band"
-                    row.named("incline-push") -> ":incline"
-                    row.named("decline", "feet-elevated") -> ":decline"
-                    row.named("deficit") -> ":deficit"
-                    row.named("diamond") -> ":diamond"
-                    row.named("dive-bomber") -> ":dive"
-                    row.named("hand-release") -> ":release"
-                    row.named("one-arm") -> ":one_arm"
-                    row.named("pseudo-planche") -> ":planche"
-                    row.named("side-plank") -> ":side_plank"
-                    row.named("stability-ball") -> ":ball"
-                    row.named("ring") -> ":ring"
-                    row.named("scapular") -> ":scapular"
-                    row.named("spiderman") -> ":spiderman"
-                    row.named("staggered") -> ":staggered"
-                    row.named("suspension") -> ":suspension"
-                    row.named("weighted") -> ":weighted"
+                    row.k("archer") -> ":archer"
+                    row.k("band-push") -> ":band"
+                    row.k("incline-push") -> ":incline"
+                    row.k("decline", "feet-elevated") -> ":decline"
+                    row.k("deficit") -> ":deficit"
+                    row.k("diamond") -> ":diamond"
+                    row.k("dive-bomber") -> ":dive"
+                    row.k("hand-release") -> ":release"
+                    row.k("one-arm") -> ":one_arm"
+                    row.k("pseudo-planche") -> ":planche"
+                    row.k("side-plank") -> ":side_plank"
+                    row.k("stability-ball") -> ":ball"
+                    row.k("ring") -> ":ring"
+                    row.k("scapular") -> ":scapular"
+                    row.k("spiderman") -> ":spiderman"
+                    row.k("staggered") -> ":staggered"
+                    row.k("suspension") -> ":suspension"
+                    row.k("weighted") -> ":weighted"
                     else -> ""
                 }
                 "SEATED" -> when {
-                    row.named("seated-cable") -> "machine_press:cable"
-                    row.named("incline") -> "machine_press:incline"
-                    row.named("decline") -> "machine_press:decline"
+                    row.k("seated-cable") -> "machine_press:cable"
+                    row.k("incline") -> "machine_press:incline"
+                    row.k("decline") -> "machine_press:decline"
                     else -> "machine_press"
                 }
                 "STANDING" -> when {
-                    row.named("landmine") -> "landmine_chest"
-                    row.named("svend") -> "svend"
-                    row.named("wall-push") -> "pushup:wall"
+                    row.k("landmine") -> "landmine_chest"
+                    row.k("svend") -> "svend"
+                    row.k("wall-push") -> "pushup:wall"
                     else -> "standing_press"
                 }
                 else -> null
             }
             "VERTICAL_PUSH" -> when (pos) {
-                "HALF_KNEELING" -> if (row.named("landmine")) "landmine:half_kneeling" else "ohp:half_kneeling"
+                "HALF_KNEELING" -> if (row.k("landmine")) "landmine:half_kneeling" else "ohp:half_kneeling"
                 "INVERTED" -> when {
-                    row.named("push-up") -> "handstand:pushup"
-                    row.named("freestanding") -> "handstand:free"
+                    row.k("push-up") -> "handstand:pushup"
+                    row.k("freestanding") -> "handstand:free"
                     else -> "handstand"
                 }
-                "PLANK" -> if (row.named("feet-elevated")) "pike:elevated" else "pike"
+                "PLANK" -> if (row.k("feet-elevated")) "pike:elevated" else "pike"
                 "SEATED" -> when {
-                    row.named("z-press") -> "z_press"
-                    row.named("dip-machine") -> "dip_machine"
-                    row.named("arnold") -> "seated_press:arnold"
-                    row.named("machine", "plate-loaded") && !row.named("smith") -> "seated_press:machine"
+                    row.k("z-press") -> "z_press"
+                    row.k("dip-machine") -> "dip_machine"
+                    row.k("arnold") -> "seated_press:arnold"
+                    row.k("machine", "plate-loaded") && !row.k("smith") -> "seated_press:machine"
                     else -> "seated_press"
                 }
                 "STANDING" -> when {
-                    row.named("jammer") -> "landmine:jammer"
-                    row.named("landmine") -> "landmine"
-                    row.named("log") -> "log"
-                    row.named("push-press") -> "ohp:push"
-                    row.named("arnold") -> "ohp:arnold"
+                    row.k("jammer") -> "landmine:jammer"
+                    row.k("landmine") -> "landmine"
+                    row.k("log") -> "log"
+                    row.k("push-press") -> "ohp:push"
+                    row.k("arnold") -> "ohp:arnold"
                     else -> "ohp"
                 }
                 "SUPPORT" -> when {
-                    row.named("bent-knee") -> "bench_dip:bent"
-                    row.named("feet-elevated-bench") -> "bench_dip:elevated"
-                    row.named("weighted-bench") -> "bench_dip:weighted"
-                    row.named("bench-dip") -> "bench_dip"
-                    row.named("chest-dip") && row.named("weighted") -> "dip:chest_weighted"
-                    row.named("chest") -> "dip:chest"
-                    row.named("negative") -> "dip:negative"
-                    row.named("ring") -> "dip:ring"
-                    row.named("straight-bar") -> "dip:straight_bar"
-                    row.named("assisted") -> "dip:assisted"
-                    row.named("support-hold") -> "dip:hold"
+                    row.k("bent-knee") -> "bench_dip:bent"
+                    row.k("feet-elevated-bench") -> "bench_dip:elevated"
+                    row.k("weighted-bench") -> "bench_dip:weighted"
+                    row.k("bench-dip") -> "bench_dip"
+                    row.k("chest-dip") && row.k("weighted") -> "dip:chest_weighted"
+                    row.k("chest") -> "dip:chest"
+                    row.k("negative") -> "dip:negative"
+                    row.k("ring") -> "dip:ring"
+                    row.k("straight-bar") -> "dip:straight_bar"
+                    row.k("assisted") -> "dip:assisted"
+                    row.k("support-hold") -> "dip:hold"
                     else -> "dip"
                 }
                 else -> null
@@ -166,15 +169,15 @@ internal object PushPatterns {
                 "PLANK" -> "ring_fly"
                 "SEATED" -> "pec_deck"
                 "STANDING" -> when {
-                    row.named("isometric") -> "squeeze"
-                    row.named("high-to-low") -> "cable_fly:high"
-                    row.named("low-to-high") -> "cable_fly:low"
-                    row.named("press-around") -> "cable_fly:around"
-                    row.named("single-arm") -> "cable_fly:single"
-                    row.named("band") -> "cable_fly:band"
+                    row.k("isometric") -> "squeeze"
+                    row.k("high-to-low") -> "cable_fly:high"
+                    row.k("low-to-high") -> "cable_fly:low"
+                    row.k("press-around") -> "cable_fly:around"
+                    row.k("single-arm") -> "cable_fly:single"
+                    row.k("band") -> "cable_fly:band"
                     else -> "cable_fly"
                 }
-                "SUPINE" -> if (row.named("around-the-world")) "db_fly:around" else "db_fly"
+                "SUPINE" -> if (row.k("around-the-world")) "db_fly:around" else "db_fly"
                 else -> null
             }
             else -> null
@@ -508,7 +511,7 @@ internal object PushPatterns {
         val t = Tempo.from(p, Tempo(ecc = 2f, pause = 0.3f, con = 1.1f, hold = 0.5f))
         if (style == "around") {
             fun arms(abd: Float, flex: Float, effort: Float) = base.arms(LimbPose.armFk(flex = flex, abd = abd, bend = 16f, pronation = 0f)).copy(effort = effort)
-            val keys = mapOf("low" to arms(18f, 8f, 0.3f), "side" to arms(88f, 4f, 0.8f), "over" to arms(140f, 26f, 1f))
+            val keys = mapOf("low" to arms(18f, 22f, 0.3f), "side" to arms(88f, 20f, 0.8f), "over" to arms(140f, 32f, 1f))
             val seq = listOf(Step("low", 0.4f), Step("over", 2f, Easing.IN_OUT, listOf("side")), Step("over", 0.3f), Step("low", 2f, Easing.IN_OUT, listOf("side")))
             return spec(req, keys, seq, "side", eq, lyingCamera(L))
         }
@@ -519,7 +522,7 @@ internal object PushPatterns {
         }
         val sh = sk.shoulders[0]
         val cf = sk.chestFrame
-        val open = (cf * Vec3(if (L.floor) -0.02f else -0.32f, 0.08f, 1f)).normalized()
+        val open = (cf * Vec3(if (L.floor) -0.02f else -0.12f, 0.08f, 1f)).normalized()
         val closed = (cf * Vec3(1f, 0.04f, -0.24f)).normalized()
         fun slerp(t: Float): Vec3 {
             val dot = (open dot closed).coerceIn(-1f, 1f)
@@ -765,7 +768,7 @@ internal object PushPatterns {
         val r = Body.ARM_REACH - 1f
         val pikeS = hand + Vec3(-0.5f * r, 0.85f * r, -hand.z)
         val dipS = Vec3(hand.x - 6f, hand.y + 20f, 0f)
-        val upS = Vec3(hand.x + 6f, hand.y + straightArmDrop(6f, hand.z - SHOULDER_Z, slack = 0.7f), 0f)
+        val upS = Vec3(hand.x + 4f, hand.y + straightArmDrop(4f, hand.z - SHOULDER_Z, slack = 0.7f), 0f)
         // Shoulder path pike -> dip -> up, solved at small steps so the hips stay on their arc round the feet.
         val stops = listOf(0f, 0.33f, 0.66f, 1f, 1.33f, 1.66f, 2f)
         val keys = LinkedHashMap<String, Pose>()
@@ -775,11 +778,11 @@ internal object PushPatterns {
             val q = if (u <= 1f) {
                 proto.copy(neck = lerp(10f, -14f, k), lumbar = lerp(0f, -6f, k))
             } else {
-                proto.copy(neck = lerp(-14f, -28f, k), lumbar = lerp(-6f, -28f, k), thoracic = lerp(0f, -12f, k))
+                proto.copy(neck = lerp(-14f, -26f, k), lumbar = lerp(-6f, -16f, k), thoracic = lerp(0f, -6f, k))
             }
             val lo = if (u <= 1f) lerp(95f, 55f, k) else 0f
             val hi = if (u <= 1f) lerp(170f, 165f, k) else 150f
-            keys["s$i"] = plankBody(q, Vec3(sAt.x, sAt.y, 0f), pivot, len, eq, lo, hi).copy(effort = if (i == 3) 1f else 0.6f)
+            keys["s$i"] = plankBody(q, Vec3(sAt.x, sAt.y, 0f), pivot, if (u <= 1f) len else legReach(lerp(14f, 40f, k)), eq, lo, hi).copy(effort = if (i == 3) 1f else 0.6f)
         }
         val names = keys.keys.toList()
         val seq = listOf(
@@ -794,7 +797,7 @@ internal object PushPatterns {
     /** Standing push-up against a wall: hands on the wall, body leaning from the planted feet. */
     private fun wallPushUp(req: PatternRequest): MotionSpec {
         val eq = ArrayList<EquipmentItem>()
-        val wallX = 62f
+        val wallX = 84f
         eq += EquipmentItem("wall", EquipmentKind.WALL, Mount.Fixed(Vec3(wallX, 0f, 0f)))
         val hz = gripZ(req.params, 24f)
         val hand = Vec3(wallX - 2f, 132f, hz)
@@ -821,11 +824,11 @@ internal object PushPatterns {
             val perp = Vec3(-u.y, u.x, 0f)
             topS = a + u * x + perp * h
         }
-        val botS = onCircleY(Vec3(pivot.x, pivot.y, 0f), rigid, topS.y - 1f).let { s -> Vec3(minOf(s.x, wallX - 22f), s.y, 0f) }.let { s ->
+        val botS = onCircleY(Vec3(pivot.x, pivot.y, 0f), rigid, topS.y - 1f).let { s -> Vec3(minOf(s.x, wallX - 24f), s.y, 0f) }.let { s ->
             Vec3(s.x, pivot.y + sqrt((rigid * rigid - (s.x - pivot.x) * (s.x - pivot.x)).coerceAtLeast(1f)), 0f)
         }
-        val top = plankBody(proto, topS, pivot, len, eq, 0f, 45f).copy(effort = 0.3f)
-        val bottom = plankBody(proto, botS, pivot, len, eq, 0f, 50f).copy(effort = 1f)
+        val top = plankBody(proto, topS, pivot, len, eq, -5f, 50f).copy(effort = 0.3f)
+        val bottom = plankBody(proto, botS, pivot, len, eq, -5f, 55f).copy(effort = 1f)
         val t = Tempo.from(req.params, Tempo(ecc = 1.6f, pause = 0.2f, con = 1f, hold = 0.4f))
         return spec(req, mapOf("top" to top, "bottom" to bottom), lowerFirst("top", "bottom", t), "bottom", eq, Camera(yaw = 24f, pitch = 6f))
     }
@@ -1034,8 +1037,8 @@ internal object PushPatterns {
         }
         val dz = hz - SHOULDER_Z
         val topDx = if (straightBar) -9f else -1f
-        val top = at(if (chest) 14f else -2f, Vec3(hx + topDx, hand.y + straightArmDrop(topDx, dz, slack = 0.8f), 0f), Vec3(0f, -1.5f, 0f), 0.3f)
-        val bottom = at(if (chest) 34f else 8f, Vec3(hx + if (chest) 2f else -9f, hand.y + 30f, 0f), Vec3(1f, 2f, 0f), 1f)
+        val top = at(if (chest) 12f else -2f, Vec3(hx + topDx, hand.y + straightArmDrop(topDx, dz, slack = 0.8f), 0f), Vec3(0f, -1.5f, 0f), 0.3f)
+        val bottom = at(if (chest) 26f else 8f, Vec3(hx + if (chest) 2f else -9f, hand.y + 30f, 0f), Vec3(1f, 2f, 0f), 1f)
         val keys = LinkedHashMap<String, Pose>()
         keys["top"] = top
         keys["bottom"] = bottom
@@ -1236,7 +1239,7 @@ internal object PushPatterns {
             eq += EquipmentItem(id, EquipmentKind.MACHINE_PAD, Mount.Anchored(if (sg > 0) BodyAnchor.HAND_R else BodyAnchor.HAND_L), size = 1.8f, length = 14f, link = "piv_$id")
         }
         fun arms(flex: Float, abd: Float, eff: Float) = base.arms(LimbPose.armFk(flex = flex, abd = abd, bend = 24f, rot = -10f, pronation = 90f)).copy(effort = eff)
-        val keys = mapOf("open" to arms(8f, 82f, 0.4f), "mid" to arms(48f, 52f, 0.8f), "closed" to arms(84f, 12f, 1f))
+        val keys = mapOf("open" to arms(8f, 82f, 0.4f), "mid" to arms(48f, 52f, 0.8f), "closed" to arms(76f, 12f, 1f))
         return spec(req, keys, liftFirst("open", "closed", Tempo.from(req.params, Tempo(ecc = 1.8f, pause = 0.3f, con = 1.1f, hold = 0.5f)), viaUp = listOf("mid")), "mid", eq,
             Camera(yaw = 58f, pitch = 10f))
     }
