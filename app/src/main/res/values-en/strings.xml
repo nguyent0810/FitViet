@@ -198,7 +198,6 @@
     <string name="programs_upcoming_hint">Tap a day to see details</string>
     <string name="programs_view_full_month">View full month</string>
     <string name="programs_library_title">Exercise library</string>
-    <string name="programs_library_subtitle">Browse by muscle group, technique</string>
     <string name="split_custom_title">Custom</string>
 
     <!-- 1e Workout flow -->
@@ -342,7 +341,7 @@
     <string name="muscle_group_triceps">Triceps</string>
     <string name="muscle_group_forearm">Forearm</string>
     <string name="muscle_group_abs">Abs</string>
-    <string name="muscle_group_functional">Functional</string>
+    <string name="muscle_group_functional">Full body</string>
     <string name="muscle_group_cardio">Cardio</string>
     <string name="muscle_group_stretching">Stretching</string>
     <string name="diary_open_weekly_recap">Weekly recap</string>
@@ -376,8 +375,6 @@
     <string name="nutrition_macro_value">%1$d/%2$dg</string>
     <string name="nutrition_meal_kcal">%1$s kcal</string>
     <string name="nutrition_footer">Vietnamese food data on your phone · works offline</string>
-    <string name="nutrition_library_link_title">Recipe &amp; meal plan library</string>
-    <string name="nutrition_library_link_subtitle">Vietnamese dishes · menu templates · weekly menu</string>
 
     <!-- Nutrition module (real backend, Part C) -->
     <string name="nutrition_quick_templates">Menu templates</string>
@@ -496,17 +493,7 @@
     <string name="pr_badge">NEW PR · %1$s</string>
 
     <!-- Handbook (Gate 25) -->
-    <string name="handbook_title">Handbook</string>
-    <string name="handbook_tab_exercises">Exercises</string>
-    <string name="handbook_tab_foods">Foods</string>
     <string name="handbook_exercises_empty">No exercises in the library yet.</string>
-    <string name="handbook_foods_empty">No food data yet.</string>
-    <string name="handbook_food_kcal">%1$d kcal/100g</string>
-    <string name="handbook_food_macros">%1$sg protein · %2$sg carbs · %3$sg fat</string>
-    <plurals name="handbook_food_category_count">
-        <item quantity="one">%1$d food</item>
-        <item quantity="other">%1$d foods</item>
-    </plurals>
     <string name="exercise_difficulty_beginner">Beginner</string>
     <string name="exercise_difficulty_intermediate">Intermediate</string>
     <string name="exercise_difficulty_advanced">Advanced</string>

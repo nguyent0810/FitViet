@@ -139,6 +139,14 @@ fun ExerciseLibraryContent(
     baseGroups: Set<MuscleGroup> = emptySet(),
     /** P1-7 — when set, a "+ Tạo bài tập riêng" row leads the list (and the empty state). */
     onCreateCustom: (() -> Unit)? = null,
+    /**
+     * r2-browse-groups — the library landing (muscle-group tiles). When set it replaces the chips,
+     * count and list while nothing is typed or filtered; typing in the search box (which stays on
+     * top, focused) switches to the flat results in place.
+     */
+    browse: (@Composable () -> Unit)? = null,
+    /** Bump to empty the search box from outside (e.g. leaving "Tất cả bài tập" for the landing). */
+    resetSignal: Int = 0,
 ) {
     var showFilters by rememberSaveable { mutableStateOf(false) }
     // Bumped by every "clear": re-keys the search field so its local text empties too.
@@ -159,12 +167,16 @@ fun ExerciseLibraryContent(
         q.difficulties.isEmpty() && q.sort == ExerciseSort.RECOMMENDED
 
     Column(modifier = modifier.fillMaxSize()) {
-        key(resetKey) {
+        key(resetKey, resetSignal) {
             LibrarySearchField(
                 initialText = q.text,
                 onTextChange = actions.onTextChange,
                 modifier = Modifier.padding(horizontal = HrDimens.ScreenPaddingHorizontal),
             )
+        }
+        if (browse != null && isBase) {
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) { browse() }
+            return@Column
         }
         // Filter button + quick muscle chips scroll edge to edge (no clipped chip at the margin).
         LazyRow(
@@ -258,7 +270,7 @@ fun ExerciseLibraryContent(
 
 /** P1-7 — entry to the custom-exercise form, styled as a dashed-accent library row. */
 @Composable
-private fun CreateCustomExerciseRow(onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun CreateCustomExerciseRow(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -287,7 +299,7 @@ private fun CreateCustomExerciseRow(onClick: () -> Unit, modifier: Modifier = Mo
 }
 
 @Composable
-private fun LibrarySearchField(initialText: String, onTextChange: (String) -> Unit, modifier: Modifier = Modifier) {
+internal fun LibrarySearchField(initialText: String, onTextChange: (String) -> Unit, modifier: Modifier = Modifier) {
     // Local text state: the holder filters on a background dispatcher, and binding the field to its
     // round-tripped value would make the cursor jump while typing fast.
     var text by rememberSaveable { mutableStateOf(initialText) }
@@ -339,7 +351,7 @@ private fun LibrarySearchField(initialText: String, onTextChange: (String) -> Un
 }
 
 @Composable
-private fun FilterButton(activeCount: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun FilterButton(activeCount: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val label = if (activeCount > 0) stringResource(R.string.w3_library_filters_active, activeCount) else stringResource(R.string.w3_library_filters)
     Row(
         modifier = modifier
@@ -359,7 +371,7 @@ private fun FilterButton(activeCount: Int, onClick: () -> Unit, modifier: Modifi
 
 /** Selectable pill with a full 48dp touch target around a compact visual pill. */
 @Composable
-private fun LibraryChip(label: String, selected: Boolean, onClick: () -> Unit, role: Role = Role.RadioButton) {
+internal fun LibraryChip(label: String, selected: Boolean, onClick: () -> Unit, role: Role = Role.RadioButton) {
     Box(
         modifier = Modifier
             .sizeIn(minHeight = Dimens.MinTouchTarget)
@@ -433,7 +445,7 @@ fun DifficultyMeter(level: ExerciseDifficulty, modifier: Modifier = Modifier) {
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-private fun LibraryFilterSheet(
+internal fun LibraryFilterSheet(
     state: ExerciseLibraryUiState,
     actions: ExerciseLibraryActions,
     onClear: () -> Unit,

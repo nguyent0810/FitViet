@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
+import com.fitviet.app.domain.FoodGroup
 import com.fitviet.app.domain.MuscleGroup
 
 /** Stroke weight of every FitViet line icon, in viewport units (= dp at the 24dp default size). */
@@ -374,6 +375,217 @@ object FitVietIcons {
         fvIcon("FvTray") {
             stroke("M4 13l2.6-6.4A1.8 1.8 0 0 1 8.3 5.5h7.4a1.8 1.8 0 0 1 1.7 1.1L20 13v4.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z")
             stroke("M4 13h4.5l1 2h5l1-2H20")
+        }
+    }
+
+    // ── Food groups (food library tiles, r2-browse-groups) ──────────────────────────────────────
+
+    /** A pictogram per food group; unknown or future groups get the bowl. */
+    fun forFoodGroup(group: FoodGroup?): ImageVector = when (group) {
+        FoodGroup.RICE -> FoodRice
+        FoodGroup.NOODLES -> Nutrition
+        FoodGroup.SOUPS -> FoodPot
+        FoodGroup.MAINS -> FoodCloche
+        FoodGroup.VEG_DISHES -> FoodWok
+        FoodGroup.ROLLS -> FoodRolls
+        FoodGroup.STICKY_RICE -> FoodPorridge
+        FoodGroup.BREAD -> FoodBaguette
+        FoodGroup.SNACKS -> FoodSkewer
+        FoodGroup.DESSERTS -> FoodChe
+        FoodGroup.DRINKS -> FoodDrink
+        FoodGroup.MEAT -> FoodMeat
+        FoodGroup.SEAFOOD -> FoodFish
+        FoodGroup.EGGS -> FoodEgg
+        FoodGroup.DAIRY -> FoodMilk
+        FoodGroup.LEGUMES -> FoodBeans
+        FoodGroup.VEGETABLES -> FoodCarrot
+        FoodGroup.FRUIT -> FoodFruit
+        FoodGroup.STAPLES -> FoodGrain
+        FoodGroup.NUTS -> FoodPeanut
+        FoodGroup.OILS -> FoodOil
+        FoodGroup.SEASONINGS -> FoodChili
+        FoodGroup.MINE -> Bookmark
+        null -> Nutrition
+    }
+
+    /** Rice bowl with a mound of rice (Cơm). */
+    val FoodRice: ImageVector by lazy {
+        fvIcon("FvFoodRice") {
+            stroke("M3.5 12.5h17M19.5 12.5a7.5 7.5 0 0 1-15 0")
+            stroke("M6.2 12.5a5.8 4.8 0 0 1 11.6 0")
+            stroke("M10.2 9.4l.8-.5M13.2 8.9l.9.3M11.6 11l.8-.2")
+        }
+    }
+
+    /** Pot with handles and steam (Canh, súp & lẩu). */
+    val FoodPot: ImageVector by lazy {
+        fvIcon("FvFoodPot") {
+            stroke("M5 10.5h14v5.5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z")
+            stroke("M5 12.5H3M19 12.5h2M4 10.5h16")
+            stroke("M9.5 7.5c-.9-1.1.9-2.1 0-3.4M14.5 7.5c-.9-1.1.9-2.1 0-3.4")
+        }
+    }
+
+    /** Covered serving dish (Món mặn). */
+    val FoodCloche: ImageVector by lazy {
+        fvIcon("FvFoodCloche") {
+            stroke("M3.5 16.5h17M5.5 16.5a6.5 6.5 0 0 1 13 0M12 10V8.5M10.5 8.5h3M6 19.5h12")
+        }
+    }
+
+    /** Wok with a leaf (Rau xào & luộc). */
+    val FoodWok: ImageVector by lazy {
+        fvIcon("FvFoodWok") {
+            stroke("M3 12h13.5c0 3.6-2.9 6.5-6.5 6.5H9.5C6 18.5 3 15.6 3 12zM16.5 12.5l4.5-2")
+            stroke("M7.5 9c0-2.8 2.2-5 5.5-5 0 2.8-2.2 5-5.5 5zM7.5 9l3.2-2.7")
+        }
+    }
+
+    /** Two fresh spring rolls (Cuốn & gỏi). */
+    val FoodRolls: ImageVector by lazy {
+        fvIcon("FvFoodRolls") {
+            stroke("M3.8 12.7l6.4-6.4a2.4 2.4 0 0 1 3.4 3.4l-6.4 6.4a2.4 2.4 0 0 1-3.4-3.4z")
+            stroke("M8.6 17.5l6.4-6.4a2.4 2.4 0 0 1 3.4 3.4l-6.4 6.4a2.4 2.4 0 0 1-3.4-3.4z")
+            stroke("M6.6 11.6l1.8 1.8M9.4 8.8l1.8 1.8M11.4 16.4l1.8 1.8M14.2 13.6l1.8 1.8")
+        }
+    }
+
+    /** Bowl with a spoon (Xôi & cháo). */
+    val FoodPorridge: ImageVector by lazy {
+        fvIcon("FvFoodPorridge") {
+            stroke("M3.5 12.5h17M19.5 12.5a7.5 7.5 0 0 1-15 0")
+            stroke("M12.5 12.5l4.6-6.4")
+            stroke("M20.1 4.6c-.5 1.1-1.8 1.9-2.6 1.5-.8-.4-.8-1.9-.2-3 .6-1.1 1.8-1.7 2.5-1.3.7.4.8 1.7.3 2.8z")
+        }
+    }
+
+    /** Baguette with score marks (Bánh mì & bánh). */
+    val FoodBaguette: ImageVector by lazy {
+        fvIcon("FvFoodBaguette") {
+            stroke("M4.6 19.4c-1.5-1.5-.6-4.8 2.6-8l3.6-3.6c3.2-3.2 6.5-4.1 8-2.6s.6 4.8-2.6 8l-3.6 3.6c-3.2 3.2-6.5 4.1-8 2.6z")
+            stroke("M8.6 13l2.2 1.4M11.6 10l2.2 1.4M14.6 7l2 1.3")
+        }
+    }
+
+    /** Street-food skewer (Ăn vặt). */
+    val FoodSkewer: ImageVector by lazy {
+        fvIcon("FvFoodSkewer") {
+            stroke("M3.5 20.5l2.2-2.2M9.5 14.5l1-1M14.5 9.5l1-1M18.3 5.7l2.2-2.2")
+            stroke("M10.2 16.3a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z")
+            stroke("M15 11.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z")
+            stroke("M19.8 6.7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z")
+        }
+    }
+
+    /** Layered chè in a tall glass with a spoon (Chè & tráng miệng). */
+    val FoodChe: ImageVector by lazy {
+        fvIcon("FvFoodChe") {
+            stroke("M6.5 6.5h11l-1.4 12.6a1.6 1.6 0 0 1-1.6 1.4h-5a1.6 1.6 0 0 1-1.6-1.4z")
+            stroke("M7.3 11.5h9.4M7.9 16h8.2")
+            stroke("M14 6.5l1.6-4")
+        }
+    }
+
+    /** Cup with lid and straw (Đồ uống). */
+    val FoodDrink: ImageVector by lazy {
+        fvIcon("FvFoodDrink") {
+            stroke("M7 9.5h10l-1.2 9.6a1.6 1.6 0 0 1-1.6 1.4H9.8a1.6 1.6 0 0 1-1.6-1.4z")
+            stroke("M5.5 9.5h13M7 9.5c0-1.7 2.2-3 5-3s5 1.3 5 3")
+            stroke("M12.5 6.5l1.2-4h3")
+        }
+    }
+
+    /** Drumstick (Thịt). */
+    val FoodMeat: ImageVector by lazy {
+        fvIcon("FvFoodMeat") {
+            stroke("M10.4 13.6c-1.6-2.4-1.3-5.8 1-7.9 2.4-2.3 6.1-2.3 8 0 2 2.2 1.6 5.8-.8 7.9-2.1 1.9-5.1 2.2-7.2.8z")
+            stroke("M10.4 13.6l-3.1 3.1")
+            stroke("M7.3 16.7a1.7 1.7 0 1 0-2.1 2.1 1.7 1.7 0 1 0 2.1-2.1z")
+        }
+    }
+
+    /** Fish (Cá & hải sản). */
+    val FoodFish: ImageVector by lazy {
+        fvIcon("FvFoodFish") {
+            stroke("M6.5 12c2-3 4.4-4.5 7.3-4.5 2.9 0 5.2 1.6 6.7 4.5-1.5 2.9-3.8 4.5-6.7 4.5-2.9 0-5.3-1.5-7.3-4.5z")
+            stroke("M6.5 12L3 8.8v6.4z")
+            solid("M17.6 11.2a.9.9 0 1 1-1.8 0 .9.9 0 0 1 1.8 0z")
+        }
+    }
+
+    /** Egg (Trứng). */
+    val FoodEgg: ImageVector by lazy {
+        fvIcon("FvFoodEgg") {
+            stroke("M12 3.5c3.4 0 6.2 5.2 6.2 9.6a6.2 6.2 0 0 1-12.4 0C5.8 8.7 8.6 3.5 12 3.5z")
+            stroke("M9.1 13.6a3 3 0 0 0 2.2 2.9")
+        }
+    }
+
+    /** Milk carton (Sữa). */
+    val FoodMilk: ImageVector by lazy {
+        fvIcon("FvFoodMilk") {
+            stroke("M9.5 3.5h5M9.5 3.5v2.3L7.5 9.5v9.5A1.5 1.5 0 0 0 9 20.5h6a1.5 1.5 0 0 0 1.5-1.5V9.5l-2-3.7V3.5")
+            stroke("M7.5 9.5h9M10 13.5h4")
+        }
+    }
+
+    /** Bean pod (Đậu & đạm thực vật). */
+    val FoodBeans: ImageVector by lazy {
+        fvIcon("FvFoodBeans") {
+            stroke("M4.8 19.2c-1.6-1.6-1-6 2.8-9.8 3.8-3.8 8.6-5.4 10.8-4.6 1 2.2-.8 7-4.6 10.8-3.8 3.8-7.4 5.2-9 3.6z")
+            stroke("M9.9 15.4a1.4 1.4 0 1 1-2.8 0 1.4 1.4 0 0 1 2.8 0zM13.4 12a1.4 1.4 0 1 1-2.8 0 1.4 1.4 0 0 1 2.8 0zM16.8 8.6a1.4 1.4 0 1 1-2.8 0 1.4 1.4 0 0 1 2.8 0z")
+        }
+    }
+
+    /** Carrot (Rau củ). */
+    val FoodCarrot: ImageVector by lazy {
+        fvIcon("FvFoodCarrot") {
+            stroke("M15.4 8.6c-1.7-1.7-4.4-1.5-5.8.4l-5.5 9.3c-.5.9.5 1.9 1.4 1.4l9.3-5.5c1.9-1.4 2.1-4.1.6-5.6z")
+            stroke("M15.4 8.6l4.1-4.1M15.8 5.2c.6-1.3 1.8-1.9 1.8-1.9M18.8 8.2c1.3-.6 1.9-1.8 1.9-1.8")
+            stroke("M8.6 12.6l1.6 1.4M6.8 15.6l1.3 1.1")
+        }
+    }
+
+    /** Apple with a leaf (Trái cây). */
+    val FoodFruit: ImageVector by lazy {
+        fvIcon("FvFoodFruit") {
+            stroke("M12 8c-1.6-1.1-4.6-1.4-6.1.7-1.9 2.7-.9 7.3 1.4 10 1.3 1.5 2.7 2.1 4.7 1.3 2 .8 3.4.2 4.7-1.3 2.3-2.7 3.3-7.3 1.4-10C16.6 6.6 13.6 6.9 12 8z")
+            stroke("M12 8c0-1.9.6-3.3 2-4.5")
+            stroke("M13.4 5.6c1.1-1.3 2.8-1.7 4.1-1.3-.4 1.5-2 2.4-4.1 1.3z")
+        }
+    }
+
+    /** Rice stalk (Tinh bột). */
+    val FoodGrain: ImageVector by lazy {
+        fvIcon("FvFoodGrain") {
+            stroke("M12 21V7")
+            stroke("M12 8.8c-2-.3-3.3-1.8-3.3-3.8 2 .3 3.3 1.8 3.3 3.8zM12 8.8c2-.3 3.3-1.8 3.3-3.8-2 .3-3.3 1.8-3.3 3.8z")
+            stroke("M12 13c-2-.3-3.3-1.8-3.3-3.8 2 .3 3.3 1.8 3.3 3.8zM12 13c2-.3 3.3-1.8 3.3-3.8-2 .3-3.3 1.8-3.3 3.8z")
+            stroke("M12 17.2c-2-.3-3.3-1.8-3.3-3.8 2 .3 3.3 1.8 3.3 3.8zM12 17.2c2-.3 3.3-1.8 3.3-3.8-2 .3-3.3 1.8-3.3 3.8z")
+        }
+    }
+
+    /** Peanut (Hạt & quả hạch). */
+    val FoodPeanut: ImageVector by lazy {
+        fvIcon("FvFoodPeanut") {
+            stroke("M12 3.5a4 4 0 0 1 4 4c0 1.5-1 2.5-1 4.5s1 3 1 4.5a4 4 0 0 1-8 0c0-1.5 1-2.5 1-4.5s-1-3-1-4.5a4 4 0 0 1 4-4z")
+            stroke("M10.6 7h.01M13.4 8.6h.01M10.6 15.4h.01M13.4 17h.01")
+        }
+    }
+
+    /** Oil bottle with a drop (Dầu & mỡ). */
+    val FoodOil: ImageVector by lazy {
+        fvIcon("FvFoodOil") {
+            stroke("M10 3.5h4M10.5 3.5v3L8 9.5V19a1.5 1.5 0 0 0 1.5 1.5h5A1.5 1.5 0 0 0 16 19V9.5l-2.5-3v-3")
+            stroke("M12 11.8c1 1.2 1.8 2.1 1.8 3a1.8 1.8 0 0 1-3.6 0c0-.9.8-1.8 1.8-3z")
+        }
+    }
+
+    /** Chili (Gia vị). */
+    val FoodChili: ImageVector by lazy {
+        fvIcon("FvFoodChili") {
+            stroke("M16.6 9.2c.6 5.6-4.4 10.6-11.1 11.3 3.6-2.1 5.8-5.6 6.4-10.4.9-1.7 3.6-2.3 4.7-.9z")
+            stroke("M14.4 8.4c0-2.1 1-3.6 3-4.6M16.6 9.2c1-.5 2.1-.4 2.9.3")
         }
     }
 

@@ -102,7 +102,11 @@ internal fun foodMeta(food: FoodEntity): String {
     val portion = FoodPortions.defaultPortion(food)
     val kcal = formatVi(FoodPortions.totals(food, portion).kcal)
     return if (FoodPortions.hasServing(food)) {
-        stringResource(R.string.food_log_food_meta_serving, servingUnitLabel(food), formatVi(food.servingSizeG ?: 0.0), kcal)
+        val unit = servingUnitLabel(food)
+        // r2-browse-groups: a serving that already counts its pieces ("2 lát", "4 cái") reads
+        // "2 lát (20 g)", not "1 2 lát (20 g)".
+        val res = if (unit.firstOrNull()?.isDigit() == true) R.string.foods_meta_serving_counted else R.string.food_log_food_meta_serving
+        stringResource(res, unit, formatVi(food.servingSizeG ?: 0.0), kcal)
     } else {
         stringResource(R.string.food_log_food_meta_100g, kcal)
     }

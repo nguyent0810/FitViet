@@ -474,7 +474,7 @@ private fun FoodRow(food: FoodEntity, onOpen: () -> Unit, onQuickLog: () -> Unit
 // ---------------------------------------------------------------- Portion
 
 @Composable
-private fun PortionContent(
+internal fun PortionContent(
     food: FoodEntity,
     slot: MealSlot,
     onSlot: (MealSlot) -> Unit,
@@ -483,6 +483,8 @@ private fun PortionContent(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     onAdd: (FoodPortion) -> Unit,
+    /** r2-browse-groups — false where editing "Món của tôi" is out of place (the food library). */
+    manageable: Boolean = true,
 ) {
     var portion by remember(food.id) { mutableStateOf(FoodPortions.defaultPortion(food)) }
     var amountText by remember(food.id) {
@@ -492,7 +494,7 @@ private fun PortionContent(
     var confirmDelete by remember { mutableStateOf(false) }
     val totals = FoodPortions.totals(food, portion)
     val valid = FoodPortions.grams(food, portion) > 0.0
-    val isUserFood = food.source == FoodSource.USER.name
+    val isUserFood = manageable && food.source == FoodSource.USER.name
 
     // W2-J — the add button is pinned under the scrolling content: with the size picker the
     // portion editor no longer fits one screen, and the primary action must never scroll away.
