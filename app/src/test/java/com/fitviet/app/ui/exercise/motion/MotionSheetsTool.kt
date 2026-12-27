@@ -30,10 +30,16 @@ class MotionSheetsTool {
         val style = if (System.getenv("MOTION_STYLE") == "line") MotionStyle.LINE else MotionStyle.SOLID
         val dark = MotionPalette.of(false, 0xFF161B0E.toInt(), 0xFFB7F542.toInt(), style)
         val light = MotionPalette.of(true, 0xFFFFFFFF.toInt(), 0xFFB7F542.toInt(), style)
-        for (entry in MotionTestData.entries()) {
-            val id = entry.request.id
-            if (only != null && id !in only) continue
-            val rt = MotionRuntime(MotionPatterns.build(entry.request), style)
+        // Explicit entries by their id, plus any catalog row (derived or explicit) by its catalog key.
+        val targets = if (only == null) {
+            MotionTestData.entries().map { it.request.id to it.request }
+        } else {
+            val byId = MotionTestData.entries().associateBy { it.request.id }
+            val resolved = MotionTestData.resolved().associateBy { it.row.key }
+            only.mapNotNull { k -> byId[k]?.let { k to it.request } ?: resolved[k]?.request?.let { k to it } }
+        }
+        for ((id, request) in targets) {
+            val rt = MotionRuntime(MotionPatterns.build(request), style)
             val frames = 6
             val cell = 340
             val label = 26
@@ -78,8 +84,3 @@ class MotionSheetsTool {
     }
 }
 
-/** The shipped exercises.json, read from the source tree (unit tests run in the module directory). */
-object MotionTestData {
-    fun json(): String = File("src/main/assets/motion/exercises.json").readText()
-    fun entries(): List<MotionEntry> = MotionLibraryJson.parse(json())
-}

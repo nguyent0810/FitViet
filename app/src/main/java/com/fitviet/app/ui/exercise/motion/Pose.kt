@@ -17,6 +17,15 @@ data class Pose(
     val lean: Float = 0f,
     /** Whole-body turn about the vertical axis (positive turns the front towards -z). */
     val yaw: Float = 0f,
+    /**
+     * Whole-body roll about the trunk's long axis, applied after [lean] (positive turns the front
+     * towards +z, the camera side, when lying prone). Side planks and side-lying moves: lean 90 + roll ±90.
+     */
+    val roll: Float = 0f,
+    /** Spine axial rotation of the chest relative to the pelvis (+ turns the chest's front towards -z). */
+    val twist: Float = 0f,
+    /** Spine lateral flexion (+ bends the trunk towards its right side, +z). */
+    val sideBend: Float = 0f,
     /** Spine flexion (+, rounding forward) / extension (-), split between the lumbar and thoracic spine. */
     val lumbar: Float = 0f,
     val thoracic: Float = 0f,
@@ -120,4 +129,20 @@ enum class BodyAnchor {
 
     /** Midpoint between the two grips. */
     HANDS,
+
+    /** Ankle joints (a leg-extension roller, an ankle strap, a band round the feet); offset in the foot frame. */
+    FOOT_R,
+    FOOT_L,
+
+    /** Midpoint between the ankles. */
+    FEET,
+
+    /** Front of the chest (a plate held on the chest, a goblet bell against the sternum). */
+    CHEST,
+
+    /** Just behind the head (hands-behind-head moves, a neck harness). */
+    HEAD,
+
+    /** Under the buttocks: where a seat touches (rower seat, a seat that moves with the body). */
+    SEAT,
 }

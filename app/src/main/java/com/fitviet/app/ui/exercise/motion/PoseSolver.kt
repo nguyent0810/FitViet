@@ -30,6 +30,9 @@ object Body {
     val ANCHOR_UPPER_BACK = Vec3(-8f, 20.5f, 0f)
     val ANCHOR_FRONT_RACK = Vec3(10f, 19.5f, 0f)
     val ANCHOR_HIPS = Vec3(9f, -3f, 0f)
+    val ANCHOR_CHEST = Vec3(15f, 14f, 0f)
+    val ANCHOR_HEAD = Vec3(-9f, 34f, 0f)
+    val ANCHOR_SEAT = Vec3(-3f, -11.5f, 0f)
 
     /** Foot points relative to the ankle in the foot frame (x along the foot). */
     val HEEL = Vec3(-HEEL_BACK, -ANKLE_HEIGHT, 0f)
@@ -101,9 +104,10 @@ object PoseSolver {
 
     private fun solveOnce(pose: Pose, equipment: List<EquipmentItem>): Skeleton {
         // --- Trunk ---
-        val base = Mat3.rotY(pose.yaw) * Mat3.rotZ(-pose.lean)
-        val lumbarFrame = base * Mat3.rotZ(-pose.lumbar)
-        val chestFrame = lumbarFrame * Mat3.rotZ(-pose.thoracic)
+        val base = Mat3.rotY(pose.yaw) * Mat3.rotZ(-pose.lean) * Mat3.rotY(-pose.roll)
+        // Twist and side bend are split over the lumbar (40 %) and thoracic (60 %) spine.
+        val lumbarFrame = base * Mat3.rotZ(-pose.lumbar) * Mat3.rotX(pose.sideBend * 0.4f) * Mat3.rotY(pose.twist * 0.4f)
+        val chestFrame = lumbarFrame * Mat3.rotZ(-pose.thoracic) * Mat3.rotX(pose.sideBend * 0.6f) * Mat3.rotY(pose.twist * 0.6f)
         var pelvis = pose.pelvis
         pose.pin?.let { pin ->
             val anchorNow = trunkAnchor(pin.anchor, pelvis, base, lumbarFrame, chestFrame)
@@ -129,7 +133,11 @@ object PoseSolver {
                 is Mount.Keyed -> EquipmentState(item, pose.equipment[item.id] ?: m.default, Mat3.IDENTITY)
                 is Mount.Anchored -> {
                     val p = trunkAnchor(m.anchor, pelvis, base, lumbarFrame, chestFrame) ?: continue
-                    val frame = if (m.anchor == BodyAnchor.HIPS) base else Mat3.rotY(pose.yaw)
+                    val frame = when (m.anchor) {
+                        BodyAnchor.HIPS -> base
+                        BodyAnchor.CHEST, BodyAnchor.HEAD -> chestFrame
+                        else -> Mat3.rotY(pose.yaw)
+                    }
                     EquipmentState(item, p + frame * m.offset, frame)
                 }
             }
@@ -165,6 +173,20 @@ object PoseSolver {
             limbs[limb.ordinal] = solveLimb(limb, pose.limb(limb), hip, base, Mat3.rotY(pose.yaw), trunk, placed)
         }
 
+        // --- Equipment riding on the feet (leg-extension roller, band round the ankles) ---
+        for (item in equipment) {
+            val m = item.mount as? Mount.Anchored ?: continue
+            if (m.anchor != BodyAnchor.FOOT_R && m.anchor != BodyAnchor.FOOT_L && m.anchor != BodyAnchor.FEET) continue
+            val r = limbs[Limb.LEG_R.ordinal]!!
+            val l = limbs[Limb.LEG_L.ordinal]!!
+            val (pos, frame) = when (m.anchor) {
+                BodyAnchor.FOOT_R -> r.end to r.endFrame
+                BodyAnchor.FOOT_L -> l.end to l.endFrame
+                else -> lerp(r.end, l.end, 0.5f) to Mat3.rotY(pose.yaw)
+            }
+            placed += EquipmentState(item, pos + frame * m.offset, frame)
+        }
+
         return Skeleton(
             pelvis = pelvis,
             pelvisFrame = base,
@@ -189,6 +211,9 @@ object PoseSolver {
             BodyAnchor.UPPER_BACK -> waist + chest * Body.ANCHOR_UPPER_BACK
             BodyAnchor.FRONT_RACK -> waist + chest * Body.ANCHOR_FRONT_RACK
             BodyAnchor.HIPS -> pelvis + base * Body.ANCHOR_HIPS
+            BodyAnchor.CHEST -> waist + chest * Body.ANCHOR_CHEST
+            BodyAnchor.HEAD -> waist + chest * Body.ANCHOR_HEAD
+            BodyAnchor.SEAT -> pelvis + base * Body.ANCHOR_SEAT
             else -> null
         }
     }
