@@ -156,9 +156,12 @@ class MotionSpecsTest {
     fun `every muscle region on the body map can be highlighted`() {
         val pose = Pose(pelvis = Vec3(0f, 92f, 0f), legR = LimbPose.foot(0f, 12f), legL = LimbPose.foot(0f, 12f))
         val sk = PoseSolver.solve(pose, emptyList())
+        // Muscles facing away from the camera are hidden by their body part, so check from front and back.
         for (region in MuscleRegion.entries) {
-            val scene = SceneBuilder(Camera(yaw = 30f), setOf(region), emptySet()).build(sk)
-            assertTrue("no art for $region", scene.ops.any { it.ink == Ink.MUSCLE_PRIMARY })
+            val visible = floatArrayOf(30f, 210f).any { yaw ->
+                SceneBuilder(Camera(yaw = yaw), setOf(region), emptySet()).build(sk).ops.any { it.ink == Ink.MUSCLE_PRIMARY }
+            }
+            assertTrue("no art for $region", visible)
         }
     }
 
