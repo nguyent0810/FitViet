@@ -466,6 +466,211 @@
    "family": "cable-crunch",
    "variantVi": "Quỳ · xoay",
    "variantEn": "Kneeling · twist"
+  },
+  "chin-up": {
+   "family": "chin-up",
+   "variantVi": "Cơ bản",
+   "variantEn": "Standard"
+  },
+  "close-grip-chin-up": {
+   "family": "chin-up",
+   "variantVi": "Tay hẹp",
+   "variantEn": "Close grip"
+  },
+  "weighted-chin-up": {
+   "family": "chin-up",
+   "variantVi": "Đeo tạ",
+   "variantEn": "Weighted"
+  },
+  "assisted-chin-up-machine": {
+   "family": "chin-up",
+   "variantVi": "Máy hỗ trợ",
+   "variantEn": "Assisted machine"
+  },
+  "gironda-sternum-chin-up": {
+   "family": "chin-up",
+   "variantVi": "Kiểu Gironda",
+   "variantEn": "Gironda"
+  },
+  "band-assisted-pull-up": {
+   "family": "band-assisted-pull-up",
+   "variantVi": "Dây hỗ trợ",
+   "variantEn": "Band"
+  },
+  "machine-assisted-pull-up": {
+   "family": "band-assisted-pull-up",
+   "variantVi": "Máy hỗ trợ",
+   "variantEn": "Machine"
+  },
+  "jumping-pull-up": {
+   "family": "band-assisted-pull-up",
+   "variantVi": "Bật nhảy",
+   "variantEn": "Jumping"
+  },
+  "negative-pull-up": {
+   "family": "band-assisted-pull-up",
+   "variantVi": "Hạ chậm",
+   "variantEn": "Negative"
+  },
+  "close-grip-push-up": {
+   "family": "close-grip-push-up",
+   "variantVi": "Tay hẹp",
+   "variantEn": "Close grip"
+  },
+  "diamond-push-up": {
+   "family": "close-grip-push-up",
+   "variantVi": "Kim cương",
+   "variantEn": "Diamond"
+  },
+  "close-grip-incline-push-up": {
+   "family": "close-grip-push-up",
+   "variantVi": "Nâng cao tay",
+   "variantEn": "Incline"
+  },
+  "single-leg-dumbbell-romanian-deadlift": {
+   "family": "single-leg-dumbbell-romanian-deadlift",
+   "variantVi": "Tạ đơn",
+   "variantEn": "Dumbbell"
+  },
+  "single-leg-barbell-romanian-deadlift": {
+   "family": "single-leg-dumbbell-romanian-deadlift",
+   "variantVi": "Tạ đòn",
+   "variantEn": "Barbell"
+  },
+  "single-leg-bodyweight-romanian-deadlift": {
+   "family": "single-leg-dumbbell-romanian-deadlift",
+   "variantVi": "Không tạ",
+   "variantEn": "Bodyweight"
+  },
+  "landmine-single-leg-romanian-deadlift": {
+   "family": "single-leg-dumbbell-romanian-deadlift",
+   "variantVi": "Landmine",
+   "variantEn": "Landmine"
+  },
+  "kettlebell-single-leg-romanian-deadlift": {
+   "family": "single-leg-dumbbell-romanian-deadlift",
+   "variantVi": "Tạ ấm",
+   "variantEn": "Kettlebell"
+  },
+  "b-stance-dumbbell-romanian-deadlift": {
+   "family": "single-leg-dumbbell-romanian-deadlift",
+   "variantVi": "Chân B · tạ đơn",
+   "variantEn": "B-stance · dumbbell"
+  },
+  "stiff-leg-deadlift": {
+   "family": "stiff-leg-deadlift",
+   "variantVi": "Tạ đòn",
+   "variantEn": "Barbell"
+  },
+  "dumbbell-stiff-leg-deadlift": {
+   "family": "stiff-leg-deadlift",
+   "variantVi": "Tạ đơn",
+   "variantEn": "Dumbbell"
+  },
+  "wide-stance-stiff-legged-deadlift": {
+   "family": "stiff-leg-deadlift",
+   "variantVi": "Chân rộng",
+   "variantEn": "Wide stance"
+  },
+  "incline-dumbbell-squeeze-press": {
+   "family": "barbell-incline-bench-press-medium-grip",
+   "variantVi": "Tạ đơn · ép sát",
+   "variantEn": "Dumbbell · squeeze"
+  },
+  "cable-fly": {
+   "family": "cable-fly",
+   "variantVi": "Đứng",
+   "variantEn": "Standing"
+  },
+  "flat-bench-cable-flyes": {
+   "family": "cable-fly",
+   "variantVi": "Nằm ghế phẳng",
+   "variantEn": "Flat bench"
+  },
+  "low-to-high-cable-fly": {
+   "family": "cable-fly",
+   "variantVi": "Dưới lên",
+   "variantEn": "Low to high"
+  },
+  "incline-cable-fly": {
+   "family": "cable-fly",
+   "variantVi": "Ghế nghiêng",
+   "variantEn": "Incline bench"
+  },
+  "high-to-low-cable-fly": {
+   "family": "cable-fly",
+   "variantVi": "Trên xuống",
+   "variantEn": "High to low"
+  },
+  "single-arm-cable-crossover": {
+   "family": "cable-fly",
+   "variantVi": "Một tay",
+   "variantEn": "One arm"
+  },
+  "seated-calf-raise": {
+   "family": "seated-calf-raise",
+   "variantVi": "Máy",
+   "variantEn": "Machine"
+  },
+  "single-leg-seated-calf-raise": {
+   "family": "seated-calf-raise",
+   "variantVi": "Máy · một chân",
+   "variantEn": "Machine · one leg"
+  },
+  "barbell-seated-calf-raise": {
+   "family": "seated-calf-raise",
+   "variantVi": "Tạ đòn",
+   "variantEn": "Barbell"
+  },
+  "dumbbell-seated-single-leg-calf-raise": {
+   "family": "seated-calf-raise",
+   "variantVi": "Tạ đơn · một chân",
+   "variantEn": "Dumbbell · one leg"
+  },
+  "dumbbell-reverse-lunge": {
+   "family": "dumbbell-reverse-lunge",
+   "variantVi": "Tạ đơn",
+   "variantEn": "Dumbbell"
+  },
+  "bodyweight-reverse-lunge": {
+   "family": "dumbbell-reverse-lunge",
+   "variantVi": "Không tạ",
+   "variantEn": "Bodyweight"
+  },
+  "barbell-reverse-lunge": {
+   "family": "dumbbell-reverse-lunge",
+   "variantVi": "Tạ đòn",
+   "variantEn": "Barbell"
+  },
+  "smith-machine-reverse-lunge": {
+   "family": "dumbbell-reverse-lunge",
+   "variantVi": "Máy Smith",
+   "variantEn": "Smith machine"
+  },
+  "goblet-reverse-lunge": {
+   "family": "dumbbell-reverse-lunge",
+   "variantVi": "Goblet",
+   "variantEn": "Goblet"
+  },
+  "barbell-deficit-reverse-lunge": {
+   "family": "dumbbell-reverse-lunge",
+   "variantVi": "Tạ đòn · từ bục",
+   "variantEn": "Barbell · deficit"
+  },
+  "dumbbell-walking-lunge": {
+   "family": "dumbbell-walking-lunge",
+   "variantVi": "Tạ đơn",
+   "variantEn": "Dumbbell"
+  },
+  "barbell-walking-lunge": {
+   "family": "dumbbell-walking-lunge",
+   "variantVi": "Tạ đòn",
+   "variantEn": "Barbell"
+  },
+  "bodyweight-walking-lunge": {
+   "family": "dumbbell-walking-lunge",
+   "variantVi": "Không tạ",
+   "variantEn": "Bodyweight"
   }
  }
 }
