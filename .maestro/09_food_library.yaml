@@ -1,0 +1,59 @@
+appId: com.fitviet.app
+name: "09 Food library by group - browse, sort, add to a meal, undo"
+---
+- runFlow: common/onboard_to_home.yaml
+- tapOn:
+    id: "nav_nutrition"
+# r2-browse-groups: the food library sits under the day's meals.
+- scrollUntilVisible:
+    element: "Thực phẩm & món Việt"
+- tapOn: "Thực phẩm & món Việt"
+- assertVisible: "MÓN VIỆT"
+- assertVisible: "Cơm, \\d+ món, .*"
+# Ingredients come after the dishes.
+- scrollUntilVisible:
+    element: "Thịt, \\d+ thực phẩm, Giàu đạm, .*"
+- tapOn: "Thịt, \\d+ thực phẩm, Giàu đạm, .*"
+- assertVisible: "\\d+ thực phẩm"
+- assertVisible: "Giàu đạm"
+- tapOn: "Nhiều đạm trước"
+- takeScreenshot: 09_food_group_sorted
+# "+" opens the quick-add portion sheet for that food.
+- scrollUntilVisible:
+    element: "Thêm Ức gà vào bữa ăn"
+- tapOn: "Thêm Ức gà vào bữa ăn"
+- assertVisible: "Ức gà"
+- tapOn: "Bữa trưa"
+- tapOn: "Thêm vào bữa trưa · 198 kcal"
+- extendedWaitUntil:
+    visible: "Đã thêm Ức gà vào bữa trưa · 198 kcal"
+    timeout: 10000
+- takeScreenshot: 09_food_added
+# It is in today's log.
+- tapOn: "Quay lại"
+- tapOn: "Quay lại"
+- scrollUntilVisible:
+    element: "Đã ăn 198 / .*"
+    direction: UP
+- assertVisible: "Đã ăn 198 / .*"
+# Search inside the library, add from the results, then undo.
+- scrollUntilVisible:
+    element: "Thực phẩm & món Việt"
+- tapOn: "Thực phẩm & món Việt"
+- tapOn:
+    id: "food_library_search"
+- inputText: "pho bo tai"
+- hideKeyboard
+- assertVisible: "Phở bò tái, .*"
+- tapOn: "Thêm Phở bò tái vào bữa ăn"
+# The bowl-size picker pushes the meal chips down; keep the meal of the hour.
+- tapOn: "Thêm vào .* · 537 kcal"
+- extendedWaitUntil:
+    visible: "Đã thêm Phở bò tái vào .* · 537 kcal"
+    timeout: 10000
+- tapOn: "HOÀN TÁC"
+- tapOn: "Quay lại"
+- scrollUntilVisible:
+    element: "Đã ăn 198 / .*"
+    direction: UP
+- assertVisible: "Đã ăn 198 / .*"

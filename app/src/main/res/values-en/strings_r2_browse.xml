@@ -22,8 +22,6 @@
     <string name="browse_region_all">All</string>
     <string name="browse_sort_button">Sort: %1$s</string>
     <string name="browse_sort_cd">Sort, %1$s selected</string>
-    <string name="browse_level_label">Difficulty</string>
-    <string name="browse_equipment_label">Equipment</string>
 
     <!-- Food library -->
     <string name="foods_library_title">Foods &amp; Vietnamese dishes</string>
@@ -56,7 +54,6 @@
     <string name="foods_per_100g">%1$s kcal · P %2$s · C %3$s · F %4$s</string>
     <string name="foods_per_100g_cd">Per 100 grams: %1$s kcal, protein %2$s grams, carbs %3$s grams, fat %4$s grams</string>
     <string name="foods_per_100g_unit">/100 g</string>
-    <string name="foods_serving">%1$s · %2$s g</string>
     <string name="foods_logged">Added %1$s to %2$s · %3$s kcal</string>
     <string name="foods_hero_median_note">Median of the group, per 100 g</string>
     <string name="foods_meta_serving_counted">%1$s (%2$s g) · %3$s kcal</string>

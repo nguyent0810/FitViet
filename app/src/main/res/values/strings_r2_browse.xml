@@ -21,8 +21,6 @@
     <string name="browse_region_all">Tất cả</string>
     <string name="browse_sort_button">Sắp xếp: %1$s</string>
     <string name="browse_sort_cd">Sắp xếp, đang chọn %1$s</string>
-    <string name="browse_level_label">Độ khó</string>
-    <string name="browse_equipment_label">Dụng cụ</string>
 
     <!-- Food library -->
     <string name="foods_library_title">Thực phẩm &amp; món Việt</string>
@@ -52,7 +50,6 @@
     <string name="foods_per_100g">%1$s kcal · Đ %2$s · TB %3$s · B %4$s</string>
     <string name="foods_per_100g_cd">Mỗi 100 gam: %1$s kcal, đạm %2$s gam, tinh bột %3$s gam, chất béo %4$s gam</string>
     <string name="foods_per_100g_unit">/100 g</string>
-    <string name="foods_serving">%1$s · %2$s g</string>
     <string name="foods_logged">Đã thêm %1$s vào %2$s · %3$s kcal</string>
     <string name="foods_hero_median_note">Giá trị giữa của nhóm, mỗi 100 g</string>
     <string name="foods_meta_serving_counted">%1$s (%2$s g) · %3$s kcal</string>

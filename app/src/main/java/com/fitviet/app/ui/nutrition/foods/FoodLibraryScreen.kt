@@ -200,13 +200,13 @@ private fun FoodGroupTile(summary: FoodGroupSummary, onClick: () -> Unit, modifi
     ) {
         FoodGroupBadge(group = summary.group, size = 40.dp, iconSize = 22.dp)
         Spacer(Modifier.height(6.dp))
-        Text(text = name, style = HrType.labelL, color = HrColors.TextHi, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(text = name, style = HrType.labelL, color = HrColors.TextHi, maxLines = 3, overflow = TextOverflow.Ellipsis)
         Text(text = count, style = HrType.bodyXS, color = HrColors.TextLow, maxLines = 1)
         Spacer(Modifier.weight(1f).height(6.dp))
         // A plain "Năng lượng" says less than "Giàu đạm", so it doesn't get the accent.
         val traitColor = if (summary.trait.kind == FoodTraitKind.TYPICAL) HrColors.TextLow else HrColors.Accent
         Text(text = summary.trait.label(), style = HrType.labelXS, color = traitColor, maxLines = 2, modifier = Modifier.padding(top = 6.dp))
-        Text(text = summary.trait.valueText(), style = HrType.caption, color = HrColors.TextMid, maxLines = 1)
+        Text(text = summary.trait.valueText(), style = HrType.caption, color = HrColors.TextMid, maxLines = 2)
     }
 }
 

@@ -3889,3 +3889,58 @@ touches (nav route, live-notification intent, Settings hint string).
 - **Verified**: `./gradlew.bat assembleDebug testDebugUnitTest lintDebug assembleRelease assembleBenchmark` green
   (1,252 unit tests incl. `ExerciseMediaCreditsTest`, lint 0 errors). Not checked on the emulator (it was in use for
   QA): worth a glance at an exercise detail + library list in both themes after merge.
+
+## Thư viện theo nhóm: bài tập theo nhóm cơ, thực phẩm theo nhóm (branch `r2-browse-groups`, 2026-12-27)
+
+Owner feedback: "other apps have an exercise library by muscle group and nutrition by food group — doesn't
+ours?" We had the data, but browsing was a row of filter chips and a Foods tab hidden in "Cẩm nang".
+Screenshots (before/after, dark/light, font scale 1.3/2.0, two-pane) are in `docs/ui/r2-browse-groups/`.
+No schema change.
+
+- **Exercise library landing** (route `handbook`, now titled "Thư viện bài tập"; the Foods tab is gone):
+  search on top, "Tất cả bài tập" (the full filterable list, Back returns to the tiles), "Tạo bài tập
+  riêng", then one tile per muscle group in `ExerciseBrowse.ORDER` (Ngực, Lưng, Vai, Tay trước, Tay sau,
+  Cẳng tay, Bụng, Mông, Chân, Toàn thân, Cardio, Giãn cơ) with count. Each tile has the W2-H body map
+  (`MuscleMapThumbnail`, static, no animation/semantics) zoomed on the band around the lit muscles
+  (`window`), so forearms or calves stay readable. Groups with their own muscles light them; whole-body
+  groups light where their exercises' primary labels land (cardio → quads) and carry their pictogram
+  next to the name. Typing switches `ExerciseLibraryContent` to the flat results in place
+  (`browse` slot; the search field keeps focus), clearing it returns to the tiles. Tiles read
+  "Ngực, 27 bài tập" in TalkBack. Two-pane (≥ 840 dp) still works for the landing, search and "Tất cả".
+- **Muscle-group screen** (`HandbookMuscleGroupScreen`): container transform from the tile
+  (`SharedKeys.muscleGroup`), hero map + count + muscles, a muscle sub-filter when the group has
+  several (`ExerciseBrowse.regionsOf`: Cầu vai/Xô/Lưng giữa/Lưng dưới in Lưng, Đùi trước/Đùi sau/Bắp
+  chân in Chân; the hero lights the picked one), pinned equipment chips (only buckets present in the
+  group) + difficulty chips, the filter sheet, a sort menu and the thumbnail rows. Reached from tiles
+  and Home coach hints; on wide windows it is a normal single-pane screen.
+- **"Toàn thân"**: `MuscleGroup.FUNCTIONAL` is now labelled "Toàn thân" / "Full body" (was "Chức năng").
+- **Food library** (Dinh dưỡng › "Thực phẩm & món Việt", routes `nutrition/foods`,
+  `nutrition/foods/{category}`): all 463 bundled entries are `FoodEntity` rows in 22 categories, 11 of
+  them dish groups (Cơm, Phở/bún/mì, Canh/súp/lẩu, Món mặn, Rau xào & luộc, Cuốn & gỏi, Xôi & cháo,
+  Bánh mì & bánh, Ăn vặt, Chè & tráng miệng, Đồ uống) and 11 ingredient groups, so dishes are browsable
+  by group from the existing data (nothing invented). `domain/FoodGroups` maps categories to
+  `FoodGroup` (unknown future categories keep their text and sort last), and characterises each group
+  from its median per 100 g with ordered, documented thresholds: giàu chất béo (fat ≥ 25 g), giàu đạm
+  (protein ≥ 8 g and ≥ 28 % of energy), nhiều năng lượng (≥ 250 kcal), giàu tinh bột (carbs ≥ 15 g),
+  ít calo (≤ 40 kcal), else the typical kcal. Sections Món Việt / Nguyên liệu / Của bạn ("Món của tôi"
+  when the user has foods). 22 new food pictograms in `FitVietIcons` (`forFoodGroup`, same 24-grid and
+  1.75 stroke; preview with `docs/brand/render_app_icons.py`). Tiles of a row share one height
+  (`ui/common/HrTileRows.tileRows`, a lazy grid lets them differ).
+- **Food group screen**: hero (pictogram, count, trait, "Giá trị giữa của nhóm"), pinned sort chips
+  (Tên A–Z / Ít calo trước / Nhiều đạm trước, the sorted nutrient is highlighted on each row), rows with
+  the default portion and kcal · Đ · TB · B per 100 g, and "+" (also the row tap) opening the quick-add
+  portion picker (`PortionContent`, now `internal`, `manageable = false` hides edit/delete) as its own
+  sheet. Adding logs to today in the chosen meal with a success haptic and "Hoàn tác". Search in the
+  library is accent-insensitive over Vietnamese and English names.
+- **Discoverability**: the exercise library entry moved to the top of Giáo án with a small body map
+  ("Ngực, lưng, vai, tay, bụng, chân… có hình minh hoạ"); Dinh dưỡng shows two browse cards right
+  under the day's meals (Thực phẩm & món Việt, Món & thực đơn mẫu) instead of one row at the bottom.
+  No Home shortcut: the quick-actions row already holds four tiles at 360 dp and a fifth would crowd it;
+  Home's coach hints still open muscle groups.
+- Removed: the Handbook Foods tab, `HandbookFoodCategoryScreen/ViewModel` and the
+  `handbook/food-category/{category}` route (no dead routes), plus the strings only they used.
+  `foodMeta` shows counted servings as "2 lát (20 g)" instead of "1 2 lát (20 g)".
+- Strings: `res/values*/strings_r2_browse.xml`. Tests: `ExerciseBrowseTest`, `FoodGroupsTest` (incl. the
+  real dataset: every category known, spot-checked traits). Maestro: 08 now opens a muscle group first;
+  new 09 browses Thịt, sorts by protein, adds Ức gà to Bữa trưa, then searches "pho bo tai", adds and
+  undoes.
