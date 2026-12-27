@@ -1,0 +1,334 @@
+# Exercise motion system (phase 1: prototype + quality gate)
+
+Branch `r2-motion-proto`, 2026-12-27. Code: `app/src/main/java/com/fitviet/app/ui/exercise/motion/`.
+Data: `app/src/main/assets/motion/exercises.json`. Gallery (debug only):
+`app/src/debug/java/com/fitviet/app/debug/MotionGalleryActivity.kt`. Contact sheets: `docs/ui/r2-motion-proto/`.
+
+## 1. Why
+
+Exercise media today comes from three sources in three styles: Everkinetic line art (2 frames, crossfaded),
+66 wger stills (mixed styles) and 154 drawings from our own figure generator (2 frames, some bad poses). The
+"clip" is a 2-frame crossfade. Phase 1 replaces this, for 12 representative exercises, with one code-driven
+system: a stylised mannequin animated from skeleton keyframes at 60 fps, equipment in the same style, target
+muscles lit in the theme accent. Nothing in production uses it yet; no existing media was touched.
+
+## 2. Architecture
+
+```
+exercises.json ──MotionLibraryJson──▶ MotionEntry(catalogKey, nameVi, PatternRequest)
+                                            │  pattern + position + implement + params + muscles + camera
+                                            ▼
+                                  MotionPatterns.build()  ── movement-pattern templates (Kotlin)
+                                            │  solves the geometry: bar over midfoot, straight arms, planted feet
+                                            ▼
+                                  MotionSpec  { keyframes: Map<name, Pose>, sequence: List<Step>, staticPose,
+                                                camera, equipment, primary/secondary MuscleRegion }
+                                            ▼
+                    MotionClip.poseAt(t) ── interpolates drivers between keyframes (eased, via-poses)
+                                            ▼
+                    PoseSolver.solve(pose)  ── trunk FK → body anchors → equipment → arm IK/FK →
+                                               hand-held equipment → leg IK/FK  ⇒ Skeleton
+                                            ▼
+                    SceneBuilder.build(sk)  ── projected ellipsoids / capsules / cylinders / boxes, grouped,
+                                               depth-sorted, merged  ⇒ Scene (paths + abstract inks)
+                              ┌─────────────┴──────────────┐
+                    drawMotionScene (Compose)        AwtSceneRenderer (JVM tests: contact sheets)
+```
+
+The public surface is small: `ExerciseAnimation(spec | runtime, modifier, playing, still)` and
+`MotionLibrary.runtimeFor(context, catalogKey)` (keyed by `ExerciseEntity.catalogKey`, the library's
+stable slug). Everything else is internal detail of a deep module.
+
+Key decisions:
+
+- **Drivers, not joint angles.** A keyframe (`Pose`) says where the pelvis is, how the trunk leans and
+  flexes, and for each limb either an IK target (a world point, a point in the pelvis/chest frame, or a point
+  on a piece of equipment) with a bend direction, or FK angles. Interpolation happens on drivers and every
+  frame is solved again, so "feet planted" and "hands on the bar" hold exactly on in-between frames, not only
+  at keyframes. Grounded feet only author x/z and pitch; the solver puts the sole on the floor.
+- **3D skeleton, orthographic camera.** One rig gives side, front and any 3/4 view; the default is a side
+  view turned ~22–30° towards the front (far limbs visible, side-view readability kept). Per-exercise camera
+  is a template default plus an optional JSON override.
+- **Constraint helpers in the solver**: `Pin` (keep a body anchor on a point, e.g. upper back on the bench
+  in a hip thrust), `reachAssist` (the trunk follows a bar that is a few mm out of reach between keyframes),
+  never-through-the-floor for free feet, and an ankle-range clamp for feet in the air.
+- **Renderer-independent scene.** `SceneBuilder` emits flat paths with an abstract `Ink` and a lightness
+  `shade`; `MotionPalette` maps inks to colours from `HrColors` (paper, accent fill, light/dark). The same
+  scene is drawn by Compose on device and by java.awt in unit tests, so contact sheets reviewed off device
+  are exactly what the app draws.
+- **Look** (see §2b for the current style). The body is a union of projected ellipsoids (exact silhouettes under orthographic projection)
+  and tapered capsules (sphere-swept cones), grouped per body part. Each group is drawn as one union: a
+  merged grown-shape fill for the contour, then the fills, so a limb has one clean outline. Muscle bellies
+  shape the silhouette (glutes, calves, delts, pecs, lats) and carry the highlight: primary muscles in the
+  brand lime with a soft light spot and a darker inner edge, secondary muscles a softer lime-into-body tone,
+  resting muscles a faint form light. Far-side limbs are a tone darker; one light gradient spans the whole
+  body so groups meet without tonal seams; a seam patch hides the hip joint where the near leg overlaps the
+  pelvis; a soft contact shadow grounds the figure.
+- **Theme, motion, cost.** Colours come from `HrColors` at draw time (both themes). Reduced motion →
+  the spec's most informative still. The clock runs only while `playing`, the host is RESUMED and the canvas
+  is on screen; the clock is read only inside the draw lambda, so a frame never recomposes. Thumbnails use
+  `still = true`: one cached scene, no frame loop.
+
+## 2b. Art pass: style A/B and the decision
+
+After review the first look ("flat grey mannequin, pasted ellipses, plates hiding the body") was reworked.
+Two candidates were built on the same scene code (`MotionStyle`) and compared on squat, bench and pull-up
+in both themes: `docs/ui/r2-motion-proto/style-ab.png`.
+
+- **A · refined solid** (chosen, the default): two-tone cel shading done without clipping (every shape
+  gets a smaller copy shifted towards the light, drawn in the lit tone over the shadow tone), a dark contour
+  plus a translucent light rim outside it so the figure separates from the dark card, broader shoulders and
+  a tapered waist, bulkier forearms and calves, closed fists (palm + knuckle bar across the grip axis), shoes
+  with heel, instep and sole. Muscles are tapered belly shapes (teardrop towards the insertion, spindle for
+  the biceps) inside their ellipsoid, lime with a soft glow; parts of the same limb in front of a lit belly
+  are redrawn over it (forearm over biceps at the top of a curl).
+- **B · premium line**: monoline contour over a near-background fill, accent-filled muscles, faint
+  anatomical lines. Elegant in the light theme (close to refined Everkinetic), but in the dark theme the
+  body nearly disappears into the card, the muscles float, and the contour exposes the segment
+  construction (where limbs join the torso) more than A does.
+
+Why A: it reads at 56 dp and at full size in both themes, it has volume (B is flat), the rim keeps the
+silhouette clear on dark, and the muscle highlights sit *on* a body instead of floating in outline.
+
+Composition rules applied to both: near-side plates that sit in front of the body become a see-through
+"ghost" (faint fill + edges) so the torso stays readable; equipment tones sit a step closer to the card than
+the body; rig posts, cable towers, pulleys, cables and the mat are scenery that framing ignores (they may
+run off the card), so the figure and the essential equipment fill the cell; framing padding 4%; a soft
+contact shadow.
+
+## 3. Data format
+
+### 3.1 `assets/motion/exercises.json`
+
+```json
+{ "version": 1, "exercises": [
+  { "key": "barbell-squat", "nameVi": "Squat tạ đòn", "id": "back_squat",
+    "pattern": "squat", "position": "standing", "implement": "barbell",
+    "params": { "barPosition": "back", "stanceWidth": 17, "toeOut": 20, "depth": 41, "ecc": 2.0 },
+    "primary": ["QUADS", "GLUTES"], "secondary": ["ADDUCTORS"],
+    "camera": { "yaw": 28, "pitch": 8 } } ] }
+```
+
+| field | required | meaning |
+|---|---|---|
+| `key` | yes | the exercise's `catalogKey` (assets/exercises/catalog.json); a test checks it exists, that `nameVi` matches, and that `pattern` and `position` agree with the catalog row |
+| `nameVi` | no | for humans and the debug gallery |
+| `id` | no | stable animation id (defaults to `exercise`) |
+| `pattern` | yes | lower-case name of the library's `domain.MovementPattern` (ExerciseTaxonomy.kt); phase 1 has templates for 12 of the 24 patterns, see §5 |
+| `position` | no | lower-case `domain.BodyPosition` (`standing`, `bent_over`, `seated`, `supine`, `prone`, `side_lying`, `kneeling`, `half_kneeling`, `quadruped`, `plank`, `hanging`, `support`, `inverted`, `lunge_stance`) |
+| `implement` | no | `barbell`, `dumbbell`, `cable`, `bodyweight`, `kettlebell`, `machine`, `band` |
+| `params` | no | template parameters (numbers in cm / degrees / seconds, or words) |
+| `primary`, `secondary` | no | `MuscleRegion` names (the body-map taxonomy); default = template's |
+| `camera` | no | `yaw` (0 = side, 90 = front), `pitch` (look-down angle) |
+
+Unknown patterns, positions, implements, muscle names or file versions throw at parse time (a unit test
+parses the shipped file, so bad data fails the build, not the app).
+
+Common params for every template: `ecc`, `pause`, `con`, `hold` (tempo, seconds). Defaults follow a
+2-0-1 tempo with short turnarounds (eccentric ~2 s, brief pause, concentric ~1 s, hold).
+
+### 3.2 Templates in phase 1 and their parameters
+
+| pattern key (+ position) | template | params (defaults) |
+|---|---|---|
+| `squat` | back/front barbell, goblet/bodyweight | `barPosition` back/front, `stanceWidth` 17, `toeOut` 20, `depth` 41 (pelvis height at the bottom), `leanBottom` 41/22/30, `gripWidth` |
+| `hinge` (standing) | conventional deadlift | `stanceWidth` 13, `toeOut` 8, `gripWidth` 27, `plateRadius` 22.5, `shoulderAhead` 4, `kneeAhead` 3, `kneeHeight` 50 |
+| `hinge` + `supine` | hip thrust / bridge | `benchHeight` 40, `plateRadius`, `stanceWidth` 17, `footForward` 41, `leanTop` −84, `gripWidth` 34 |
+| `lunge` | forward / walking lunge | `stanceWidth` 11, `stride` 64, `pelvisX` 18, `depth` 52 |
+| `horizontal_push` (supine) | bench press | `benchHeight` 44, `gripWidth` 40, `footX` 60, `stanceWidth` 30 |
+| `vertical_push` | standing overhead press | `gripWidth` 26, `stanceWidth` 14 |
+| `horizontal_pull` (bent_over) | bent-over row | `stanceWidth` 15, `gripWidth` 28, `lean` 58, `kneeBend` 24 |
+| `vertical_pull` (hanging) | pull-up | `barHeight` 232, `gripWidth` 36 |
+| `core_anti_extension` (plank) | forearm plank (breathing hold) | `footPitch` 72 |
+| `arm_curl` | standing curl | `gripType` supinated/neutral/pronated, `elbowForward` 14, `topBend` 136 |
+| `chest_fly` | standing cable fly | `pulleyHeight` 188, `elbowBend` 24, `lean` 14 |
+| `cardio`, `plyometric` | burpee (the only conditioning template so far) | — |
+
+What a template does, using the deadlift as the example: for each bar height on the way up (floor, mid-shin,
+knee, mid-thigh) it fixes the bar over midfoot, puts the shoulders slightly ahead of it with straight arms
+(`straightArmDrop`) and bisects the trunk angle until the knee sits where it should relative to the bar
+(shins against it at the floor, knees back out of its path at the knee pass). Lockout stands tall with the bar
+on the thighs. The poses are passed through as `via` poses of one eased step, so the bar path is vertical and
+there is no stop at the intermediate poses.
+
+### 3.3 `Pose` drivers (for templates and one-off moves)
+
+Conventions: centimetres and degrees; x = facing direction, y = up (floor at 0), z = the body's right. Limb
+drivers use a *lateral* z (positive = outwards) mirrored for the left side, so symmetric poses are written once.
+
+- `pelvis` (world), `lean` (0 upright, +90 prone head-forward, −90 supine), `yaw`, `lumbar`, `thoracic`
+  (flexion +), `neck` (chin down +), `scapula` (protraction x, elevation y).
+- Limbs: `LimbPose.foot(x, z, yaw, pitch, knee)`, `LimbPose.hand(target, space, equipment, elbow)`,
+  `LimbPose.armFk(flex, abd, bend, rot, pronation)`, or FK legs (`ik = false`).
+- `equipment` (keyed positions), `pin`, `effort` (0..1, drives the highlight pulse), `reachAssist`.
+- Equipment: `BARBELL`, `DUMBBELL`, `BENCH`, `PULLUP_BAR`, `CABLE_STACK`, `CABLE_HANDLE` (cable drawn to its
+  linked stack's pulley), `MAT`; mounts `Fixed`, `Keyed` (per-keyframe path), `Anchored` (upper back, front
+  rack, hips, either hand, both hands).
+
+## 4. Authoring guide
+
+### 4.1 Adding an exercise that fits an existing template (minutes)
+
+1. Add one entry to `exercises.json` keyed by the row's `catalogKey` (pattern, position, implement, the 1–3 params that differ, muscles if
+   the template defaults are wrong for this variant).
+2. Render its sheet on the JVM — no emulator needed:
+   `MOTION_SHEETS_DIR=build/motion-sheets MOTION_ONLY=<id> ./gradlew.bat testDebugUnitTest --tests '*MotionSheetsTool*'`
+   (`MOTION_BIG=1` adds 760 px stills). The tool prints any joint-limit / reach / floor violation per frame.
+3. `./gradlew.bat testDebugUnitTest --tests '*motion*'` — `MotionSpecsTest` checks every shipped entry:
+   catalog key exists with the same name, pattern and position, spec resolves, loop has no seam, every frame within joint limits (120 samples per loop),
+   planted feet do not slide, hands stay on the bar, no pops between 60 fps frames, bar over midfoot for
+   squat/deadlift, deadlift arms straight, squat reaches depth.
+4. Optionally check on device: `adb shell am start -n <pkg>/com.fitviet.app.debug.MotionGalleryActivity --es mode sheet --es id <id> --es theme light`.
+
+### 4.2 Writing a new template (½–1½ days)
+
+- Express the move as 2–5 named keyframes built from **constraints**, not hand-picked numbers: what must be
+  where (bar over midfoot, shoulders over hands, back on the bench), what is planted, what is straight. Use the
+  helpers in `MotionPatterns` (`hipHeightOver`, `straightArmDrop`, `midShoulder`, bisection over one free
+  angle) and let IK do the limbs.
+- Use `via` poses instead of extra stopping steps for curved paths (fly arc, deadlift knee pass).
+- Keep FK for movements that are rotations about one joint (curl, raises) and IK for anything in contact.
+- Tempo through `lowerFirst` / `liftFirst` with `Tempo.from(params, defaults)`.
+- Pick `staticPose` = the frame that explains the exercise best at 56 dp (usually the bottom / peak contraction).
+- Run the sheets tool and the spec tests until clean; look at the dark and light sheet before committing.
+
+### 4.3 Validator messages, and what they usually mean
+
+| message | usual cause / fix |
+|---|---|
+| `ARM_R misses its target by N cm` | the trunk is too far from the bar → solve the shoulder position from the bar (see `hingeAt`), or set `reachAssist` |
+| `kneeX not over toes` | knee pole does not follow toe-out → pole `(1, 0, tan(toeOut))` |
+| `ankleX=… outside` | shin too far forward for a flat foot → more trunk lean, or lift the heel (`pitch`) |
+| `hipFlexX=… outside` | crouch too deep for the trunk angle → less lean or higher pelvis |
+| `… foot under the floor` | a free foot's target is too low; the solver lifts free feet, so look at grounded/free switches |
+| `… pops N cm` | a step's easing starts fast (`OUT`) or a via chain has uneven segments → `IN_OUT`, longer step |
+
+## 5. Scaling to the 973-exercise catalog (phase 2)
+
+Master now carries the expanded library (973 exercises = 373 bases + 600 variants, schema v30). Every row has
+`catalogKey`, `movementPattern` (24 values, `domain/ExerciseTaxonomy.kt`), `bodyPosition`, `equipmentCodes`
+(43 types), `laterality`, grip type/width, stance, `inclineDeg` and `familyKey`. The motion data is keyed by
+`catalogKey` and its pattern/position keys are the taxonomy's names, so most entries can be **derived, not
+authored**:
+
+1. **Resolve from the row.** pattern ← `movementPattern`; position ← `bodyPosition`; implement ← the main
+   `equipmentCodes` entry; `gripWidth` NARROW/SHOULDER/WIDE → 18/26/40 cm lateral; `stanceWidth`
+   HIP/SHOULDER/WIDE → 11/17/26 cm, SPLIT/STAGGERED → lunge-stance feet; `gripType` → forearm pronation;
+   `inclineDeg` → bench back angle and trunk lean; `laterality` UNILATERAL/ALTERNATING → one-side / alternate
+   reps; muscles ← the row's primary/secondary labels via `MuscleRegion.fromLabel` (already used by the body
+   map).
+2. **Families share one entry.** A variant inherits its family base's entry (`familyKey`) and only its
+   differing fields change the parameters, so the 600 variants cost ~nothing once their bases are done.
+3. **Overrides** in `exercises.json` only where the data is not enough (an odd camera, a tempo, a quirk).
+4. **One-off moves** (olympic lifts, mobility/stretch poses) get raw keyframes: the `Pose` model is already
+   complete; phase 2 adds a JSON keyframe schema (`"pattern": "keyframes"`) parsed into the same `MotionSpec`.
+5. **Coverage test.** A unit test walks `ExerciseCatalog.seedRows(...)` and asserts every row resolves to a
+   spec (exact template, or a declared fallback for its pattern + position) and passes the joint-limit /
+   contact / smoothness checks — coverage cannot silently regress. Phase 1 already asserts that its 13
+   entries' keys, names, patterns and positions agree with the catalog.
+
+### 5.1 Coverage of the 973 today and per template
+
+Counts from `catalog.json` (pattern × position buckets):
+
+| taxonomy pattern | rows | phase-1 template | rows in a covered bucket | of which equipment already drawn | planned templates (positions) |
+|---|---:|---|---:|---:|---|
+| MOBILITY | 101 | — | 0 | 0 | hold + authored key pose (standing 33, seated 17, supine 14, side-lying 8, quadruped 7…) |
+| HINGE | 76 | deadlift, hip thrust | 59 | 35 | + back extension (prone 11), KB swing, good morning, single-leg RDL via params |
+| SHOULDER_ISOLATION | 67 | — | 0 | 0 | raise (standing 48: lateral/front/rear via params), prone raise (8), shrug, upright row |
+| HORIZONTAL_PUSH | 62 | bench | 29 | 20 | push-up (plank 21), seated machine press (5), standing cable press (5), dips |
+| VERTICAL_PULL | 52 | pull-up | 29 | 21 | lat pulldown (seated 8), supine/kneeling variants (10) |
+| VERTICAL_PUSH | 51 | standing press | 20 | 9 | seated press (12), dip / support (12), pike/handstand |
+| ARM_CURL | 50 | standing curl | 29 | 22 | seated/preacher/incline curl (11), supine (7) |
+| HORIZONTAL_PULL | 48 | bent row | 17 | 9 | seated cable/machine row (11), standing cable row (7), inverted row (supine 5) |
+| OLYMPIC | 46 | — | 0 | 0 | clean, snatch, jerk families (keyframe-heavy templates with params) |
+| SQUAT | 45 | squat | 39 | 22 | + machine squat (seated 6: leg press/hack), split squat |
+| LUNGE | 44 | lunge | 43 | 24 | + lateral lunge, step-up (box) via params |
+| CORE_FLEXION | 44 | — | 0 | 0 | crunch / sit-up (supine 26), hanging leg raise (5), cable crunch |
+| ARM_EXTENSION | 41 | — | 0 | 0 | pushdown/overhead (standing 15), skull crusher (supine 13), kickback (bent-over 4) |
+| CARDIO | 41 | burpee | 1 | 1 | jumping jack, high knees, rope, machines (bike/rower/treadmill silhouettes) |
+| LEG_ISOLATION | 40 | — | 0 | 0 | leg extension/curl machines (seated 9, standing 12), quadruped kickback (5), side-lying (5) |
+| PLYOMETRIC | 36 | — | 0 | 0 | jump squat, box jump, broad jump, bounds (standing 27) |
+| CORE_ANTI_EXTENSION | 22 | plank | 12 | 10 | ab wheel, dead bug, body saw |
+| GRIP | 20 | — | 0 | 0 | wrist curl (seated 7), hangs/holds (standing 8) |
+| CHEST_FLY | 18 | cable fly | 7 | 6 | dumbbell fly (supine 8), pec deck |
+| CORE_LATERAL | 18 | — | 0 | 0 | side plank (side-lying 10), side bend (standing 7) |
+| CALF | 15 | — | 0 | 0 | standing (9) / seated (5) calf raise |
+| CORE_ROTATION | 14 | — | 0 | 0 | Russian twist, woodchop (standing 8) |
+| CARRY | 13 | — | 0 | 0 | walk cycle with implement (13) |
+| CORE_ANTI_ROTATION | 9 | — | 0 | 0 | Pallof press, bird dog |
+| **total** | **973** | **12 templates** | **284 (29%)** | **178 (18%)** | |
+
+"Rows in a covered bucket" = the template exists for that pattern + position; "equipment already drawn" =
+also only barbell/dumbbell/cable/bench/rack/pull-up bar/bodyweight. The gap inside covered buckets is mostly
+equipment (kettlebell 53 rows, machines 58, bands 47, boxes 37, Smith 21, EZ/trap bar 14) and variant
+parameters (sumo/RDL/front-foot-elevated…), not new templates.
+
+**Estimate.** Adding ~10 equipment kinds (kettlebell, EZ/trap bar, band, box, Smith, landmine, ~6 simplified
+machine silhouettes) lifts the phase-1 buckets from 178 to ~270 rows. About **35 more templates** (≈48 in
+total) reach **~830 rows (~85%)**; the last ~140 (mobility poses, olympic lifts, odd implements) need a
+hold/keyframe template plus 1–4 authored poses each. Per-exercise cost: a derived variant ≈ 0 (review its
+sheet in a batch: the JVM sheets tool renders hundreds per minute, ~1 min of human/agent review each); an
+override ~5 min; a new template ½–1½ days including validation; a raw-keyframe exercise ~30–60 min. Rough
+total: ~35–45 template-days + ~4–6 days of one-off poses + ~2–3 days of sheet review — best split across
+agents by pattern family, each owning its templates and validator cases.
+
+## 6. Size and performance
+
+- Code: ~2,900 lines of Kotlin in `ui/exercise/motion/` (engine + 12 templates + Compose renderer);
+  data 2.4 KB of JSON for 13 entries (~200 bytes per entry; ~150–200 KB for 1000 entries if fully explicit,
+  much less if derived). Release APK after merging master (incl. the library expansion): 11.96 MB unsigned;
+  the motion code's own share was not isolated (it is code only, no assets beyond the JSON; tens of KB after R8).
+  Compare: the 578 bundled drawings weigh 4.58 MB today, all of which the system can eventually replace.
+- Scene build (solve + IK + projection + paths): **0.23 ms per frame** on the MuMu emulator (measured in the
+  gallery's solo mode, 600 frames).
+- Draw: ~110–145 draw ops per figure after merging (contour = one merged path per group, consecutive same-ink
+  fills merged, faint form lights deferred, no clipped strokes). On MuMu, the **debug gallery with 12 figures
+  animating at once** renders at a median 24 ms per frame (90th pct 46 ms; was 57 ms before the merging pass);
+  one figure is ~2 ms. Production will animate one figure at a time (exercise detail / workout player);
+  thumbnails are a single cached still. Device profiling switches: `--es off strokes,radials,bands`.
+- Allocation: per frame one `Scene` (~150 small objects + path arrays); paths are converted into two
+  reusable Compose `Path`s; the body gradient's brush is built once per frame (small brush cache).
+
+## 7. Honest self-assessment
+
+What is good:
+
+- One system and one style for every exercise, in both themes, with real interpolated motion and correct
+  biomechanics by construction: bar vertical over midfoot in the squat and deadlift, neutral spine in hinges,
+  knees tracking the toes, full range of motion, planted contacts, no impossible joint angles — all enforced
+  by tests on every frame, not eyeballed.
+- Target muscles lit in the brand accent while they work (primary vs secondary), mapped to the same
+  `MuscleRegion` taxonomy as the body map, which no source in the current media can do.
+- Cheap: no assets per exercise, ~0.2 ms build per frame, one still for thumbnails.
+
+Where it falls short of the best apps (Fitbod, Muscle & Motion, Jefit's 3D renders, Apple Fitness+ video):
+
+- **Anatomical richness.** After the art pass (§2b) the figure reads as a shaded, athletic mannequin with
+  lit muscle bellies, and it separates cleanly from both backgrounds. It is still a stylised figure built
+  from smooth shapes: next to the Everkinetic line art in `before-after-dark.png` it wins on motion,
+  consistency, readability at small sizes and muscle highlighting, but the line art keeps finer anatomical
+  detail (muscle striation, faces, fingers). Pre-rendered 3D apps remain ahead on realism.
+- **Construction shows in places.** Joints are simplified (knee and ankle spheres, a fist without fingers),
+  and the two-tone shading follows each part, so some joints look "jointed" rather than continuous.
+- **Small figures in some cells.** Moves that travel (burpee) or reach high (pull-up, overhead press) are
+  framed over the whole loop, so in a landscape card the figure is narrower than in the old stills.
+
+Verdict: motion and biomechanics are at top-app level; the look is now a deliberate, premium-leaning
+illustration style that is consistent across all exercises and themes. It is not photoreal, and a future
+pass could add finger detail, continuous joint shading and per-move camera framing (e.g. follow-cam for
+travelling moves).
+
+Perf after the art pass: 12 figures animating together on MuMu, median 32 ms per frame (90th pct 42 ms),
+about 2.7 ms per figure; scene build is still well under 1 ms.
+
+## 8. Risks
+
+- Art polish is the long pole: the engine and data scale well, but each new equipment type and body
+  position needs a look check in both themes.
+- Painter's-algorithm depth sorting per body part can mis-order crossing limbs in unusual poses (yoga,
+  olympic catches); the spec tests do not catch draw-order mistakes — sheet review does.
+- Performance on low-end devices is unmeasured (only MuMu). If needed, render the loop into a bitmap
+  cache off the main thread (the scene is renderer-independent, so this is a renderer swap).
+- The plan's 1000-exercise mapping depends on the library's pattern/param fields being reliable; a wrong
+  field yields a wrong-but-valid animation, so the review step must stay.

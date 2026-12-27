@@ -3984,6 +3984,43 @@ No schema change.
   the pattern-based animation lands.
 
 
+## Exercise motion system, phase 1: prototype + quality gate (`r2-motion-proto`, 2026-12-27)
+
+- **What**: one code-driven animation system to replace the three media styles (Everkinetic line art, wger
+  stills, generated figures). Package `ui/exercise/motion/`: pose drivers → FK/two-bone IK solver (planted
+  feet, hands on equipment, pins, reach assist, floor and ankle clamps) → movement-pattern templates that
+  solve the biomechanics from a few parameters → renderer-independent scene (projected ellipsoids/capsules,
+  depth-sorted, merged paths) → `ExerciseAnimation(spec | runtime, modifier, playing, still)` in Compose.
+  Stylised mannequin, equipment in the same style (barbell, dumbbells, bench, pull-up rig, cable stack +
+  handles, mat), primary muscles lit in `AccentFill`, secondary softer; both themes via `HrColors`; reduced
+  motion and thumbnails show the spec's still; the loop runs only while playing + RESUMED + on screen.
+- **Data**: `assets/motion/exercises.json`, keyed by `catalogKey`; pattern/position keys = the taxonomy's
+  names (`domain/ExerciseTaxonomy.kt`). 13 entries: barbell-squat, barbell-deadlift, barbell-bench-press,
+  pullups, plank, dumbbell-lunges, dumbbell-walking-lunge, barbell-hip-thrust, dumbbell-bicep-curl,
+  standing-military-press (not the seated `barbell-shoulder-press`), bent-over-barbell-row, burpee, cable-fly.
+- **Not wired into production screens**; no existing media touched. Debug-only `MotionGalleryActivity`
+  (`--es mode grid|sheet|solo --es id <id> --es theme light|dark`).
+- **Quality gate**: `MotionSpecsTest` (every entry resolves; catalog key/name/pattern/position agree; 120
+  samples per loop within joint limits; feet don't slide; hands stay on the bar; no pops at 60 fps; bar over
+  midfoot in squat/deadlift; deadlift arms straight; squat depth; every MuscleRegion highlightable; parsing
+  and bad-data cases), `MotionMathAndIkTest` (easing, rotations, IK exactness/pole/clamp, grounding,
+  mirroring, path winding, framing). JVM contact-sheet tool: `MOTION_SHEETS_DIR=… ./gradlew.bat
+  testDebugUnitTest --tests '*MotionSheetsTool*'` (same scene as the app, via java.awt).
+- **Device (MuMu)**: contact sheets per exercise (6 frames + still, dark and light) and a before/after sheet
+  in `docs/ui/r2-motion-proto/`. Scene build 0.23 ms/frame; debug grid with 12 figures animating at once:
+  median 24 ms/frame (57 ms before merging draw ops); one figure ≈ 2 ms.
+- **Design doc + authoring guide + 973-exercise coverage estimate** (29% of rows already in a covered
+  pattern×position bucket; ~48 templates + equipment reach ~85%): `docs/research/2026-12-27-exercise-motion-system.md`.
+- **Art pass (after review)**: two styles on the same scene code, compared in
+  `docs/ui/r2-motion-proto/style-ab.png`; **A "refined solid" chosen** (two-tone cel shading without
+  clipping, dark contour + light rim, athletic proportions, closed fists, shoes with soles, tapered muscle
+  bellies with glow) over B "premium line" (elegant on light, but the body vanishes on dark). Near plates over
+  the body are drawn as see-through ghosts; rig posts/towers/pulleys/cables/mat are unframed scenery.
+  Device sheets and before/after regenerated; 12 animating figures: median 32 ms/frame on MuMu (~2.7 ms
+  per figure).
+- **Honest status**: motion and biomechanics are top-app level; the look is a consistent, premium-leaning
+  illustration in both themes; not photoreal; the Everkinetic line art keeps finer anatomical detail.
+
 ## R2: exercise library fixes (`worktree-agent-ae0685b193f9d9ae9`, schema v30 unchanged, 2026-12-27)
 
 - **Controlled renames** (`data/local/seed/CatalogSync.kt`, used by `DatabaseSeeder.syncExercises`): catalog
