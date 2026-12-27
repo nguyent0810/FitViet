@@ -3983,3 +3983,28 @@ No schema change.
   serratus / rotator cuff; outdoor cardio uses BODYWEIGHT; new exercises show `ExercisePlaceholder` until
   the pattern-based animation lands.
 
+
+## R2: exercise library fixes (`worktree-agent-ae0685b193f9d9ae9`, schema v30 unchanged, 2026-12-27)
+
+- **Controlled renames** (`data/local/seed/CatalogSync.kt`, used by `DatabaseSeeder.syncExercises`): catalog
+  rows match existing seed rows by catalogKey → nameVi → former name (`SeedExerciseNames.FORMER_NAMES` for Kotlin
+  seeds, `formerVi` in `catalog.json` from `fixes.json` › `rename`). A renamed exercise keeps its row (id, uuid,
+  updatedAt, history), trigger off as for the refresh; custom exercises are never touched; program files with an
+  old name still import. `SEED_REVISION` = 3. Tests: `CatalogSyncTest` (v29 and v30 upgrades, idempotent, custom
+  exercise with an old name, no catalog asset), `FitVietMigrationTest` (SQL rename keeps set-log join + updatedAt).
+- **45 renames**: snatch = "Cử giật", clean & jerk = "Cử đẩy", clean = "Lật tạ", jerk = "Đẩy tạ", power = "bắt
+  cao" (full table in the research doc §9.1); `plyo-push-up` (duplicate of `plyometric-push-up`) is now the clap
+  push-up. `seated-barbell-military-press` = front press on a bench without back support (INTERMEDIATE, no
+  behind-the-neck aliases).
+- **Aliases**: "Air Bike" = fan bike's English name (`air-bike` crunch is "Bicycle Crunch"); new
+  `kettlebell-deadlift` owns "Kettlebell Deadlift"; one owner per alias (build + `ExerciseMatcherCatalogTest`);
+  `ExerciseMatcher.ALIAS_SOURCE` targets the specific variants (Smith, trap bar, machine, dumbbell RDL…).
+- **Muscle labels** "Cơ chày trước" / "Cơ răng cưa trước" / "Cơ chóp xoay" (`MuscleRegion.fromLabel` → calves /
+  chest / rear delts); rotations, face pulls, Cuban press, serratus raises, tibialis raise, new `scapular-push-up`.
+- **Deadlift**: conventional deadlifts glutes primary, hamstrings + lower back secondary; `muscleGroupCode` stays
+  BACK so weekly volume by group, composition, insights and the generator keep their history; only the muscle map
+  moves past deadlift sets from lower back to glutes (more correct). PRs are per exercise id (unchanged).
+- Safety wording for olympic lifts, snatch balance, overhead squat. 975 exercises. Tools: `fixes.json` `add` /
+  `rename` / `nameEn` / `dropAliases`, `validate.py catalog <catalog.json>` (0 problems). Credits JSON names follow
+  the Air Bike / Bicycle Crunch change.
+- Not done: no on-device upgrade run (pure + SQL tests only); squat/lunge setups keep "trên cơ cầu vai sau gáy".
