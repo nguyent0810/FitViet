@@ -1,5 +1,5 @@
 appId: com.fitviet.app
-name: "08 Exercise library search, filter, detail, add to today"
+name: "08 Exercise library by muscle group, search, filter, detail, add to today"
 ---
 - runFlow: common/onboard_to_home.yaml
 - tapOn:
@@ -7,7 +7,15 @@ name: "08 Exercise library search, filter, detail, add to today"
 - scrollUntilVisible:
     element: "Thư viện bài tập"
 - tapOn: "Thư viện bài tập"
+# r2-browse-groups: the library opens on muscle-group tiles; a tile opens that group.
+- assertVisible: "Tất cả bài tập"
 - assertVisible: "\\d+ bài tập"
+- tapOn: "Ngực, \\d+ bài tập"
+- assertVisible: "Sơ đồ cơ, tô sáng: Ngực"
+- assertVisible: "\\d+ bài tập"
+- takeScreenshot: 08_library_group
+- tapOn: "Quay lại"
+- assertVisible: "Tất cả bài tập"
 # Search without accents, then narrow with the muscle-group filter.
 - tapOn:
     id: "exercise_library_search"

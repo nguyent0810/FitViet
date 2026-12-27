@@ -127,6 +127,11 @@ fun ProgramsListScreen(
             }
         }
 
+        item(key = "library") {
+            // r2-browse-groups — near the top: the exercise library is a tool of this tab, not an
+            // afterthought under the program filters.
+            LibraryEntryRow(onClick = onOpenExerciseLibrary)
+        }
         val activePlan = uiState.activePlan
         if (activePlan != null) {
             item(key = "plan-progress") {
@@ -173,10 +178,6 @@ fun ProgramsListScreen(
         }
         item(key = "filters") {
             ProgramFilterChips(selectedIndex = uiState.selectedFilterIndex, onSelect = viewModel::onFilterSelected)
-        }
-        item(key = "library") {
-            // The exercise library's only entry point since Handbook lost its tab.
-            LibraryEntryRow(onClick = onOpenExerciseLibrary)
         }
         if (uiState.matchingExercises.isNotEmpty()) {
             item(key = "exercises-heading") {

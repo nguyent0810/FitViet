@@ -104,26 +104,11 @@ sealed class FitVietDestination(val route: String) {
         fun createRoute(exerciseId: Long) = "handbook/custom-exercise/$exerciseId/edit"
     }
 
-    /** Gate E5 — exercises within one muscle group, reached by tapping a group card on the
-     * Handbook's Exercises tab. */
+    /** Gate E5 / r2-browse-groups — exercises within one muscle group, reached from a tile on the
+     * exercise library landing (or a Home coach hint). */
     data object HandbookMuscleGroup : FitVietDestination("handbook/muscle-group/{muscleGroupCode}") {
         const val ARG_MUSCLE_GROUP_CODE = "muscleGroupCode"
         fun createRoute(muscleGroupCode: String) = "handbook/muscle-group/$muscleGroupCode"
-    }
-
-    /** Gate E7 — foods within one ingredient category, reached by tapping a category card on the
-     * Handbook's Foods tab. [category] is the raw display string (Vietnamese, e.g. "Thịt"), used
-     * as-is since food categories aren't a stable enum ([com.fitviet.app.data.local.entity
-     * .FoodEntity.category] is free text) — matches how [MonthlyPlanDayDetail]/[NutritionRecipeDetail]
-     * pass a raw id/string segment, just a string instead of a numeric id here. Uses
-     * [android.net.Uri.encode]/[android.net.Uri.decode], not `java.net.URLEncoder`/`URLDecoder` —
-     * Navigation Compose's own path-argument decoding is `Uri.decode` (percent-decoding only, no
-     * `+`-to-space form-decoding step), so pairing it with `URLEncoder` (which escapes a space as
-     * `+`) would round-trip correctly today only by accident and break on a future category
-     * containing a literal `+` or `%`. */
-    data object HandbookFoodCategory : FitVietDestination("handbook/food-category/{category}") {
-        const val ARG_CATEGORY = "category"
-        fun createRoute(category: String) = "handbook/food-category/${android.net.Uri.encode(category)}"
     }
 
     /** "Hit & Run" (Gate 63+) Regenerate UI — the plan's simple day list (see the plan's scope
@@ -143,6 +128,18 @@ sealed class FitVietDestination(val route: String) {
      * composables all) into one tabbed screen. No arg — always the one library, matching
      * [NutritionPlan]'s own "one active thing, no id" convention. */
     data object NutritionLibrary : FitVietDestination("nutrition/library")
+
+    /** r2-browse-groups — "Thực phẩm & món Việt": the bundled foods by food group, with search. */
+    data object NutritionFoodLibrary : FitVietDestination("nutrition/foods")
+
+    /** r2-browse-groups — one food group. [ARG_CATEGORY] is the stored [com.fitviet.app.data.local
+     * .entity.FoodEntity.category] text ("Cá & hải sản"), encoded with [android.net.Uri.encode]:
+     * Navigation decodes path arguments with `Uri.decode` (no `+`-to-space step), so the pair
+     * round-trips any text, including `+`, `%`, `&` and diacritics. */
+    data object NutritionFoodGroup : FitVietDestination("nutrition/foods/{category}") {
+        const val ARG_CATEGORY = "category"
+        fun createRoute(category: String) = "nutrition/foods/${android.net.Uri.encode(category)}"
+    }
 
     data object NutritionRecipeDetail : FitVietDestination("nutrition/recipe/{recipeId}") {
         const val ARG_RECIPE_ID = "recipeId"

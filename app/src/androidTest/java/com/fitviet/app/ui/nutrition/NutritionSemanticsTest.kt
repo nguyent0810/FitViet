@@ -93,7 +93,7 @@ class NutritionSemanticsTest {
                 onOpenEntry = {},
                 onDeleteEntry = {},
             )
-            LibraryLinkRow(onClick = {})
+            NutritionBrowseLinks(onOpenFoods = {}, onOpenRecipes = {})
         }
     }
 
