@@ -178,34 +178,48 @@ fun DrawScope.drawMotionScene(scene: Scene, palette: MotionPalette, bounds: Boun
         translate(f.dx, f.dy)
         scale(f.scale, -f.scale, pivot = Offset.Zero)
     }) {
-        for (op in scene.ops) {
-            if (palette.isInvisible(op.ink)) continue
-            if (op.stroke > 0f && !MotionRenderFlags.strokes) continue
-            if (op.radial != null && !MotionRenderFlags.radials) continue
-            val path = op.path.into(cache.shape)
-            val style = if (op.stroke > 0f) Stroke(width = op.stroke, cap = StrokeCap.Round, join = StrokeJoin.Round) else Fill
-            val draw: DrawScope.() -> Unit = {
-                val gr = op.gradient
-                val rd = op.radial
-                when {
-                    rd != null -> {
-                        val c = Color(palette.color(op.ink, op.shade))
-                        drawPath(path, Brush.radialGradient(listOf(c, c.copy(alpha = 0f)), Offset(rd.cx, rd.cy), rd.r.coerceAtLeast(0.01f)), alpha = op.alpha, style = style)
-                    }
-                    gr != null -> {
-                        val brush = cache.brush(gr, op.ink, op.shade) {
-                            val c0 = Color(palette.color(op.ink, op.shade + gr.shade0)).copy(alpha = gr.alpha0)
-                            val c1 = Color(palette.color(op.ink, op.shade + gr.shade1)).copy(alpha = gr.alpha1)
-                            Brush.linearGradient(listOf(c0, c1), Offset(gr.x0, gr.y0), Offset(gr.x1, gr.y1))
-                        }
-                        drawPath(path, brush, alpha = op.alpha, style = style)
-                    }
-                    else -> drawPath(path, Color(palette.color(op.ink, op.shade)), alpha = op.alpha, style = style)
-                }
+        val ops = scene.ops
+        var i = 0
+        while (i < ops.size) {
+            val clip = ops[i].clip
+            if (clip == null) {
+                drawOp(ops[i], palette, cache)
+                i++
+                continue
             }
-            val clip = op.clip
-            if (clip != null) clipPath(clip.into(cache.clip)) { draw() } else draw()
+            // Consecutive ops sharing one clip (a chain's muscle highlights) share one clip block.
+            var j = i + 1
+            while (j < ops.size && ops[j].clip === clip) j++
+            val from = i
+            clipPath(clip.into(cache.clip)) { for (k in from until j) drawOp(ops[k], palette, cache) }
+            i = j
         }
+    }
+}
+
+private fun DrawScope.drawOp(op: Op, palette: MotionPalette, cache: PathCache) {
+    if (palette.isInvisible(op.ink)) return
+    if (op.stroke > 0f && !MotionRenderFlags.strokes) return
+    if (op.radial != null && !MotionRenderFlags.radials) return
+    val path = op.path.into(cache.shape)
+    val style = if (op.stroke > 0f) Stroke(width = op.stroke, cap = StrokeCap.Round, join = StrokeJoin.Round) else Fill
+    val gr = op.gradient
+    val rd = op.radial
+    when {
+        rd != null -> {
+            val c = Color(palette.color(op.ink, op.shade))
+            drawPath(path, Brush.radialGradient(listOf(c, c.copy(alpha = 0f)), Offset(rd.cx, rd.cy), rd.r.coerceAtLeast(0.01f)), alpha = op.alpha, style = style)
+        }
+        gr != null -> {
+            val brush = cache.brush(gr, op.ink, op.shade) {
+                // Gradient alphas multiply the ink's own alpha (e.g. the translucent rim).
+                val c0 = Color(palette.color(op.ink, op.shade + gr.shade0)).let { it.copy(alpha = it.alpha * gr.alpha0) }
+                val c1 = Color(palette.color(op.ink, op.shade + gr.shade1)).let { it.copy(alpha = it.alpha * gr.alpha1) }
+                Brush.linearGradient(listOf(c0, c1), Offset(gr.x0, gr.y0), Offset(gr.x1, gr.y1))
+            }
+            drawPath(path, brush, alpha = op.alpha, style = style)
+        }
+        else -> drawPath(path, Color(palette.color(op.ink, op.shade)), alpha = op.alpha, style = style)
     }
 }
 
