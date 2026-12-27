@@ -324,7 +324,7 @@ internal object MobilityPatterns {
             "foam-roll-upper-back" to { _ -> rollBack(upper = true) },
             "foam-roller-thoracic-extension" to { _ -> thoracicExtension() },
             "hamstring-stretch" to { _ -> strapLeg(flex = 78f, abd = 0f) },
-            "lying-adductor-stretch-with-strap" to { _ -> strapLeg(flex = 40f, abd = 48f) },
+            "lying-adductor-stretch-with-strap" to { _ -> strapLeg(flex = 58f, abd = 44f) },
             "lying-it-band-glute-stretch" to { _ -> strapLeg(flex = 62f, abd = -22f) },
             "happy-baby-pose" to { _ -> happyBaby() },
             "knees-to-chest-stretch" to { _ -> kneesToChest(both = true) },
@@ -752,22 +752,31 @@ internal object MobilityPatterns {
 
     // ------------------------------------------------------------------ seated
 
+    /** Trunk halfway between two poses (limbs from [a]). */
+    private fun lerp2(a: Pose, b: Pose) = a.copy(pelvis = lerp(a.pelvis, b.pelvis, 0.5f), lean = lerp(a.lean, b.lean, 0.5f), yaw = lerp(a.yaw, b.yaw, 0.5f),
+        armR = a.armR, armL = a.armL)
+
     private fun hipSwitch9090(): Rec {
         fun ninety(lean: Float): Pose {
             val p = seatedFloor(lean, leg(0f), thoracic = 2f, neck = -4f)
             val q = p.copy(
-                legR = LimbPose(target = Vec3(24f, 6f, -14f), pole = Vec3(0.6f, 0.1f, 1f), endPitch = 0f, endYaw = 60f),
-                legL = LimbPose(target = Vec3(-34f, 6f, 28f), pole = Vec3(1f, -0.2f, 0.4f), endPitch = 0f, endYaw = -60f),
-
+                legR = LimbPose(target = Vec3(24f, 13f, -14f), pole = Vec3(0.6f, 0.1f, 1f), endPitch = 10f, endYaw = 60f),
+                legL = LimbPose(target = Vec3(-26f, 6f, 31f), pole = Vec3(1f, 0f, 0.2f), endPitch = 0f, endYaw = -60f),
             )
-            return settle(q.copy(armR = arm(30f, 18f, 30f), armL = arm(30f, 18f, 30f)))
+            return settle(q.copy(yaw = 18f, armR = arm(30f, 18f, 30f), armL = arm(30f, 18f, 30f)))
         }
         val r = ninety(12f)
-        val mid0 = seatedFloor(-10f, leg(0f)).copy(legR = foot(36f, 16f, 10f, knee = Vec3(0.3f, 1f, 0.1f)), legL = foot(36f, 16f, 10f, knee = Vec3(0.3f, 1f, 0.1f)))
+        val bent = LimbPose(target = Vec3(50f, 12f, 16f), pole = Vec3(0.3f, 1f, 0.1f), endPitch = 0f, endYaw = 10f)
+        val mid0 = seatedFloor(-24f, leg(0f)).copy(legR = bent, legL = bent)
         val mid = settle(mid0).let { it.handsDown(-24f, 22f) }
         val l = r.mirrored()
-        val keys = mapOf("r" to r, "mid" to mid, "l" to l)
-        val seq = listOf(Step("r", 0.8f), Step("l", 1.6f, Easing.IN_OUT, listOf("mid")), Step("l", 0.8f), Step("r", 1.6f, Easing.IN_OUT, listOf("mid")))
+        // Knees swing up through an arc: the back foot travels out to the side, not through the pelvis.
+        val arc = lerp2(r, mid).copy(
+            legL = LimbPose(target = Vec3(4f, 9f, 34f), pole = Vec3(0.6f, 0.6f, 0.4f), endPitch = 0f, endYaw = -20f),
+            legR = LimbPose(target = Vec3(36f, 14f, 4f), pole = Vec3(0.5f, 0.6f, 0.6f), endPitch = 10f, endYaw = 30f),
+        )
+        val keys = mapOf("r" to r, "arc" to arc, "mid" to mid, "arcL" to arc.mirrored(), "l" to l)
+        val seq = listOf(Step("r", 0.8f), Step("l", 2f, Easing.IN_OUT, listOf("arc", "mid", "arcL")), Step("l", 0.8f), Step("r", 2f, Easing.IN_OUT, listOf("arcL", "mid", "arc")))
         return Rec(keys, seq, "r", camera = Camera(yaw = 40f, pitch = 22f), primary = setOf(GLUTES), secondary = setOf(ADDUCTORS))
     }
 
@@ -840,7 +849,7 @@ internal object MobilityPatterns {
         val eq = listOf(roller(rx))
         val p0 = seatedFloor(-40f, longLeg(-40f, 3f, 2f, lift = if (calf) 8f else 16f), foot(30f, 15f, 10f, knee = Vec3(0.4f, 1f, 0.2f)), thoracic = 6f, neck = 8f)
         val p1 = onRoller(p0, eq, rx, 15f, skip = setOf(Limb.ARM_R, Limb.ARM_L, Limb.LEG_L))
-        val p2 = autoFeet(p1, eq, 5f).handsDown(16f, 18f, eq)
+        val p2 = autoFeet(p1, eq, 5f).handsDown(24f, 18f, eq)
         return rollRec(p2, 6f, eq, primary = setOf(if (calf) CALVES else HAMSTRINGS))
     }
 
@@ -1120,7 +1129,7 @@ internal object MobilityPatterns {
         val p2 = p1.copy(legR = LimbPose(target = Vec3(front.x, 0f, front.z), grounded = true, pole = Vec3(0.3f, 1f, 0.4f), endYaw = 30f),
             armR = LimbPose.hand(Vec3(s.shoulders[0].x + 6f, 3.5f, 30f), elbow = Vec3(0f, 0.3f, 1f)))
         val p3 = if (kind == "lats") p2 else p2.copy(armL = LimbPose.hand(Vec3(s.shoulders[1].x + 24f, 4f, -8f), elbow = Vec3(0f, -1f, 0f)))
-        return rollRec(p3, if (kind == "lats") 6f else 10f, eq, camera = Camera(yaw = 26f, pitch = 22f), primary = setOf(if (kind == "lats") LATS else if (kind == "it") QUADS else CALVES))
+        return rollRec(p3, if (kind == "lats") 6f else 10f, eq, camera = Camera(yaw = 18f, pitch = 44f), primary = setOf(if (kind == "lats") LATS else if (kind == "it") QUADS else CALVES))
     }
 
     private fun openBook(): Rec {
@@ -1149,7 +1158,7 @@ internal object MobilityPatterns {
 
     private fun sideBody(): Rec {
         fun pose(sb: Float) = ground(sideLying(legR = leg(-10f, 0f, 4f), legL = leg(14f, 0f, 30f), armR = arm(172f, 4f, 6f)).copy(sideBend = sb), dorsi = -10f, skip = emptySet())
-        return hold(pose(-8f), pose(-14f), camera = Camera(yaw = 24f, pitch = 30f), primary = setOf(LATS, OBLIQUES))
+        return hold(pose(-8f), pose(-14f), camera = Camera(yaw = 18f, pitch = 44f), primary = setOf(LATS, OBLIQUES))
     }
 
     private fun sleeper(): Rec {
@@ -1158,7 +1167,7 @@ internal object MobilityPatterns {
             val p = ground(sideLying(l, l, armL = arm(90f, 0f, 92f, rot = rot), armR = arm(40f, 0f, 30f)).copy(roll = 70f), dorsi = 0f, skip = setOf(Limb.ARM_R))
             return p.handOn(Side.RIGHT, elbow = Vec3(1f, 1f, 0.5f)) { k -> lerp(arm(k, Side.LEFT).mid, arm(k, Side.LEFT).end, 0.7f) + Vec3(0f, 5f, 0f) }
         }
-        return hold(pose(20f), pose(45f), camera = Camera(yaw = 26f, pitch = 34f), primary = setOf(REAR_DELTS))
+        return hold(pose(20f), pose(45f), camera = Camera(yaw = 18f, pitch = 46f), primary = setOf(REAR_DELTS))
     }
 
     // ------------------------------------------------------------------ quadruped / kneeling
@@ -1218,7 +1227,9 @@ internal object MobilityPatterns {
         val s = sk(q)
         val open = q.copy(twist = -40f, armR = arm(140f, 30f, 6f, pron = 90f), neck = -20f)
 
-        val threaded = q.copy(twist = 22f, thoracic = 8f, neck = 10f, armR = LimbPose.hand(Vec3(s.shoulders[0].x - 2f, 6f, -16f), elbow = Vec3(-1f, 0f, 0.3f)))
+        val threaded = q.copy(twist = 18f,
+ thoracic = 8f, neck = 10f, armR = LimbPose.hand(Vec3(s.shoulders[0].x - 2f, 6f, -8f), elbow = Vec3(-1f, 0f, 0.3f)))
+
         return flow2(open, threaded, 1.9f, pause = 0.5f, camera = Camera(yaw = 30f, pitch = 18f), primary = setOf(MID_BACK), secondary = setOf(REAR_DELTS), viaThere = listOf("mid" to q))
 
     }
@@ -1396,8 +1407,9 @@ internal object MobilityPatterns {
     private fun groiner(): Rec {
         val plank = highPlank()
         val s = sk(plank)
-        val inStep = plank.copy(pelvis = plank.pelvis + Vec3(-1f, 2.5f, 0f), lean = plank.lean + 3f,
-            legR = foot(s.limb(Limb.ARM_R).end.x - 32f, 26f, 30f, pitch = 10f, knee = Vec3(0.6f, 0.3f, 0.8f)))
+        val inStep = plank.copy(lean = plank.lean + 3f,
+            legR = foot(s.limb(Limb.ARM_R).end.x - 50f, 19f, 30f, pitch = 40f, knee = Vec3(0.6f, 0.3f, 0.8f)), pelvis = plank.pelvis + Vec3(-2f, 3f, 0f), legL = plank.legL.copy(endPitch = 76f))
+
         return flow2(plank, inStep, 0.8f, pause = 0.3f, camera = Camera(yaw = 34f, pitch = 16f), primary = setOf(ADDUCTORS, GLUTES), secondary = setOf(ABS), alternate = true)
     }
 
@@ -1405,10 +1417,9 @@ internal object MobilityPatterns {
         val f = foot(0f, 11f)
         val standP = stand(11f)
         // Fold: hands to the floor in front of the feet.
-        val fold0 = Pose(pelvis = Vec3(-16f, hipHeightOver(0f, Body.ANKLE_HEIGHT, 11f, -16f, 34f), 0f), lean = 76f, lumbar = 26f, thoracic = 28f, neck = 14f, legR = f, legL = f, armR = HANG, armL = HANG)
+        val fold0 = Pose(pelvis = Vec3(-18f, hipHeightOver(0f, Body.ANKLE_HEIGHT, 11f, -18f, 44f), 0f), lean = 88f, lumbar = 28f, thoracic = 28f, neck = 14f, legR = f, legL = f, armR = HANG, armL = HANG)
         val fs = sk(fold0)
-        val fold = fold0.copy(armR = LimbPose.hand(reachableFloor(fs.shoulders[0], Side.RIGHT, 12f, 16f, 3.5f), elbow = Vec3(-1f, 0f, 0.3f)),
-            armL = LimbPose.hand(reachableFloor(fs.shoulders[1], Side.LEFT, 12f, 16f, 3.5f), elbow = Vec3(-1f, 0f, 0.3f)))
+        val fold = fold0.copy(armR = arm(138f, 8f, 8f), armL = arm(138f, 8f, 8f))
         // Plank with the feet where they stood: build it, then shift it so the ankles stay put.
         val plank0 = highPlank()
         val ankle = sk(plank0).limb(Limb.LEG_R).end
@@ -1417,8 +1428,9 @@ internal object MobilityPatterns {
         // Pike half-way: hands between the fold and the plank, heels lifting, hips high.
         val handX = lerp(fold.armR.target.x, plank.armR.target.x, 0.5f)
         val sh = Vec3(handX - 6f, 3.5f + straightArmDrop(6f, 2f, slack = 2f), 0f)
-        val toes = foot(0f, 11f, 4f, pitch = 26f, knee = Vec3(1f, 0f, 0.1f))
-        val ankleAt = Vec3(0f, ankleHeightAt(26f), 11f)
+        val toes = foot(0f, 11f, 4f, pitch = 44f, knee = Vec3(1f, 0f, 0.1f))
+        val ankleAt = Vec3(0f, ankleHeightAt(44f), 11f)
+
         fun pikeAt(lean: Float) = Pose(pelvis = Vec3.ZERO, lean = lean, lumbar = 8f, thoracic = 6f, neck = 0f, legR = toes, legL = toes).shouldersAt(sh)
         var lo = 80f; var hi = 160f
         repeat(20) {
