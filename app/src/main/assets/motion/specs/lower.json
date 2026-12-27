@@ -43,7 +43,7 @@
     { "key": "goblet-cossack-squat", "reason": "goblet-cossack-squat: no template for lunge / standing / variant=null / kettlebell" },
     { "key": "dumbbell-lateral-lunge", "reason": "dumbbell-lateral-lunge: no template for lunge / standing / variant=null / dumbbell" },
     { "key": "goblet-lateral-lunge", "reason": "goblet-lateral-lunge: no template for lunge / standing / variant=null / kettlebell" },
-    { "key": "bodyweight-lunge", "reason": "bodyweight-lunge: no template for lunge / lunge_stance / variant=null / bodyweight" },
+    { "key": "bodyweight-lunge", "reason": "bodyweight-lunge: no template for lunge / standing / variant=null / bodyweight" },
     { "key": "barbell-reverse-lunge", "reason": "barbell-reverse-lunge: no template for lunge / standing / variant=null / barbell" },
     { "key": "smith-machine-reverse-lunge", "reason": "smith-machine-reverse-lunge: no template for lunge / standing / variant=null / smith_machine" },
     { "key": "goblet-reverse-lunge", "reason": "goblet-reverse-lunge: no template for lunge / standing / variant=null / kettlebell" },
