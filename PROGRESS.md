@@ -4083,3 +4083,29 @@ No schema change.
 - Built by 8 parallel group agents on the foundation, merged + reviewed here; sheets per pattern in
   `docs/ui/r2-motion-phase2/`. Design doc §9 has the structure, coverage table and the honest weak list
   (equipment stand-ins, no wrist/neck-side joints, in-place travel, a few hard-to-read side-lying moves).
+
+## R2: motion engine wired in — the app's single source of exercise visuals (`r2-motion-wire`, 2026-12-27)
+
+- **Every exercise image now comes from the motion engine.** Lists (library / muscle groups / handbook, exercise
+  picker, program search results, monthly-plan day rows, workout preview, skills, detail alternatives) show the
+  engine's still; the exercise detail has a looping hero player (play/pause, 0.5× / 1×, camera Side · 3/4 · Front,
+  muscle legend in the figure's own highlight colours, `hrSharedBounds` from the thumbnail); the live workout
+  (straight + superset) animates the current exercise and stops during rest. Reduced motion starts paused on the still.
+- **Caching**: stills are rendered off the main thread into bitmaps (private runtime per render, shared
+  `drawMotionScene`) and kept in a byte-bounded LRU per (exercise, size px, theme colours), 4–32 MB, two renders in
+  flight, trimmed on memory pressure. The animated canvas prepares its runtime off-thread, runs its frame clock only
+  while playing + RESUMED + on screen. Wiring: `ui/exercise/ExerciseMedia.kt`, `ExerciseHeroPlayer.kt`.
+- **Custom exercises**: same derivation path with a synthetic key; without a movement pattern (today's form) →
+  `ExercisePlaceholder` ("Chưa có hình động cho bài này"); any engine exception → placeholder, never a crash.
+- **Retired**: the 578 `ek_/wger_/gen_` drawables, the photo map + decoder, `IllustrationTint.kt`, the media-credits
+  model and `assets/credits/exercise_media.json`, `ExerciseMediaCreditsTest`, `IllustrationColorMatrixTest`, the
+  W3 frame selector strings. Credits screen: one vi + en line "Hình động do FitViet tự tạo" under "Hình minh hoạ
+  bài tập"; free-exercise-db (Unlicense, text), USDA, skill sources, fonts kept. `tools/exercise-media/` scripts that
+  wrote into `app/` now exit ("retired").
+- **Tests**: `ExerciseMotionWiringTest` (every seeded row resolves through the production path; custom key /
+  derivation / fallback; camera presets), `ContentCreditsTest` (no exercise drawings ship; every credited file
+  exists; motion-engine line in vi + en). Maestro 02 / 04 search the full name (the 975-row picker pushed the short
+  query's target off screen), 08 drives the hero controls.
+- **Numbers**: release APK 11.96 MB → 7.55 MB. Library scroll (benchmark build, MuMu, same session): legacy janky
+  21.5 % → 0.1 %, UI thread p50 1.47 → ~1.1 ms per frame (MuMu's GPU pacing is noisy; details in design doc §10).
+  Screenshots `docs/ui/r2-motion-wire/` (before_/after_, dark + light).
