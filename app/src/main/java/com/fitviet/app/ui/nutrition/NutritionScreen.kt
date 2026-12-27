@@ -11,6 +11,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -117,6 +121,8 @@ import androidx.compose.ui.platform.testTag
 fun NutritionScreen(
     viewModel: NutritionViewModel,
     onOpenLibrary: () -> Unit,
+    /** r2-browse-groups — "Thực phẩm & món Việt", the food library by group. */
+    onOpenFoods: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val quickAdd by viewModel.quickAdd.collectAsStateWithLifecycle()
@@ -275,6 +281,9 @@ fun NutritionScreen(
                         )
                     }
                 }
+                // r2-browse-groups — browsing sits right under the day's log, where "what can I eat?"
+                // comes up, instead of a single row at the very bottom.
+                item(key = "library") { NutritionBrowseLinks(onOpenFoods = onOpenFoods, onOpenRecipes = onOpenLibrary) }
                 uiState.week?.let { week ->
                     item(key = "week") {
                         NutritionWeekCard(
@@ -288,7 +297,6 @@ fun NutritionScreen(
                 }
             }
         }
-        item(key = "library") { LibraryLinkRow(onClick = onOpenLibrary) }
         item(key = "footer") {
             Text(
                 text = stringResource(R.string.nutrition_footer),
@@ -949,28 +957,56 @@ private fun EntryRow(meal: MealEntity, unit: String?, sized: Boolean, onOpen: ()
     }
 }
 
+/**
+ * r2-browse-groups — the two ways to browse food from the day view: the food library by group
+ * ("Thực phẩm & món Việt") and recipes with menus ("Món & thực đơn mẫu"). Side by side, stacked
+ * when the text is scaled up.
+ */
 @Composable
-internal fun LibraryLinkRow(onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(HrShapes.CardSmall)
-            .background(HrColors.Surface)
-            .border(1.dp, HrColors.Border, HrShapes.CardSmall)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = stringResource(R.string.nutrition_library_link_title), style = HrType.labelL, color = HrColors.TextHi)
-            Text(
-                text = stringResource(R.string.nutrition_library_link_subtitle),
-                style = HrType.bodyXS,
-                color = HrColors.TextLow,
-                modifier = Modifier.padding(top = 2.dp),
-            )
+internal fun NutritionBrowseLinks(onOpenFoods: () -> Unit, onOpenRecipes: () -> Unit) {
+    val stacked = LocalDensity.current.fontScale > 1.3f
+    val foods: @Composable (Modifier) -> Unit = { m ->
+        BrowseLinkCard(FitVietIcons.FoodRice, R.string.foods_entry_title, R.string.foods_entry_subtitle, onOpenFoods, m)
+    }
+    val recipes: @Composable (Modifier) -> Unit = { m ->
+        BrowseLinkCard(FitVietIcons.Template, R.string.recipes_entry_title, R.string.recipes_entry_subtitle, onOpenRecipes, m)
+    }
+    if (stacked) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            foods(Modifier.fillMaxWidth())
+            recipes(Modifier.fillMaxWidth())
         }
-        Icon(FitVietIcons.ChevronRight, contentDescription = null, tint = HrColors.TextFaint, modifier = Modifier.size(20.dp))
+    } else {
+        Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            foods(Modifier.weight(1f).fillMaxHeight())
+            recipes(Modifier.weight(1f).fillMaxHeight())
+        }
+    }
+}
+
+@Composable
+private fun BrowseLinkCard(icon: ImageVector, title: Int, subtitle: Int, onClick: () -> Unit, modifier: Modifier) {
+    Column(
+        modifier = modifier
+            .clip(HrShapes.CardRegular)
+            .background(HrColors.Surface)
+            .border(1.dp, HrColors.Border, HrShapes.CardRegular)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics(mergeDescendants = true) { }
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier.size(40.dp).clip(HrShapes.ButtonSmall).background(HrColors.SurfaceAccent),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(imageVector = icon, contentDescription = null, tint = HrColors.Accent, modifier = Modifier.size(22.dp))
+            }
+            Spacer(Modifier.weight(1f))
+            Icon(FitVietIcons.ChevronRight, contentDescription = null, tint = HrColors.TextFaint, modifier = Modifier.size(18.dp))
+        }
+        Text(text = stringResource(title), style = HrType.labelL, color = HrColors.TextHi, modifier = Modifier.padding(top = 6.dp))
+        Text(text = stringResource(subtitle), style = HrType.bodyXS, color = HrColors.TextLow)
     }
 }

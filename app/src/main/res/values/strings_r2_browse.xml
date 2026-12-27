@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- r2-browse-groups: exercise library by muscle group, food library by food group. -->
+<resources>
+    <!-- Exercise library landing -->
+    <string name="browse_library_title">Thư viện bài tập</string>
+    <string name="browse_all_exercises">Tất cả bài tập</string>
+    <string name="browse_all_exercises_sub">Danh sách đầy đủ, lọc theo dụng cụ và độ khó</string>
+    <string name="browse_by_muscle">Theo nhóm cơ</string>
+    <plurals name="browse_exercise_count">
+        <item quantity="other">%d bài tập</item>
+    </plurals>
+    <!-- TalkBack for one tile: "Ngực, 34 bài tập" -->
+    <plurals name="browse_exercise_unit">
+        <item quantity="other">bài tập</item>
+    </plurals>
+    <string name="browse_tile_cd">%1$s, %2$s</string>
+    <string name="browse_entry_subtitle">Ngực, lưng, vai, tay, bụng, chân… có hình minh hoạ</string>
+    <!-- Group screen -->
+    <string name="browse_group_map_cd">Sơ đồ cơ, tô sáng: %1$s</string>
+    <string name="browse_group_whole_body">Tác động nhiều nhóm cơ</string>
+    <string name="browse_region_all">Tất cả</string>
+    <string name="browse_sort_button">Sắp xếp: %1$s</string>
+    <string name="browse_sort_cd">Sắp xếp, đang chọn %1$s</string>
+    <string name="browse_level_label">Độ khó</string>
+    <string name="browse_equipment_label">Dụng cụ</string>
+
+    <!-- Food library -->
+    <string name="foods_library_title">Thực phẩm &amp; món Việt</string>
+    <string name="foods_search_hint">Tìm món, thực phẩm, không cần gõ dấu</string>
+    <string name="foods_search_cd">Tìm thực phẩm</string>
+    <string name="foods_search_clear_cd">Xoá tìm kiếm</string>
+    <string name="foods_section_dishes">Món Việt</string>
+    <string name="foods_section_ingredients">Nguyên liệu</string>
+    <string name="foods_section_mine">Của bạn</string>
+    <plurals name="foods_dish_count">
+        <item quantity="other">%d món</item>
+    </plurals>
+    <plurals name="foods_ingredient_count">
+        <item quantity="other">%d thực phẩm</item>
+    </plurals>
+    <plurals name="foods_result_count">
+        <item quantity="other">%d kết quả</item>
+    </plurals>
+    <string name="foods_tile_cd">%1$s, %2$s, %3$s</string>
+    <string name="foods_no_results_title">Không thấy “%1$s”</string>
+    <string name="foods_no_results_body">Thử tên ngắn hơn, hoặc tự thêm món trong Thêm nhanh.</string>
+    <string name="foods_empty">Chưa có dữ liệu thực phẩm.</string>
+    <string name="foods_group_empty">Nhóm này chưa có món nào.</string>
+    <string name="foods_sort_name">Tên A–Z</string>
+    <string name="foods_sort_kcal">Ít calo trước</string>
+    <string name="foods_sort_protein">Nhiều đạm trước</string>
+    <string name="foods_per_100g">%1$s kcal · Đ %2$s · TB %3$s · B %4$s</string>
+    <string name="foods_per_100g_cd">Mỗi 100 gam: %1$s kcal, đạm %2$s gam, tinh bột %3$s gam, chất béo %4$s gam</string>
+    <string name="foods_per_100g_unit">/100 g</string>
+    <string name="foods_serving">%1$s · %2$s g</string>
+    <string name="foods_logged">Đã thêm %1$s vào %2$s · %3$s kcal</string>
+    <string name="foods_hero_median_note">Giá trị giữa của nhóm, mỗi 100 g</string>
+    <string name="foods_meta_serving_counted">%1$s (%2$s g) · %3$s kcal</string>
+    <string name="foods_add_cd">Thêm %1$s vào bữa ăn</string>
+    <string name="foods_entry_title">Thực phẩm &amp; món Việt</string>
+    <string name="foods_entry_subtitle">Cơm, phở, bún, thịt, cá, rau… theo nhóm</string>
+    <string name="recipes_entry_title">Món &amp; thực đơn mẫu</string>
+    <string name="recipes_entry_subtitle">Công thức · thực đơn mẫu · thực đơn tuần</string>
+
+    <!-- Food group names -->
+    <string name="food_group_rice">Cơm</string>
+    <string name="food_group_noodles">Phở, bún, mì</string>
+    <string name="food_group_soups">Canh, súp &amp; lẩu</string>
+    <string name="food_group_mains">Món mặn</string>
+    <string name="food_group_veg_dishes">Rau xào &amp; luộc</string>
+    <string name="food_group_rolls">Cuốn &amp; gỏi</string>
+    <string name="food_group_sticky_rice">Xôi &amp; cháo</string>
+    <string name="food_group_bread">Bánh mì &amp; bánh</string>
+    <string name="food_group_snacks">Ăn vặt</string>
+    <string name="food_group_desserts">Chè &amp; tráng miệng</string>
+    <string name="food_group_drinks">Đồ uống</string>
+    <string name="food_group_meat">Thịt</string>
+    <string name="food_group_seafood">Cá &amp; hải sản</string>
+    <string name="food_group_eggs">Trứng</string>
+    <string name="food_group_dairy">Sữa</string>
+    <string name="food_group_legumes">Đậu &amp; đạm thực vật</string>
+    <string name="food_group_vegetables">Rau củ</string>
+    <string name="food_group_fruit">Trái cây</string>
+    <string name="food_group_staples">Tinh bột</string>
+    <string name="food_group_nuts">Hạt &amp; quả hạch</string>
+    <string name="food_group_oils">Dầu &amp; mỡ</string>
+    <string name="food_group_seasonings">Gia vị</string>
+    <string name="food_group_mine">Món của tôi</string>
+
+    <!-- Group characteristic, from the group's median per 100 g -->
+    <string name="food_trait_label_rich_fat">Giàu chất béo</string>
+    <string name="food_trait_label_rich_protein">Giàu đạm</string>
+    <string name="food_trait_label_energy_dense">Nhiều năng lượng</string>
+    <string name="food_trait_label_rich_carb">Giàu tinh bột</string>
+    <string name="food_trait_label_light">Ít calo</string>
+    <string name="food_trait_label_typical">Năng lượng</string>
+    <string name="food_trait_value_g">~%1$d g/100 g</string>
+    <string name="food_trait_value_kcal">~%1$d kcal/100 g</string>
+    <string name="food_trait_rich_fat_cd">Giàu chất béo, khoảng %1$d gam mỗi 100 gam</string>
+    <string name="food_trait_rich_protein_cd">Giàu đạm, khoảng %1$d gam mỗi 100 gam</string>
+    <string name="food_trait_energy_dense_cd">Nhiều năng lượng, khoảng %1$d kcal mỗi 100 gam</string>
+    <string name="food_trait_rich_carb_cd">Giàu tinh bột, khoảng %1$d gam mỗi 100 gam</string>
+    <string name="food_trait_light_cd">Ít calo, khoảng %1$d kcal mỗi 100 gam</string>
+    <string name="food_trait_typical_cd">Khoảng %1$d kcal mỗi 100 gam</string>
+</resources>

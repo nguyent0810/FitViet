@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -124,6 +125,65 @@ fun MuscleBodyMap(
             }
         }
     }
+}
+
+/**
+ * A small, static body map (front and back) for tiles and headers: no animation, no tap handling
+ * and no semantics of its own (the tile around it says what it shows). Cheap enough for a grid of
+ * a dozen. Same colours as [MuscleBodyMap].
+ *
+ * With [window] (a band height in figure units, out of [BodyPathData.HEIGHT]) it zooms in on the
+ * vertical band around the strongest-lit muscles, e.g. the arms for "Tay trước" or the legs for
+ * "Chân", so small muscles stay readable in a small tile. Every thumbnail with the same window has
+ * the same shape.
+ */
+@Composable
+fun MuscleMapThumbnail(
+    levels: Map<MuscleRegion, Int>,
+    modifier: Modifier = Modifier,
+    /** The colour behind the figure: the thin lines between muscles are drawn in it. */
+    background: Color = HrColors.Surface,
+    window: Float? = null,
+) {
+    val ramp = HeatRamp.colors(HrColors.palette)
+    val colors = MuscleRegion.entries.associateWith { ramp[(levels[it] ?: 0).coerceIn(0, 4)] }
+    val body = ramp[0]
+    val gap = background
+    val height = window?.coerceIn(80f, BodyPathData.HEIGHT + 4f) ?: (BodyPathData.HEIGHT + 4f)
+    val top = remember(levels, height) { if (window == null) 0f else focusTop(levels, height) }
+    Canvas(modifier = modifier.aspectRatio(TOTAL_WIDTH / height).clipToBounds()) {
+        val scale = size.width / TOTAL_WIDTH
+        withTransform({
+            scale(scale, scale, pivot = Offset.Zero)
+            translate(top = -top)
+        }) {
+            drawFigure(BodySide.FRONT, colors, body, gap, gap, null, scale)
+            translate(left = BodyPathData.WIDTH + FIGURE_GAP) {
+                drawFigure(BodySide.BACK, colors, body, gap, gap, null, scale)
+            }
+        }
+    }
+}
+
+/** Top of a [height]-tall band centred on the bounds of the strongest-lit regions (both sides). */
+private fun focusTop(levels: Map<MuscleRegion, Int>, height: Float): Float {
+    val max = levels.values.maxOrNull() ?: 0
+    if (max <= 0) return 0f
+    val strongest = levels.filterValues { it == max }.keys
+    var minY = Float.MAX_VALUE
+    var maxY = -Float.MAX_VALUE
+    BodySide.entries.forEach { side ->
+        BodyGeometry.regions(side).forEach { (region, path) ->
+            if (region in strongest) {
+                val b = path.getBounds()
+                minY = minOf(minY, b.top)
+                maxY = maxOf(maxY, b.bottom)
+            }
+        }
+    }
+    if (minY > maxY) return 0f
+    val centre = (minY + maxY) / 2f
+    return (centre - height / 2f).coerceIn(0f, (BodyPathData.HEIGHT + 4f - height).coerceAtLeast(0f))
 }
 
 private fun DrawScope.drawFigure(

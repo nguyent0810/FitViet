@@ -32,6 +32,8 @@ val LocalHrNavAnimatedScope = compositionLocalOf<AnimatedVisibilityScope?> { nul
 object SharedKeys {
     fun exerciseMedia(exerciseId: Long): String = "exercise-media-$exerciseId"
     fun programCard(programId: Long): String = "program-card-$programId"
+    fun muscleGroup(code: String): String = "muscle-group-$code"
+    fun foodGroup(category: String): String = "food-group-$category"
 }
 
 @Composable
