@@ -135,11 +135,13 @@ class MotionUnsupportedTool {
 
     companion object {
         fun groupOf(pattern: String): String = when (pattern) {
-            "SQUAT", "HINGE", "LUNGE", "CALF", "LEG_ISOLATION" -> "lower"
+            "SQUAT", "LUNGE", "CALF" -> "lower"
+            "HINGE", "LEG_ISOLATION" -> "hinge"
             "HORIZONTAL_PUSH", "VERTICAL_PUSH", "CHEST_FLY" -> "push"
             "HORIZONTAL_PULL", "VERTICAL_PULL" -> "pull"
             "ARM_CURL", "ARM_EXTENSION", "SHOULDER_ISOLATION", "GRIP" -> "arms"
             "CORE_ANTI_EXTENSION", "CORE_ANTI_ROTATION", "CORE_LATERAL", "CORE_FLEXION", "CORE_ROTATION", "CARRY" -> "core"
+            "MOBILITY" -> "mobility"
             else -> "conditioning"
         }
     }

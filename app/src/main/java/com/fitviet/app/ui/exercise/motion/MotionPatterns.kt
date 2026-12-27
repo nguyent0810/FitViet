@@ -119,15 +119,16 @@ object MotionPatterns {
     /** Builds the spec for [req], or throws [IllegalArgumentException] when no template fits. */
     fun build(req: PatternRequest): MotionSpec {
         val base = when (req.pattern) {
-            MovementPattern.SQUAT, MovementPattern.HINGE, MovementPattern.LUNGE,
-            MovementPattern.CALF, MovementPattern.LEG_ISOLATION -> LowerPatterns.build(req)
+            MovementPattern.SQUAT, MovementPattern.LUNGE, MovementPattern.CALF -> LowerPatterns.build(req)
+            MovementPattern.HINGE, MovementPattern.LEG_ISOLATION -> HingePatterns.build(req)
             MovementPattern.HORIZONTAL_PUSH, MovementPattern.VERTICAL_PUSH, MovementPattern.CHEST_FLY -> PushPatterns.build(req)
             MovementPattern.HORIZONTAL_PULL, MovementPattern.VERTICAL_PULL -> PullPatterns.build(req)
             MovementPattern.ARM_CURL, MovementPattern.ARM_EXTENSION,
             MovementPattern.SHOULDER_ISOLATION, MovementPattern.GRIP -> ArmPatterns.build(req)
             MovementPattern.CORE_ANTI_EXTENSION, MovementPattern.CORE_ANTI_ROTATION, MovementPattern.CORE_LATERAL,
             MovementPattern.CORE_FLEXION, MovementPattern.CORE_ROTATION, MovementPattern.CARRY -> CorePatterns.build(req)
-            MovementPattern.PLYOMETRIC, MovementPattern.OLYMPIC, MovementPattern.CARDIO, MovementPattern.MOBILITY -> ConditioningPatterns.build(req)
+            MovementPattern.PLYOMETRIC, MovementPattern.OLYMPIC, MovementPattern.CARDIO -> ConditioningPatterns.build(req)
+            MovementPattern.MOBILITY -> MobilityPatterns.build(req)
         }
         return base.copy(
             primary = req.primary ?: base.primary,
@@ -138,14 +139,15 @@ object MotionPatterns {
 
     /** The template variant for a catalog row with no explicit `variant` (keyword rules per family). */
     fun variantOf(row: MotionRow, pattern: MovementPattern): String? = when (pattern) {
-        MovementPattern.SQUAT, MovementPattern.HINGE, MovementPattern.LUNGE,
-        MovementPattern.CALF, MovementPattern.LEG_ISOLATION -> LowerPatterns.variantOf(row)
+        MovementPattern.SQUAT, MovementPattern.LUNGE, MovementPattern.CALF -> LowerPatterns.variantOf(row)
+        MovementPattern.HINGE, MovementPattern.LEG_ISOLATION -> HingePatterns.variantOf(row)
         MovementPattern.HORIZONTAL_PUSH, MovementPattern.VERTICAL_PUSH, MovementPattern.CHEST_FLY -> PushPatterns.variantOf(row)
         MovementPattern.HORIZONTAL_PULL, MovementPattern.VERTICAL_PULL -> PullPatterns.variantOf(row)
         MovementPattern.ARM_CURL, MovementPattern.ARM_EXTENSION,
         MovementPattern.SHOULDER_ISOLATION, MovementPattern.GRIP -> ArmPatterns.variantOf(row)
         MovementPattern.CORE_ANTI_EXTENSION, MovementPattern.CORE_ANTI_ROTATION, MovementPattern.CORE_LATERAL,
         MovementPattern.CORE_FLEXION, MovementPattern.CORE_ROTATION, MovementPattern.CARRY -> CorePatterns.variantOf(row)
-        MovementPattern.PLYOMETRIC, MovementPattern.OLYMPIC, MovementPattern.CARDIO, MovementPattern.MOBILITY -> ConditioningPatterns.variantOf(row)
+        MovementPattern.PLYOMETRIC, MovementPattern.OLYMPIC, MovementPattern.CARDIO -> ConditioningPatterns.variantOf(row)
+        MovementPattern.MOBILITY -> MobilityPatterns.variantOf(row)
     }
 }

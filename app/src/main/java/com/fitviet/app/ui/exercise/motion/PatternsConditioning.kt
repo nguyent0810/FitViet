@@ -25,9 +25,9 @@ import kotlin.math.sqrt
 import kotlin.math.tan
 
 /**
- * Conditioning, power and mobility patterns.
+ * Conditioning and power patterns: plyometrics, olympic lifts, cardio.
  *
- * Templates for: PLYOMETRIC, OLYMPIC, CARDIO, MOBILITY. Each `build` turns a [PatternRequest] into a [MotionSpec]; `variantOf`
+ * Templates for: PLYOMETRIC, OLYMPIC, CARDIO. Each `build` turns a [PatternRequest] into a [MotionSpec]; `variantOf`
  * picks the template variant for a catalog row (keyword rules on its catalogKey / familyKey), used by
  * [MotionDerivation] when the row has no explicit spec. Shared geometry helpers: TemplateKit.kt.
  */
