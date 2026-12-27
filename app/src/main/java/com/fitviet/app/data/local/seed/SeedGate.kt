@@ -22,7 +22,8 @@ import android.content.Context
  */
 object SeedGate {
     /** Bump to make every install seed once more on its next start. */
-    const val SEED_REVISION = 1
+    // 2: R2 exercise catalog (taxonomy + refresh of seed rows).
+    const val SEED_REVISION = 2
 
     /** How much of the food dataset is read to find its `version` (it is the first key). */
     const val DATASET_HEADER_CHARS = 512

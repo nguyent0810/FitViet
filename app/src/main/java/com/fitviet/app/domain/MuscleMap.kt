@@ -54,7 +54,10 @@ enum class MuscleRegion(val group: MuscleGroup) {
                 "cẳng tay" -> setOf(FOREARMS)
                 "bụng" -> setOf(ABS, OBLIQUES)
                 "bụng chéo", "liên sườn" -> setOf(OBLIQUES)
-                "mông" -> setOf(GLUTES)
+                "mông", "mông bên" -> setOf(GLUTES)
+                // R2: hip flexors (rectus femoris is a quad) and the neck (upper traps) have no region of their own.
+                "cơ gập hông" -> setOf(QUADS)
+                "cổ" -> setOf(TRAPS)
                 "đùi trước" -> setOf(QUADS)
                 "đùi sau" -> setOf(HAMSTRINGS)
                 "bắp chân" -> setOf(CALVES)

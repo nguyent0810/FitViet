@@ -70,8 +70,6 @@ import com.fitviet.app.ui.exercise.ExerciseDetailScreen
 import com.fitviet.app.ui.exercise.ExerciseDetailViewModel
 import com.fitviet.app.ui.exercise.CustomExerciseScreen
 import com.fitviet.app.ui.exercise.CustomExerciseViewModel
-import com.fitviet.app.ui.handbook.HandbookFoodCategoryScreen
-import com.fitviet.app.ui.handbook.HandbookFoodCategoryViewModel
 import com.fitviet.app.ui.handbook.HandbookMuscleGroupScreen
 import com.fitviet.app.ui.handbook.HandbookMuscleGroupViewModel
 import com.fitviet.app.ui.handbook.HandbookScreen
@@ -85,6 +83,10 @@ import com.fitviet.app.ui.nutrition.NutritionViewModel
 import com.fitviet.app.ui.nutrition.calendar.CalendarScreen
 import com.fitviet.app.ui.nutrition.calendar.CalendarViewModel
 import com.fitviet.app.ui.nutrition.library.NutritionLibraryScreen
+import com.fitviet.app.ui.nutrition.foods.FoodGroupScreen
+import com.fitviet.app.ui.nutrition.foods.FoodGroupViewModel
+import com.fitviet.app.ui.nutrition.foods.FoodLibraryScreen
+import com.fitviet.app.ui.nutrition.foods.FoodLibraryViewModel
 import com.fitviet.app.ui.nutrition.library.NutritionLibraryViewModel
 import com.fitviet.app.ui.nutrition.plan.PlanScreen
 import com.fitviet.app.ui.nutrition.plan.PlanViewModel
@@ -588,6 +590,12 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                         onOpenExercise = { id -> navController.navigate(FitVietDestination.ExerciseDetail.createRoute(id)) },
                         // W3-A — custom exercises can be edited (and deleted from the edit form).
                         onEditCustom = { id -> navController.navigate(FitVietDestination.CustomExerciseEdit.createRoute(id)) },
+                        // R2 — a variant chip replaces this detail instead of stacking another one.
+                        onSwitchVariant = { id ->
+                            navController.navigate(FitVietDestination.ExerciseDetail.createRoute(id)) {
+                                popUpTo(FitVietDestination.ExerciseDetail.route) { inclusive = true }
+                            }
+                        },
                     )
                 }
             }
@@ -644,7 +652,30 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                 NutritionScreen(
                     viewModel = viewModel,
                     onOpenLibrary = { navController.navigate(FitVietDestination.NutritionLibrary.route) },
+                    onOpenFoods = { navController.navigate(FitVietDestination.NutritionFoodLibrary.route) },
                 )
+            }
+            // r2-browse-groups — the food library by group, and one group.
+            composable(FitVietDestination.NutritionFoodLibrary.route) {
+                val viewModel: FoodLibraryViewModel = viewModel(factory = FoodLibraryViewModel.Factory(container.nutritionRepository))
+                ProvideNavAnimatedScope(this) {
+                    FoodLibraryScreen(
+                        viewModel = viewModel,
+                        onBack = { navController.popBackStack() },
+                        onOpenGroup = { category -> navController.navigate(FitVietDestination.NutritionFoodGroup.createRoute(category)) },
+                    )
+                }
+            }
+            composable(
+                route = FitVietDestination.NutritionFoodGroup.route,
+                arguments = listOf(navArgument(FitVietDestination.NutritionFoodGroup.ARG_CATEGORY) { type = NavType.StringType }),
+            ) { backStackEntry ->
+                // Navigation has already Uri.decode()d the path argument.
+                val category = backStackEntry.arguments?.getString(FitVietDestination.NutritionFoodGroup.ARG_CATEGORY).orEmpty()
+                val viewModel: FoodGroupViewModel = viewModel(factory = FoodGroupViewModel.Factory(category, container.nutritionRepository))
+                ProvideNavAnimatedScope(this) {
+                    FoodGroupScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+                }
             }
             composable(FitVietDestination.NutritionLibrary.route) {
                 val viewModel: NutritionLibraryViewModel = viewModel(
@@ -742,9 +773,6 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                         onBack = { navController.popBackStack() },
                         onMuscleGroupClick = { group ->
                             navController.navigate(FitVietDestination.HandbookMuscleGroup.createRoute(group.name))
-                        },
-                        onFoodCategoryClick = { category ->
-                            navController.navigate(FitVietDestination.HandbookFoodCategory.createRoute(category))
                         },
                         onExerciseClick = { exercise ->
                             if (twoPane) {
@@ -849,23 +877,6 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                         },
                     )
                 }
-            }
-            composable(
-                route = FitVietDestination.HandbookFoodCategory.route,
-                arguments = listOf(navArgument(FitVietDestination.HandbookFoodCategory.ARG_CATEGORY) { type = NavType.StringType }),
-            ) { backStackEntry ->
-                // createRoute() Uri.encode()s the category (it's a free-text string that can contain
-                // spaces/diacritics, e.g. "Cá & hải sản") — Navigation Compose's own route-matching
-                // already applies Uri.decode() to path arguments before they reach this Bundle, so
-                // no further decoding is needed here.
-                val category = backStackEntry.arguments?.getString(FitVietDestination.HandbookFoodCategory.ARG_CATEGORY).orEmpty()
-                val viewModel: HandbookFoodCategoryViewModel = viewModel(
-                    factory = HandbookFoodCategoryViewModel.Factory(category, container.handbookRepository),
-                )
-                HandbookFoodCategoryScreen(
-                    viewModel = viewModel,
-                    onBack = { navController.popBackStack() },
-                )
             }
             // W2-A: landing route for home-screen widget taps (deep link fitviet://widget/open).
             com.fitviet.app.widget.WidgetLinks.register(this, navController)

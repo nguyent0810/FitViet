@@ -410,6 +410,8 @@ object MonthlyPlanGenerator {
     ): ExercisePick? {
         val baseCandidates = input.catalog.filter {
             it.muscleGroupCode == group.name &&
+                // R2: niche catalog variants, drills and most new library entries stay out of plans.
+                it.planEligible &&
                 // W3-F: skill-tree steps (muscle-up, front lever, …) are reached through a tree, not generated.
                 it.nameVi !in SkillCatalog.skillOnlyExerciseNames &&
                 it.id !in input.exclusionExerciseIds &&

@@ -140,6 +140,7 @@ class NutritionGalleryActivity : ComponentActivity() {
                                         else -> NutritionScreen(
                                             viewModel = viewModel(factory = NutritionViewModel.Factory(container.nutritionRepository, container.profileRepository)),
                                             onOpenLibrary = {},
+                                            onOpenFoods = {},
                                         )
                                     }
                                 }

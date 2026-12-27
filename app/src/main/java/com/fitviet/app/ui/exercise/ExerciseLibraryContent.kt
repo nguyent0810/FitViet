@@ -65,6 +65,8 @@ import androidx.compose.ui.unit.dp
 import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.ExerciseEntity
 import com.fitviet.app.domain.EquipmentCategory
+import com.fitviet.app.domain.EquipmentType
+import com.fitviet.app.domain.MovementPattern
 import com.fitviet.app.domain.ExerciseDifficulty
 import com.fitviet.app.domain.ExerciseSort
 import com.fitviet.app.domain.MuscleGroup
@@ -108,6 +110,9 @@ class ExerciseLibraryActions(
     val onToggleDifficulty: (ExerciseDifficulty) -> Unit,
     val onSort: (ExerciseSort) -> Unit,
     val onClear: () -> Unit,
+    /** R2 — "Mẫu chuyển động" and the expanded equipment chips. */
+    val onTogglePattern: (MovementPattern) -> Unit = {},
+    val onToggleEquipmentType: (EquipmentType) -> Unit = {},
 ) {
     companion object {
         fun of(holder: ExerciseLibraryStateHolder, keepGroups: Set<MuscleGroup> = emptySet()) = ExerciseLibraryActions(
@@ -118,6 +123,8 @@ class ExerciseLibraryActions(
             onToggleDifficulty = holder::toggleDifficulty,
             onSort = holder::setSort,
             onClear = { holder.clear(keepGroups) },
+            onTogglePattern = holder::togglePattern,
+            onToggleEquipmentType = holder::toggleEquipmentType,
         )
     }
 }
@@ -139,6 +146,14 @@ fun ExerciseLibraryContent(
     baseGroups: Set<MuscleGroup> = emptySet(),
     /** P1-7 — when set, a "+ Tạo bài tập riêng" row leads the list (and the empty state). */
     onCreateCustom: (() -> Unit)? = null,
+    /**
+     * r2-browse-groups — the library landing (muscle-group tiles). When set it replaces the chips,
+     * count and list while nothing is typed or filtered; typing in the search box (which stays on
+     * top, focused) switches to the flat results in place.
+     */
+    browse: (@Composable () -> Unit)? = null,
+    /** Bump to empty the search box from outside (e.g. leaving "Tất cả bài tập" for the landing). */
+    resetSignal: Int = 0,
 ) {
     var showFilters by rememberSaveable { mutableStateOf(false) }
     // Bumped by every "clear": re-keys the search field so its local text empties too.
@@ -149,22 +164,26 @@ fun ExerciseLibraryContent(
     }
     val listState = rememberLazyListState()
     // Back to the top when the result set changes shape (new filter), not on every recomposition.
-    LaunchedEffect(state.query.muscleGroups, state.query.equipment, state.query.difficulties, state.query.sort) {
+    LaunchedEffect(state.query.muscleGroups, state.query.equipment, state.query.difficulties, state.query.sort, state.query.patterns, state.query.equipmentTypes) {
         if (listState.firstVisibleItemIndex > 0) listState.scrollToItem(0)
     }
     val q = state.query
     val activeCount = q.activeFilterCount - (if (baseGroups.isNotEmpty() && q.muscleGroups == baseGroups) 1 else 0) +
         (if (q.sort != ExerciseSort.RECOMMENDED) 1 else 0)
     val isBase = q.text.isBlank() && q.muscleGroups == baseGroups && q.equipment.isEmpty() &&
-        q.difficulties.isEmpty() && q.sort == ExerciseSort.RECOMMENDED
+        q.difficulties.isEmpty() && q.sort == ExerciseSort.RECOMMENDED && q.patterns.isEmpty() && q.equipmentTypes.isEmpty()
 
     Column(modifier = modifier.fillMaxSize()) {
-        key(resetKey) {
+        key(resetKey, resetSignal) {
             LibrarySearchField(
                 initialText = q.text,
                 onTextChange = actions.onTextChange,
                 modifier = Modifier.padding(horizontal = HrDimens.ScreenPaddingHorizontal),
             )
+        }
+        if (browse != null && isBase) {
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) { browse() }
+            return@Column
         }
         // Filter button + quick muscle chips scroll edge to edge (no clipped chip at the margin).
         LazyRow(
@@ -258,7 +277,7 @@ fun ExerciseLibraryContent(
 
 /** P1-7 — entry to the custom-exercise form, styled as a dashed-accent library row. */
 @Composable
-private fun CreateCustomExerciseRow(onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun CreateCustomExerciseRow(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -287,7 +306,7 @@ private fun CreateCustomExerciseRow(onClick: () -> Unit, modifier: Modifier = Mo
 }
 
 @Composable
-private fun LibrarySearchField(initialText: String, onTextChange: (String) -> Unit, modifier: Modifier = Modifier) {
+internal fun LibrarySearchField(initialText: String, onTextChange: (String) -> Unit, modifier: Modifier = Modifier) {
     // Local text state: the holder filters on a background dispatcher, and binding the field to its
     // round-tripped value would make the cursor jump while typing fast.
     var text by rememberSaveable { mutableStateOf(initialText) }
@@ -339,7 +358,7 @@ private fun LibrarySearchField(initialText: String, onTextChange: (String) -> Un
 }
 
 @Composable
-private fun FilterButton(activeCount: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun FilterButton(activeCount: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val label = if (activeCount > 0) stringResource(R.string.w3_library_filters_active, activeCount) else stringResource(R.string.w3_library_filters)
     Row(
         modifier = modifier
@@ -359,7 +378,7 @@ private fun FilterButton(activeCount: Int, onClick: () -> Unit, modifier: Modifi
 
 /** Selectable pill with a full 48dp touch target around a compact visual pill. */
 @Composable
-private fun LibraryChip(label: String, selected: Boolean, onClick: () -> Unit, role: Role = Role.RadioButton) {
+internal fun LibraryChip(label: String, selected: Boolean, onClick: () -> Unit, role: Role = Role.RadioButton) {
     Box(
         modifier = Modifier
             .sizeIn(minHeight = Dimens.MinTouchTarget)
@@ -433,7 +452,7 @@ fun DifficultyMeter(level: ExerciseDifficulty, modifier: Modifier = Modifier) {
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-private fun LibraryFilterSheet(
+internal fun LibraryFilterSheet(
     state: ExerciseLibraryUiState,
     actions: ExerciseLibraryActions,
     onClear: () -> Unit,
@@ -463,9 +482,21 @@ private fun LibraryFilterSheet(
                     }
                 }
             }
+            if (state.availablePatterns.isNotEmpty()) {
+                FilterSection(title = stringResource(R.string.r2lib_filter_pattern)) {
+                    state.availablePatterns.forEach { pattern ->
+                        LibraryChip(label = stringResource(pattern.labelRes()), selected = pattern in state.query.patterns, onClick = { actions.onTogglePattern(pattern) }, role = Role.Checkbox)
+                    }
+                }
+            }
             FilterSection(title = stringResource(R.string.w3_filter_equipment)) {
-                EquipmentCategory.entries.forEach { category ->
-                    LibraryChip(label = stringResource(category.labelRes()), selected = category in state.query.equipment, onClick = { actions.onToggleEquipment(category) }, role = Role.Checkbox)
+                // R2 — concrete equipment (main implement), most common first. A query restored from
+                // an older coarse bucket still shows its chip so it can be cleared.
+                state.query.equipment.forEach { category ->
+                    LibraryChip(label = stringResource(category.labelRes()), selected = true, onClick = { actions.onToggleEquipment(category) }, role = Role.Checkbox)
+                }
+                state.availableEquipment.forEach { type ->
+                    LibraryChip(label = stringResource(type.labelRes()), selected = type in state.query.equipmentTypes, onClick = { actions.onToggleEquipmentType(type) }, role = Role.Checkbox)
                 }
             }
             FilterSection(title = stringResource(R.string.w3_filter_difficulty)) {

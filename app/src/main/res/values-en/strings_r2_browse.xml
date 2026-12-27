@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- r2-browse-groups: exercise library by muscle group, food library by food group. -->
+<resources>
+    <!-- Exercise library landing -->
+    <string name="browse_library_title">Exercise library</string>
+    <string name="browse_all_exercises">All exercises</string>
+    <string name="browse_all_exercises_sub">The full list, filter by equipment and difficulty</string>
+    <string name="browse_by_muscle">By muscle group</string>
+    <plurals name="browse_exercise_count">
+        <item quantity="one">%d exercise</item>
+        <item quantity="other">%d exercises</item>
+    </plurals>
+    <plurals name="browse_exercise_unit">
+        <item quantity="one">exercise</item>
+        <item quantity="other">exercises</item>
+    </plurals>
+    <string name="browse_tile_cd">%1$s, %2$s</string>
+    <string name="browse_entry_subtitle">Chest, back, shoulders, arms, abs, legs… with drawings</string>
+    <!-- Group screen -->
+    <string name="browse_group_map_cd">Muscle map, highlighted: %1$s</string>
+    <string name="browse_group_whole_body">Works several muscle groups</string>
+    <string name="browse_region_all">All</string>
+    <string name="browse_sort_button">Sort: %1$s</string>
+    <string name="browse_sort_cd">Sort, %1$s selected</string>
+
+    <!-- Food library -->
+    <string name="foods_library_title">Foods &amp; Vietnamese dishes</string>
+    <string name="foods_search_hint">Search dishes and foods</string>
+    <string name="foods_search_cd">Search foods</string>
+    <string name="foods_search_clear_cd">Clear search</string>
+    <string name="foods_section_dishes">Vietnamese dishes</string>
+    <string name="foods_section_ingredients">Ingredients</string>
+    <string name="foods_section_mine">Yours</string>
+    <plurals name="foods_dish_count">
+        <item quantity="one">%d dish</item>
+        <item quantity="other">%d dishes</item>
+    </plurals>
+    <plurals name="foods_ingredient_count">
+        <item quantity="one">%d food</item>
+        <item quantity="other">%d foods</item>
+    </plurals>
+    <plurals name="foods_result_count">
+        <item quantity="one">%d result</item>
+        <item quantity="other">%d results</item>
+    </plurals>
+    <string name="foods_tile_cd">%1$s, %2$s, %3$s</string>
+    <string name="foods_no_results_title">No match for “%1$s”</string>
+    <string name="foods_no_results_body">Try a shorter name, or add your own food in Quick add.</string>
+    <string name="foods_empty">No food data yet.</string>
+    <string name="foods_group_empty">This group has no foods yet.</string>
+    <string name="foods_sort_name">Name A–Z</string>
+    <string name="foods_sort_kcal">Lowest kcal</string>
+    <string name="foods_sort_protein">Most protein</string>
+    <string name="foods_per_100g">%1$s kcal · P %2$s · C %3$s · F %4$s</string>
+    <string name="foods_per_100g_cd">Per 100 grams: %1$s kcal, protein %2$s grams, carbs %3$s grams, fat %4$s grams</string>
+    <string name="foods_per_100g_unit">/100 g</string>
+    <string name="foods_logged">Added %1$s to %2$s · %3$s kcal</string>
+    <string name="foods_hero_median_note">Median of the group, per 100 g</string>
+    <string name="foods_meta_serving_counted">%1$s (%2$s g) · %3$s kcal</string>
+    <string name="foods_add_cd">Add %1$s to a meal</string>
+    <string name="foods_entry_title">Foods &amp; Vietnamese dishes</string>
+    <string name="foods_entry_subtitle">Rice, phở, bún, meat, fish, greens… by group</string>
+    <string name="recipes_entry_title">Recipes &amp; meal plans</string>
+    <string name="recipes_entry_subtitle">Recipes · sample menus · weekly menu</string>
+
+    <!-- Food group names -->
+    <string name="food_group_rice">Rice dishes</string>
+    <string name="food_group_noodles">Phở, bún &amp; noodles</string>
+    <string name="food_group_soups">Soups &amp; hotpots</string>
+    <string name="food_group_mains">Savory mains</string>
+    <string name="food_group_veg_dishes">Cooked greens</string>
+    <string name="food_group_rolls">Rolls &amp; salads</string>
+    <string name="food_group_sticky_rice">Sticky rice &amp; porridge</string>
+    <string name="food_group_bread">Bánh mì &amp; cakes</string>
+    <string name="food_group_snacks">Snacks</string>
+    <string name="food_group_desserts">Chè &amp; desserts</string>
+    <string name="food_group_drinks">Drinks</string>
+    <string name="food_group_meat">Meat</string>
+    <string name="food_group_seafood">Fish &amp; seafood</string>
+    <string name="food_group_eggs">Eggs</string>
+    <string name="food_group_dairy">Dairy</string>
+    <string name="food_group_legumes">Beans &amp; plant protein</string>
+    <string name="food_group_vegetables">Vegetables</string>
+    <string name="food_group_fruit">Fruit</string>
+    <string name="food_group_staples">Grains &amp; starches</string>
+    <string name="food_group_nuts">Nuts &amp; seeds</string>
+    <string name="food_group_oils">Oils &amp; fats</string>
+    <string name="food_group_seasonings">Seasonings</string>
+    <string name="food_group_mine">My foods</string>
+
+    <!-- Group characteristic, from the group's median per 100 g -->
+    <string name="food_trait_label_rich_fat">High fat</string>
+    <string name="food_trait_label_rich_protein">High protein</string>
+    <string name="food_trait_label_energy_dense">Energy-dense</string>
+    <string name="food_trait_label_rich_carb">High carb</string>
+    <string name="food_trait_label_light">Light</string>
+    <string name="food_trait_label_typical">Energy</string>
+    <string name="food_trait_value_g">~%1$d g/100 g</string>
+    <string name="food_trait_value_kcal">~%1$d kcal/100 g</string>
+    <string name="food_trait_rich_fat_cd">High fat, about %1$d grams per 100 grams</string>
+    <string name="food_trait_rich_protein_cd">High protein, about %1$d grams per 100 grams</string>
+    <string name="food_trait_energy_dense_cd">Energy-dense, about %1$d kcal per 100 grams</string>
+    <string name="food_trait_rich_carb_cd">High carb, about %1$d grams per 100 grams</string>
+    <string name="food_trait_light_cd">Light, about %1$d kcal per 100 grams</string>
+    <string name="food_trait_typical_cd">About %1$d kcal per 100 grams</string>
+</resources>

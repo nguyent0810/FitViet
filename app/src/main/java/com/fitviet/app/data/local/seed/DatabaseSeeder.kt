@@ -3,6 +3,8 @@ package com.fitviet.app.data.local.seed
 import android.util.Log
 import androidx.room.withTransaction
 import com.fitviet.app.data.local.FitVietDatabase
+import com.fitviet.app.data.local.SyncSchema
+import com.fitviet.app.data.local.entity.ExerciseEntity
 import com.fitviet.app.data.local.entity.MealPlanTemplateEntity
 import com.fitviet.app.data.local.entity.ProgramDayEntity
 import com.fitviet.app.data.local.entity.ProgramExerciseEntity
@@ -31,6 +33,8 @@ class DatabaseSeeder(
     private val bundledFoodsJson: () -> String? = { null },
     /** P1-13: when set, [seedIfNeeded] skips seeding while [SeedGate] says nothing changed. */
     private val gate: SeedGateInput? = null,
+    /** R2: returns the bundled exercise catalog JSON ([ExerciseCatalog.ASSET_PATH]), or null. */
+    private val exerciseCatalogJson: () -> String? = { null },
 ) {
 
     /** Result of [seedIfNeeded], for the start-up timing log. */
@@ -59,8 +63,15 @@ class DatabaseSeeder(
             .onFailure { Log.w("DatabaseSeeder", "Bundled food dataset could not be read", it) }
             .getOrNull()
             .orEmpty()
+        // Same policy for the exercise catalog: without it the Kotlin seeds still seed as before, and
+        // existing rows are left alone (a refresh from the bare Kotlin values would wipe the taxonomy).
+        val catalog = runCatching { exerciseCatalogJson()?.let(ExerciseCatalog::parse) }
+            .onFailure { Log.w("DatabaseSeeder", "Bundled exercise catalog could not be read", it) }
+            .getOrNull()
+        val exerciseRows = catalog?.seedRows(SeedData.exercises) ?: SeedData.exercises
         database.withTransaction {
-            seedMissingExercises()
+            seedMissingExercises(exerciseRows)
+            if (catalog != null) refreshCatalogRows(exerciseRows)
             seedBundledFoods(bundledFoods)
             seedMissingFoods()
 
@@ -83,10 +94,42 @@ class DatabaseSeeder(
         if (missing.isNotEmpty()) database.programDao().insertAll(missing)
     }
 
-    private suspend fun seedMissingExercises() {
-        val existingNames = database.exerciseDao().getAllOnce().filterNot { it.isCustom }.map { it.nameVi }.toSet()
-        val missing = SeedData.exercises.filter { it.nameVi !in existingNames }
+    /** Inserts catalog rows that are not in the database yet, matched by [ExerciseEntity.catalogKey]
+     * or `nameVi` (rows seeded before v30 have no key until [refreshCatalogRows] stamps it). Rows are
+     * inserted in catalog order and existing rows are never touched here, so existing ids stay put. */
+    private suspend fun seedMissingExercises(rows: List<ExerciseEntity>) {
+        val existing = database.exerciseDao().getAllOnce().filterNot { it.isCustom }
+        val existingNames = existing.map { it.nameVi }.toSet()
+        val existingKeys = existing.mapNotNull { it.catalogKey }.toSet()
+        val missing = rows.filter { it.nameVi !in existingNames && (it.catalogKey == null || it.catalogKey !in existingKeys) }
         if (missing.isNotEmpty()) database.exerciseDao().insertAll(missing)
+    }
+
+    /**
+     * R2 — keeps seed rows in step with the bundled catalog: taxonomy, variants, corrected muscles and
+     * instructions reach installs seeded by an older version (and every later content fix does too).
+     * Only rows whose catalog content differs are written, so a normal pass writes nothing. Custom
+     * exercises are never touched.
+     *
+     * Not an edit: the `exercises` updatedAt trigger is dropped for these writes and re-created right
+     * after (same transaction), so `updatedAt` keeps meaning "last change by the user or a sync".
+     */
+    private suspend fun refreshCatalogRows(rows: List<ExerciseEntity>) {
+        val existing = database.exerciseDao().getAllOnce().filterNot { it.isCustom }
+        val byKey = existing.filter { it.catalogKey != null }.associateBy { it.catalogKey }
+        val byName = existing.associateBy { it.nameVi }
+        val updates = rows.mapNotNull { seed ->
+            val current = seed.catalogKey?.let { byKey[it] } ?: byName[seed.nameVi] ?: return@mapNotNull null
+            if (sameCatalogContent(current, seed)) null else withCatalogContent(current, seed)
+        }
+        if (updates.isEmpty()) return
+        val db = database.openHelper.writableDatabase
+        db.execSQL("DROP TRIGGER IF EXISTS `${SyncSchema.triggerName(EXERCISES_TABLE)}`")
+        try {
+            database.exerciseDao().updateAll(updates)
+        } finally {
+            db.execSQL(SyncSchema.createTriggerSql(EXERCISES_TABLE))
+        }
     }
 
     /** P1-6 — inserts new dataset foods and refreshes the values of existing seed rows with the same
@@ -255,5 +298,9 @@ class DatabaseSeeder(
             )
         }
         database.mealPlanTemplateDao().insertAll(templates)
+    }
+
+    private companion object {
+        const val EXERCISES_TABLE = "exercises"
     }
 }
