@@ -1,7 +1,7 @@
-# Exercise motion system (phase 1: prototype + quality gate)
+# Exercise motion system (phase 1: prototype + quality gate; phase 2: whole catalog — see §9)
 
 Branch `r2-motion-proto`, 2026-12-27. Code: `app/src/main/java/com/fitviet/app/ui/exercise/motion/`.
-Data: `app/src/main/assets/motion/exercises.json`. Gallery (debug only):
+Data: `app/src/main/assets/motion/specs/<group>.json` (phase 1: `exercises.json`, now split). Gallery (debug only):
 `app/src/debug/java/com/fitviet/app/debug/MotionGalleryActivity.kt`. Contact sheets: `docs/ui/r2-motion-proto/`.
 
 ## 1. Why
@@ -391,3 +391,96 @@ build 0.51 ms per frame (solo mode, back squat).
   cache off the main thread (the scene is renderer-independent, so this is a renderer swap).
 - The plan's 1000-exercise mapping depends on the library's pattern/param fields being reliable; a wrong
   field yields a wrong-but-valid animation, so the review step must stay.
+
+
+## 9. Phase 2: every catalog exercise animated (branch `r2-motion-phase2`, 2026-12-27)
+
+**Result: 975 / 975 catalog exercises resolve to an animation that passes the per-frame gate** (13 explicit
+entries, 962 derived from catalog fields; the `unsupported` lists are empty). Group contact sheets:
+`docs/ui/r2-motion-phase2/<pattern>[-n].png` (3 key frames per exercise, dark theme, every page reviewed).
+
+### 9.1 Structure (supersedes §3.1 file layout)
+
+- **Spec files per group** in `assets/motion/specs/`: `lower` (SQUAT, LUNGE, CALF), `hinge` (HINGE,
+  LEG_ISOLATION), `push`, `pull`, `arms` (ARM_CURL, ARM_EXTENSION, SHOULDER_ISOLATION, GRIP), `core` (5 CORE_* +
+  CARRY), `conditioning` (PLYOMETRIC, OLYMPIC, CARDIO), `mobility`. `MotionLibraryJson.merge` loads them all; a
+  catalogKey defined twice (in one file or across files) is an error. Each file has an `unsupported` list
+  (`{key, reason}`) — the coverage test requires every key on it to really fail to resolve, so it can only shrink.
+  New entry fields: `equipment` (row's full equipment list), params may carry `variant`.
+- **Templates: one file per family** — `PatternsLower/Hinge/Push/Pull/Arms/Core/Conditioning/Olympic/Mobility.kt`,
+  shared helpers in `TemplateKit.kt` (mirroring, `alternate()` for alternating reps, `breathingSequence()` for
+  holds, `gripZ` / `stanceZ` / `pronationOf` from row words, `sideOf`). `MotionPatterns.build` dispatches by
+  pattern; each family's `variantOf(row)` maps a catalog row to a template variant with keyword rules on its
+  catalogKey (then familyKey). Templates are strict: a request they can't animate correctly throws → unsupported.
+- **Derivation** (`MotionDerivation.resolve(row, explicit)`), runtime entry `MotionLibrary.runtimeFor(context,
+  exercise: ExerciseEntity)`: pattern ← `movementPattern`, position ← `bodyPosition`, implement ← main
+  equipment code (`Implement` mirrors `EquipmentType`), `equipment` ← all codes, generic params `grip`
+  (narrow/shoulder/wide), `gripType`, `stance`, `incline`, `side` (one/alternate from laterality), `variant`
+  from the family rules, muscles from the row labels (`MuscleMapCalculator.exerciseRegions`). A variant whose
+  family base has an explicit entry inherits its params/camera/muscles, but its own distinguishing fields win
+  (non-default grip/stance/incline/side, implement, body position). Explicit own entry wins over everything.
+- **Pose / solver extensions**: `roll` (whole-body roll about the trunk axis: side planks, side-lying),
+  spine `twist` and `sideBend` (split 40/60 lumbar/thoracic; limits ±50° / ±40°), anchors `FOOT_R/L`, `FEET`,
+  `CHEST`, `HEAD`, `SEAT`; foot-held equipment is placed after leg IK.
+- **Equipment geometry** (`EquipmentGeometry.kt`, drawn through a small `EquipmentPainter` hook in
+  SceneBuilder, same primitives/style): kettlebell (hanging or racked), EZ bar, trap bar, stick, Smith rails,
+  power rack, landmine (pivot → linked sleeve end), band, box, dip bars, rings, suspension straps, medicine and
+  stability balls, plate (3 orientations), sled, stationary bike (crank arms follow the feet), rower (seat
+  follows the pelvis), treadmill (belt top = floor, can incline), foam roller, ab wheel, hyper bench / GHD,
+  machine seat (+ back pad at any angle), machine frame, machine pad / roller on a lever, leg-press sled, rope
+  (sagging, multi-point), sandbag, wall, marker; incline / decline / upright bench via `EquipmentItem.angle`.
+  `EquipmentDims` exports bike/rower/kettlebell dimensions for templates.
+
+### 9.2 Quality gate over the whole catalog
+
+`MotionCoverageTest`: every row animated or documented unsupported; unsupported lists honest; explicit keys are
+catalog keys; duplicate keys fail; **joint limits, reach/contact, floor at 24 samples per loop and loop seam +
+60 fps smoothness (pop detection) for all 975 rows**; derivation/family-inheritance unit cases. Writes
+`app/build/reports/motion-coverage.txt` (per-pattern table + variant per exercise). The 13 phase-1 specs keep
+their stricter checks in `MotionSpecsTest` (120 samples, bar over midfoot, planted feet, hands on bar).
+All motion tests: ~20 s wall including compile (the coverage class itself runs in a few seconds).
+Tools (env-gated, not checks): `MotionGroupSheetsTool` (`MOTION_GROUP_SHEETS_DIR` — absolute path, tests run in
+`app/`; `MOTION_GROUPS`, `MOTION_THEME=light`), `MotionSheetsTool` (`MOTION_ONLY=<catalogKey>` now works for
+any row), `MotionEquipmentSheetTool`, `MotionUnsupportedTool` (`MOTION_WRITE_UNSUPPORTED=1`, rewrites the lists).
+The motion assets and catalog are Gradle test inputs, so editing only JSON re-runs the tests.
+
+### 9.3 Coverage per pattern
+
+| pattern | rows | animated | | pattern | rows | animated |
+|---|---:|---:|---|---|---:|---:|
+| SQUAT | 45 | 45 | | ARM_CURL | 50 | 50 |
+| HINGE | 77 | 77 | | ARM_EXTENSION | 41 | 41 |
+| LUNGE | 44 | 44 | | SHOULDER_ISOLATION | 67 | 67 |
+| CALF | 15 | 15 | | GRIP | 20 | 20 |
+| LEG_ISOLATION | 40 | 40 | | CORE_ANTI_EXTENSION | 22 | 22 |
+| HORIZONTAL_PUSH | 63 | 63 | | CORE_ANTI_ROTATION | 9 | 9 |
+| VERTICAL_PUSH | 51 | 51 | | CORE_LATERAL | 18 | 18 |
+| CHEST_FLY | 18 | 18 | | CORE_FLEXION | 44 | 44 |
+| HORIZONTAL_PULL | 48 | 48 | | CORE_ROTATION | 14 | 14 |
+| VERTICAL_PULL | 52 | 52 | | CARRY | 13 | 13 |
+| PLYOMETRIC | 36 | 36 | | OLYMPIC | 46 | 46 |
+| CARDIO | 41 | 41 | | MOBILITY | 101 | 101 |
+
+~330 template variants in total (each family's `variantOf` lists them; the coverage report shows the variant
+chosen for every exercise).
+
+### 9.4 Honest weak list (valid on every frame, but approximate or hard to read)
+
+- **Equipment stand-ins**: tire flip (tire = upright disc, never flips), sledgehammer (rope + ball, no tire),
+  log (capsule), rickshaw (trap bar), yoke (barbell), captain's chair (dip bars, no back pad), recumbent / outdoor
+  bike (upright bike drawing), stair climber / step mill / elliptical (treadmill frame), machines generic (seat +
+  tower + lever pads), Jefferson squat bar (two landmine halves), weighted push-up (sandbag on the back).
+- **Missing joints**: no wrist flexion (wrist curls, finger curls, deviations, wrist roller, wrist circles rock the
+  forearm), no neck side-bend (neck stretch uses a small trunk bend), feet can't roll onto their edges (side
+  planks, side-lying).
+- **Travel done in place**: carries and sled work walk on the spot (stance foot slides), band walks, bear crawl,
+  shuttle run (never turns), broad/lateral jumps walk back.
+- **Read poorly**: side-lying foam rolling (IT band, lats, peroneals look like a plank), side-lying lateral raise /
+  external rotation, clamshell (needs a top-down camera), pigeon (folded forward), dive-bomber push-up (barely
+  arches), push-up to side plank (rolls ~45°), archer / spiderman / commando lateral shifts, shrugs (small at
+  thumbnail size), L-sit (hips low on the bars), KB halo (bell behind the head), jump rope (V through a point).
+- **Simplified sequences**: Turkish get-up (no windmill pause), man maker / devil press (no push-up), kipping,
+  muscle-up turnover, rope climb (tucked legs), olympic catches fairly shallow, kettlebells always racked in
+  swings/cleans (bottoms-up looks like a normal clean), jumps slightly floaty (smooth easing for the 60 fps gate).
+- **Bands round the legs are not drawn** (banded bridge / clamshell / fire hydrant / abduction).
+- Muscle highlights come from the catalog's labels, so they are only as good as those labels.

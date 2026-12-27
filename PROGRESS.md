@@ -4070,3 +4070,16 @@ No schema change.
   pass 2 32–42 ms (busy-emulator runs up to 69 / 65 ms) — no regression (~2.5 ms/figure); 58–106 draw ops per figure (was ~110–145); scene build 0.51 ms/frame.
 - **Honest status**: no longer reads as a mannequin; still a faceless, two-tone stylised figure (pecs as two
   ovals in front view, fingers as a mass, cel not soft shading). Design doc §2b "Pass 3" and §7 updated.
+
+## R2: exercise motion phase 2 — the whole catalog animated (`r2-motion-phase2`, 2026-12-27)
+
+- **975 / 975 catalog exercises** resolve to a runtime animation (13 explicit, 962 derived from catalog fields)
+  that passes joint limits / contacts / floor (24 samples per loop), loop seam and 60 fps smoothness — enforced
+  over the whole catalog by `MotionCoverageTest`; the per-group `unsupported` lists are empty.
+- Specs split into `assets/motion/specs/<group>.json` (8 groups, duplicate key = failure); templates split per
+  family (`Patterns*.kt`, ~330 variants), `MotionDerivation` + `MotionLibrary.runtimeFor(context, ExerciseEntity)`;
+  Pose roll / twist / side bend, new anchors; ~30 new equipment kinds in `EquipmentGeometry.kt` (SceneBuilder only
+  gains a small painter hook; body drawing untouched). Still not wired into screens.
+- Built by 8 parallel group agents on the foundation, merged + reviewed here; sheets per pattern in
+  `docs/ui/r2-motion-phase2/`. Design doc §9 has the structure, coverage table and the honest weak list
+  (equipment stand-ins, no wrist/neck-side joints, in-place travel, a few hard-to-read side-lying moves).

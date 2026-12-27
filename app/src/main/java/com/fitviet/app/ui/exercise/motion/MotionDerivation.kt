@@ -92,7 +92,7 @@ object MotionDerivation {
         val family = row.familyKey?.takeIf { it != row.key }?.let { explicit[it] }?.request
         if (family != null && family.pattern == pattern) {
             req = req.copy(
-                position = family.position ?: req.position,
+                position = req.position ?: family.position,
                 implement = if (implement != null && implement != family.implement) implement else family.implement ?: implement,
                 params = req.params.with(familyParams(family.params, distinguishing)).with(distinguishing).let { p ->
                     // The variant word of the row's own key beats the family's, when the rules found one.
