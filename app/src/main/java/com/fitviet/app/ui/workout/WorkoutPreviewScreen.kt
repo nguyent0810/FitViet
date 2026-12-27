@@ -238,7 +238,7 @@ private fun SupersetExerciseCard(item: ProgramDayWorkoutItem, badge: String, onC
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            // Must match ExerciseMediaBox's own hardcoded `shapes.large` (inside
+            // Must match ExerciseMediaBox's own `HrShapes.CardRegular` (inside
             // PreviewExerciseContent) — a mismatched radius here would leave the media box's own
             // corner border visible poking out past this card's border.
             .clip(HrShapes.CardRegular)

@@ -143,6 +143,7 @@ internal fun SetTablePlayer(
                 val progression = progressionFor(previous, block, logged.size)
                 ExerciseFocusCard(
                     exercise = block.exercise,
+                    animating = !isResting,
                     suggestion = suggestionLine(previousWorking, block),
                     canReplace = logged.isEmpty(),
                     onReplace = { actions.onReplaceExercise(uiState.currentBlockIndex) },
@@ -414,6 +415,8 @@ internal fun restNextLabel(uiState: WorkoutUiState): String {
 @Composable
 private fun ExerciseFocusCard(
     exercise: ExerciseEntity,
+    /** False while the rest timer runs: the figure holds its frame and its frame clock stops. */
+    animating: Boolean,
     suggestion: String?,
     canReplace: Boolean,
     onReplace: () -> Unit,
@@ -439,7 +442,7 @@ private fun ExerciseFocusCard(
         ) {
             AnimatedVisibility(visible = !expanded, enter = fadeIn(), exit = fadeOut()) {
                 Box(modifier = Modifier.size(56.dp).clip(HrShapes.CardSmall)) {
-                    ExerciseMediaBox(exercise = exercise, height = 56.dp)
+                    ExerciseMediaBox(exercise = exercise, height = 56.dp, animate = true, playing = animating)
                 }
             }
             Column(modifier = Modifier.weight(1f).padding(horizontal = 12.dp)) {
@@ -464,7 +467,7 @@ private fun ExerciseFocusCard(
         }
         AnimatedVisibility(visible = expanded, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
             Box(modifier = Modifier.padding(start = 10.dp, end = 10.dp, bottom = 10.dp)) {
-                ExerciseMediaBox(exercise = exercise, height = 180.dp)
+                ExerciseMediaBox(exercise = exercise, height = 180.dp, animate = true, playing = animating)
             }
         }
         AnimatedVisibility(

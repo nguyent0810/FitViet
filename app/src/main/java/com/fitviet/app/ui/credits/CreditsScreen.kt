@@ -16,16 +16,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.res.stringResource
@@ -39,35 +33,15 @@ import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrDimens
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.HrType
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-
-/** What the screen shows while/after reading the credits asset. */
-private sealed interface CreditsLoad {
-    data object Loading : CreditsLoad
-    data class Loaded(val credits: ExerciseMediaCredits) : CreditsLoad
-    data object Failed : CreditsLoad
-}
 
 /**
- * "Ghi công nội dung / Content credits" (nav route `credits`): attribution for every bundled exercise
- * illustration, grouped by licence, plus the bundled fonts (OFL). The CC BY-SA licences of the drawings
- * require naming the author, the licence (with a link), the source and that the files were modified —
- * all of it comes from `assets/credits/exercise_media.json`, so adding an image means adding its entry there.
+ * "Ghi công nội dung / Content credits" (nav route `credits`): FitViet's own exercise animations (no
+ * third-party images ship), the exercise text data (free-exercise-db, Unlicense), the food data (USDA,
+ * CC0), the skill-tree sources and the bundled fonts (OFL).
  */
 @Composable
 fun CreditsScreen(onBack: () -> Unit) {
-    val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
-    var load by remember { mutableStateOf<CreditsLoad>(CreditsLoad.Loading) }
-    LaunchedEffect(context) {
-        load = withContext(Dispatchers.IO) {
-            runCatching {
-                val json = context.assets.open(EXERCISE_MEDIA_CREDITS_ASSET).bufferedReader().use { it.readText() }
-                CreditsLoad.Loaded(ExerciseMediaCredits.parse(json))
-            }.getOrElse { CreditsLoad.Failed }
-        }
-    }
 
     LazyColumn(
         modifier = Modifier
@@ -90,27 +64,10 @@ fun CreditsScreen(onBack: () -> Unit) {
         item(key = "intro") { BodyText(stringResource(R.string.credits_intro)) }
 
         item(key = "media-title") { SectionTitle(stringResource(R.string.credits_section_exercise_media)) }
-        item(key = "media-note") {
-            BodyText(stringResource(R.string.credits_modified_note) + "\n" + stringResource(R.string.credits_placeholder_note))
-        }
-        when (val state = load) {
-            CreditsLoad.Loading -> Unit
-            CreditsLoad.Failed -> item(key = "media-error") { BodyText(stringResource(R.string.credits_load_error)) }
-            is CreditsLoad.Loaded -> {
-                state.credits.groupedByLicense().forEach { (license, credits) ->
-                    item(key = "license-${license.id}") {
-                        LicenseHeader(license = license, count = credits.size, onOpen = { uriHandler.openSafely(license.url) })
-                    }
-                    items(credits, key = { "file-${it.file}" }) { credit ->
-                        MediaCreditRow(credit = credit, onOpen = { uriHandler.openSafely(credit.source) })
-                    }
-                }
-                val ownExercises = state.credits.ownWorkExercises()
-                if (ownExercises.isNotEmpty()) {
-                    item(key = "own-work") {
-                        OwnWorkCard(fileCount = state.credits.ownWork().size, exercises = ownExercises)
-                    }
-                }
+        item(key = "media-own") {
+            InfoCard {
+                Text(text = stringResource(R.string.credits_motion_title), style = HrType.labelM, fontWeight = FontWeight.Bold, color = HrColors.TextHi)
+                Text(text = stringResource(R.string.credits_motion_body), style = HrType.bodyXS, color = HrColors.TextLow)
             }
         }
 
@@ -182,55 +139,19 @@ private fun LinkText(text: String, onClick: () -> Unit) {
     )
 }
 
+/** A non-link card (nothing external to open). */
 @Composable
-private fun LicenseHeader(license: CreditLicense, count: Int, onOpen: () -> Unit) {
-    Column(modifier = Modifier.padding(top = 6.dp)) {
-        Text(text = license.name, style = HrType.bodyM, fontWeight = FontWeight.Bold, color = HrColors.TextHi)
-        BodyText(stringResource(R.string.credits_file_count, license.id, count))
-        if (license.url.isNotBlank()) LinkText(text = stringResource(R.string.credits_view_license), onClick = onOpen)
-    }
-}
-
-@Composable
-private fun MediaCreditRow(credit: MediaCredit, onOpen: () -> Unit) {
-    CreditCard(onClick = onOpen) {
-        Text(
-            text = credit.exercises.joinToString(" · "),
-            style = HrType.labelS,
-            color = HrColors.TextHi,
-        )
-        Text(
-            text = stringResource(R.string.credits_by_author, credit.author, credit.provider),
-            style = HrType.bodyXS,
-            color = HrColors.TextLow,
-        )
-        Text(
-            text = if (credit.modified) stringResource(R.string.credits_file_modified, credit.file) else credit.file,
-            style = HrType.bodyXS,
-            color = HrColors.TextFaint,
-        )
-    }
-}
-
-/** One summary card for FitViet's own drawings: no third-party author, licence or source to link to, so a
- * row per file (two per exercise) would only repeat "FitViet" a few hundred times. */
-@Composable
-private fun OwnWorkCard(fileCount: Int, exercises: List<String>) {
+private fun InfoCard(content: @Composable () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 6.dp)
             .clip(HrShapes.CardSmall)
             .background(HrColors.Surface)
             .border(1.dp, HrColors.Border, HrShapes.CardSmall)
             .semantics(mergeDescendants = true) {}
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Text(text = stringResource(R.string.credits_own_work_title), style = HrType.labelM, fontWeight = FontWeight.Bold, color = HrColors.TextHi)
-        Text(text = stringResource(R.string.credits_own_work_body, exercises.size, fileCount), style = HrType.bodyXS, color = HrColors.TextLow)
-        Text(text = exercises.joinToString(" · "), style = HrType.caption, color = HrColors.TextFaint)
-    }
+    ) { content() }
 }
 
 @Composable

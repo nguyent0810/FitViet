@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- r2-motion-wire: the motion engine as the app's exercise visuals (player controls, legend, credits). -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="motion_play">Play animation</string>
+    <string name="motion_pause">Pause animation</string>
+    <string name="motion_speed_normal">1×</string>
+    <string name="motion_speed_slow">0.5×</string>
+    <string name="motion_speed_a11y">Playback speed %1$s. Tap to change speed</string>
+    <string name="motion_angle_label">Camera angle</string>
+    <string name="motion_angle_side">Side</string>
+    <string name="motion_angle_quarter" tools:ignore="TypographyFractions">3/4</string>
+    <string name="motion_angle_front">Front</string>
+    <string name="motion_legend_primary">Primary</string>
+    <string name="motion_legend_secondary">Secondary</string>
+    <string name="motion_hero_cd">%1$s, animated technique demo</string>
+    <string name="credits_motion_title">Animations made by FitViet</string>
+    <string name="credits_motion_body">Every exercise illustration and animation is drawn in code, on your device, by FitViet\'s own motion engine. The app uses no third-party photos or drawings.</string>
+</resources>

@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitviet.app.R
+import com.fitviet.app.ui.exercise.ExerciseThumbnail
 import com.fitviet.app.ui.common.HrBackChip
 import com.fitviet.app.ui.common.HrEmptyState
 import com.fitviet.app.ui.common.HrLoading
@@ -160,6 +161,7 @@ private fun ExerciseRow(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.size(26.dp).clip(PillShape).background(HrColors.SurfaceAccent).padding(top = 4.dp),
             )
+            ExerciseThumbnail(exercise = item.exercise, size = 44.dp)
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = item.exercise.nameVi, style = HrType.labelL, color = HrColors.TextHi)
                 Text(
@@ -170,7 +172,7 @@ private fun ExerciseRow(
             }
         }
         if (!locked) {
-            FlowRow(modifier = Modifier.padding(start = 30.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(modifier = Modifier.padding(start = 82.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 ActionPill(
                     icon = FitVietIcons.Swap,
                     label = stringResource(if (isSwapping) R.string.monthly_plan_regenerating else R.string.monthly_plan_exercise_swap),

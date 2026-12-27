@@ -201,7 +201,8 @@ private fun SupersetExerciseRow(
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        ExerciseMediaBox(exercise = exercise, height = 100.dp)
+        // Only the exercise being done moves (isActive is false while resting); the other half shows its still.
+        ExerciseMediaBox(exercise = exercise, height = 100.dp, animate = isActive)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),

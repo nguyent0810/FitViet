@@ -577,20 +577,11 @@
     <string name="reminders_delete_confirm_cancel">Cancel</string>
 
     <!-- Content credits (route "credits") and exercise media placeholder -->
-    <string name="exercise_media_no_illustration">No illustration yet</string>
+    <string name="exercise_media_no_illustration">No animation for this exercise yet</string>
     <string name="credits_title">Content credits</string>
-    <string name="credits_intro">FitViet uses openly licensed illustrations, nutrition data and fonts. Tap an item to open its source page.</string>
+    <string name="credits_intro">FitViet uses openly licensed nutrition data, exercise data and fonts. Tap an item to open its source page.</string>
     <string name="credits_section_exercise_media">Exercise illustrations</string>
-    <string name="credits_modified_note">All images from outside sources were modified: cropped, resized, placed on a white background and converted to WebP. The adapted images keep their original licence.</string>
-    <string name="credits_own_work_title">Illustrations made by FitViet</string>
-    <string name="credits_own_work_body">%1$d exercises (%2$d images) had no openly licensed illustration, so FitViet drew them with its own figure generator: a parametric human figure posed for each exercise. These are FitViet\'s own work, not taken from any outside source.</string>
-    <string name="credits_placeholder_note">Exercises without a suitably licensed image show a placeholder.</string>
-    <string name="credits_load_error">Couldn\'t load the credits list.</string>
-    <string name="credits_file_count">%1$s · %2$d files</string>
-    <string name="credits_view_license">View licence</string>
     <string name="credits_view_license_named">View the %1$s</string>
-    <string name="credits_by_author">By %1$s · Source: %2$s</string>
-    <string name="credits_file_modified">%1$s (modified)</string>
     <string name="credits_section_fonts">Fonts</string>
     <string name="credits_section_food_data">Nutrition data</string>
     <string name="credits_food_data_body">Nutrient values for foods and dishes are computed from U.S. Department of Agriculture, Agricultural Research Service, FoodData Central (SR Legacy), in the public domain (CC0). Dish recipes and portions were written by FitViet; USDA does not endorse this app.</string>

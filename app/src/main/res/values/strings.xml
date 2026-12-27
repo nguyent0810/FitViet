@@ -595,20 +595,11 @@
     <string name="reminders_delete_confirm_cancel">Huỷ</string>
 
     <!-- Content credits (route "credits") and exercise media placeholder -->
-    <string name="exercise_media_no_illustration">Chưa có hình minh hoạ</string>
+    <string name="exercise_media_no_illustration">Chưa có hình động cho bài này</string>
     <string name="credits_title">Ghi công nội dung</string>
-    <string name="credits_intro">FitViet dùng hình minh hoạ, dữ liệu dinh dưỡng và phông chữ có giấy phép mở. Chạm vào một mục để mở trang nguồn.</string>
+    <string name="credits_intro">FitViet dùng dữ liệu dinh dưỡng, dữ liệu bài tập và phông chữ có giấy phép mở. Chạm vào một mục để mở trang nguồn.</string>
     <string name="credits_section_exercise_media">Hình minh hoạ bài tập</string>
-    <string name="credits_modified_note">Mọi hình từ nguồn bên ngoài đã được chỉnh sửa: cắt, đổi kích thước, đặt trên nền trắng và chuyển sang WebP. Bản chỉnh sửa giữ nguyên giấy phép gốc.</string>
-    <string name="credits_own_work_title">Hình minh hoạ do FitViet tạo</string>
-    <string name="credits_own_work_body">%1$d bài tập (%2$d hình) chưa có hình minh hoạ có giấy phép mở nên FitViet tự vẽ bằng công cụ dựng hình riêng: một hình người tham số tạo dáng theo từng bài. Đây là tác phẩm của FitViet, không lấy từ nguồn bên ngoài.</string>
-    <string name="credits_placeholder_note">Bài tập chưa có hình đúng giấy phép sẽ hiện ô thay thế.</string>
-    <string name="credits_load_error">Không tải được danh sách ghi công.</string>
-    <string name="credits_file_count">%1$s · %2$d tệp</string>
-    <string name="credits_view_license">Xem giấy phép</string>
     <string name="credits_view_license_named">Xem giấy phép %1$s</string>
-    <string name="credits_by_author">Tác giả: %1$s · Nguồn: %2$s</string>
-    <string name="credits_file_modified">%1$s (đã chỉnh sửa)</string>
     <string name="credits_section_fonts">Phông chữ</string>
     <string name="credits_section_food_data">Dữ liệu dinh dưỡng</string>
     <string name="credits_food_data_body">Giá trị dinh dưỡng của thực phẩm và món ăn được tính từ U.S. Department of Agriculture, Agricultural Research Service, FoodData Central (SR Legacy), thuộc phạm vi công cộng (CC0). Công thức và khẩu phần món ăn do FitViet biên soạn; USDA không xác nhận ứng dụng này.</string>
