@@ -1,0 +1,49 @@
+appId: com.fitviet.app
+name: "10 Custom exercise - movement suggestion, live animation preview, save, detail hero animates"
+---
+- runFlow: common/onboard_to_home.yaml
+- tapOn:
+    id: "nav_programs"
+- scrollUntilVisible:
+    element: "Thư viện bài tập"
+- tapOn: "Thư viện bài tập"
+- tapOn: "Tạo bài tập riêng.*"
+- assertVisible: "Tạo bài tập riêng"
+# r2-motion-polish: no muscle group yet, so no movement and an empty preview.
+- scrollUntilVisible:
+    element: "Chưa có hình động"
+- scrollUntilVisible:
+    element: "Chọn nhóm cơ chính để nhận gợi ý."
+- scrollUntilVisible:
+    element: "Tên bài tập"
+    direction: UP
+# The field carries its label as description: the second "Tên bài tập" node is the text field.
+- tapOn:
+    text: "Tên bài tập"
+    index: 1
+- inputText: "Dot ep nguc may"
+- hideKeyboard
+- tapOn: "Ngực"
+- tapOn: "Tạ đòn"
+# The form suggests a movement from the muscle group and equipment and previews its animation.
+- scrollUntilVisible:
+    element: "Gợi ý cho Ngực · Tạ đòn"
+- assertVisible: "Gợi ý"
+- assertVisible: "Xem trước hình động: Đẩy ngực nằm ghế"
+- takeScreenshot: 10_custom_suggested
+# Pick another movement from the full grouped list.
+- tapOn: "Tất cả kiểu chuyển động"
+- scrollUntilVisible:
+    element: "Chống đẩy"
+- tapOn: "Ép ngực · fly"
+- assertVisible: "Xem trước hình động: Ép ngực · fly"
+- tapOn: "Thu gọn"
+- scrollUntilVisible:
+    element: "Lưu bài tập"
+- tapOn: "Lưu bài tập"
+# The saved exercise opens with the engine's hero animation instead of the placeholder.
+- extendedWaitUntil:
+    visible: "Dot ep nguc may, hình động minh hoạ kỹ thuật"
+    timeout: 10000
+- assertVisible: "Tạm dừng chuyển động"
+- takeScreenshot: 10_custom_detail

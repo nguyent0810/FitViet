@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- r2-motion-polish: movement picker + live preview of the custom exercise form. -->
+<resources>
+    <string name="custom_motion_label">Movement · optional</string>
+    <string name="custom_motion_hint">Pick how the exercise moves to give it its own animation.</string>
+    <string name="custom_motion_preview_cd">Animation preview: %1$s</string>
+    <string name="custom_motion_preview_empty">No animation yet</string>
+    <string name="custom_motion_preview_empty_body">Pick a movement below and its animation shows here.</string>
+    <string name="custom_motion_suggested_badge">Suggested</string>
+    <string name="custom_motion_suggested_for">Suggested for %1$s · %2$s</string>
+    <string name="custom_motion_pick_group_first">Pick the main muscle group to get suggestions.</string>
+    <string name="custom_motion_show_all">All movements</string>
+    <string name="custom_motion_hide_all">Show less</string>
+    <string name="custom_motion_none">None</string>
+    <string name="custom_motion_group_legs">Legs · glutes</string>
+    <string name="custom_motion_group_push">Push</string>
+    <string name="custom_motion_group_pull">Pull</string>
+    <string name="custom_motion_group_arms">Arms · shoulders</string>
+    <string name="custom_motion_group_core">Core</string>
+    <string name="custom_motion_group_full_body">Full body · cardio</string>
+    <string name="custom_motion_squat">Squat</string>
+    <string name="custom_motion_lunge">Lunge</string>
+    <string name="custom_motion_hinge">Deadlift · hip hinge</string>
+    <string name="custom_motion_hip_thrust">Hip thrust · bridge</string>
+    <string name="custom_motion_leg_extension">Leg extension</string>
+    <string name="custom_motion_leg_curl">Leg curl</string>
+    <string name="custom_motion_glute_kickback">Glute kickback</string>
+    <string name="custom_motion_calf_raise">Calf raise</string>
+    <string name="custom_motion_bench_press">Bench press</string>
+    <string name="custom_motion_chest_press">Seated chest press</string>
+    <string name="custom_motion_push_up">Push-up</string>
+    <string name="custom_motion_chest_fly">Chest fly</string>
+    <string name="custom_motion_shoulder_press">Overhead press</string>
+    <string name="custom_motion_dip">Dip</string>
+    <string name="custom_motion_row">Row</string>
+    <string name="custom_motion_pulldown">Lat pulldown</string>
+    <string name="custom_motion_pull_up">Pull-up</string>
+    <string name="custom_motion_biceps_curl">Biceps curl</string>
+    <string name="custom_motion_triceps_extension">Triceps extension</string>
+    <string name="custom_motion_triceps_kickback">Triceps kickback</string>
+    <string name="custom_motion_lateral_raise">Lateral raise</string>
+    <string name="custom_motion_rear_delt_fly">Rear delt fly</string>
+    <string name="custom_motion_wrist_curl">Wrist curl</string>
+    <string name="custom_motion_crunch">Crunch</string>
+    <string name="custom_motion_leg_raise">Hanging leg raise</string>
+    <string name="custom_motion_plank">Plank</string>
+    <string name="custom_motion_side_bend">Side plank · side bend</string>
+    <string name="custom_motion_twist">Trunk rotation</string>
+    <string name="custom_motion_anti_rotation">Anti-rotation · Pallof</string>
+    <string name="custom_motion_carry">Loaded carry</string>
+    <string name="custom_motion_jump">Jump</string>
+    <string name="custom_motion_cardio">Cardio in place</string>
+    <string name="custom_motion_stretch">Stretch</string>
+</resources>

@@ -54,7 +54,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.fitviet.app.data.local.entity.ExerciseEntity
+import com.fitviet.app.domain.CustomMotionRules
+import com.fitviet.app.domain.MovementPattern
 import com.fitviet.app.ui.exercise.motion.Bounds
+import com.fitviet.app.ui.exercise.motion.Camera
 import com.fitviet.app.ui.exercise.motion.MotionLibrary
 import com.fitviet.app.ui.exercise.motion.MotionPalette
 import com.fitviet.app.ui.exercise.motion.MotionRuntime
@@ -96,8 +99,26 @@ internal object ExerciseMotion {
      */
     fun keyOf(e: ExerciseEntity): String = e.catalogKey ?: "custom:${e.uuid}:${e.updatedAt}"
 
-    /** Custom rows have no catalogKey; derivation keys its cache on one, so they get a synthetic, unique one. */
-    fun derivable(e: ExerciseEntity): ExerciseEntity = if (e.catalogKey != null) e else e.copy(catalogKey = keyOf(e))
+    /**
+     * Custom rows have no catalogKey; derivation keys its cache on one, so they get a synthetic, unique one.
+     * It holds only digits besides the words of the catalog exercise the custom movement looks like
+     * ([CustomMotionRules.lookOf]): the templates' keyword rules read the key, so a uuid's hex letters
+     * must not spell a keyword ("dead", "face") by accident, and the look-alike words pick the right variant.
+     * A stretch is matched by its exact catalog key (mobility recipes are looked up by key), so it shares
+     * that catalog exercise's animation. The equipment to draw may be a stand-in (never stored).
+     */
+    fun derivable(e: ExerciseEntity): ExerciseEntity {
+        if (e.catalogKey != null) return e
+        val id = "custom-${e.uuid.hashCode().toUInt()}-${e.uuid.length}-${e.updatedAt}"
+        val look = CustomMotionRules.lookOf(e.movementPattern, e.bodyPosition, e.equipmentCodes)
+            ?: return e.copy(catalogKey = id)
+        val key = when {
+            look.lookalike == null -> id
+            e.movementPattern == MovementPattern.MOBILITY.name -> look.lookalike
+            else -> "$id-${look.lookalike}"
+        }
+        return e.copy(catalogKey = key, equipmentCodes = look.equipmentCodes)
+    }
 
     /** True when [resolve] already ran for [e]; [peek] is then its answer. */
     fun isKnown(e: ExerciseEntity): Boolean = resolved.containsKey(keyOf(e))
@@ -143,7 +164,8 @@ internal fun rememberExerciseMotion(exercise: ExerciseEntity): MotionLookup? {
 /** Theme part of a still's cache key: the three colours its palette is built from. */
 private data class StillTheme(val isLight: Boolean, val paper: Int, val accent: Int)
 
-private data class StillKey(val motionKey: String, val width: Int, val height: Int, val theme: StillTheme)
+/** [compact]: a small list thumbnail, framed on the figure and the equipment it touches ([MotionFraming.compactBounds]). */
+private data class StillKey(val motionKey: String, val width: Int, val height: Int, val theme: StillTheme, val compact: Boolean = false)
 
 /** Padding (fraction of the box) around a still; matches the engine's own thumbnail framing. */
 private const val STILL_PADDING = 0.07f
@@ -193,7 +215,9 @@ private object MotionStillStore {
         val palette = MotionPalette.of(key.theme.isLight, key.theme.paper, key.theme.accent, shared.style)
         val bitmap = ImageBitmap(key.width, key.height)
         CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, ComposeCanvas(bitmap), Size(key.width.toFloat(), key.height.toFloat())) {
-            drawMotionScene(runtime.still, palette, runtime.staticBounds, STILL_PADDING, PathCache())
+            val still = runtime.still
+            val bounds = if (key.compact) MotionFraming.compactBounds(still, runtime.staticBounds) else runtime.staticBounds
+            drawMotionScene(still, palette, bounds, STILL_PADDING, PathCache())
         }
         bitmap.prepareToDraw()
         bitmap
@@ -240,12 +264,12 @@ private fun rememberStillTheme(): StillTheme {
  * measure first and remember their size per exercise.
  */
 @Composable
-private fun MotionStill(exercise: ExerciseEntity, knownSize: IntSize?, modifier: Modifier = Modifier) {
+private fun MotionStill(exercise: ExerciseEntity, knownSize: IntSize?, modifier: Modifier = Modifier, compact: Boolean = false) {
     val context = LocalContext.current
     val theme = rememberStillTheme()
     val motionKey = ExerciseMotion.keyOf(exercise)
     var size by remember(motionKey) { mutableStateOf(knownSize ?: MotionStillStore.lastSize[motionKey] ?: IntSize.Zero) }
-    val key = if (size.width > 0 && size.height > 0) StillKey(motionKey, size.width, size.height, theme) else null
+    val key = if (size.width > 0 && size.height > 0) StillKey(motionKey, size.width, size.height, theme, compact) else null
     val known = ExerciseMotion.isKnown(exercise)
     val none = known && ExerciseMotion.peek(exercise) == null
     var bitmap by remember(key) { mutableStateOf(key?.let { MotionStillStore.peek(it) }) }
@@ -297,7 +321,12 @@ fun ExerciseThumbnail(exercise: ExerciseEntity, modifier: Modifier = Modifier, s
             .background(HrColors.IllustrationPaper)
             .border(1.dp, HrColors.Border, HrShapes.CardSmall),
     ) {
-        MotionStill(exercise = exercise, knownSize = px, modifier = Modifier.fillMaxSize())
+        MotionStill(
+            exercise = exercise,
+            knownSize = px,
+            compact = minOf(size, height) <= MotionFraming.COMPACT_MAX_DP.dp,
+            modifier = Modifier.fillMaxSize(),
+        )
     }
 }
 
@@ -343,10 +372,10 @@ private val LARGE_PLACEHOLDER_MIN = 120.dp
 /** A runtime prepared off the main thread and then used on it only: the scene it draws and its framing. */
 internal class PreparedMotion(val runtime: MotionRuntime, val still: Scene, val bounds: Bounds)
 
-/** Builds a private runtime for [spec] (optionally re-aimed to [cameraYaw]) with its lazies forced, off the main thread. */
-internal suspend fun prepareMotion(spec: MotionSpec, base: MotionRuntime, cameraYaw: Float?): PreparedMotion =
+/** Builds a private runtime for [spec] (optionally re-aimed to [camera]) with its lazies forced, off the main thread. */
+internal suspend fun prepareMotion(spec: MotionSpec, base: MotionRuntime, camera: Camera?): PreparedMotion =
     withContext(Dispatchers.Default) {
-        val aimed = if (cameraYaw == null) spec else spec.copy(camera = spec.camera.copy(yaw = cameraYaw))
+        val aimed = if (camera == null) spec else spec.copy(camera = camera)
         val runtime = MotionRuntime(aimed, base.style)
         PreparedMotion(runtime, runtime.still, runtime.loopBounds)
     }
@@ -369,15 +398,15 @@ internal fun ExerciseMotionCanvas(
     playing: Boolean,
     modifier: Modifier = Modifier,
     speed: Float = 1f,
-    cameraYaw: Float? = null,
+    camera: Camera? = null,
     contentDescription: String? = null,
     reducedMotionAware: Boolean = true,
 ) {
     val reducedMotion = com.fitviet.app.ui.common.rememberReducedMotion()
     val animate = playing && !(reducedMotionAware && reducedMotion)
     // The previous camera's preparation stays on screen until the next one is ready (no blank flash).
-    val prepared by produceState<PreparedMotion?>(initialValue = null, runtime, cameraYaw) {
-        value = prepareMotion(runtime.spec, runtime, cameraYaw)
+    val prepared by produceState<PreparedMotion?>(initialValue = null, runtime, camera) {
+        value = prepareMotion(runtime.spec, runtime, camera)
     }
     val clock = remember(runtime) { mutableFloatStateOf(0f) }
     var started by remember(runtime) { mutableStateOf(false) }

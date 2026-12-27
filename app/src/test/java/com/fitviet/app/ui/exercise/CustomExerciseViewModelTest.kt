@@ -6,6 +6,7 @@ import com.fitviet.app.data.repository.CustomExerciseResult
 import com.fitviet.app.domain.CustomExerciseError
 import com.fitviet.app.domain.CustomExerciseInput
 import com.fitviet.app.domain.CustomExerciseRules
+import com.fitviet.app.domain.CustomMotion
 import com.fitviet.app.domain.MovementType
 import com.fitviet.app.domain.MuscleGroup
 import kotlinx.coroutines.Dispatchers
@@ -159,5 +160,59 @@ class CustomExerciseViewModelTest {
         vm.delete()
         advanceUntilIdle()
         assertTrue(repo.deleted.isEmpty())
+    }
+
+    // r2-motion-polish — the "Kiểu chuyển động" picker.
+
+    @Test
+    fun aMovementIsSuggestedFromMuscleAndEquipmentUntilTheUserPicks() = runTest(dispatcher) {
+        val repo = FakeRepository()
+        val vm = CustomExerciseViewModel(repo)
+        assertNull("no suggestion before a muscle group", vm.uiState.value.motion)
+        vm.selectMuscleGroup(MuscleGroup.CHEST)
+        vm.selectEquipment("Tạ đòn")
+        assertEquals(CustomMotion.BENCH_PRESS, vm.uiState.value.motion)
+        assertTrue(vm.uiState.value.motionSuggested)
+        vm.selectEquipment("Máy cáp")
+        assertEquals("follows the equipment while it is a suggestion", CustomMotion.CHEST_FLY, vm.uiState.value.motion)
+        vm.selectMotion(CustomMotion.PUSH_UP)
+        vm.selectEquipment("Tạ đơn")
+        assertEquals("the user's pick sticks", CustomMotion.PUSH_UP, vm.uiState.value.motion)
+        assertFalse(vm.uiState.value.motionSuggested)
+        assertEquals(CustomMotion.BENCH_PRESS, vm.uiState.value.motionSuggestions.first())
+        vm.updateName("Đẩy ngực của tôi")
+        vm.save()
+        advanceUntilIdle()
+        assertEquals(CustomMotion.PUSH_UP, repo.created.single().motion)
+    }
+
+    @Test
+    fun theMovementCanBeCleared() = runTest(dispatcher) {
+        val repo = FakeRepository()
+        val vm = CustomExerciseViewModel(repo)
+        vm.selectMuscleGroup(MuscleGroup.BACK)
+        vm.clearMotion()
+        vm.selectEquipment("Máy cáp")
+        assertNull(vm.uiState.value.motion)
+        vm.updateName("Kéo lạ")
+        vm.save()
+        advanceUntilIdle()
+        assertNull(repo.created.single().motion)
+    }
+
+    @Test
+    fun editingAnOldCustomExerciseSuggestsAMovementAndAStoredOneIsKept() = runTest(dispatcher) {
+        val old = CustomExerciseViewModel(FakeRepository(), editingId = 42, load = { stored })
+        advanceUntilIdle()
+        assertEquals(CustomMotion.LATERAL_RAISE, old.uiState.value.motion)
+        assertTrue(old.uiState.value.motionSuggested)
+
+        val withMotion = CustomExerciseRules.toEntity(CustomExerciseRules.toInput(stored).copy(motion = CustomMotion.REAR_DELT_FLY)).copy(id = 42)
+        val vm = CustomExerciseViewModel(FakeRepository(), editingId = 42, load = { withMotion })
+        advanceUntilIdle()
+        assertEquals(CustomMotion.REAR_DELT_FLY, vm.uiState.value.motion)
+        assertFalse(vm.uiState.value.motionSuggested)
+        vm.selectEquipment("Tạ đơn")
+        assertEquals(CustomMotion.REAR_DELT_FLY, vm.uiState.value.motion)
     }
 }

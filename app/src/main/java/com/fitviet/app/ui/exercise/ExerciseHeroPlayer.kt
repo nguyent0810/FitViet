@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -44,6 +45,9 @@ import com.fitviet.app.feedback.HapticEvent
 import com.fitviet.app.ui.common.rememberHrHaptics
 import com.fitviet.app.ui.common.rememberReducedMotion
 import com.fitviet.app.ui.exercise.motion.Ink
+import com.fitviet.app.ui.exercise.motion.MotionClip
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.fitviet.app.ui.exercise.motion.rememberMotionPalette
 import com.fitviet.app.ui.icons.FitVietIcons
 import com.fitviet.app.ui.theme.Dimens
@@ -81,7 +85,7 @@ internal fun ExerciseHeroPlayer(
     exercise: ExerciseEntity,
     modifier: Modifier = Modifier,
     heroModifier: Modifier = Modifier,
-    height: Dp = 248.dp,
+    height: Dp = 280.dp,
 ) {
     val lookup = rememberExerciseMotion(exercise)
     val reducedMotion = rememberReducedMotion()
@@ -92,6 +96,15 @@ internal fun ExerciseHeroPlayer(
     val authoredYaw = runtime?.spec?.camera?.yaw ?: 0f
     var angle by rememberSaveable(exercise.id) { mutableStateOf<MotionAngle?>(null) }
     val shownAngle = angle ?: MotionAngle.nearest(authoredYaw)
+    // Lying exercises: "Chính diện" looks from the feet end, raised, instead of up the legs (design doc §11).
+    val lyingFeetYaw by produceState<Float?>(initialValue = null, runtime, exercise.bodyPosition) {
+        val spec = runtime?.spec
+        value = if (spec == null || exercise.bodyPosition !in MotionFraming.LYING_POSITIONS) {
+            null
+        } else {
+            withContext(Dispatchers.Default) { runCatching { MotionFraming.feetEndYaw(MotionClip(spec).staticSkeleton()) }.getOrNull() }
+        }
+    }
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(
@@ -110,14 +123,15 @@ internal fun ExerciseHeroPlayer(
                         runtime = lookup.runtime,
                         playing = playing,
                         speed = speed,
-                        cameraYaw = MotionAngle.yawFor(shownAngle, authoredYaw),
+                        camera = runtime?.spec?.camera?.let { MotionFraming.heroCamera(shownAngle, it, lyingFeetYaw) },
                         contentDescription = stringResource(R.string.motion_hero_cd, exercise.nameVi),
                         // The user's own play button wins over reduced motion; it only sets the initial state.
                         reducedMotionAware = false,
-                        modifier = Modifier.fillMaxSize(),
+                        // The bottom strip is the controls' own: the figure (feet, bench legs) never runs under them.
+                        modifier = Modifier.fillMaxSize().padding(bottom = CONTROLS_SAFE_AREA),
                     )
                     Row(
-                        modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp),
+                        modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp),
                         horizontalArrangement = Arrangement.spacedBy(2.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -142,6 +156,9 @@ internal fun ExerciseHeroPlayer(
         }
     }
 }
+
+/** Bottom strip of the hero card kept free of the figure for the speed / play controls (48dp targets, 40dp chips). */
+private val CONTROLS_SAFE_AREA = 40.dp
 
 /** A frosted chip on the card: readable over the paper in both themes. */
 @Composable
