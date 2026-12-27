@@ -1,0 +1,471 @@
+{
+ "drop": [],
+ "familyBases": [],
+ "patch": {
+  "barbell-bench-press": {
+   "family": "barbell-bench-press",
+   "variantVi": "Tạ đòn",
+   "variantEn": "Barbell"
+  },
+  "dumbbell-bench-press": {
+   "family": "barbell-bench-press",
+   "variantVi": "Tạ đơn",
+   "variantEn": "Dumbbell"
+  },
+  "machine-bench-press": {
+   "family": "barbell-bench-press",
+   "variantVi": "Máy",
+   "variantEn": "Machine"
+  },
+  "smith-machine-bench-press": {
+   "family": "barbell-bench-press",
+   "variantVi": "Máy Smith",
+   "variantEn": "Smith machine"
+  },
+  "resistance-band-bench-press": {
+   "family": "barbell-bench-press",
+   "variantVi": "Dây kháng lực",
+   "variantEn": "Band"
+  },
+  "wide-grip-barbell-bench-press": {
+   "family": "barbell-bench-press",
+   "variantVi": "Tay rộng",
+   "variantEn": "Wide grip"
+  },
+  "neutral-grip-dumbbell-bench-press": {
+   "family": "barbell-bench-press",
+   "variantVi": "Tạ đơn · kiểu búa",
+   "variantEn": "Dumbbell · neutral"
+  },
+  "single-arm-dumbbell-bench-press": {
+   "family": "barbell-bench-press",
+   "variantVi": "Tạ đơn · một tay",
+   "variantEn": "Dumbbell · one arm"
+  },
+  "reverse-grip-bench-press": {
+   "family": "barbell-bench-press",
+   "variantVi": "Ngửa tay",
+   "variantEn": "Reverse grip"
+  },
+  "barbell-pin-press": {
+   "family": "barbell-bench-press",
+   "variantVi": "Đẩy từ chốt",
+   "variantEn": "Pin press"
+  },
+  "barbell-incline-bench-press-medium-grip": {
+   "family": "barbell-incline-bench-press-medium-grip",
+   "variantVi": "Tạ đòn",
+   "variantEn": "Barbell"
+  },
+  "incline-dumbbell-press": {
+   "family": "barbell-incline-bench-press-medium-grip",
+   "variantVi": "Tạ đơn",
+   "variantEn": "Dumbbell"
+  },
+  "smith-machine-incline-bench-press": {
+   "family": "barbell-incline-bench-press-medium-grip",
+   "variantVi": "Máy Smith",
+   "variantEn": "Smith machine"
+  },
+  "incline-chest-press-machine": {
+   "family": "barbell-incline-bench-press-medium-grip",
+   "variantVi": "Máy",
+   "variantEn": "Machine"
+  },
+  "neutral-grip-incline-dumbbell-press": {
+   "family": "barbell-incline-bench-press-medium-grip",
+   "variantVi": "Tạ đơn · kiểu búa",
+   "variantEn": "Dumbbell · neutral"
+  },
+  "decline-barbell-bench-press": {
+   "family": "decline-barbell-bench-press",
+   "variantVi": "Tạ đòn",
+   "variantEn": "Barbell"
+  },
+  "decline-dumbbell-bench-press": {
+   "family": "decline-barbell-bench-press",
+   "variantVi": "Tạ đơn",
+   "variantEn": "Dumbbell"
+  },
+  "smith-machine-decline-bench-press": {
+   "family": "decline-barbell-bench-press",
+   "variantVi": "Máy Smith",
+   "variantEn": "Smith machine"
+  },
+  "decline-chest-press-machine": {
+   "family": "decline-barbell-bench-press",
+   "variantVi": "Máy",
+   "variantEn": "Machine"
+  },
+  "close-grip-barbell-bench-press": {
+   "family": "close-grip-barbell-bench-press",
+   "variantVi": "Tạ đòn",
+   "variantEn": "Barbell"
+  },
+  "close-grip-dumbbell-press": {
+   "family": "close-grip-barbell-bench-press",
+   "variantVi": "Tạ đơn",
+   "variantEn": "Dumbbell"
+  },
+  "close-grip-ez-bar-press": {
+   "family": "close-grip-barbell-bench-press",
+   "variantVi": "Thanh EZ",
+   "variantEn": "EZ bar"
+  },
+  "smith-machine-close-grip-bench-press": {
+   "family": "close-grip-barbell-bench-press",
+   "variantVi": "Máy Smith",
+   "variantEn": "Smith machine"
+  },
+  "dumbbell-floor-press": {
+   "family": "dumbbell-floor-press",
+   "variantVi": "Tạ đơn",
+   "variantEn": "Dumbbell"
+  },
+  "barbell-floor-press": {
+   "family": "dumbbell-floor-press",
+   "variantVi": "Tạ đòn",
+   "variantEn": "Barbell"
+  },
+  "alternating-kettlebell-floor-press": {
+   "family": "dumbbell-floor-press",
+   "variantVi": "Tạ ấm · luân phiên",
+   "variantEn": "Kettlebell · alternating"
+  },
+  "one-arm-kettlebell-floor-press": {
+   "family": "dumbbell-floor-press",
+   "variantVi": "Tạ ấm · một tay",
+   "variantEn": "Kettlebell · one arm"
+  },
+  "barbell-squat": {
+   "family": "barbell-squat",
+   "variantVi": "Tạ đòn",
+   "variantEn": "Barbell"
+  },
+  "olympic-squat": {
+   "family": "barbell-squat",
+   "variantVi": "Thanh cao",
+   "variantEn": "High bar"
+  },
+  "barbell-box-squat": {
+   "family": "barbell-squat",
+   "variantVi": "Ngồi bục",
+   "variantEn": "Box"
+  },
+  "barbell-narrow-stance-squat": {
+   "family": "barbell-squat",
+   "variantVi": "Chân hẹp",
+   "variantEn": "Narrow stance"
+  },
+  "barbell-wide-stance-squat": {
+   "family": "barbell-squat",
+   "variantVi": "Chân rộng",
+   "variantEn": "Wide stance"
+  },
+  "band-squat": {
+   "family": "barbell-squat",
+   "variantVi": "Dây kháng lực",
+   "variantEn": "Band"
+  },
+  "smith-machine-squat": {
+   "family": "barbell-squat",
+   "variantVi": "Máy Smith",
+   "variantEn": "Smith machine"
+  },
+  "dumbbell-squat": {
+   "family": "barbell-squat",
+   "variantVi": "Tạ đơn",
+   "variantEn": "Dumbbell"
+  },
+  "dumbbell-box-squat": {
+   "family": "barbell-squat",
+   "variantVi": "Tạ đơn · ngồi bục",
+   "variantEn": "Dumbbell · box"
+  },
+  "dumbbell-sumo-squat": {
+   "family": "barbell-squat",
+   "variantVi": "Tạ đơn · sumo",
+   "variantEn": "Dumbbell · sumo"
+  },
+  "cyclist-squat": {
+   "family": "barbell-squat",
+   "variantVi": "Kê gót",
+   "variantEn": "Heels elevated"
+  },
+  "front-squat-clean-grip": {
+   "family": "front-squat-clean-grip",
+   "variantVi": "Tạ đòn",
+   "variantEn": "Barbell"
+  },
+  "goblet-squat": {
+   "family": "front-squat-clean-grip",
+   "variantVi": "Goblet",
+   "variantEn": "Goblet"
+  },
+  "double-kettlebell-front-squat": {
+   "family": "front-squat-clean-grip",
+   "variantVi": "Hai tạ ấm",
+   "variantEn": "Two kettlebells"
+  },
+  "zercher-squat": {
+   "family": "front-squat-clean-grip",
+   "variantVi": "Zercher",
+   "variantEn": "Zercher"
+  },
+  "landmine-squat": {
+   "family": "front-squat-clean-grip",
+   "variantVi": "Landmine",
+   "variantEn": "Landmine"
+  },
+  "machine-hack-squat": {
+   "family": "machine-hack-squat",
+   "variantVi": "Máy hack squat",
+   "variantEn": "Hack machine"
+  },
+  "narrow-stance-hack-squat": {
+   "family": "machine-hack-squat",
+   "variantVi": "Hack · chân hẹp",
+   "variantEn": "Hack · narrow"
+  },
+  "pendulum-squat": {
+   "family": "machine-hack-squat",
+   "variantVi": "Máy pendulum",
+   "variantEn": "Pendulum"
+  },
+  "machine-belt-squat": {
+   "family": "machine-hack-squat",
+   "variantVi": "Máy belt squat",
+   "variantEn": "Belt squat machine"
+  },
+  "dip-belt-squat": {
+   "family": "machine-hack-squat",
+   "variantVi": "Đai tạ",
+   "variantEn": "Dip belt"
+  },
+  "barbell-hack-squat": {
+   "family": "machine-hack-squat",
+   "variantVi": "Tạ đòn sau chân",
+   "variantEn": "Barbell behind legs"
+  },
+  "bodyweight-squat": {
+   "family": "bodyweight-squat",
+   "variantVi": "Không tạ",
+   "variantEn": "Bodyweight"
+  },
+  "bodyweight-box-squat": {
+   "family": "bodyweight-squat",
+   "variantVi": "Ngồi ghế",
+   "variantEn": "To a chair"
+  },
+  "overhead-squat": {
+   "family": null,
+   "variantVi": null,
+   "variantEn": null
+  },
+  "dumbbell-shoulder-press": {
+   "family": "dumbbell-shoulder-press",
+   "variantVi": "Tạ đơn",
+   "variantEn": "Dumbbell"
+  },
+  "arnold-dumbbell-press": {
+   "family": "dumbbell-shoulder-press",
+   "variantVi": "Arnold",
+   "variantEn": "Arnold"
+  },
+  "cable-shoulder-press": {
+   "family": "dumbbell-shoulder-press",
+   "variantVi": "Cáp",
+   "variantEn": "Cable"
+  },
+  "machine-shoulder-press": {
+   "family": "dumbbell-shoulder-press",
+   "variantVi": "Máy",
+   "variantEn": "Machine"
+  },
+  "single-arm-dumbbell-shoulder-press": {
+   "family": "dumbbell-shoulder-press",
+   "variantVi": "Tạ đơn · một tay",
+   "variantEn": "Dumbbell · one arm"
+  },
+  "standing-dumbbell-shoulder-press": {
+   "family": "dumbbell-shoulder-press",
+   "variantVi": "Tạ đơn · đứng",
+   "variantEn": "Dumbbell · standing"
+  },
+  "neutral-grip-dumbbell-shoulder-press": {
+   "family": "dumbbell-shoulder-press",
+   "variantVi": "Tạ đơn · kiểu búa",
+   "variantEn": "Dumbbell · neutral"
+  },
+  "resistance-band-shoulder-press": {
+   "family": "dumbbell-shoulder-press",
+   "variantVi": "Dây kháng lực",
+   "variantEn": "Band"
+  },
+  "seated-cable-shoulder-press": {
+   "family": "dumbbell-shoulder-press",
+   "variantVi": "Cáp · ngồi",
+   "variantEn": "Cable · seated"
+  },
+  "standing-military-press": {
+   "family": "standing-military-press",
+   "variantVi": "Tạ đòn · đứng",
+   "variantEn": "Barbell · standing"
+  },
+  "barbell-shoulder-press": {
+   "family": "standing-military-press",
+   "variantVi": "Tạ đòn · ngồi",
+   "variantEn": "Barbell · seated"
+  },
+  "seated-barbell-military-press": {
+   "family": "standing-military-press",
+   "variantVi": "Sau gáy",
+   "variantEn": "Behind the neck"
+  },
+  "smith-machine-shoulder-press": {
+   "family": "standing-military-press",
+   "variantVi": "Máy Smith",
+   "variantEn": "Smith machine"
+  },
+  "barbell-z-press": {
+   "family": "standing-military-press",
+   "variantVi": "Ngồi sàn (Z)",
+   "variantEn": "Z press"
+  },
+  "single-arm-kettlebell-press": {
+   "family": "single-arm-kettlebell-press",
+   "variantVi": "Một tay",
+   "variantEn": "One arm"
+  },
+  "double-kettlebell-press": {
+   "family": "single-arm-kettlebell-press",
+   "variantVi": "Hai tay",
+   "variantEn": "Two arms"
+  },
+  "alternating-kettlebell-press": {
+   "family": "single-arm-kettlebell-press",
+   "variantVi": "Luân phiên",
+   "variantEn": "Alternating"
+  },
+  "kettlebell-z-press": {
+   "family": "single-arm-kettlebell-press",
+   "variantVi": "Ngồi sàn (Z)",
+   "variantEn": "Z press"
+  },
+  "kettlebell-bottoms-up-press": {
+   "family": "single-arm-kettlebell-press",
+   "variantVi": "Úp ngược",
+   "variantEn": "Bottoms-up"
+  },
+  "barbell-curl": {
+   "family": "barbell-curl",
+   "variantVi": "Tạ đòn",
+   "variantEn": "Barbell"
+  },
+  "dumbbell-bicep-curl": {
+   "family": "barbell-curl",
+   "variantVi": "Tạ đơn",
+   "variantEn": "Dumbbell"
+  },
+  "ez-bar-curl": {
+   "family": "barbell-curl",
+   "variantVi": "Thanh EZ",
+   "variantEn": "EZ bar"
+  },
+  "machine-bicep-curl": {
+   "family": "barbell-curl",
+   "variantVi": "Máy",
+   "variantEn": "Machine"
+  },
+  "close-grip-ez-bar-curl": {
+   "family": "barbell-curl",
+   "variantVi": "EZ · tay hẹp",
+   "variantEn": "EZ · close grip"
+  },
+  "alternating-dumbbell-curl": {
+   "family": "barbell-curl",
+   "variantVi": "Tạ đơn · luân phiên",
+   "variantEn": "Dumbbell · alternating"
+  },
+  "resistance-band-curl": {
+   "family": "barbell-curl",
+   "variantVi": "Dây kháng lực",
+   "variantEn": "Band"
+  },
+  "close-grip-barbell-curl": {
+   "family": "barbell-curl",
+   "variantVi": "Tạ đòn · tay hẹp",
+   "variantEn": "Barbell · close grip"
+  },
+  "wide-grip-barbell-curl": {
+   "family": "barbell-curl",
+   "variantVi": "Tạ đòn · tay rộng",
+   "variantEn": "Barbell · wide grip"
+  },
+  "seated-dumbbell-curl": {
+   "family": "barbell-curl",
+   "variantVi": "Tạ đơn · ngồi",
+   "variantEn": "Dumbbell · seated"
+  },
+  "dumbbell-outward-curl": {
+   "family": "barbell-curl",
+   "variantVi": "Mở ra ngoài",
+   "variantEn": "Outward"
+  },
+  "reverse-barbell-curl": {
+   "family": "reverse-barbell-curl",
+   "variantVi": "Tạ đòn",
+   "variantEn": "Barbell"
+  },
+  "dumbbell-reverse-curl": {
+   "family": "reverse-barbell-curl",
+   "variantVi": "Tạ đơn",
+   "variantEn": "Dumbbell"
+  },
+  "reverse-ez-bar-curl": {
+   "family": "reverse-barbell-curl",
+   "variantVi": "Thanh EZ",
+   "variantEn": "EZ bar"
+  },
+  "reverse-cable-curl": {
+   "family": "reverse-barbell-curl",
+   "variantVi": "Cáp",
+   "variantEn": "Cable"
+  },
+  "standing-biceps-cable-curl": {
+   "family": "standing-biceps-cable-curl",
+   "variantVi": "Đứng · thanh",
+   "variantEn": "Standing · bar"
+  },
+  "lying-cable-curl": {
+   "family": "standing-biceps-cable-curl",
+   "variantVi": "Nằm sàn",
+   "variantEn": "Lying"
+  },
+  "single-arm-cable-curl": {
+   "family": "standing-biceps-cable-curl",
+   "variantVi": "Một tay",
+   "variantEn": "One arm"
+  },
+  "cable-crunch": {
+   "family": "cable-crunch",
+   "variantVi": "Quỳ",
+   "variantEn": "Kneeling"
+  },
+  "seated-cable-crunch": {
+   "family": "cable-crunch",
+   "variantVi": "Ngồi",
+   "variantEn": "Seated"
+  },
+  "standing-cable-crunch": {
+   "family": "cable-crunch",
+   "variantVi": "Đứng",
+   "variantEn": "Standing"
+  },
+  "kneeling-cable-crunch-with-twist": {
+   "family": "cable-crunch",
+   "variantVi": "Quỳ · xoay",
+   "variantEn": "Kneeling · twist"
+  }
+ }
+}
