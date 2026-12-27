@@ -234,6 +234,15 @@ private fun CustomExerciseForm(uiState: CustomExerciseUiState, viewModel: Custom
             }
         }
 
+        // r2-motion-polish: how it moves, with a live preview of the animation it will get.
+        CustomMotionSection(
+            uiState = uiState,
+            muscleLabel = uiState.muscleGroup?.let { stringResource(it.labelRes()) },
+            equipmentLabel = stringResource(equipmentLabelRes(uiState.equipment)),
+            onSelect = viewModel::selectMotion,
+            onClear = viewModel::clearMotion,
+        )
+
         val notesLabel = stringResource(R.string.custom_exercise_notes_label)
         FormSection(label = notesLabel) {
             FormTextField(

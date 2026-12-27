@@ -60,7 +60,10 @@ class ExerciseMotionWiringTest {
         val c = custom()
         assertEquals("custom:u-1:42", ExerciseMotion.keyOf(c))
         assertNotEquals(ExerciseMotion.keyOf(c), ExerciseMotion.keyOf(c.copy(updatedAt = 43L)))
-        assertEquals("custom:u-1:42", ExerciseMotion.derivable(c).catalogKey)
+        val key = ExerciseMotion.derivable(c).catalogKey!!
+        assertTrue("derivation key has no letters a keyword rule could match: $key", key.removePrefix("custom-").none { it.isLetter() })
+        assertNotEquals(key, ExerciseMotion.derivable(c.copy(updatedAt = 43L)).catalogKey)
+        assertNotEquals(key, ExerciseMotion.derivable(c.copy(uuid = "u-2")).catalogKey)
     }
 
     @Test

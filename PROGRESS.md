@@ -4109,3 +4109,17 @@ No schema change.
 - **Numbers**: release APK 11.96 MB → 7.55 MB. Library scroll (benchmark build, MuMu, same session): legacy janky
   21.5 % → 0.1 %, UI thread p50 1.47 → ~1.1 ms per frame (MuMu's GPU pacing is noisy; details in design doc §10).
   Screenshots `docs/ui/r2-motion-wire/` (before_/after_, dark + light).
+
+## R2: motion polish — custom exercises animate, lying hero view, hero controls, compact thumbnails (`r2-motion-polish`, 2026-12-27)
+
+- **Custom exercise form**: optional "Kiểu chuyển động" picker (33 movements in 6 groups, quick picks suggested from
+  muscle group + equipment, "Không chọn") with a live animation preview. Stored in v30 columns (`movementPattern`,
+  `bodyPosition`, `laterality`, `equipmentCodes`), no schema change; custom rows animate through the same derivation
+  as catalog rows (look-alike catalog words in a digits-only synthetic key, stand-in implements only in the drawing).
+  `domain/CustomMotion.kt`, `ui/exercise/CustomMotionPicker.kt`; strings `strings_r2_motion_polish.xml` (vi + en).
+- **Hero**: "Chính diện" on lying exercises looks from the feet end at 40° pitch; controls live in a figure-free
+  40 dp bottom strip (card 248 → 280 dp). **Thumbnails ≤ 72 dp**: framed on the figure + equipment it touches.
+  Bench-press near plate: no clean camera/framing fix (design doc §11). `ui/exercise/MotionFraming.kt`.
+- **Tests**: `CustomMotionRulesTest`, `CustomMotionAnimationTest` (33 × 7 combos animate, frames valid),
+  `MotionFramingTest`, `CustomExerciseViewModelTest` (+3), `ExerciseMotionWiringTest` (digits-only key). New Maestro
+  flow `10_custom_exercise.yaml`. Screenshots + sheets in `docs/ui/r2-motion-polish/`.

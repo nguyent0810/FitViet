@@ -8,6 +8,8 @@ import com.fitviet.app.data.repository.CustomExerciseResult
 import com.fitviet.app.domain.CustomExerciseError
 import com.fitviet.app.domain.CustomExerciseInput
 import com.fitviet.app.domain.CustomExerciseRules
+import com.fitviet.app.domain.CustomMotion
+import com.fitviet.app.domain.CustomMotionRules
 import com.fitviet.app.data.local.entity.ExerciseEntity
 import kotlinx.coroutines.CancellationException
 import com.fitviet.app.domain.MovementType
@@ -28,6 +30,12 @@ data class CustomExerciseUiState(
     val movementType: MovementType = MovementType.COMPOUND,
     val equipment: String = CUSTOM_EXERCISE_EQUIPMENT.first(),
     val notes: String = "",
+    /** r2-motion-polish — "Kiểu chuyển động" (optional): drives the exercise's animation. */
+    val motion: CustomMotion? = null,
+    /** True while [motion] is the form's own suggestion (the user has not picked or cleared one). */
+    val motionSuggested: Boolean = false,
+    /** Likely movements for the chosen muscle group and equipment, best first (shown as quick picks). */
+    val motionSuggestions: List<CustomMotion> = emptyList(),
     val errors: Set<CustomExerciseError> = emptySet(),
     /** Shown after a save attempt without a muscle group. */
     val missingMuscleGroup: Boolean = false,
@@ -64,6 +72,9 @@ class CustomExerciseViewModel(
      * difficulty, secondary muscles) survive an edit unchanged. */
     private var baseInput: CustomExerciseInput? = null
 
+    /** While the user hasn't chosen a movement, the best suggestion pre-fills it. */
+    private var motionAuto = editingId == null
+
     init {
         if (editingId != null) {
             viewModelScope.launch {
@@ -79,6 +90,8 @@ class CustomExerciseViewModel(
                 } else {
                     val input = CustomExerciseRules.toInput(entity)
                     baseInput = input
+                    // An exercise saved before the movement picker existed gets a suggestion (shown in the preview, stored on save).
+                    motionAuto = input.motion == null
                     _uiState.update {
                         it.copy(
                             isLoading = false,
@@ -87,7 +100,8 @@ class CustomExerciseViewModel(
                             movementType = input.movementType,
                             equipment = input.equipment,
                             notes = input.notes,
-                        )
+                            motion = input.motion,
+                        ).withSuggestions()
                     }
                 }
             }
@@ -95,9 +109,27 @@ class CustomExerciseViewModel(
     }
 
     fun updateName(value: String) = _uiState.update { it.copy(name = value, errors = it.errors - NAME_ERRORS) }
-    fun selectMuscleGroup(group: MuscleGroup) = _uiState.update { it.copy(muscleGroup = group, missingMuscleGroup = false) }
-    fun selectMovementType(type: MovementType) = _uiState.update { it.copy(movementType = type) }
-    fun selectEquipment(value: String) = _uiState.update { it.copy(equipment = value) }
+    fun selectMuscleGroup(group: MuscleGroup) = _uiState.update { it.copy(muscleGroup = group, missingMuscleGroup = false).withSuggestions() }
+    fun selectMovementType(type: MovementType) = _uiState.update { it.copy(movementType = type).withSuggestions() }
+    fun selectEquipment(value: String) = _uiState.update { it.copy(equipment = value).withSuggestions() }
+
+    /** The user's own pick; suggestions stop overriding it. Picking the current one again clears it. */
+    fun selectMotion(motion: CustomMotion) {
+        motionAuto = false
+        _uiState.update { if (it.motion == motion && !it.motionSuggested) it.copy(motion = null, motionSuggested = false) else it.copy(motion = motion, motionSuggested = false) }
+    }
+
+    /** "Không chọn": no movement, so no animation (the placeholder). */
+    fun clearMotion() {
+        motionAuto = false
+        _uiState.update { it.copy(motion = null, motionSuggested = false) }
+    }
+
+    private fun CustomExerciseUiState.withSuggestions(): CustomExerciseUiState {
+        val group = muscleGroup ?: return copy(motionSuggestions = emptyList())
+        val list = CustomMotionRules.suggestions(group, equipment, movementType)
+        return if (motionAuto) copy(motionSuggestions = list, motion = list.firstOrNull(), motionSuggested = list.isNotEmpty()) else copy(motionSuggestions = list)
+    }
     fun updateNotes(value: String) = _uiState.update { it.copy(notes = value) }
 
     fun save() {
@@ -116,12 +148,14 @@ class CustomExerciseViewModel(
                 movementType = state.movementType,
                 equipment = state.equipment,
                 notes = state.notes,
+                motion = state.motion,
             ) ?: CustomExerciseInput(
                 name = state.name,
                 muscleGroup = group,
                 movementType = state.movementType,
                 equipment = state.equipment,
                 notes = state.notes,
+                motion = state.motion,
             )
             val result = if (editingId != null) repository.updateCustom(editingId, input) else repository.createCustom(input)
             when (result) {

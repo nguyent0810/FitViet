@@ -22,6 +22,8 @@ data class CustomExerciseInput(
     val repsMin: Int = 8,
     val repsMax: Int = 12,
     val restSeconds: Int = 90,
+    /** r2-motion-polish — how the exercise moves ("Kiểu chuyển động"), optional: drives its animation. */
+    val motion: CustomMotion? = null,
 )
 
 enum class CustomExerciseError { NAME_BLANK, NAME_TOO_LONG, NAME_TAKEN, SETS_INVALID, REPS_INVALID, REST_INVALID }
@@ -102,6 +104,11 @@ object CustomExerciseRules {
             movementType = input.movementType.name,
             difficultyCode = input.difficulty.name,
             isCustom = true,
+            // r2-motion-polish: the animation is derived from these, like a catalog row's.
+            movementPattern = input.motion?.pattern?.name.orEmpty(),
+            bodyPosition = input.motion?.let { CustomMotionRules.setup(it, CustomMotionRules.equipmentType(input.equipment)).position.name }.orEmpty(),
+            laterality = if (input.motion != null) Laterality.BILATERAL.name else "",
+            equipmentCodes = CustomMotionRules.equipmentCodes(input.motion, input.equipment),
         )
         return if (base == null) fields else fields.copy(id = base.id, uuid = base.uuid, updatedAt = System.currentTimeMillis())
     }
@@ -120,5 +127,6 @@ object CustomExerciseRules {
         repsMin = entity.suggestedRepsMin,
         repsMax = entity.suggestedRepsMax,
         restSeconds = entity.suggestedRestSeconds,
+        motion = CustomMotionRules.motionOf(entity.movementPattern, entity.bodyPosition, entity.equipmentCodes),
     )
 }

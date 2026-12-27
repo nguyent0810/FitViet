@@ -535,3 +535,50 @@ The engine now draws every exercise image in production; the 578 bundled drawing
   `ContentCreditsTest` checks no exercise drawings ship and every file a credits asset names exists;
   `ExerciseMotionWiringTest` checks every seeded row resolves through the production path. `tools/exercise-media/`
   scripts that wrote into `app/` now exit with a "retired" message.
+
+## 11. Polish after wiring (branch `r2-motion-polish`, 2026-12-27)
+
+Follow-ups to §10. No engine file changed (body rendering, templates, specs and equipment geometry are untouched);
+everything lives in the app's wiring (`ui/exercise/`) and the custom-exercise domain code. Schema stays v30.
+
+- **Custom exercises animate.** The create / edit form has an optional "Kiểu chuyển động" section: 33 gym-goer
+  movements (`domain/CustomMotion.kt`) in 6 groups (Chân · mông, Đẩy, Kéo, Tay · vai, Bụng, Toàn thân · cardio)
+  instead of the 24 raw patterns, a live preview (same derivation as a saved row, theme-aware, loops; reduced motion
+  shows the still), quick picks suggested from the muscle group + equipment chip (+ "Đơn khớp" for isolation), and
+  "Không chọn". The best suggestion pre-fills the choice ("Gợi ý" badge) until the user picks or clears one; editing
+  an older custom exercise suggests one too. Stored in existing v30 columns: `movementPattern`, `bodyPosition`,
+  `laterality` (BILATERAL), `equipmentCodes` (implement from the chip + supports such as BENCH / RACK / DIP_BARS /
+  PULL_UP_BAR). There is no separate body-position picker: each movement knows its usual position per implement
+  (bench press → supine + bench, cable row → seated, dumbbell row → bent over), which is friendlier than asking for
+  a position, and the choice reads back from (pattern, position, implement) — unique per implement, unit-tested.
+  Templates pick variants with keyword rules on the catalog key; a custom row has none, so `ExerciseMotion.derivable`
+  builds a digits-only synthetic key (`custom-<hash>-<len>-<updatedAt>`, so a uuid's hex letters can never spell a
+  keyword like "dead" or "face") plus the words of the catalog exercise the movement resembles
+  (`CustomMotionSetup.lookalike`, e.g. `triceps-pushdown` for a cable "Duỗi tay sau", `overhead-triceps-extension`
+  for a dumbbell one). Stretches use the exact catalog key (mobility recipes are looked up by key). Where the engine
+  has no version of a move with the chosen implement it draws a stand-in (`animateWith`: kettlebell bridge → dumbbell,
+  machine pulldown → cable, barbell fly → dumbbells); only the drawing changes, never the stored equipment.
+  `CustomMotionAnimationTest`: all 33 × 7 equipment combinations animate through the production path and pass the
+  joint-limit check at 12 samples per loop.
+- **Hero "Chính diện" for lying exercises** (SUPINE / PRONE / SIDE_LYING rows whose still has the trunk within 46° of
+  horizontal, which includes a superman top and 30–45° incline benches): the preset looks from the feet end (yaw from
+  the head→pelvis direction of the static skeleton) raised to 40° pitch, so head, chest and hands read above the legs.
+  Viewing from the head end was rejected: the head then covers the chest and the movement reads upside down
+  (`docs/ui/r2-motion-polish/hero_lying_front_before_after.png`; exploration sheets also tried pitch 8/35/50 and
+  yaw ±90/135). The label stays "Chính diện": it is still the lifter seen head-on, just from higher up.
+- **Hero controls** (1×, play/pause) sit in a 40 dp strip at the bottom of the card that the figure never enters
+  (canvas bottom padding); the card grew 248 → 280 dp so the figure keeps its size. Chosen over moving them into the
+  camera row (at 360 dp width the three labels plus two 48 dp buttons do not fit without ellipsizing "Chính diện",
+  worse with font scaling) and over a scrim (feet would still sit under the buttons). Targets stay 48 dp.
+- **Compact thumbnail framing** (`MotionFraming.compactBounds`, only for `ExerciseThumbnail` ≤ 72 dp): frame the figure
+  plus the framed equipment within 16 % of the figure's larger side; the rest (machine lever arms, landmine bars, wide
+  plates) crops at the card edge. Scenery the engine already leaves unframed (towers, uprights, rails) stays out.
+  Fill-width cards and the hero keep the engine's framing. Sheet:
+  `docs/ui/r2-motion-polish/thumbs_tall_equipment_before_after.png` (12 exercises at 56 dp × 3).
+- **Barbell bench press near plate over the chest: not fixable cleanly by camera or framing.** At the authored
+  -34°/22° and at every side or 3/4 alternative checked (0°, 0° at 40° pitch, +22°, −60°) the near plate lands on
+  the chest, the near hand or the head; framing cannot move it. Only the feet-end elevated view is clean, which
+  loses the side read the list and workout rely on, and a per-exercise camera override would make one row look
+  unlike its neighbours. The hero's "Chính diện" now gives that clean view. A real fix belongs in the equipment
+  ghosting (e.g. ghost only the plate rim), outside this branch's scope. Evidence: `bench_press_cameras.png`.
+- Review sheets: `MotionPolishSheetsTool` (`MOTION_POLISH_DIR=<abs dir>`).

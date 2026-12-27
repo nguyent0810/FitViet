@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- r2-motion-polish: movement picker + live preview of the custom exercise form. -->
+<resources>
+    <string name="custom_motion_label">Kiểu chuyển động · không bắt buộc</string>
+    <string name="custom_motion_hint">Chọn cách bài tập chuyển động để có hình động minh hoạ riêng.</string>
+    <string name="custom_motion_preview_cd">Xem trước hình động: %1$s</string>
+    <string name="custom_motion_preview_empty">Chưa có hình động</string>
+    <string name="custom_motion_preview_empty_body">Chọn một kiểu chuyển động bên dưới, hình động sẽ hiện ở đây.</string>
+    <string name="custom_motion_suggested_badge">Gợi ý</string>
+    <string name="custom_motion_suggested_for">Gợi ý cho %1$s · %2$s</string>
+    <string name="custom_motion_pick_group_first">Chọn nhóm cơ chính để nhận gợi ý.</string>
+    <string name="custom_motion_show_all">Tất cả kiểu chuyển động</string>
+    <string name="custom_motion_hide_all">Thu gọn</string>
+    <string name="custom_motion_none">Không chọn</string>
+    <string name="custom_motion_group_legs">Chân · mông</string>
+    <string name="custom_motion_group_push">Đẩy</string>
+    <string name="custom_motion_group_pull">Kéo</string>
+    <string name="custom_motion_group_arms">Tay · vai</string>
+    <string name="custom_motion_group_core">Bụng</string>
+    <string name="custom_motion_group_full_body">Toàn thân · cardio</string>
+    <string name="custom_motion_squat">Squat</string>
+    <string name="custom_motion_lunge">Lunge · chùng chân</string>
+    <string name="custom_motion_hinge">Deadlift · gập hông</string>
+    <string name="custom_motion_hip_thrust">Đẩy hông · cầu mông</string>
+    <string name="custom_motion_leg_extension">Đá đùi trước</string>
+    <string name="custom_motion_leg_curl">Cuốn đùi sau</string>
+    <string name="custom_motion_glute_kickback">Đá mông sau</string>
+    <string name="custom_motion_calf_raise">Nhón bắp chân</string>
+    <string name="custom_motion_bench_press">Đẩy ngực nằm ghế</string>
+    <string name="custom_motion_chest_press">Đẩy ngực ngồi</string>
+    <string name="custom_motion_push_up">Chống đẩy</string>
+    <string name="custom_motion_chest_fly">Ép ngực · fly</string>
+    <string name="custom_motion_shoulder_press">Đẩy vai qua đầu</string>
+    <string name="custom_motion_dip">Dips · xà kép</string>
+    <string name="custom_motion_row">Chèo · kéo ngang</string>
+    <string name="custom_motion_pulldown">Kéo xô · pulldown</string>
+    <string name="custom_motion_pull_up">Hít xà đơn</string>
+    <string name="custom_motion_biceps_curl">Cuốn tay trước</string>
+    <string name="custom_motion_triceps_extension">Duỗi tay sau</string>
+    <string name="custom_motion_triceps_kickback">Đá tay sau</string>
+    <string name="custom_motion_lateral_raise">Nâng vai ngang</string>
+    <string name="custom_motion_rear_delt_fly">Bay vai sau</string>
+    <string name="custom_motion_wrist_curl">Cuốn cổ tay</string>
+    <string name="custom_motion_crunch">Gập bụng</string>
+    <string name="custom_motion_leg_raise">Treo nâng chân</string>
+    <string name="custom_motion_plank">Plank</string>
+    <string name="custom_motion_side_bend">Bụng nghiêng</string>
+    <string name="custom_motion_twist">Xoay thân</string>
+    <string name="custom_motion_anti_rotation">Chống xoay · Pallof</string>
+    <string name="custom_motion_carry">Đi bộ xách tạ</string>
+    <string name="custom_motion_jump">Bật nhảy</string>
+    <string name="custom_motion_cardio">Cardio tại chỗ</string>
+    <string name="custom_motion_stretch">Giãn cơ</string>
+</resources>
