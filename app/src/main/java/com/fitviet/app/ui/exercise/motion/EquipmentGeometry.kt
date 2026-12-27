@@ -176,7 +176,7 @@ object EquipmentGeometry {
                 painter.part { box(p + dir * 2.5f, frame, 2.5f, 26f, 26f, Ink.PAD, shade = -0.02f) }
                 painter.part(framed = false) {
                     box(p + dir * 12f, frame, 7f, 20f, 22f, Ink.FRAME)
-                    for (s in floatArrayOf(-1f, 1f)) line(p + dir * 20f - dir * 120f + f.zAxis * (24f * s), p + dir * 110f + f.zAxis * (24f * s), 2.2f, Ink.FRAME)
+                    for (s in floatArrayOf(-1f, 1f)) line(p - dir * 30f + f.zAxis * (24f * s), p + dir * 110f + f.zAxis * (24f * s), 2.2f, Ink.FRAME)
                 }
             }
             EquipmentKind.ROPE -> {
