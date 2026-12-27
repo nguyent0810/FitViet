@@ -26,8 +26,9 @@ import kotlin.math.tan
 /**
  * Movement-pattern templates. Each turns a handful of parameters into a full [MotionSpec], solving
  * the geometry so the biomechanics hold by construction (bar over midfoot, straight arms where they
- * must be straight, feet planted). Pattern and parameter names follow the exercise library's
- * movement-pattern axis so data can be mapped to specs automatically (see the design doc,
+ * must be straight, feet planted). Pattern keys are the lower-case names of the library's
+ * [com.fitviet.app.domain.MovementPattern] (domain/ExerciseTaxonomy.kt) so catalog rows map to specs
+ * automatically; phase 1 implements the subset below (see the design doc,
  * docs/research/2026-12-27-exercise-motion-system.md).
  */
 enum class MovementPattern(val key: String) {
@@ -39,9 +40,10 @@ enum class MovementPattern(val key: String) {
     HORIZONTAL_PULL("horizontal_pull"),
     VERTICAL_PULL("vertical_pull"),
     CORE_ANTI_EXTENSION("core_anti_extension"),
-    ISOLATION_ARM("isolation_arm"),
+    ARM_CURL("arm_curl"),
     CHEST_FLY("chest_fly"),
     PLYOMETRIC("plyometric"),
+    CARDIO("cardio"),
     ;
 
     companion object {
@@ -50,7 +52,10 @@ enum class MovementPattern(val key: String) {
 }
 
 enum class BodyPosition(val key: String) {
-    STANDING("standing"), SEATED("seated"), SUPINE("supine"), PRONE("prone"), HANGING("hanging"), KNEELING("kneeling"), BENT_OVER("bent_over");
+    // Same names as the library's com.fitviet.app.domain.BodyPosition.
+    STANDING("standing"), BENT_OVER("bent_over"), SEATED("seated"), SUPINE("supine"), PRONE("prone"), SIDE_LYING("side_lying"),
+    KNEELING("kneeling"), HALF_KNEELING("half_kneeling"), QUADRUPED("quadruped"), PLANK("plank"), HANGING("hanging"),
+    SUPPORT("support"), INVERTED("inverted"), LUNGE_STANCE("lunge_stance");
 
     companion object {
         fun of(key: String?): BodyPosition? = entries.firstOrNull { it.key == key }
@@ -106,9 +111,10 @@ object MotionPatterns {
             MovementPattern.HORIZONTAL_PULL -> bentRow(req)
             MovementPattern.VERTICAL_PULL -> pullUp(req)
             MovementPattern.CORE_ANTI_EXTENSION -> plank(req)
-            MovementPattern.ISOLATION_ARM -> curl(req)
+            MovementPattern.ARM_CURL -> curl(req)
             MovementPattern.CHEST_FLY -> cableFly(req)
-            MovementPattern.PLYOMETRIC -> burpee(req)
+            // Phase 1 has one full-body conditioning template (the burpee); phase 2 adds jacks, jumps, etc.
+            MovementPattern.PLYOMETRIC, MovementPattern.CARDIO -> burpee(req)
         }
         return base.copy(
             primary = req.primary ?: base.primary,

@@ -67,7 +67,7 @@ class MotionGalleryActivity : ComponentActivity() {
             }
         }
         val entries = MotionLibrary.load(this).values.toList()
-        val runtimes = entries.map { it.exercise to MotionRuntime(MotionPatterns.build(it.request)) }
+        val runtimes = entries.map { it.nameVi to MotionRuntime(MotionPatterns.build(it.request)) }
         setContent {
             FitVietTheme {
                 Box(Modifier.fillMaxSize().background(HrColors.Bg).systemBarsPadding()) {

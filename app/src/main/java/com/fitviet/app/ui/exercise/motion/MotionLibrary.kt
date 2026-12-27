@@ -6,8 +6,11 @@ import java.util.concurrent.ConcurrentHashMap
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** One exercise's animation entry: which seed exercise (by Vietnamese name) and the template request. */
-data class MotionEntry(val exercise: String, val request: PatternRequest)
+/**
+ * One exercise's animation entry: which library exercise (by its stable `catalogKey`, see
+ * assets/exercises/catalog.json), its Vietnamese name for humans, and the template request.
+ */
+data class MotionEntry(val key: String, val nameVi: String, val request: PatternRequest)
 
 /**
  * Parses `assets/motion/exercises.json`. Every entry names a movement pattern plus optional body
@@ -15,7 +18,7 @@ data class MotionEntry(val exercise: String, val request: PatternRequest)
  *
  * ```json
  * { "version": 1, "exercises": [
- *   { "exercise": "Squat tạ đòn", "id": "back_squat", "pattern": "squat", "implement": "barbell",
+ *   { "key": "barbell-squat", "nameVi": "Squat tạ đòn", "id": "back_squat", "pattern": "squat", "implement": "barbell",
  *     "params": { "barPosition": "back", "depth": 45, "ecc": 2.0 },
  *     "primary": ["QUADS", "GLUTES"], "camera": { "yaw": 22, "pitch": 8 } } ] }
  * ```
@@ -34,8 +37,8 @@ object MotionLibraryJson {
     }
 
     fun parseEntry(o: JSONObject): MotionEntry {
-        val exercise = o.getString("exercise")
-        val id = o.optString("id", exercise)
+        val key = o.getString("key")
+        val id = o.optString("id", key)
         val patternKey = o.getString("pattern")
         val pattern = requireNotNull(MovementPattern.of(patternKey)) { "$id: unknown pattern '$patternKey'" }
         val position = o.optStringOrNull("position")?.let { requireNotNull(BodyPosition.of(it)) { "$id: unknown position '$it'" } }
@@ -55,7 +58,8 @@ object MotionLibraryJson {
             Camera(yaw = c.optDouble("yaw", d.yaw.toDouble()).toFloat(), pitch = c.optDouble("pitch", d.pitch.toDouble()).toFloat())
         }
         return MotionEntry(
-            exercise = exercise,
+            key = key,
+            nameVi = o.optString("nameVi", key),
             request = PatternRequest(
                 id = id,
                 pattern = pattern,
@@ -92,16 +96,16 @@ object MotionLibrary {
         synchronized(this) {
             entries?.let { return it }
             val text = context.applicationContext.assets.open(ASSET).bufferedReader().use { it.readText() }
-            val parsed = MotionLibraryJson.parse(text).associateBy { it.exercise }
+            val parsed = MotionLibraryJson.parse(text).associateBy { it.key }
             entries = parsed
             return parsed
         }
     }
 
-    /** The animation for the exercise with this Vietnamese name, or null when it has none yet. */
-    fun runtimeFor(context: Context, exerciseNameVi: String): MotionRuntime? {
-        runtimes[exerciseNameVi]?.let { return it }
-        val entry = load(context)[exerciseNameVi] ?: return null
-        return runtimes.getOrPut(exerciseNameVi) { MotionRuntime(MotionPatterns.build(entry.request)) }
+    /** The animation for the exercise with this catalog key, or null when it has none yet. */
+    fun runtimeFor(context: Context, catalogKey: String): MotionRuntime? {
+        runtimes[catalogKey]?.let { return it }
+        val entry = load(context)[catalogKey] ?: return null
+        return runtimes.getOrPut(catalogKey) { MotionRuntime(MotionPatterns.build(entry.request)) }
     }
 }

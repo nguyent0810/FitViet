@@ -1,7 +1,8 @@
 package com.fitviet.app.ui.exercise.motion
 
 import com.fitviet.app.data.local.seed.SeedData
-import com.fitviet.app.data.local.seed.SeedExerciseNames
+import com.fitviet.app.data.local.seed.ExerciseCatalog
+import java.io.File
 import com.fitviet.app.domain.MuscleRegion
 import kotlin.math.abs
 import org.json.JSONObject
@@ -25,18 +26,28 @@ class MotionSpecsTest {
     private fun samples(rt: MotionRuntime, n: Int = 120) = (0 until n).map { rt.clip.cycleSeconds * it / n }
 
     @Test
-    fun `the twelve phase-1 exercises are mapped to real seed exercises`() {
+    fun `the twelve phase-1 exercises are keyed by real catalog keys`() {
+        val catalog = ExerciseCatalog.parse(File("src/main/assets/${ExerciseCatalog.ASSET_PATH}").readText())
+        val rows = catalog.seedRows(SeedData.exercises).associateBy { it.catalogKey }
         val required = listOf(
-            SeedExerciseNames.SQUAT, SeedExerciseNames.DEADLIFT, SeedExerciseNames.BENCH_PRESS, SeedExerciseNames.BACK_PULLUPS,
-            SeedExerciseNames.ABS_PLANK, SeedExerciseNames.LUNGE, SeedExerciseNames.GLUTE_BARBELL_HIP_THRUST,
-            SeedExerciseNames.BICEPS_DUMBBELL_CURL, SeedExerciseNames.DELT_BARBELL_SHOULDER_PRESS, SeedExerciseNames.BENT_OVER_ROW,
-            SeedExerciseNames.CARDIO_BURPEE, SeedExerciseNames.CABLE_FLY,
+            "barbell-squat", "barbell-deadlift", "barbell-bench-press", "pullups", "plank", "dumbbell-lunges",
+            "barbell-hip-thrust", "dumbbell-bicep-curl", "standing-military-press", "bent-over-barbell-row", "burpee", "cable-fly",
         )
-        val mapped = entries.map { it.exercise }.toSet()
-        for (name in required) assertTrue("no animation for '$name'", name in mapped)
-        val seedNames = SeedData.exercises.map { it.nameVi }.toSet()
-        for (e in entries) assertTrue("'${e.exercise}' is not a seed exercise name", e.exercise in seedNames)
-        assertEquals("duplicate exercise mapping", entries.size, mapped.size)
+        val keys = entries.map { it.key }
+        for (k in required) assertTrue("no animation for '$k'", k in keys)
+        assertEquals("duplicate key", keys.size, keys.toSet().size)
+        for (e in entries) {
+            val row = rows[e.key]
+            assertNotNull("'${e.key}' is not a catalog key", row)
+            assertEquals("${e.key}: nameVi", row!!.nameVi, e.nameVi)
+            assertEquals("${e.key}: pattern", row.movementPattern, e.request.pattern.name)
+            // The template's position must agree with the library's (a standing press is not a seated one).
+            val libPosition = row.bodyPosition
+            if (libPosition.isNotEmpty() && e.request.position != null) {
+                val ok = libPosition == e.request.position.name
+                assertTrue("${e.key}: library says $libPosition, animation is ${e.request.position}", ok)
+            }
+        }
     }
 
     @Test
@@ -165,12 +176,13 @@ class MotionSpecsTest {
     fun `an entry parses pattern, position, implement, params, muscles and camera`() {
         val e = MotionLibraryJson.parseEntry(
             JSONObject(
-                """{ "exercise": "Squat tạ đòn", "id": "x", "pattern": "squat", "position": "standing", "implement": "barbell",
+                """{ "key": "barbell-squat", "nameVi": "Squat tạ đòn", "id": "x", "pattern": "squat", "position": "standing", "implement": "barbell",
                     "params": { "depth": 40, "barPosition": "front", "ecc": 3 }, "primary": ["QUADS"], "secondary": ["GLUTES", "ABS"],
                     "camera": { "yaw": 15, "pitch": 4 } }""",
             ),
         )
-        assertEquals("Squat tạ đòn", e.exercise)
+        assertEquals("barbell-squat", e.key)
+        assertEquals("Squat tạ đòn", e.nameVi)
         assertEquals(MovementPattern.SQUAT, e.request.pattern)
         assertEquals(BodyPosition.STANDING, e.request.position)
         assertEquals(Implement.BARBELL, e.request.implement)
@@ -189,8 +201,8 @@ class MotionSpecsTest {
 
     @Test
     fun `defaults apply when optional fields are missing`() {
-        val e = MotionLibraryJson.parseEntry(JSONObject("""{ "exercise": "Burpee", "pattern": "plyometric" }"""))
-        assertEquals("Burpee", e.request.id)
+        val e = MotionLibraryJson.parseEntry(JSONObject("""{ "key": "burpee", "pattern": "cardio" }"""))
+        assertEquals("burpee", e.request.id)
         assertEquals(null, e.request.primary)
         val spec = MotionPatterns.build(e.request)
         assertTrue(spec.primary.isNotEmpty())
@@ -205,10 +217,10 @@ class MotionSpecsTest {
             } catch (_: IllegalArgumentException) {
             }
         }
-        fails("""{ "exercise": "A", "pattern": "teleport" }""")
-        fails("""{ "exercise": "A", "pattern": "squat", "position": "upside_down" }""")
-        fails("""{ "exercise": "A", "pattern": "squat", "implement": "sword" }""")
-        fails("""{ "exercise": "A", "pattern": "squat", "primary": ["BICEP"] }""")
+        fails("""{ "key": "a", "pattern": "teleport" }""")
+        fails("""{ "key": "a", "pattern": "squat", "position": "upside_down" }""")
+        fails("""{ "key": "a", "pattern": "squat", "implement": "sword" }""")
+        fails("""{ "key": "a", "pattern": "squat", "primary": ["BICEP"] }""")
         try {
             MotionLibraryJson.parse("""{ "version": 99, "exercises": [] }""")
             fail("accepted a future version")

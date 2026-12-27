@@ -15,7 +15,7 @@ muscles lit in the theme accent. Nothing in production uses it yet; no existing 
 ## 2. Architecture
 
 ```
-exercises.json ──MotionLibraryJson──▶ MotionEntry(exercise name, PatternRequest)
+exercises.json ──MotionLibraryJson──▶ MotionEntry(catalogKey, nameVi, PatternRequest)
                                             │  pattern + position + implement + params + muscles + camera
                                             ▼
                                   MotionPatterns.build()  ── movement-pattern templates (Kotlin)
@@ -36,7 +36,8 @@ exercises.json ──MotionLibraryJson──▶ MotionEntry(exercise name, Patte
 ```
 
 The public surface is small: `ExerciseAnimation(spec | runtime, modifier, playing, still)` and
-`MotionLibrary.runtimeFor(context, exerciseNameVi)`. Everything else is internal detail of a deep module.
+`MotionLibrary.runtimeFor(context, catalogKey)` (keyed by `ExerciseEntity.catalogKey`, the library's
+stable slug). Everything else is internal detail of a deep module.
 
 Key decisions:
 
@@ -74,7 +75,7 @@ Key decisions:
 
 ```json
 { "version": 1, "exercises": [
-  { "exercise": "Squat tạ đòn", "id": "back_squat",
+  { "key": "barbell-squat", "nameVi": "Squat tạ đòn", "id": "back_squat",
     "pattern": "squat", "position": "standing", "implement": "barbell",
     "params": { "barPosition": "back", "stanceWidth": 17, "toeOut": 20, "depth": 41, "ecc": 2.0 },
     "primary": ["QUADS", "GLUTES"], "secondary": ["ADDUCTORS"],
@@ -83,10 +84,11 @@ Key decisions:
 
 | field | required | meaning |
 |---|---|---|
-| `exercise` | yes | seed exercise `nameVi` (the app's exercise key; a test checks it exists in `SeedData.exercises`) |
+| `key` | yes | the exercise's `catalogKey` (assets/exercises/catalog.json); a test checks it exists, that `nameVi` matches, and that `pattern` and `position` agree with the catalog row |
+| `nameVi` | no | for humans and the debug gallery |
 | `id` | no | stable animation id (defaults to `exercise`) |
-| `pattern` | yes | `MovementPattern` key (below) |
-| `position` | no | `standing`, `seated`, `supine`, `prone`, `hanging`, `kneeling`, `bent_over` |
+| `pattern` | yes | lower-case name of the library's `domain.MovementPattern` (ExerciseTaxonomy.kt); phase 1 has templates for 12 of the 24 patterns, see §5 |
+| `position` | no | lower-case `domain.BodyPosition` (`standing`, `bent_over`, `seated`, `supine`, `prone`, `side_lying`, `kneeling`, `half_kneeling`, `quadruped`, `plank`, `hanging`, `support`, `inverted`, `lunge_stance`) |
 | `implement` | no | `barbell`, `dumbbell`, `cable`, `bodyweight`, `kettlebell`, `machine`, `band` |
 | `params` | no | template parameters (numbers in cm / degrees / seconds, or words) |
 | `primary`, `secondary` | no | `MuscleRegion` names (the body-map taxonomy); default = template's |
@@ -110,10 +112,10 @@ Common params for every template: `ecc`, `pause`, `con`, `hold` (tempo, seconds)
 | `vertical_push` | standing overhead press | `gripWidth` 26, `stanceWidth` 14 |
 | `horizontal_pull` (bent_over) | bent-over row | `stanceWidth` 15, `gripWidth` 28, `lean` 58, `kneeBend` 24 |
 | `vertical_pull` (hanging) | pull-up | `barHeight` 232, `gripWidth` 36 |
-| `core_anti_extension` (prone) | forearm plank (breathing hold) | `footPitch` 72 |
-| `isolation_arm` | standing curl | `gripType` supinated/neutral/pronated, `elbowForward` 14, `topBend` 136 |
+| `core_anti_extension` (plank) | forearm plank (breathing hold) | `footPitch` 72 |
+| `arm_curl` | standing curl | `gripType` supinated/neutral/pronated, `elbowForward` 14, `topBend` 136 |
 | `chest_fly` | standing cable fly | `pulleyHeight` 188, `elbowBend` 24, `lean` 14 |
-| `plyometric` | burpee | — |
+| `cardio`, `plyometric` | burpee (the only conditioning template so far) | — |
 
 What a template does, using the deadlift as the example: for each bar height on the way up (floor, mid-shin,
 knee, mid-thigh) it fixes the bar over midfoot, puts the shoulders slightly ahead of it with straight arms
@@ -140,13 +142,13 @@ drivers use a *lateral* z (positive = outwards) mirrored for the left side, so s
 
 ### 4.1 Adding an exercise that fits an existing template (minutes)
 
-1. Add one entry to `exercises.json` (pattern, position, implement, the 1–3 params that differ, muscles if
+1. Add one entry to `exercises.json` keyed by the row's `catalogKey` (pattern, position, implement, the 1–3 params that differ, muscles if
    the template defaults are wrong for this variant).
 2. Render its sheet on the JVM — no emulator needed:
    `MOTION_SHEETS_DIR=build/motion-sheets MOTION_ONLY=<id> ./gradlew.bat testDebugUnitTest --tests '*MotionSheetsTool*'`
    (`MOTION_BIG=1` adds 760 px stills). The tool prints any joint-limit / reach / floor violation per frame.
 3. `./gradlew.bat testDebugUnitTest --tests '*motion*'` — `MotionSpecsTest` checks every shipped entry:
-   seed name exists, spec resolves, loop has no seam, every frame within joint limits (120 samples per loop),
+   catalog key exists with the same name, pattern and position, spec resolves, loop has no seam, every frame within joint limits (120 samples per loop),
    planted feet do not slide, hands stay on the bar, no pops between 60 fps frames, bar over midfoot for
    squat/deadlift, deadlift arms straight, squat reaches depth.
 4. Optionally check on device: `adb shell am start -n <pkg>/com.fitviet.app.debug.MotionGalleryActivity --es mode sheet --es id <id> --es theme light`.
@@ -174,64 +176,83 @@ drivers use a *lateral* z (positive = outwards) mirrored for the left side, so s
 | `… foot under the floor` | a free foot's target is too low; the solver lifts free feet, so look at grounded/free switches |
 | `… pops N cm` | a step's easing starts fast (`OUT`) or a via chain has uneven segments → `IN_OUT`, longer step |
 
-## 5. Scaling to ~1000 exercises (phase 2)
+## 5. Scaling to the 973-exercise catalog (phase 2)
 
-The library is moving to ~900–1000 exercises (free-exercise-db merged with ours) with a movement-pattern axis
-and animation-relevant fields (stance/grip width, incline, grip type, body position, implement, laterality).
-The format is designed so that most exercises are **derived, not authored**:
+Master now carries the expanded library (973 exercises = 373 bases + 600 variants, schema v30). Every row has
+`catalogKey`, `movementPattern` (24 values, `domain/ExerciseTaxonomy.kt`), `bodyPosition`, `equipmentCodes`
+(43 types), `laterality`, grip type/width, stance, `inclineDeg` and `familyKey`. The motion data is keyed by
+`catalogKey` and its pattern/position keys are the taxonomy's names, so most entries can be **derived, not
+authored**:
 
-1. **Auto-derive an entry from library data.** `pattern` ← movement pattern; `position` ← body position;
-   `implement` ← implement; `params.gripWidth/stanceWidth` ← narrow/shoulder/wide mapped to cm;
-   `params.incline` ← incline angle; `params.gripType` ← grip; `laterality` ← unilateral/alternating;
-   muscles ← the seed's primary/secondary labels through `MuscleRegion.fromLabel` (already used by the body
-   map). A generator writes `exercises.json` (or the resolver does it at runtime with JSON only for
-   overrides); a test asserts **every library exercise resolves to a spec** (exact template, or a declared
-   fallback template for its pattern), so coverage cannot silently regress.
-2. **Overrides** only where the data is not enough (an odd camera, a special tempo, a variant the fields do
-   not describe).
-3. **One-off moves** (olympic lifts, yoga/stretch poses) get raw keyframes: the `Pose` model is already
+1. **Resolve from the row.** pattern ← `movementPattern`; position ← `bodyPosition`; implement ← the main
+   `equipmentCodes` entry; `gripWidth` NARROW/SHOULDER/WIDE → 18/26/40 cm lateral; `stanceWidth`
+   HIP/SHOULDER/WIDE → 11/17/26 cm, SPLIT/STAGGERED → lunge-stance feet; `gripType` → forearm pronation;
+   `inclineDeg` → bench back angle and trunk lean; `laterality` UNILATERAL/ALTERNATING → one-side / alternate
+   reps; muscles ← the row's primary/secondary labels via `MuscleRegion.fromLabel` (already used by the body
+   map).
+2. **Families share one entry.** A variant inherits its family base's entry (`familyKey`) and only its
+   differing fields change the parameters, so the 600 variants cost ~nothing once their bases are done.
+3. **Overrides** in `exercises.json` only where the data is not enough (an odd camera, a tempo, a quirk).
+4. **One-off moves** (olympic lifts, mobility/stretch poses) get raw keyframes: the `Pose` model is already
    complete; phase 2 adds a JSON keyframe schema (`"pattern": "keyframes"`) parsed into the same `MotionSpec`.
+5. **Coverage test.** A unit test walks `ExerciseCatalog.seedRows(...)` and asserts every row resolves to a
+   spec (exact template, or a declared fallback for its pattern + position) and passes the joint-limit /
+   contact / smoothness checks — coverage cannot silently regress. Phase 1 already asserts that its 13
+   entries' keys, names, patterns and positions agree with the catalog.
 
-Mapping from the library's pattern axis to templates (phase-1 templates in bold, planned in plain):
+### 5.1 Coverage of the 973 today and per template
 
-| library pattern | templates (by position / implement) |
-|---|---|
-| squat | **squat** (back/front/goblet/bodyweight), split squat, pistol, machine (leg press, hack) |
-| hinge | **deadlift** (conv/sumo/RDL/stiff-leg/single-leg via params), **hip thrust/bridge** (supine), back extension (prone), kettlebell swing |
-| lunge / single-leg | **lunge** (forward/walking/reverse via `direction`), lateral lunge, step-up |
-| horizontal push | **bench** (flat/incline/decline via `incline`, barbell/dumbbell), push-up family, dip, machine press |
-| vertical push | **standing press** (barbell/dumbbell), seated press, push press, pike / handstand push-up |
-| horizontal pull | **bent row** (barbell/dumbbell/one-arm), seated cable row, chest-supported row, inverted row, face pull |
-| vertical pull | **pull-up/chin-up** (`gripType`), lat pulldown (seated), straight-arm pulldown |
-| isolation arm | **curl** (standing; seated/preacher/incline via position), triceps pushdown, overhead extension, skull crusher, kickback |
-| isolation shoulder | lateral/front raise, rear-delt fly, upright row, shrug |
-| isolation leg | leg extension, leg curl (lying/seated/standing), abduction/adduction, cable kickback |
-| calf | standing / seated calf raise |
-| core anti-extension / flexion / rotation | **plank** (+ side plank, hollow), crunch / sit-up, leg raise (lying/hanging), Russian twist, woodchop, Pallof, dead bug, bird dog, ab wheel |
-| carry | farmer / suitcase walk (walk cycle) |
-| plyometric / cardio | **burpee**, jumping jack, jump squat, box jump, high knees, mountain climber |
-| chest fly | **cable fly** (+ dumbbell fly supine, pec deck seated) |
-| olympic | clean, snatch, jerk (keyframes) |
-| mobility / stretch | hold template + authored key pose (keyframes) |
+Counts from `catalog.json` (pattern × position buckets):
 
-**Estimate.** About **55–65 templates** (each with 3–8 parameters) cover ~90–95% of ~1000 exercises; the rest
-(~50–100: olympic lifts, yoga/stretch poses, unusual machines) need 1–4 authored keyframes each.
-Per-exercise cost: a derived entry costs nothing beyond review of its sheet (~1–3 min, batchable: the sheets
-tool renders hundreds per minute); an override ~5 min; a new template ½–1½ days including validation; a
-raw-keyframe exercise ~30–60 min. Rough total for phase 2: ~50 template-days + ~2–3 days of review +
-~5–8 days of one-offs — so it should be split across several agents by pattern family, each owning a few
-templates and their validator cases.
+| taxonomy pattern | rows | phase-1 template | rows in a covered bucket | of which equipment already drawn | planned templates (positions) |
+|---|---:|---|---:|---:|---|
+| MOBILITY | 101 | — | 0 | 0 | hold + authored key pose (standing 33, seated 17, supine 14, side-lying 8, quadruped 7…) |
+| HINGE | 76 | deadlift, hip thrust | 59 | 35 | + back extension (prone 11), KB swing, good morning, single-leg RDL via params |
+| SHOULDER_ISOLATION | 67 | — | 0 | 0 | raise (standing 48: lateral/front/rear via params), prone raise (8), shrug, upright row |
+| HORIZONTAL_PUSH | 62 | bench | 29 | 20 | push-up (plank 21), seated machine press (5), standing cable press (5), dips |
+| VERTICAL_PULL | 52 | pull-up | 29 | 21 | lat pulldown (seated 8), supine/kneeling variants (10) |
+| VERTICAL_PUSH | 51 | standing press | 20 | 9 | seated press (12), dip / support (12), pike/handstand |
+| ARM_CURL | 50 | standing curl | 29 | 22 | seated/preacher/incline curl (11), supine (7) |
+| HORIZONTAL_PULL | 48 | bent row | 17 | 9 | seated cable/machine row (11), standing cable row (7), inverted row (supine 5) |
+| OLYMPIC | 46 | — | 0 | 0 | clean, snatch, jerk families (keyframe-heavy templates with params) |
+| SQUAT | 45 | squat | 39 | 22 | + machine squat (seated 6: leg press/hack), split squat |
+| LUNGE | 44 | lunge | 43 | 24 | + lateral lunge, step-up (box) via params |
+| CORE_FLEXION | 44 | — | 0 | 0 | crunch / sit-up (supine 26), hanging leg raise (5), cable crunch |
+| ARM_EXTENSION | 41 | — | 0 | 0 | pushdown/overhead (standing 15), skull crusher (supine 13), kickback (bent-over 4) |
+| CARDIO | 41 | burpee | 1 | 1 | jumping jack, high knees, rope, machines (bike/rower/treadmill silhouettes) |
+| LEG_ISOLATION | 40 | — | 0 | 0 | leg extension/curl machines (seated 9, standing 12), quadruped kickback (5), side-lying (5) |
+| PLYOMETRIC | 36 | — | 0 | 0 | jump squat, box jump, broad jump, bounds (standing 27) |
+| CORE_ANTI_EXTENSION | 22 | plank | 12 | 10 | ab wheel, dead bug, body saw |
+| GRIP | 20 | — | 0 | 0 | wrist curl (seated 7), hangs/holds (standing 8) |
+| CHEST_FLY | 18 | cable fly | 7 | 6 | dumbbell fly (supine 8), pec deck |
+| CORE_LATERAL | 18 | — | 0 | 0 | side plank (side-lying 10), side bend (standing 7) |
+| CALF | 15 | — | 0 | 0 | standing (9) / seated (5) calf raise |
+| CORE_ROTATION | 14 | — | 0 | 0 | Russian twist, woodchop (standing 8) |
+| CARRY | 13 | — | 0 | 0 | walk cycle with implement (13) |
+| CORE_ANTI_ROTATION | 9 | — | 0 | 0 | Pallof press, bird dog |
+| **total** | **973** | **12 templates** | **284 (29%)** | **178 (18%)** | |
 
-Equipment still to add for full coverage: kettlebell, EZ bar, trap bar, incline/decline bench, adjustable
-bench back, machines (simplified silhouettes: leg press, lat pulldown, seated row, pec deck, leg curl/extension),
-box, band, rings, GHD, landmine, rope handle.
+"Rows in a covered bucket" = the template exists for that pattern + position; "equipment already drawn" =
+also only barbell/dumbbell/cable/bench/rack/pull-up bar/bodyweight. The gap inside covered buckets is mostly
+equipment (kettlebell 53 rows, machines 58, bands 47, boxes 37, Smith 21, EZ/trap bar 14) and variant
+parameters (sumo/RDL/front-foot-elevated…), not new templates.
+
+**Estimate.** Adding ~10 equipment kinds (kettlebell, EZ/trap bar, band, box, Smith, landmine, ~6 simplified
+machine silhouettes) lifts the phase-1 buckets from 178 to ~270 rows. About **35 more templates** (≈48 in
+total) reach **~830 rows (~85%)**; the last ~140 (mobility poses, olympic lifts, odd implements) need a
+hold/keyframe template plus 1–4 authored poses each. Per-exercise cost: a derived variant ≈ 0 (review its
+sheet in a batch: the JVM sheets tool renders hundreds per minute, ~1 min of human/agent review each); an
+override ~5 min; a new template ½–1½ days including validation; a raw-keyframe exercise ~30–60 min. Rough
+total: ~35–45 template-days + ~4–6 days of one-off poses + ~2–3 days of sheet review — best split across
+agents by pattern family, each owning its templates and validator cases.
 
 ## 6. Size and performance
 
 - Code: ~2,900 lines of Kotlin in `ui/exercise/motion/` (engine + 12 templates + Compose renderer);
   data 2.4 KB of JSON for 13 entries (~200 bytes per entry; ~150–200 KB for 1000 entries if fully explicit,
-  much less if derived). Release APK delta: see PROGRESS.md (measured with `assembleRelease`). Compare: the
-  578 bundled drawings weigh 4.58 MB today.
+  much less if derived). Release APK after merging master (incl. the library expansion): 11.96 MB unsigned;
+  the motion code's own share was not isolated (it is code only, no assets beyond the JSON; tens of KB after R8).
+  Compare: the 578 bundled drawings weigh 4.58 MB today, all of which the system can eventually replace.
 - Scene build (solve + IK + projection + paths): **0.23 ms per frame** on the MuMu emulator (measured in the
   gallery's solo mode, 600 frames).
 - Draw: ~110–145 draw ops per figure after merging (contour = one merged path per group, consecutive same-ink

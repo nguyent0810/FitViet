@@ -208,11 +208,11 @@ fun DrawScope.drawMotionScene(scene: Scene, palette: MotionPalette, bounds: Boun
     }
 }
 
-/** The animation for an exercise by Vietnamese name, or null when it has none yet. */
+/** The animation for an exercise by catalog key ([com.fitviet.app.data.local.entity.ExerciseEntity.catalogKey]), or null. */
 @Composable
-fun rememberMotionRuntime(exerciseNameVi: String): MotionRuntime? {
+fun rememberMotionRuntime(catalogKey: String?): MotionRuntime? {
     val context = LocalContext.current
-    return remember(exerciseNameVi) { MotionLibrary.runtimeFor(context, exerciseNameVi) }
+    return remember(catalogKey) { catalogKey?.let { MotionLibrary.runtimeFor(context, it) } }
 }
 
 /** Profiling switches (debug gallery only); everything is on in the app. */
