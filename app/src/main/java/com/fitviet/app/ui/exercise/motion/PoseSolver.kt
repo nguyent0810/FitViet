@@ -14,7 +14,7 @@ object Body {
     const val HIP_HALF = 9f
     const val LUMBAR = 22f
     const val THORACIC = 27f
-    val SHOULDER_IN_CHEST = Vec3(-1.5f, 21.5f, 18f)
+    val SHOULDER_IN_CHEST = Vec3(-1.5f, 21.5f, 19f)
     const val UPPER_ARM = 29f
     const val FOREARM = 25f
 

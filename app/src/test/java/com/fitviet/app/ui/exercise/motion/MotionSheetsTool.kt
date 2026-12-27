@@ -27,12 +27,13 @@ class MotionSheetsTool {
         assumeTrue("set MOTION_SHEETS_DIR to render contact sheets", !dir.isNullOrBlank())
         val out = File(dir!!).apply { mkdirs() }
         val only = System.getenv("MOTION_ONLY")?.split(',')?.map { it.trim() }?.toSet()
-        val dark = MotionPalette.of(false, 0xFF161B0E.toInt(), 0xFFB7F542.toInt())
-        val light = MotionPalette.of(true, 0xFFFFFFFF.toInt(), 0xFFB7F542.toInt())
+        val style = if (System.getenv("MOTION_STYLE") == "line") MotionStyle.LINE else MotionStyle.SOLID
+        val dark = MotionPalette.of(false, 0xFF161B0E.toInt(), 0xFFB7F542.toInt(), style)
+        val light = MotionPalette.of(true, 0xFFFFFFFF.toInt(), 0xFFB7F542.toInt(), style)
         for (entry in MotionTestData.entries()) {
             val id = entry.request.id
             if (only != null && id !in only) continue
-            val rt = MotionRuntime(MotionPatterns.build(entry.request))
+            val rt = MotionRuntime(MotionPatterns.build(entry.request), style)
             val frames = 6
             val cell = 340
             val label = 26

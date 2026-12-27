@@ -32,9 +32,9 @@ fun Scene.bounds(): Bounds {
  * Everything the renderer needs for one exercise: samples the clip, builds scenes, and knows the
  * framing (the union of the figure's bounds over the whole loop, so the camera never jumps).
  */
-class MotionRuntime(val spec: MotionSpec) {
+class MotionRuntime(val spec: MotionSpec, val style: MotionStyle = MotionStyle.SOLID) {
     val clip = MotionClip(spec)
-    private val builder = SceneBuilder(spec.camera, spec.primary, spec.secondary)
+    private val builder = SceneBuilder(spec.camera, spec.primary, spec.secondary, style)
 
     fun scene(seconds: Float): Scene = builder.build(clip.skeletonAt(seconds))
 

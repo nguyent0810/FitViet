@@ -321,7 +321,7 @@ object MotionPatterns {
             keyframes = mapOf("bottom" to bottom, "top" to top),
             sequence = liftFirst("bottom", "top", Tempo.from(p, Tempo(ecc = 1.6f, pause = 0.3f, con = 1f, hold = 0.7f))),
             staticPose = "top",
-            camera = Camera(yaw = 50f, pitch = 14f),
+            camera = Camera(yaw = 24f, pitch = 10f),
             equipment = eq,
             primary = setOf(GLUTES),
             secondary = setOf(HAMSTRINGS, QUADS, ADDUCTORS),

@@ -18,7 +18,7 @@ import java.awt.image.BufferedImage
  */
 object AwtSceneRenderer {
 
-    fun render(scene: Scene, palette: MotionPalette, bounds: Bounds, w: Int, h: Int, padding: Float = 0.06f): BufferedImage {
+    fun render(scene: Scene, palette: MotionPalette, bounds: Bounds, w: Int, h: Int, padding: Float = 0.04f): BufferedImage {
         val img = BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB)
         val g = img.createGraphics()
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
@@ -37,6 +37,7 @@ object AwtSceneRenderer {
         g.translate(x.toDouble(), y.toDouble())
         val xf = AffineTransform(t.scale.toDouble(), 0.0, 0.0, -t.scale.toDouble(), t.dx.toDouble(), t.dy.toDouble())
         for (op in scene.ops) {
+            if (palette.isInvisible(op.ink)) continue
             val shape = toShape(op.path)
             val oldClip = g.clip
             if (op.clip != null) g.clip(xf.createTransformedShape(toShape(op.clip)))

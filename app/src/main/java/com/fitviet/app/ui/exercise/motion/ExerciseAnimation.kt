@@ -74,7 +74,7 @@ fun ExerciseAnimation(
     val reducedMotion = rememberReducedMotion()
     var onScreen by remember { mutableStateOf(true) }
     val animate = playing && !still && !reducedMotion && frozenAtSeconds == null
-    val palette = rememberMotionPalette()
+    val palette = rememberMotionPalette(runtime.style)
     val clock = remember(runtime) { mutableFloatStateOf(0f) }
     // The loop's framing samples ~40 poses: computed off the main thread, the still framing meanwhile.
     val loopBounds by produceState<Bounds?>(initialValue = null, runtime, animate || frozenAtSeconds != null) {
@@ -116,15 +116,15 @@ fun ExerciseAnimation(
     }
 }
 
-private const val LOOP_PADDING = 0.05f
+private const val LOOP_PADDING = 0.04f
 private const val STILL_PADDING = 0.07f
 
 @Composable
-fun rememberMotionPalette(): MotionPalette {
+fun rememberMotionPalette(style: MotionStyle = MotionStyle.SOLID): MotionPalette {
     val isLight = HrColors.isLight
     val paper = HrColors.IllustrationPaper
     val accent = HrColors.AccentFill
-    return remember(isLight, paper, accent) { MotionPalette.of(isLight, paper.toArgb(), accent.toArgb()) }
+    return remember(isLight, paper, accent, style) { MotionPalette.of(isLight, paper.toArgb(), accent.toArgb(), style) }
 }
 
 /**
@@ -179,6 +179,7 @@ fun DrawScope.drawMotionScene(scene: Scene, palette: MotionPalette, bounds: Boun
         scale(f.scale, -f.scale, pivot = Offset.Zero)
     }) {
         for (op in scene.ops) {
+            if (palette.isInvisible(op.ink)) continue
             if (op.stroke > 0f && !MotionRenderFlags.strokes) continue
             if (op.radial != null && !MotionRenderFlags.radials) continue
             val path = op.path.into(cache.shape)

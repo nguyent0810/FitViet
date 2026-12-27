@@ -56,7 +56,7 @@ Key decisions:
   `shade`; `MotionPalette` maps inks to colours from `HrColors` (paper, accent fill, light/dark). The same
   scene is drawn by Compose on device and by java.awt in unit tests, so contact sheets reviewed off device
   are exactly what the app draws.
-- **Look.** The body is a union of projected ellipsoids (exact silhouettes under orthographic projection)
+- **Look** (see §2b for the current style). The body is a union of projected ellipsoids (exact silhouettes under orthographic projection)
   and tapered capsules (sphere-swept cones), grouped per body part. Each group is drawn as one union: a
   merged grown-shape fill for the contour, then the fills, so a limb has one clean outline. Muscle bellies
   shape the silhouette (glutes, calves, delts, pecs, lats) and carry the highlight: primary muscles in the
@@ -68,6 +68,33 @@ Key decisions:
   the spec's most informative still. The clock runs only while `playing`, the host is RESUMED and the canvas
   is on screen; the clock is read only inside the draw lambda, so a frame never recomposes. Thumbnails use
   `still = true`: one cached scene, no frame loop.
+
+## 2b. Art pass: style A/B and the decision
+
+After review the first look ("flat grey mannequin, pasted ellipses, plates hiding the body") was reworked.
+Two candidates were built on the same scene code (`MotionStyle`) and compared on squat, bench and pull-up
+in both themes: `docs/ui/r2-motion-proto/style-ab.png`.
+
+- **A · refined solid** (chosen, the default): two-tone cel shading done without clipping (every shape
+  gets a smaller copy shifted towards the light, drawn in the lit tone over the shadow tone), a dark contour
+  plus a translucent light rim outside it so the figure separates from the dark card, broader shoulders and
+  a tapered waist, bulkier forearms and calves, closed fists (palm + knuckle bar across the grip axis), shoes
+  with heel, instep and sole. Muscles are tapered belly shapes (teardrop towards the insertion, spindle for
+  the biceps) inside their ellipsoid, lime with a soft glow; parts of the same limb in front of a lit belly
+  are redrawn over it (forearm over biceps at the top of a curl).
+- **B · premium line**: monoline contour over a near-background fill, accent-filled muscles, faint
+  anatomical lines. Elegant in the light theme (close to refined Everkinetic), but in the dark theme the
+  body nearly disappears into the card, the muscles float, and the contour exposes the segment
+  construction (where limbs join the torso) more than A does.
+
+Why A: it reads at 56 dp and at full size in both themes, it has volume (B is flat), the rim keeps the
+silhouette clear on dark, and the muscle highlights sit *on* a body instead of floating in outline.
+
+Composition rules applied to both: near-side plates that sit in front of the body become a see-through
+"ghost" (faint fill + edges) so the torso stays readable; equipment tones sit a step closer to the card than
+the body; rig posts, cable towers, pulleys, cables and the mat are scenery that framing ignores (they may
+run off the card), so the figure and the essential equipment fill the cell; framing padding 4%; a soft
+contact shadow.
 
 ## 3. Data format
 
@@ -277,21 +304,23 @@ What is good:
 
 Where it falls short of the best apps (Fitbod, Muscle & Motion, Jefit's 3D renders, Apple Fitness+ video):
 
-- **Anatomical richness.** The figure is a smooth stylised mannequin, not a sculpted body. Next to the
-  Everkinetic line art it reads cleaner and moves, but it has less anatomical detail (see
-  `before-after-dark.png`). Top apps use pre-rendered 3D (skin, lighting, cloth) or video; we will not reach
-  that look with vector shapes, but we can close much of the gap (below).
-- **Silhouette smoothness.** Unions of ellipses still show small bumps at some angles (back, hips in a
-  3/4 view) and the joints are simplified (knee is a sphere, hands are mittens, feet are shoe shapes).
-- **Barbell occlusion.** In side views the near plate covers part of the body (true to life, but less
-  readable); cameras were tuned per exercise (e.g. bench seen from the head side) to limit it.
-- **Hands and grips** are generic; no finger poses; the bar does not visibly sit in the palm.
+- **Anatomical richness.** After the art pass (§2b) the figure reads as a shaded, athletic mannequin with
+  lit muscle bellies, and it separates cleanly from both backgrounds. It is still a stylised figure built
+  from smooth shapes: next to the Everkinetic line art in `before-after-dark.png` it wins on motion,
+  consistency, readability at small sizes and muscle highlighting, but the line art keeps finer anatomical
+  detail (muscle striation, faces, fingers). Pre-rendered 3D apps remain ahead on realism.
+- **Construction shows in places.** Joints are simplified (knee and ankle spheres, a fist without fingers),
+  and the two-tone shading follows each part, so some joints look "jointed" rather than continuous.
+- **Small figures in some cells.** Moves that travel (burpee) or reach high (pull-up, overhead press) are
+  framed over the whole loop, so in a landscape card the figure is narrower than in the old stills.
 
-Verdict: the motion and biomechanics are at a top-app level; the static look is "clean premium
-illustration", a clear step up in consistency and motion over today's media, below 3D-rendered apps in
-anatomical detail. Recommended before rollout: one dedicated art pass (smoother torso via more, smaller
-blended shapes; proper hands/feet; subtle muscle striation on highlights; optional athletic clothing tone
-to break up the grey), then phase 2 by pattern family.
+Verdict: motion and biomechanics are at top-app level; the look is now a deliberate, premium-leaning
+illustration style that is consistent across all exercises and themes. It is not photoreal, and a future
+pass could add finger detail, continuous joint shading and per-move camera framing (e.g. follow-cam for
+travelling moves).
+
+Perf after the art pass: 12 figures animating together on MuMu, median 32 ms per frame (90th pct 42 ms),
+about 2.7 ms per figure; scene build is still well under 1 ms.
 
 ## 8. Risks
 

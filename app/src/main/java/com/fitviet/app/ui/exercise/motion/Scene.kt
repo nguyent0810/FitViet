@@ -32,6 +32,9 @@ enum class Ink {
     CABLE,
     SHADOW,
     HIGHLIGHT,
+
+    /** Light edge just outside the contour, separating the figure from a dark background. */
+    RIM,
 }
 
 /** Path commands in flat arrays: MOVE x y, LINE x y, CUBIC x1 y1 x2 y2 x y, CLOSE. */
@@ -196,6 +199,13 @@ object Shapes {
      * Returns the screen centre and the long semi-axis (for gradients).
      */
     fun ellipsoid(path: PathData, proj: Projector, c: Vec3, frame: Mat3, rx: Float, ry: Float, rz: Float): Float {
+        val e = ellipsoidParams(proj, c, frame, rx, ry, rz)
+        ellipse(path, e[0], e[1], e[2], e[3], e[4])
+        return e[3]
+    }
+
+    /** The projected ellipse of an ellipsoid as [cx, cy, short semi-axis, long semi-axis, angle of the short axis]. */
+    fun ellipsoidParams(proj: Projector, c: Vec3, frame: Mat3, rx: Float, ry: Float, rz: Float): FloatArray {
         var mxx = 0f; var mxy = 0f; var myy = 0f; var mxz = 0f; var myz = 0f; var mzz = 0f
         for (i in 0..2) {
             val axis = when (i) { 0 -> frame.xAxis; 1 -> frame.yAxis; else -> frame.zAxis }
@@ -218,8 +228,27 @@ object Shapes {
         val angle = 0.5f * atan2(2f * b, a - d)
         val semiShort = 1f / sqrt(lMax)
         val semiLong = 1f / sqrt(lMin)
-        ellipse(path, proj.x(c), proj.y(c), semiShort, semiLong, angle)
-        return semiLong
+        return floatArrayOf(proj.x(c), proj.y(c), semiShort, semiLong, angle)
+    }
+
+    /**
+     * A muscle-belly outline: the ellipse (short semi-axis [a] along [angle], long [b]) narrowed towards
+     * one end of its long axis ([taperSign] +1/-1, [taper] 0..1: teardrop) or both ends ([taperSign] 0:
+     * spindle). It always lies inside the plain ellipse, so it never spills past the body part.
+     */
+    fun taperedEllipse(path: PathData, cx: Float, cy: Float, a: Float, b: Float, angle: Float, taperSign: Float, taper: Float) {
+        val ux = cos(angle); val uy = sin(angle) // short axis
+        val vx = -uy; val vy = ux // long axis
+        val n = 28
+        for (i in 0 until n) {
+            val th = 2f * PI * i / n
+            val along = cos(th) // -1..1 along the long axis
+            val w = if (taperSign == 0f) 1f - taper * along * along else 1f - taper * (1f + taperSign * along) / 2f
+            val x = cx + vx * b * along - ux * a * sin(th) * w
+            val y = cy + vy * b * along - uy * a * sin(th) * w
+            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        path.close()
     }
 
     /** Projected disc of radius [r] at [c] with unit normal [n]: an ellipse. */
