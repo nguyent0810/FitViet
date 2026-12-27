@@ -64,7 +64,7 @@ class MotionPalette(val background: Int, private val inks: IntArray) {
                 }
             }
             if (style == MotionStyle.LINE) inks[Ink.RIM.ordinal] = 0x00000000
-            set(Ink.HAIR, 0xFF3A4131)
+            set(Ink.HAIR, if (isLight) 0xFF4E5644 else 0xFF5B6450)
             inks[Ink.SHADOW.ordinal] = if (isLight) 0xFF1B2110.toInt() else black
             inks[Ink.HIGHLIGHT.ordinal] = white
             inks[Ink.MUSCLE_PRIMARY.ordinal] = accentFill
