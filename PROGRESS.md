@@ -4066,7 +4066,7 @@ No schema change.
 - **Sheets**: `docs/ui/r2-motion-proto/pass3-compare.png` (pass 2 vs pass 3, every exercise, dark + light), the
   12 device contact sheets, `gallery-grid-dark/light.png`, `before-after-dark.png` regenerated on MuMu.
   New review tool `MotionTurntableTool` (one still from seven yaws).
-- **Perf (MuMu, same-session A/B, gallery grid)**: pass 3 median 26–38 ms/frame vs pass 2 29–42 ms — equal
-  within noise (~3 ms/figure); 58–106 draw ops per figure (was ~110–145); scene build 0.51 ms/frame.
+- **Perf (MuMu, same-session A/B, gallery grid, final builds)**: quiet runs pass 3 median 24–31 ms/frame vs
+  pass 2 32–42 ms (busy-emulator runs up to 69 / 65 ms) — no regression (~2.5 ms/figure); 58–106 draw ops per figure (was ~110–145); scene build 0.51 ms/frame.
 - **Honest status**: no longer reads as a mannequin; still a faceless, two-tone stylised figure (pecs as two
   ovals in front view, fingers as a mass, cel not soft shading). Design doc §2b "Pass 3" and §7 updated.

@@ -374,9 +374,10 @@ style that no longer reads as a mannequin, in both themes. It is not photoreal; 
 shading mode (gradient along each part's section normal instead of the lit copy), per-muscle fan shapes for
 pecs/lats, and per-move camera framing (follow-cam for travelling moves).
 
-Perf after pass 3 (same session A/B on MuMu, gallery grid with all figures animating, three runs per theme,
-no screen recording): pass 3 median 26–38 ms per frame (one outlier run at 57 ms while the shared emulator
-was busy), pass 2 median 29–42 ms — the same within noise, about 3 ms per figure. Draw ops per figure fell
+Perf after pass 3 (same-session A/B on MuMu, debug gallery grid with every figure animating, final builds,
+three runs per theme, no screen recording): pass 3 median per run 24/29/31/48/57/69 ms, pass 2
+32/38/38/42/42/65 ms — the shared emulator was busy during some runs; the quiet runs give pass 3 24–31 ms vs
+pass 2 32–42 ms, i.e. no regression and likely a little faster (~2.5 ms per figure). Draw ops per figure fell
 from ~110–145 to 58–106 (sweeps replace many ellipsoids; muscle highlights add 10–30 clipped ops). Scene
 build 0.51 ms per frame (solo mode, back squat).
 
