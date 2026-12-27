@@ -1,10 +1,5 @@
 package com.fitviet.app.ui.profile
 
-import android.graphics.BlurMaskFilter
-import android.graphics.Paint as FrameworkPaint
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,10 +7,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -23,25 +16,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathMeasure
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.asAndroidPath
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -63,9 +42,6 @@ import com.fitviet.app.domain.WeightHistoryRange
 import com.fitviet.app.ui.common.HrBackChip
 import com.fitviet.app.ui.common.RangePills
 import com.fitviet.app.ui.common.SettingsRow
-import com.fitviet.app.ui.common.entranceFade
-import com.fitviet.app.ui.common.pressScale
-import com.fitviet.app.ui.common.rememberReducedMotion
 import com.fitviet.app.domain.ExerciseDifficulty
 import com.fitviet.app.domain.NutritionGoal
 import com.fitviet.app.util.labelRes
@@ -76,13 +52,6 @@ import com.fitviet.app.ui.theme.HrDisplay
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.Dimens
 import com.fitviet.app.ui.theme.HrType
-import com.fitviet.app.ui.theme.premiumShadow
-import com.fitviet.app.util.formatLengthUnit
-import com.fitviet.app.util.formatOneDecimal
-import com.fitviet.app.util.formatWeightUnit
-import com.fitviet.app.util.kgToLb
-import java.time.LocalDate
-import kotlin.math.abs
 
 /**
  * Redesign Gate 7a — token re-skin against the mock's `PROFILE OVERLAY` section (~L318-346). The
@@ -145,8 +114,6 @@ fun ProfileScreen(
             SingleRowCard(label = stringResource(R.string.profile_settings_edit_profile), onClick = onEditProfile)
             SingleRowCard(label = stringResource(R.string.profile_settings_open_settings), onClick = onOpenSettings)
             SingleRowCard(label = stringResource(R.string.help_profile_row), onClick = onOpenHelp)
-            // The donate banner is hidden: there is no real payment flow behind it yet (it only
-            // flipped a local flag). DonateCard is kept for when one exists.
         }
     }
 
@@ -349,52 +316,3 @@ private fun SingleRowCard(label: String, onClick: () -> Unit) {
     }
 }
 
-@Composable
-private fun DonateCard(donated: Boolean, onDonateClick: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .entranceFade()
-            // "Donate surfaces" is one of premiumShadow's own doc-listed use cases (Gate A1).
-            // Redesign Gate 7a — bg/border match the mock's own donate-banner literal exactly
-            // (`linear-gradient(150deg,#1B2408,#10140A)` / `#2E3813`) = HrColors.GradientCardStart/
-            // GradientCardEnd / BorderGradient, same tokens `ShareComposerOverlay`'s own gradient
-            // result card already uses.
-            .premiumShadow(radius = 18.dp, accentBloom = true)
-            .clip(HrShapes.CardRegular)
-            .background(Brush.linearGradient(listOf(HrColors.GradientCardStart, HrColors.GradientCardEnd)))
-            .border(1.dp, HrColors.BorderGradient, HrShapes.CardRegular)
-            .padding(Dimens.CardPaddingLarge),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        if (donated) {
-            Text(text = stringResource(R.string.profile_donated_title), style = HrType.titleS, color = HrColors.Accent)
-            Text(text = stringResource(R.string.profile_donated_body), style = HrType.bodyXS, lineHeight = 18.sp, color = HrColors.TextMid)
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .pressScale(onClick = onDonateClick)
-                    .clip(HrShapes.ButtonSmall)
-                    .border(1.dp, HrColors.BorderGradient, HrShapes.ButtonSmall)
-                    .padding(vertical = 10.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(text = stringResource(R.string.profile_donated_undo), style = HrType.bodyS, color = HrColors.TextLow)
-            }
-        } else {
-            Text(text = stringResource(R.string.profile_donate_title), style = HrType.titleS, color = HrColors.TextHi)
-            Text(text = stringResource(R.string.profile_donate_body), style = HrType.bodyXS, lineHeight = 18.sp, color = HrColors.TextMid)
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .pressScale(onClick = onDonateClick)
-                    .clip(HrShapes.ButtonSmall)
-                    .border(Dimens.SelectedBorderWidth, HrColors.Accent, HrShapes.ButtonSmall)
-                    .padding(vertical = 12.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(text = stringResource(R.string.profile_donate_cta), style = HrType.button, color = HrColors.Accent)
-            }
-        }
-    }
-}

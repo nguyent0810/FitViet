@@ -4,9 +4,7 @@ import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.fitviet.app.data.local.entity.CommunityPostType
 import com.fitviet.app.data.local.entity.ExerciseEntity
-import com.fitviet.app.data.repository.CommunityRepository
 import com.fitviet.app.data.repository.ExerciseRepository
 import com.fitviet.app.data.repository.MonthlyPlanRepository
 import com.fitviet.app.data.repository.WorkoutRepository
@@ -168,10 +166,6 @@ data class WorkoutUiState(
     val sessionPrBadgeText: String? = null,
     val sessionNumberInPlan: Int? = null,
     val sessionTotalInPlan: Int? = null,
-    val sessionShared: Boolean = false,
-    val isShareComposerOpen: Boolean = false,
-    val shareComposerText: String = "",
-    val shareComposerCategory: Int = CommunityPostType.PROGRESS,
 ) {
     val currentBlock: WorkoutBlockPlan? get() = blocks.getOrNull(currentBlockIndex)
 
@@ -214,7 +208,6 @@ data class WorkoutUiState(
 class WorkoutViewModel(
     private val exerciseRepository: ExerciseRepository,
     private val workoutRepository: WorkoutRepository,
-    private val communityRepository: CommunityRepository,
     private val monthlyPlanRepository: MonthlyPlanRepository,
     private val databaseReady: Deferred<Unit>,
     // Set when entered from a monthly-plan day (the Today card, a regenerate/preview flow). Null
@@ -1667,49 +1660,6 @@ class WorkoutViewModel(
         supersetGroup = group,
     )
 
-    // The share-composer functions below are currently unreachable: the Community feed is hidden
-    // until it has a real backend, and the finished screen shares through the Android share sheet.
-    // Kept (with their tests) so posting can return without re-plumbing.
-
-    fun openShareComposer() {
-        val state = _uiState.value
-        if (state.phase != WorkoutPhase.SessionFinished) return
-        if (state.sessionShared) return
-        _uiState.update { it.copy(isShareComposerOpen = true, shareComposerText = "", shareComposerCategory = CommunityPostType.PROGRESS) }
-    }
-
-    fun closeShareComposer() {
-        _uiState.update { it.copy(isShareComposerOpen = false, shareComposerText = "", shareComposerCategory = CommunityPostType.PROGRESS) }
-    }
-
-    fun updateShareComposerText(text: String) {
-        _uiState.update { it.copy(shareComposerText = text) }
-    }
-
-    fun selectShareComposerCategory(category: Int) {
-        _uiState.update { it.copy(shareComposerCategory = category) }
-    }
-
-    /** The check-and-set for [WorkoutUiState.sessionShared] happens synchronously, before the
-     * launch, so a rapid second tap can't create a duplicate post. */
-    fun submitShareComposer() {
-        val state = _uiState.value
-        if (state.phase != WorkoutPhase.SessionFinished) return
-        if (state.sessionShared) return
-        _uiState.update { it.copy(sessionShared = true, isShareComposerOpen = false) }
-        viewModelScope.launch {
-            communityRepository.shareWorkout(
-                dayLabel = state.dayLabel,
-                durationSeconds = state.sessionElapsedSeconds,
-                totalVolumeKg = state.sessionTotalVolumeKg,
-                streakDays = state.sessionStreakDays,
-                userText = state.shareComposerText,
-                category = state.shareComposerCategory,
-                prBadgeText = state.sessionPrBadgeText,
-            )
-        }
-    }
-
     // ---- Persistence helpers ----
 
     private fun persistSet(set: LoggedSet) {
@@ -1806,7 +1756,6 @@ class WorkoutViewModel(
     class Factory(
         private val exerciseRepository: ExerciseRepository,
         private val workoutRepository: WorkoutRepository,
-        private val communityRepository: CommunityRepository,
         private val monthlyPlanRepository: MonthlyPlanRepository,
         private val databaseReady: Deferred<Unit>,
         private val monthlyPlanDayId: Long? = null,
@@ -1821,7 +1770,6 @@ class WorkoutViewModel(
         override fun <T : ViewModel> create(modelClass: Class<T>): T = WorkoutViewModel(
             exerciseRepository = exerciseRepository,
             workoutRepository = workoutRepository,
-            communityRepository = communityRepository,
             monthlyPlanRepository = monthlyPlanRepository,
             databaseReady = databaseReady,
             monthlyPlanDayId = monthlyPlanDayId,

@@ -32,13 +32,6 @@ interface ReminderScheduler {
     suspend fun rescheduleAll()
 }
 
-/** Does nothing — for unit tests and previews that need a [ReminderScheduler] but no alarms. */
-object NoOpReminderScheduler : ReminderScheduler {
-    override fun schedule(reminder: ReminderEntity) = Unit
-    override fun cancel(reminderId: Long) = Unit
-    override suspend fun rescheduleAll() = Unit
-}
-
 /**
  * [ReminderScheduler] backed by `AlarmManager`: one one-shot alarm per reminder, pointed at
  * [ReminderReceiver], which posts the notification and then asks for the next occurrence to be

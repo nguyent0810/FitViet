@@ -17,7 +17,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -82,16 +81,16 @@ internal fun PlanProgressCard(plan: ActivePlanUi, onRegenerateClick: () -> Unit)
             .border(1.dp, HrColors.BorderGradient, HrShapes.CardHero)
             .padding(18.dp),
     ) {
+        // W3-D: the overline used to carry month, split and week in one line and wrapped to two.
+        // Now the short "THÁNG 12 · TUẦN 1/4" overline sits above the split name as the card title.
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = stringResource(
-                    R.string.programs_plan_label,
+                    R.string.w3d_plan_overline,
                     plan.creationMonth,
-                    stringResource(splitTemplateLabelRes(plan.splitTemplate)),
                     plan.progress.currentWeekNumber ?: 1,
                     plan.totalWeeks,
-                // The split name comes in sentence case; an overline is all caps (r2-craft-rest).
-                ).uppercase(LocalConfiguration.current.locales[0]),
+                ),
                 style = HrType.overline,
                 color = HrColors.Accent,
                 modifier = Modifier.weight(1f).padding(end = 8.dp),
@@ -108,6 +107,11 @@ internal fun PlanProgressCard(plan: ActivePlanUi, onRegenerateClick: () -> Unit)
                     .padding(vertical = 12.dp),
             )
         }
+        Text(
+            text = stringResource(splitTemplateLabelRes(plan.splitTemplate)),
+            style = HrType.titleM,
+            color = HrColors.TextHi,
+        )
         val fraction = if (plan.progress.totalSessions > 0) plan.progress.completedSessions.toFloat() / plan.progress.totalSessions else 0f
         Box(
             modifier = Modifier

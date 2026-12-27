@@ -1,18 +1,12 @@
 package com.fitviet.app.ui.workout
 
 import androidx.lifecycle.viewModelScope
-import com.fitviet.app.data.local.dao.CommunityPostDao
-import com.fitviet.app.data.local.dao.SettingsDao
-import com.fitviet.app.data.local.entity.CommunityPostEntity
-import com.fitviet.app.data.local.entity.CommunityPostType
 import com.fitviet.app.data.local.entity.ExerciseEntity
 import com.fitviet.app.data.local.entity.MonthlyPlanDayEntity
 import com.fitviet.app.data.local.entity.MonthlyPlanEntity
 import com.fitviet.app.data.local.entity.MonthlyPlanExerciseEntity
 import com.fitviet.app.data.local.entity.MonthlyPlanWeekEntity
-import com.fitviet.app.data.local.entity.SettingsEntity
 import com.fitviet.app.data.local.seed.SeedExerciseNames
-import com.fitviet.app.data.repository.CommunityRepository
 import com.fitviet.app.data.repository.ExerciseRepository
 import com.fitviet.app.data.repository.MonthlyPlanRepository
 import com.fitviet.app.data.repository.MonthlyPlanUserChoices
@@ -37,7 +31,6 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import kotlinx.coroutines.yield
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -255,35 +248,6 @@ class WorkoutViewModelTest {
         }
     }
 
-    /** Fakes the two Dao dependencies a real [CommunityRepository] is constructed with below — its
-     * own logic (author-identity lookup, post construction) runs unmodified in tests, only the Room
-     * layer underneath it is faked. */
-    private class FakeSettingsDao(private var settings: SettingsEntity = SettingsEntity()) : SettingsDao {
-        override fun observe(): Flow<SettingsEntity?> = flowOf(settings)
-        override suspend fun get(): SettingsEntity? = settings
-        override suspend fun upsert(settings: SettingsEntity) {
-            this.settings = settings
-        }
-    }
-
-    private class FakeCommunityPostDao : CommunityPostDao {
-        val inserted = mutableListOf<CommunityPostEntity>()
-        override fun observeAll(): Flow<List<CommunityPostEntity>> = flowOf(emptyList())
-        override suspend fun count(): Int = 0
-        override suspend fun insertAll(posts: List<CommunityPostEntity>) {}
-        override suspend fun insert(post: CommunityPostEntity): Long {
-            // A real suspension point (unlike a body with no `yield`/real I/O, which a
-            // TestDispatcher just runs to completion atomically) — needed so the "sharing twice"
-            // test below can actually exercise two submitShareComposer() coroutines interleaving,
-            // the exact scenario independent review found WorkoutViewModel wasn't guarding against.
-            yield()
-            inserted += post
-            return inserted.size.toLong()
-        }
-        override suspend fun setLiked(id: Long, liked: Boolean) {}
-        override suspend fun deleteAll() { inserted.clear() }
-    }
-
     /** [days]/[exercisesByDay] fake a single monthly plan's persisted state, keyed by day id —
      * enough for [MonthlyPlanDayWorkoutPlanner.resolveDay] to run against without a real Room
      * database. Every other [MonthlyPlanRepository] method (regenerate/adaptive-scheduling/PR
@@ -434,12 +398,10 @@ class WorkoutViewModelTest {
         val liveSink: FakeLiveSink = FakeLiveSink(),
     ) {
         val clock = FakeClock()
-        val communityPostDao = FakeCommunityPostDao()
         val monthlyPlanRepository = demoMonthlyPlanRepository()
         val viewModel = WorkoutViewModel(
             exerciseRepository = FakeExerciseRepository(testExercises),
             workoutRepository = workoutRepository,
-            communityRepository = CommunityRepository(communityPostDao, FakeSettingsDao()),
             monthlyPlanRepository = monthlyPlanRepository,
             databaseReady = CompletableDeferred(Unit),
             elapsedRealtimeMillis = clock::now,
@@ -475,7 +437,6 @@ class WorkoutViewModelTest {
         val vm = WorkoutViewModel(
             exerciseRepository = FakeExerciseRepository(testExercises),
             workoutRepository = FakeWorkoutRepository(),
-            communityRepository = CommunityRepository(FakeCommunityPostDao(), FakeSettingsDao()),
             monthlyPlanRepository = FakeMonthlyPlanRepository(), // todayCard defaults to NoPlan
             databaseReady = CompletableDeferred(Unit),
         )
@@ -491,7 +452,6 @@ class WorkoutViewModelTest {
         val vm = WorkoutViewModel(
             exerciseRepository = FakeExerciseRepository(testExercises),
             workoutRepository = FakeWorkoutRepository(),
-            communityRepository = CommunityRepository(FakeCommunityPostDao(), FakeSettingsDao()),
             monthlyPlanRepository = FakeMonthlyPlanRepository(todayCard = TodayMonthlyPlanCard.RestDay),
             databaseReady = CompletableDeferred(Unit),
         )
@@ -505,7 +465,6 @@ class WorkoutViewModelTest {
         val vm = WorkoutViewModel(
             exerciseRepository = FakeExerciseRepository(testExercises),
             workoutRepository = FakeWorkoutRepository(),
-            communityRepository = CommunityRepository(FakeCommunityPostDao(), FakeSettingsDao()),
             monthlyPlanRepository = FakeMonthlyPlanRepository(
                 todayCard = TodayMonthlyPlanCard.Unavailable(dayId = 5L, sessionType = "Đẩy"),
             ),
@@ -521,7 +480,6 @@ class WorkoutViewModelTest {
         val vm = WorkoutViewModel(
             exerciseRepository = FakeExerciseRepository(testExercises),
             workoutRepository = FakeWorkoutRepository(),
-            communityRepository = CommunityRepository(FakeCommunityPostDao(), FakeSettingsDao()),
             monthlyPlanRepository = FakeMonthlyPlanRepository(todayCard = TodayMonthlyPlanCard.PlanFinished),
             databaseReady = CompletableDeferred(Unit),
         )
@@ -753,126 +711,6 @@ class WorkoutViewModelTest {
     }
 
     @Test
-    fun `the session's PR badge text is what actually gets posted`() = runTest(testDispatcher) {
-        val h = Harness()
-        h.workoutRepository.personalRecordToReturn = SessionPersonalRecord(exerciseId = 1L, exerciseName = "Deadlift", weightKg = 110.0)
-        advanceThroughEntireSession(h)
-
-        h.viewModel.openShareComposer()
-        h.viewModel.submitShareComposer()
-        testDispatcher.scheduler.runCurrent()
-
-        val post = h.communityPostDao.inserted.single()
-        assertEquals("PR MỚI · DEADLIFT 110 KG", post.badgeText)
-        h.finish()
-    }
-
-    @Test
-    fun `sharing a finished session creates a real community post from the session summary`() = runTest(testDispatcher) {
-        val h = Harness()
-        h.workoutRepository.streakDaysToReturn = 3
-        advanceThroughEntireSession(h)
-        val state = h.viewModel.uiState.value
-
-        h.viewModel.openShareComposer()
-        h.viewModel.submitShareComposer()
-        testDispatcher.scheduler.runCurrent()
-
-        assertEquals(1, h.communityPostDao.inserted.size)
-        val post = h.communityPostDao.inserted.single()
-        assertEquals(CommunityPostType.WORKOUT_SHARE, post.postType)
-        assertEquals(state.dayLabel, post.dayLabel)
-        assertEquals(state.sessionElapsedSeconds, post.durationSeconds)
-        assertEquals(state.sessionTotalVolumeKg, post.totalVolumeKg)
-        assertEquals(3, post.streakDays)
-        // Gate 6c — an untouched composer submits with its own defaults: empty draft text (so
-        // shareWorkout()'s fallback copy lands in bodyText) and category pre-selected to PROGRESS
-        // ("Tiến bộ", the mock's own pre-selected pill).
-        assertEquals("Vừa hoàn thành buổi tập!", post.bodyText)
-        assertEquals(CommunityPostType.PROGRESS, post.category)
-        assertEquals("", post.timeLabel)
-        assertTrue(post.createdAtMillis != null)
-        assertTrue(h.viewModel.uiState.value.sessionShared)
-        assertFalse(h.viewModel.uiState.value.isShareComposerOpen)
-        h.finish()
-    }
-
-    @Test
-    fun `opening the composer again after a real post already went through does not reopen it`() = runTest(testDispatcher) {
-        val h = Harness()
-        advanceThroughEntireSession(h)
-
-        h.viewModel.openShareComposer()
-        h.viewModel.submitShareComposer()
-        testDispatcher.scheduler.runCurrent()
-        assertTrue(h.viewModel.uiState.value.sessionShared)
-        assertFalse(h.viewModel.uiState.value.isShareComposerOpen)
-
-        h.viewModel.openShareComposer()
-
-        assertFalse(h.viewModel.uiState.value.isShareComposerOpen)
-        assertEquals(1, h.communityPostDao.inserted.size)
-        h.finish()
-    }
-
-    @Test
-    fun `the composer's own draft text and category are what actually get posted`() = runTest(testDispatcher) {
-        val h = Harness()
-        advanceThroughEntireSession(h)
-
-        h.viewModel.openShareComposer()
-        h.viewModel.updateShareComposerText("  Buổi tập tốt nhất tuần này!  ")
-        h.viewModel.selectShareComposerCategory(CommunityPostType.QA)
-        h.viewModel.submitShareComposer()
-        testDispatcher.scheduler.runCurrent()
-
-        val post = h.communityPostDao.inserted.single()
-        assertEquals("Buổi tập tốt nhất tuần này!", post.bodyText)
-        assertEquals(CommunityPostType.QA, post.category)
-        assertEquals(CommunityPostType.WORKOUT_SHARE, post.postType)
-        h.finish()
-    }
-
-    @Test
-    fun `closing the composer discards the draft and does not post`() = runTest(testDispatcher) {
-        val h = Harness()
-        advanceThroughEntireSession(h)
-
-        h.viewModel.openShareComposer()
-        h.viewModel.updateShareComposerText("draft that should never be posted")
-        h.viewModel.closeShareComposer()
-        testDispatcher.scheduler.runCurrent()
-
-        assertEquals(0, h.communityPostDao.inserted.size)
-        assertFalse(h.viewModel.uiState.value.isShareComposerOpen)
-        assertFalse(h.viewModel.uiState.value.sessionShared)
-        assertEquals("", h.viewModel.uiState.value.shareComposerText)
-        assertEquals(CommunityPostType.PROGRESS, h.viewModel.uiState.value.shareComposerCategory)
-        h.finish()
-    }
-
-    @Test
-    fun `sharing twice back-to-back before either coroutine resumes only creates one post`() = runTest(testDispatcher) {
-        val h = Harness()
-        advanceThroughEntireSession(h)
-        h.viewModel.openShareComposer()
-
-        // Deliberately no scheduler.runCurrent() between these two calls — both submitShareComposer()
-        // invocations happen on this (single) calling thread before either launched coroutine has
-        // had a chance to run at all. FakeCommunityPostDao.insert's yield() then lets the two
-        // resulting coroutines genuinely interleave once the scheduler does run, reproducing the
-        // exact race independent review found: without a synchronous check-and-set in
-        // submitShareComposer() (fixed after that review, for the original shareToCommunity() this
-        // replaced), this would insert two posts.
-        h.viewModel.submitShareComposer()
-        h.viewModel.submitShareComposer()
-        testDispatcher.scheduler.runCurrent()
-
-        assertEquals(1, h.communityPostDao.inserted.size)
-        h.finish()
-    }
-
-    @Test
     fun `superset completing A moves to B with B's planned values, no rest between them`() = runTest(testDispatcher) {
         val h = Harness()
         advanceToSupersetBlock(h)
@@ -984,7 +822,6 @@ class WorkoutViewModelTest {
         val vm = WorkoutViewModel(
             exerciseRepository = FakeExerciseRepository(testExercises),
             workoutRepository = workoutRepository,
-            communityRepository = CommunityRepository(FakeCommunityPostDao(), FakeSettingsDao()),
             monthlyPlanRepository = monthlyPlanRepository,
             databaseReady = CompletableDeferred(Unit),
             monthlyPlanDayId = 7L,
@@ -1066,7 +903,6 @@ class WorkoutViewModelTest {
         val vm = WorkoutViewModel(
             exerciseRepository = FakeExerciseRepository(testExercises),
             workoutRepository = FakeWorkoutRepository(),
-            communityRepository = CommunityRepository(FakeCommunityPostDao(), FakeSettingsDao()),
             monthlyPlanRepository = demoMonthlyPlanRepository(),
             databaseReady = CompletableDeferred(Unit),
             elapsedRealtimeMillis = clock::now,
@@ -1219,7 +1055,6 @@ class WorkoutViewModelTest {
         val vm = WorkoutViewModel(
             exerciseRepository = FakeExerciseRepository(testExercises),
             workoutRepository = workoutRepository,
-            communityRepository = CommunityRepository(FakeCommunityPostDao(), FakeSettingsDao()),
             monthlyPlanRepository = monthlyPlanRepository,
             databaseReady = CompletableDeferred(Unit),
             monthlyPlanDayId = 7L,
@@ -1291,7 +1126,6 @@ class WorkoutViewModelTest {
         val vm = WorkoutViewModel(
             exerciseRepository = FakeExerciseRepository(testExercises),
             workoutRepository = FakeWorkoutRepository(),
-            communityRepository = CommunityRepository(FakeCommunityPostDao(), FakeSettingsDao()),
             monthlyPlanRepository = demoMonthlyPlanRepository(),
             databaseReady = CompletableDeferred(Unit),
             elapsedRealtimeMillis = clock::now,
@@ -1321,7 +1155,6 @@ class WorkoutViewModelTest {
         val vm = WorkoutViewModel(
             exerciseRepository = FakeExerciseRepository(testExercises),
             workoutRepository = FakeWorkoutRepository(),
-            communityRepository = CommunityRepository(FakeCommunityPostDao(), FakeSettingsDao()),
             monthlyPlanRepository = demoMonthlyPlanRepository(),
             databaseReady = CompletableDeferred(Unit),
             elapsedRealtimeMillis = clock::now,
@@ -1364,7 +1197,6 @@ class WorkoutViewModelTest {
         val vm = WorkoutViewModel(
             exerciseRepository = FakeExerciseRepository(testExercises),
             workoutRepository = workoutRepository,
-            communityRepository = CommunityRepository(FakeCommunityPostDao(), FakeSettingsDao()),
             monthlyPlanRepository = monthlyPlanRepository,
             databaseReady = CompletableDeferred(Unit),
             monthlyPlanDayId = 7L,
@@ -1405,7 +1237,6 @@ class WorkoutViewModelTest {
         val vm = WorkoutViewModel(
             exerciseRepository = FakeExerciseRepository(testExercises),
             workoutRepository = FakeWorkoutRepository(),
-            communityRepository = CommunityRepository(FakeCommunityPostDao(), FakeSettingsDao()),
             monthlyPlanRepository = monthlyPlanRepository,
             databaseReady = CompletableDeferred(Unit),
             monthlyPlanDayId = 7L,
@@ -1453,7 +1284,6 @@ class WorkoutViewModelTest {
         val vm = WorkoutViewModel(
             exerciseRepository = FakeExerciseRepository(testExercises),
             workoutRepository = FakeWorkoutRepository(),
-            communityRepository = CommunityRepository(FakeCommunityPostDao(), FakeSettingsDao()),
             monthlyPlanRepository = monthlyPlanRepository,
             databaseReady = CompletableDeferred(Unit),
             monthlyPlanDayId = 7L,
@@ -1482,7 +1312,6 @@ class WorkoutViewModelTest {
         val vm = WorkoutViewModel(
             exerciseRepository = FakeExerciseRepository(testExercises),
             workoutRepository = FakeWorkoutRepository(),
-            communityRepository = CommunityRepository(FakeCommunityPostDao(), FakeSettingsDao()),
             monthlyPlanRepository = monthlyPlanRepository,
             databaseReady = CompletableDeferred(Unit),
             monthlyPlanDayId = 7L,
@@ -1512,7 +1341,6 @@ class WorkoutViewModelTest {
         val vm = WorkoutViewModel(
             exerciseRepository = FakeExerciseRepository(testExercises),
             workoutRepository = workoutRepository,
-            communityRepository = CommunityRepository(FakeCommunityPostDao(), FakeSettingsDao()),
             monthlyPlanRepository = monthlyPlanRepository,
             databaseReady = CompletableDeferred(Unit),
             monthlyPlanDayId = 7L,
@@ -1545,7 +1373,6 @@ class WorkoutViewModelTest {
         val vm = WorkoutViewModel(
             exerciseRepository = FakeExerciseRepository(testExercises),
             workoutRepository = FakeWorkoutRepository(),
-            communityRepository = CommunityRepository(FakeCommunityPostDao(), FakeSettingsDao()),
             monthlyPlanRepository = monthlyPlanRepository,
             databaseReady = CompletableDeferred(Unit),
             monthlyPlanDayId = 7L,
@@ -2264,7 +2091,6 @@ class WorkoutViewModelTest {
         val second = WorkoutViewModel(
             exerciseRepository = FakeExerciseRepository(exercises),
             workoutRepository = repo,
-            communityRepository = CommunityRepository(FakeCommunityPostDao(), FakeSettingsDao()),
             monthlyPlanRepository = demoMonthlyPlanRepository(),
             databaseReady = CompletableDeferred(Unit),
             elapsedRealtimeMillis = FakeClock()::now,

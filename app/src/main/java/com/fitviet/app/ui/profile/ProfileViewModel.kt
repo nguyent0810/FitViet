@@ -104,8 +104,6 @@ class ProfileViewModel(private val repository: ProfileRepository) : ViewModel() 
 
     fun selectWeightHistoryRange(range: WeightHistoryRange) { weightHistoryRange.value = range }
 
-    fun toggleDonated() = viewModelScope.launch { repository.toggleDonated() }
-
     fun openUpdateSheet() {
         sheets.value = SheetState(showUpdate = true)
     }

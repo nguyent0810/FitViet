@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -758,6 +757,3 @@ internal fun SaveTemplateDialog(defaultName: String, onSave: (String) -> Unit, o
     )
 }
 
-/** Small horizontal spacer used between inline controls. */
-@Composable
-internal fun HSpace(width: Int) = Spacer(modifier = Modifier.width(width.dp))

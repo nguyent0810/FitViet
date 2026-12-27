@@ -31,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -56,8 +57,6 @@ import com.fitviet.app.ui.calendar.WorkoutCalendarViewModel
 import com.fitviet.app.ui.common.HrMessenger
 import com.fitviet.app.ui.common.HrSnackbarHost
 import com.fitviet.app.ui.common.LocalHrMessenger
-import com.fitviet.app.ui.community.CommunityScreen
-import com.fitviet.app.ui.community.CommunityViewModel
 import com.fitviet.app.ui.credits.CreditsScreen
 import com.fitviet.app.ui.dashboard.DashboardScreen
 import com.fitviet.app.ui.dashboard.DashboardViewModel
@@ -702,17 +701,29 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                 val viewModel: CalendarViewModel = viewModel(factory = CalendarViewModel.Factory(container.mealPlanRepository))
                 CalendarScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
             }
-            // Hidden: nothing in the UI navigates here (the feed is local-only with no real backend).
-            // Kept registered so the feature can return without re-plumbing.
-            composable(FitVietDestination.Community.route) {
-                val viewModel: CommunityViewModel = viewModel(factory = CommunityViewModel.Factory(container.communityRepository))
-                CommunityScreen(viewModel = viewModel)
-            }
-            composable(FitVietDestination.Handbook.route) {
+            composable(FitVietDestination.Handbook.route) { handbookEntry ->
                 val viewModel: HandbookViewModel = viewModel(factory = HandbookViewModel.Factory(container.handbookRepository))
                 // W3-I — on wide windows the library shows the picked exercise beside the list.
                 var selectedExerciseId by rememberSaveable { mutableStateOf<Long?>(null) }
                 val twoPane = windowLayout.listDetail
+                // W3-D — "Sửa" on a custom exercise in the detail pane opens the edit form; it reports
+                // back here (CustomExerciseEditResult) so the pane re-reads the edited exercise, or
+                // closes when the exercise was deleted.
+                var paneVersion by rememberSaveable { mutableIntStateOf(0) }
+                val editResults = handbookEntry.savedStateHandle
+                val savedId by editResults.getStateFlow<Long?>(CustomExerciseEditResult.SAVED, null).collectAsStateWithLifecycle()
+                val deletedId by editResults.getStateFlow<Long?>(CustomExerciseEditResult.DELETED, null).collectAsStateWithLifecycle()
+                LaunchedEffect(savedId) {
+                    val id = savedId ?: return@LaunchedEffect
+                    selectedExerciseId = id
+                    paneVersion++
+                    editResults[CustomExerciseEditResult.SAVED] = null
+                }
+                LaunchedEffect(deletedId) {
+                    val id = deletedId ?: return@LaunchedEffect
+                    if (selectedExerciseId == id) selectedExerciseId = null
+                    editResults[CustomExerciseEditResult.DELETED] = null
+                }
                 // Window got narrow (rotation, fold closed) with an exercise open: keep showing it,
                 // as a normal detail screen.
                 LaunchedEffect(twoPane) {
@@ -753,8 +764,10 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                             ExerciseDetailPane(
                                 container = container,
                                 exerciseId = id,
+                                version = paneVersion,
                                 onClose = { selectedExerciseId = null },
                                 onOpenExercise = { other -> selectedExerciseId = other },
+                                onEditCustom = { other -> navController.navigate(FitVietDestination.CustomExerciseEdit.createRoute(other)) },
                             )
                         },
                         emptyDetailText = stringResource(R.string.two_pane_pick_exercise),
@@ -769,9 +782,15 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                     viewModel = viewModel,
                     onBack = { navController.popBackStack() },
                     // Replace the form with the new exercise's detail, so Back returns to the library.
+                    // W3-D — the two-pane library shows it in its detail pane instead.
                     onSaved = { exerciseId ->
-                        navController.navigate(FitVietDestination.ExerciseDetail.createRoute(exerciseId)) {
-                            popUpTo(FitVietDestination.CustomExerciseNew.route) { inclusive = true }
+                        if (windowLayout.listDetail && navController.previousBackStackEntry?.destination?.route == FitVietDestination.Handbook.route) {
+                            navController.previousBackStackEntry?.savedStateHandle?.set(CustomExerciseEditResult.SAVED, exerciseId)
+                            navController.popBackStack()
+                        } else {
+                            navController.navigate(FitVietDestination.ExerciseDetail.createRoute(exerciseId)) {
+                                popUpTo(FitVietDestination.CustomExerciseNew.route) { inclusive = true }
+                            }
                         }
                     },
                 )
@@ -786,16 +805,29 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                 val viewModel: CustomExerciseViewModel = viewModel(
                     factory = CustomExerciseViewModel.Factory(container.exerciseRepository, exerciseId) { id -> container.exerciseRepository.getById(id) },
                 )
+                // W3-D — opened from the two-pane library: report back to it instead of stacking a
+                // detail screen on top (the pane shows the detail).
+                val fromLibraryPane = windowLayout.listDetail && navController.previousBackStackEntry?.destination?.route == FitVietDestination.Handbook.route
                 CustomExerciseScreen(
                     viewModel = viewModel,
                     onBack = { navController.popBackStack() },
                     onSaved = { id ->
-                        navController.navigate(FitVietDestination.ExerciseDetail.createRoute(id)) {
-                            popUpTo(FitVietDestination.ExerciseDetail.route) { inclusive = true }
+                        if (fromLibraryPane) {
+                            navController.previousBackStackEntry?.savedStateHandle?.set(CustomExerciseEditResult.SAVED, id)
+                            navController.popBackStack()
+                        } else {
+                            navController.navigate(FitVietDestination.ExerciseDetail.createRoute(id)) {
+                                popUpTo(FitVietDestination.ExerciseDetail.route) { inclusive = true }
+                            }
                         }
                     },
                     onDeleted = {
-                        if (!navController.popBackStack(FitVietDestination.ExerciseDetail.route, inclusive = true)) navController.popBackStack()
+                        if (fromLibraryPane) {
+                            navController.previousBackStackEntry?.savedStateHandle?.set(CustomExerciseEditResult.DELETED, exerciseId)
+                            navController.popBackStack()
+                        } else if (!navController.popBackStack(FitVietDestination.ExerciseDetail.route, inclusive = true)) {
+                            navController.popBackStack()
+                        }
                     },
                 )
             }
@@ -900,7 +932,6 @@ private fun WorkoutDestination(
         factory = WorkoutViewModel.Factory(
             exerciseRepository = container.exerciseRepository,
             workoutRepository = container.workoutRepository,
-            communityRepository = container.communityRepository,
             monthlyPlanRepository = container.monthlyPlanRepository,
             databaseReady = container.databaseReady,
             monthlyPlanDayId = monthlyPlanDayId,
@@ -998,11 +1029,14 @@ private fun ListDetailPanes(
 private fun ExerciseDetailPane(
     container: AppContainer,
     exerciseId: Long,
+    /** Bumped after the exercise was edited, so a fresh ViewModel re-reads it. */
+    version: Int,
     onClose: () -> Unit,
     onOpenExercise: (Long) -> Unit,
+    onEditCustom: (Long) -> Unit,
 ) {
     val viewModel: ExerciseDetailViewModel = viewModel(
-        key = "exercise-detail-pane-$exerciseId",
+        key = "exercise-detail-pane-$exerciseId-v$version",
         factory = ExerciseDetailViewModel.Factory(
             exerciseId,
             container.exerciseRepository,
@@ -1010,5 +1044,11 @@ private fun ExerciseDetailPane(
             container.monthlyPlanRepository,
         ),
     )
-    ExerciseDetailScreen(viewModel = viewModel, onBack = onClose, onOpenExercise = onOpenExercise)
+    ExerciseDetailScreen(viewModel = viewModel, onBack = onClose, onOpenExercise = onOpenExercise, onEditCustom = onEditCustom)
+}
+
+/** W3-D — savedStateHandle keys the custom-exercise edit form sets on the two-pane library. */
+private object CustomExerciseEditResult {
+    const val SAVED = "custom_exercise_saved"
+    const val DELETED = "custom_exercise_deleted"
 }

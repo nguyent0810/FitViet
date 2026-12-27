@@ -14,7 +14,4 @@
     <string name="settings_theme_dark_desc">Nền tối, dễ chịu trong phòng tập và buổi tối.</string>
     <string name="settings_theme_light_desc">Nền sáng, dễ đọc dưới nắng.</string>
     <string name="diary_empty_action">Bắt đầu buổi tập</string>
-    <plurals name="profile_weight_chart_cd">
-        <item quantity="other">Biểu đồ cân nặng: %1$d lần cân, từ %2$s đến %3$s</item>
-    </plurals>
 </resources>

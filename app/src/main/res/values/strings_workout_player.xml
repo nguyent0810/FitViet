@@ -145,9 +145,6 @@
     <string name="wp_backdated_start">Bắt đầu ghi</string>
 
     <!-- Finished screen -->
-    <string name="wp_finished_prs">PR MỚI (%1$d)</string>
-    <string name="wp_finished_muscles">NHÓM CƠ ĐÃ TẬP</string>
-    <string name="wp_finished_notes">GHI CHÚ</string>
     <string name="wp_save_template">Lưu thành mẫu</string>
     <string name="wp_template_saved_short">Đã lưu mẫu ✓</string>
     <string name="wp_save_template_title">Lưu thành mẫu</string>

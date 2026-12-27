@@ -66,8 +66,6 @@ class ProfileRepository(
 
     suspend fun cycleUnits() = updateSettings { it.copy(useImperialUnits = !it.useImperialUnits) }
 
-    suspend fun toggleDonated() = updateSettings { it.copy(hasDonated = !it.hasDonated) }
-
     /** Schema v24 — the rest countdown between sets, chosen in Settings. Clamped here, at the
      * single write site, so no caller can persist a value the workout timer can't sensibly run. */
     suspend fun setRestSeconds(seconds: Int) = updateSettings {

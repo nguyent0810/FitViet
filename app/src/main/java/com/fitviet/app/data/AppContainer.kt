@@ -17,7 +17,6 @@ import com.fitviet.app.data.local.seed.SeedGateInput
 import com.fitviet.app.data.local.seed.SharedPreferencesSeedStampStore
 import com.fitviet.app.data.photos.ProgressPhotoStore
 import com.fitviet.app.data.preferences.ThemePreferences
-import com.fitviet.app.data.repository.CommunityRepository
 import com.fitviet.app.data.repository.DashboardRepository
 import com.fitviet.app.data.repository.DiaryRepository
 import com.fitviet.app.data.repository.HandbookRepository
@@ -157,7 +156,6 @@ class AppContainer(
         weekStreakRepository = weekStreakRepository,
         exerciseDao = database.exerciseDao(),
     )
-    val communityRepository = CommunityRepository(database.communityPostDao(), database.settingsDao())
     val handbookRepository = HandbookRepository(database.exerciseDao(), database.foodDao())
     val settingsRepository = SettingsRepository(
         database = database,

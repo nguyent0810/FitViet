@@ -14,8 +14,4 @@
     <string name="settings_theme_dark_desc">Dark background, easy on the eyes at the gym and at night.</string>
     <string name="settings_theme_light_desc">Light background, easier to read in sunlight.</string>
     <string name="diary_empty_action">Start a workout</string>
-    <plurals name="profile_weight_chart_cd">
-        <item quantity="one">Weight chart: %1$d weigh-in, from %2$s to %3$s</item>
-        <item quantity="other">Weight chart: %1$d weigh-ins, from %2$s to %3$s</item>
-    </plurals>
 </resources>

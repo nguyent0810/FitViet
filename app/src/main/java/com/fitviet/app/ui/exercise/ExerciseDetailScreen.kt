@@ -88,7 +88,7 @@ fun ExerciseDetailScreen(
     viewModel: ExerciseDetailViewModel,
     onBack: () -> Unit,
     onOpenExercise: (Long) -> Unit = {},
-    /** W3-A — "Sửa" on a custom exercise; null hides it (e.g. the two-pane library). */
+    /** W3-A — "Sửa" on a custom exercise; null hides it. */
     onEditCustom: ((Long) -> Unit)? = null,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()

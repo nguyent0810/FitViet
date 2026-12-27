@@ -7,40 +7,27 @@
     <string name="nav_programs">Giáo án</string>
     <string name="nav_workout_fab">TẬP</string>
     <string name="nav_nutrition">Dinh dưỡng</string>
-    <string name="nav_community">Cộng đồng</string>
     <string name="nav_progress">Tiến độ</string>
     <string name="nav_workout_fab_cd">Bắt đầu buổi tập</string>
     <string name="common_back">Quay lại</string>
     <string name="common_clear_search">Xoá nội dung tìm kiếm</string>
-    <string name="dashboard_greeting_generic">Chào bạn</string>
     <string name="dashboard_profile_cd">Hồ sơ</string>
     <string name="dashboard_week_day_done_cd">%1$s: đã tập</string>
     <string name="dashboard_week_day_pending_cd">%1$s: hôm nay, chưa tập</string>
     <string name="dashboard_week_day_empty_cd">%1$s: không tập</string>
-    <string name="dashboard_volume_bar_cd">%1$s: %2$s kg</string>
-    <string name="dashboard_volume_empty">Chưa có buổi tập nào trong khoảng này</string>
     <string name="programs_upcoming_rest_day">Ngày nghỉ · phục hồi</string>
-    <string name="community_like_action">Thích</string>
-    <string name="community_unlike_action">Bỏ thích</string>
-    <string name="community_likes_cd">%1$s lượt thích</string>
-    <string name="community_empty">Chưa có bài viết nào trong mục này</string>
 
     <!-- Redesign Gate 2a — single-screen onboarding (replaces GoalLevelScreen + SplitScreen) -->
     <string name="onboarding_kicker">FITVIET · MIỄN PHÍ 100%</string>
-    <string name="onboarding_title">Trả lời 3 câu,\ntập luôn hôm nay</string>
     <string name="onboarding_goal_label">MỤC TIÊU</string>
     <!-- Mock's onboarding pill for MAINTAIN is the short "Khỏe mạnh", distinct from goal_health_title
          ("Giữ dáng, khỏe mạnh") which Profile/Quick Generate show as a longer standalone label. -->
     <string name="onboarding_goal_maintain_pill">Khỏe mạnh</string>
     <string name="goal_muscle_gain_title">Tăng cơ</string>
-    <string name="goal_muscle_gain_sub">Xây dựng khối cơ, tăng cân sạch</string>
     <string name="goal_fat_loss_title">Giảm mỡ</string>
     <string name="goal_strength_title">Tăng sức mạnh</string>
-    <string name="goal_strength_sub">Tập trung các bài compound nặng</string>
     <string name="goal_health_title">Giữ dáng, khỏe mạnh</string>
-    <string name="goal_health_sub">Duy trì vận động đều đặn</string>
     <string name="onboarding_equipment_label">BẠN TẬP Ở ĐÂU</string>
-    <string name="onboarding_days_label">SỐ BUỔI / TUẦN</string>
     <string name="onboarding_note">Trình độ, kiểu chia buổi, cân nặng… app tự ước lượng và học dần từ các buổi tập — chỉnh sau trong Hồ sơ nếu muốn.</string>
     <string name="onboarding_submit">Tạo lịch &amp; vào tập →</string>
     <string name="onboarding_footer">Không cần tài khoản · dữ liệu lưu trên máy</string>
@@ -98,7 +85,7 @@
     <string name="monthly_plan_day_locked_banner">Ngày này đã có lịch sử tập — không thể thay đổi</string>
     <string name="monthly_plan_exercise_swap">Đổi bài</string>
     <string name="monthly_plan_exercise_swap_equipment">Không có dụng cụ này</string>
-    <string name="monthly_plan_exercise_meta">%1$d hiệp × %2$d–%3$d reps</string>
+    <string name="monthly_plan_exercise_meta">%1$d hiệp × %2$d–%3$d rep</string>
     <string name="monthly_plan_empty">Chưa có kế hoạch nào</string>
 
     <!-- "Hit & Run" (Gate 63+) — adaptive scheduling prompt -->
@@ -126,7 +113,6 @@
     <string name="dashboard_date_line">%1$s, %2$d/%3$d</string>
 
     <!-- 1b Dashboard -->
-    <string name="dashboard_greeting">Chào %1$s</string>
     <string name="dashboard_hero_label">BUỔI HÔM NAY</string>
     <!-- Redesign Gate 2c — the Today card's "NGÀY N/Y" label, only shown once both are known. -->
     <string name="dashboard_hero_label_with_day">BUỔI HÔM NAY · NGÀY %1$d/%2$d</string>
@@ -146,24 +132,12 @@
     <string name="dashboard_plan_finished_meta">Tạo lịch tháng mới để tiếp tục</string>
     <string name="dashboard_already_completed_title">Đã hoàn thành hôm nay</string>
     <string name="dashboard_already_completed_meta">Hẹn gặp lại vào buổi tiếp theo</string>
-    <string name="dashboard_workout_in_progress">Đang tập · %1$s — chạm để kết thúc</string>
     <string name="dashboard_stat_streak">Chuỗi tuần</string>
-    <string name="dashboard_stat_sessions_this_week">Buổi/tuần</string>
-    <string name="dashboard_weekly_volume_title">Khối lượng</string>
-    <string name="dashboard_bar_rest">Nghỉ</string>
     <!-- Redesign Gate 2c — "Tuần này" 7-circle card. -->
     <string name="dashboard_week_card_title">Tuần này</string>
     <string name="dashboard_week_detail_done">Hôm nay: đã tập ✓</string>
     <string name="dashboard_week_detail_pending">Hôm nay: %1$s — chưa tập</string>
     <string name="dashboard_week_detail_no_session">Hôm nay: chưa tập</string>
-    <string name="dashboard_volume_pill_week">Tuần</string>
-    <string name="dashboard_volume_pill_month">4 tuần</string>
-    <string name="dashboard_full_diary_link">Nhật ký đầy đủ &amp; số đo cơ thể</string>
-    <string name="dashboard_muscle_balance_title">Cân bằng nhóm cơ tuần này</string>
-    <string name="dashboard_muscle_balance_empty">Chưa có buổi tập nào tuần này</string>
-    <string name="dashboard_muscle_balance_sets">%1$d set</string>
-    <string name="dashboard_nutrition_title">Dinh dưỡng hôm nay</string>
-    <string name="dashboard_nutrition_progress">%1$s / %2$s kcal</string>
 
 
 
@@ -190,15 +164,11 @@
     <string name="program_strength_5x5_desc">3 buổi mỗi tuần, ít bài nhưng nhiều hiệp nặng với các bài tạ đòn cơ bản. Tăng tạ đều mỗi tuần.</string>
     <string name="program_beginner_fullbody_3_title">Toàn thân cho người mới 3 buổi</string>
     <string name="program_beginner_fullbody_3_desc">Bắt đầu đúng cách: 3 buổi toàn thân với máy và tạ dễ học, khoảng 50 phút mỗi buổi.</string>
-    <string name="program_ppl_6_title">Đẩy · Kéo · Chân 6 buổi</string>
     <string name="program_ppl_6_desc">Đẩy, Kéo, Chân, mỗi nhóm cơ tập 2 lần một tuần. Khối lượng cao cho người tập lâu năm.</string>
-    <string name="program_upper_lower_4_title">Thân trên · Thân dưới 4 buổi</string>
     <string name="program_upper_lower_4_desc">Thân trên và thân dưới xen kẽ, mỗi nhóm cơ 2 lần một tuần. Lịch cân bằng, dễ theo.</string>
-    <string name="program_phul_4_title">PHUL: sức mạnh và cơ bắp</string>
     <string name="program_phul_4_desc">Mỗi tuần 2 buổi sức mạnh (tạ nặng, ít rep) và 2 buổi tăng cơ (nhiều rep hơn).</string>
     <string name="program_bro_split_5_title">Chia nhóm cơ 5 buổi</string>
     <string name="program_bro_split_5_desc">Mỗi buổi một nhóm cơ: ngực, lưng, chân, vai, tay. Kiểu chia buổi quen thuộc ở phòng gym.</string>
-    <string name="program_strength_upper_lower_4_title">Sức mạnh thân trên · thân dưới 4 buổi</string>
     <string name="program_strength_upper_lower_4_desc">4 buổi thân trên, thân dưới xoay quanh các bài compound nặng, tăng tạ mỗi tuần.</string>
     <string name="program_glute_focus_4_title">Mông đùi săn chắc cho nữ</string>
     <string name="program_glute_focus_4_desc">3 buổi tập trung mông và đùi, 1 buổi thân trên: hip thrust, RDL, lunge và các bài phụ cho mông.</string>
@@ -212,30 +182,18 @@
     <string name="program_busy_2day_desc">Ít thời gian? 2 buổi toàn thân 45 phút mỗi tuần vẫn giữ được sức khỏe và cơ bắp.</string>
     <string name="program_joint_friendly_3_title">Nhẹ nhàng cho khớp 3 buổi</string>
     <string name="program_joint_friendly_3_desc">Ưu tiên máy và cáp, không bật nhảy hay tạ đòn nặng. Hợp người lớn tuổi hoặc người mới quay lại tập.</string>
-    <string name="programs_free_badge">MIỄN PHÍ</string>
-    <string name="programs_card_meta">%1$d tuần · %2$d buổi/tuần · %3$s · %4$s</string>
     <string name="programs_empty">Không tìm thấy giáo án phù hợp</string>
     <string name="programs_exercises_section">Bài tập</string>
-    <string name="programs_import_button">+ Nhập</string>
-    <string name="programs_import_success">Đã nhập giáo án \"%1$s\".</string>
-    <string name="programs_import_success_with_skipped">Đã nhập giáo án \"%1$s\" (%2$d bài tập không có trong thư viện đã bị bỏ qua).</string>
-    <string name="programs_import_invalid">Tệp không đúng định dạng giáo án FitViet.</string>
-    <string name="programs_import_read_error">Không đọc được tệp đã chọn.</string>
-    <string name="programs_import_failed">Nhập giáo án thất bại, vui lòng thử lại.</string>
 
     <!-- Redesign Gate 2b — program card actions (schedule_export_* renamed from the retired
          Weekly Schedule screen's own strings, now live on the program card itself). -->
-    <string name="programs_preview_button">Xem trước</string>
-    <string name="programs_export_button">Chia sẻ</string>
     <string name="programs_export_chooser_title">Chia sẻ giáo án</string>
     <string name="programs_export_failed">Không tạo được tệp giáo án, vui lòng thử lại.</string>
     <string name="programs_replace_plan_title">Thay kế hoạch hiện tại?</string>
-    <string name="programs_replace_plan_body">Tạo kế hoạch từ \"%1$s\" sẽ thay lịch tập tháng bạn đang dùng.</string>
     <string name="programs_replace_plan_confirm">Tạo kế hoạch mới</string>
     <string name="programs_regenerate_body">Tạo lại sẽ thay thế lịch tháng đang hoạt động của bạn.</string>
 
     <!-- Redesign Phase 3a — Kế hoạch tab's plan progress/today/upcoming cluster. -->
-    <string name="programs_plan_label">KẾ HOẠCH THÁNG %1$d · %2$s · TUẦN %3$d/%4$d</string>
     <string name="programs_plan_regenerate_link">Tạo lại ⟳</string>
     <string name="programs_plan_sessions_completed">%1$d/%2$d buổi hoàn thành</string>
     <string name="programs_today_label_with_day">HÔM NAY · NGÀY %1$d</string>
@@ -278,12 +236,9 @@
          (replacing the old StraightBlockDone interstitial); needs the exercise name since, unlike
          workout_rest_next above, the header hasn't switched to the new exercise yet. -->
     <string name="workout_rest_next_exercise">Tiếp theo: %1$s · %2$s kg × %3$d rep</string>
-    <string name="workout_add_rest">+15 giây</string>
-    <string name="workout_skip_rest">Bỏ qua →</string>
     <string name="workout_stat_sets">Set</string>
     <string name="workout_stat_volume">Tổng kg</string>
     <string name="workout_stat_time">Thời gian</string>
-    <string name="workout_stat_kcal">Kcal ước tính</string>
     <string name="workout_next_exercise">Bài tiếp theo: %1$s →</string>
     <string name="workout_finish_session">Hoàn tất buổi tập</string>
 
@@ -302,32 +257,14 @@
     <string name="workout_session_finished_title">XONG!</string>
     <!-- "Buổi N/M" (this plan's session progress, see WorkoutViewModel.readSessionPlanProgress)
          plus the existing streak stat, when a plan row is resolvable; streak-only otherwise. -->
-    <string name="workout_session_finished_subtitle_with_plan">Buổi %1$d/%2$d · chuỗi %3$d tuần</string>
-    <string name="workout_session_finished_subtitle_streak_only">Chuỗi %1$d tuần</string>
     <string name="workout_back_to_home">Về Hôm nay</string>
     <string name="workout_share_button">Chia sẻ buổi tập</string>
-    <string name="workout_share_chooser_title">Chia sẻ buổi tập</string>
     <string name="workout_share_text_headline">Vừa hoàn thành buổi tập: %1$s 💪</string>
     <string name="workout_share_text_stats">%1$d set · %2$s kg · %3$s · ~%4$d kcal</string>
     <string name="workout_share_text_footer">Tập cùng FitViet</string>
     <string name="workout_weight_kg">%1$s kg</string>
 
-    <!-- Redesign Gate 6c — Share composer -->
-    <string name="share_composer_title">Chia sẻ buổi tập</string>
-    <string name="share_composer_cancel">Huỷ</string>
-    <string name="share_composer_date">FITVIET · %1$d/%2$d/%3$d</string>
-    <string name="share_composer_workout_done">%1$s ✓</string>
-    <string name="share_composer_stat_kg">Kg</string>
-    <string name="share_composer_stat_minutes">Phút</string>
-    <string name="share_composer_placeholder">Viết vài dòng… (tuỳ chọn)</string>
-    <string name="share_composer_category_progress">Tiến bộ</string>
-    <string name="share_composer_category_qa">Hỏi đáp</string>
-    <string name="share_composer_category_share">Chia sẻ</string>
-    <string name="share_composer_submit">Đăng bài →</string>
-    <string name="share_composer_footer">Thẻ kết quả tự sinh — không cần soạn từ đầu</string>
-
     <!-- 2c Superset flow + technique picker -->
-    <string name="superset_title">Superset A</string>
     <string name="superset_badge">2 BÀI LIÊN TIẾP</string>
     <string name="superset_group_header">SIÊU HIỆP %1$s · %2$d VÒNG</string>
     <string name="superset_group_rest">Nghỉ %1$ds/vòng</string>
@@ -340,28 +277,13 @@
     <string name="superset_next_a1_to_a2">Xong A1 → chuyển A2</string>
     <string name="superset_next_rest">Xong A2 → nghỉ</string>
     <string name="superset_next_done">Xong A2 → hoàn thành</string>
-    <string name="superset_rest_title">Nghỉ sau vòng %1$d</string>
     <string name="superset_rest_next_round">Tiếp theo: Vòng %1$s · %2$s</string>
     <string name="superset_done_title">Superset hoàn thành!</string>
     <string name="superset_done_summary">%1$d vòng · %2$d set · %3$s + %4$s</string>
-    <string name="superset_technique_label">Kỹ thuật set cho bài này</string>
-    <string name="superset_technique_open">Kỹ thuật set</string>
-    <string name="superset_technique_other">Khác: antagonist superset · compound set · giant set · circuit</string>
-    <string name="technique_straight_name">Straight set</string>
-    <string name="technique_straight_desc">nghỉ đủ giữa hiệp — cho bài compound</string>
-    <string name="technique_superset_name">Superset</string>
-    <string name="technique_superset_desc">2 bài liên tiếp — cho bài isolation</string>
-    <string name="technique_dropset_name">Drop set</string>
-    <string name="technique_dropset_desc">giảm tạ liên tục khi gần thất bại</string>
-    <string name="technique_pyramid_name">Pyramid</string>
-    <string name="technique_pyramid_desc">tăng/giảm tạ qua từng hiệp</string>
-    <string name="technique_restpause_name">Rest-pause</string>
-    <string name="technique_restpause_desc">nghỉ 10–20s rồi thêm vài rep</string>
 
     <!-- 1d Exercise detail -->
     <string name="exercise_back">Bài tập</string>
     <string name="exercise_instructions_title">Cách thực hiện</string>
-    <string name="exercise_mistakes_title">Lỗi thường gặp</string>
     <string name="custom_exercise_title">Tạo bài tập riêng</string>
     <string name="custom_exercise_entry_subtitle">Thêm máy hoặc bài tập ở phòng gym của bạn</string>
     <string name="custom_exercise_name_label">Tên bài tập</string>
@@ -403,9 +325,6 @@
     <string name="profile_measurements_empty">Chưa có số đo nào. Ghi lại cân nặng và số đo để theo dõi cơ thể thay đổi theo thời gian.</string>
     <string name="profile_weight_history_empty_range">Chưa đủ 2 lần đo trong khoảng này — thử chọn khoảng dài hơn</string>
     <string name="diary_empty_title">Nhật ký còn trống</string>
-    <string name="diary_empty_body">Hoàn thành buổi tập đầu tiên để xem khối lượng theo tuần, nhóm cơ đã tập, kỷ lục cá nhân và lịch sử buổi tập tại đây.</string>
-    <string name="diary_hint_no_session">%1$s · Chưa có buổi tập</string>
-    <string name="diary_composition_empty">Chưa có set nào được ghi trong 4 tuần qua</string>
     <string name="weekly_recap_empty_hint">Hoàn thành một buổi tập trong tuần này để xem tổng kết và chia sẻ.</string>
     <string name="calendar_month_empty">Chưa có buổi tập nào trong tháng này</string>
     <string name="exercise_sets_range">%1$d–%2$d</string>
@@ -419,27 +338,16 @@
     <string name="exercise_progress_reps">%1$d rep</string>
 
     <!-- 1f Diary & stats -->
-    <string name="diary_title">Nhật ký tập luyện</string>
     <string name="progress_title">Tiến độ</string>
-    <string name="progress_open_measurements">Số đo cơ thể</string>
-    <string name="diary_hint_trained">%1$s · %2$s — đã tập · %3$s, %4$s kg</string>
-    <string name="diary_hint_rest">%1$s · Ngày nghỉ</string>
-    <string name="diary_hint_today_pending">%1$s · Hôm nay — chưa tập</string>
-    <string name="diary_hint_future">%1$s · Chưa đến</string>
     <string name="diary_minutes">%1$d phút</string>
-    <string name="diary_weekly_volume_title">Khối lượng theo tuần</string>
     <string name="diary_week_label">T.%1$d</string>
     <string name="diary_pr_title">Kỷ lục cá nhân (PR)</string>
     <string name="diary_pr_empty">Chưa có kỷ lục nào — hoàn thành buổi tập đầu tiên để bắt đầu</string>
     <string name="diary_recent_title">Buổi gần đây</string>
     <string name="diary_recent_see_all">Xem tất cả</string>
-    <string name="diary_recent_empty">Chưa có buổi tập nào</string>
     <string name="diary_recent_meta">%1$s phút · %2$s kg</string>
 
     <!-- Muscle-group workload + movement-type distribution (features #8/#9) -->
-    <string name="diary_muscle_workload_title">Khối lượng theo nhóm cơ (4 tuần)</string>
-    <string name="diary_muscle_workload_empty">Chưa có buổi tập nào trong 4 tuần qua</string>
-    <string name="diary_muscle_workload_kg">%1$s kg</string>
     <string name="muscle_group_chest">Ngực</string>
     <string name="muscle_group_back">Lưng</string>
     <string name="muscle_group_legs">Chân</string>
@@ -452,23 +360,10 @@
     <string name="muscle_group_functional">Chức năng</string>
     <string name="muscle_group_cardio">Cardio</string>
     <string name="muscle_group_stretching">Giãn cơ</string>
-    <string name="diary_movement_type_title">Loại bài tập (4 tuần)</string>
-    <string name="diary_movement_type_compound">Bài tổng hợp (Compound)</string>
-    <string name="diary_movement_type_isolation">Bài cô lập (Isolation)</string>
-    <string name="diary_movement_type_sets">%1$d set</string>
     <string name="diary_open_weekly_recap">Tổng kết tuần</string>
 
     <!-- Weekly Recap (Gate D3) -->
-    <string name="weekly_recap_title">Tổng kết tuần</string>
-    <string name="weekly_recap_date_range">%1$s – %2$s</string>
-    <string name="weekly_recap_sessions">Buổi tập</string>
-    <string name="weekly_recap_volume">Khối lượng</string>
-    <string name="weekly_recap_muscle_balance">Cân bằng nhóm cơ</string>
-    <string name="weekly_recap_personal_bests">Kỷ lục hiện tại</string>
     <string name="weekly_recap_empty">Chưa có dữ liệu tuần này.</string>
-    <string name="weekly_recap_share">Chia sẻ</string>
-    <string name="weekly_recap_share_chooser_title">Chia sẻ tổng kết tuần</string>
-    <string name="weekly_recap_share_failed">Không thể tạo ảnh chia sẻ.</string>
 
     <!-- Workout calendar (Diary extension, feature 4) -->
     <string name="calendar_title">Lịch tập luyện</string>
@@ -565,11 +460,9 @@
     <string name="nutrition_plan_day_totals">%1$s kcal · %2$dg đạm · %3$dg tinh bột · %4$dg béo</string>
     <string name="nutrition_plan_regenerate_day">Tạo lại ngày</string>
     <string name="nutrition_plan_regenerate_week">Tạo lại tuần</string>
-    <string name="nutrition_plan_empty">Chưa có thực đơn — hãy tạo một thực đơn mới.</string>
 
     <!-- Swap sheet -->
     <string name="nutrition_swap_title">Đổi món</string>
-    <string name="nutrition_swap_reroll">Gợi ý khác ↻</string>
     <string name="nutrition_swap_empty">Không có gợi ý phù hợp.</string>
     <string name="nutrition_swap_kcal_delta_more">+%1$s kcal</string>
     <string name="nutrition_swap_kcal_delta_less">−%1$s kcal</string>
@@ -585,17 +478,9 @@
     <string name="profile_meta">%1$s · Mục tiêu: %2$s · %3$s</string>
     <string name="profile_measurements_title">Số đo cơ thể</string>
     <string name="profile_update_cta">+ Cập nhật</string>
-    <string name="profile_tile_weight">Cân nặng (kg)</string>
-    <string name="profile_tile_chest">Ngực (cm)</string>
-    <string name="profile_tile_waist">Eo (cm)</string>
-    <string name="profile_tile_arm">Tay (cm)</string>
     <!-- Unit-less tile labels — the tile's value text carries the unit itself so it stays correct
          when Đơn vị is set to lb/in (see profile_tile_weight etc. above, still kg/cm-labeled, used
          for the "+ Cập nhật" input fields, which always collect metric values). -->
-    <string name="profile_tile_weight_short">Cân nặng</string>
-    <string name="profile_tile_chest_short">Ngực</string>
-    <string name="profile_tile_waist_short">Eo</string>
-    <string name="profile_tile_arm_short">Tay</string>
     <string name="profile_settings_edit_profile">Chỉnh sửa hồ sơ</string>
     <string name="profile_settings_open_settings">Cài đặt</string>
     <string name="profile_edit_title">Chỉnh sửa hồ sơ</string>
@@ -605,18 +490,8 @@
     <string name="profile_edit_save">Lưu thay đổi</string>
     <string name="profile_settings_language">Ngôn ngữ</string>
     <string name="profile_lang_vi">Tiếng Việt</string>
-    <string name="profile_lang_en">English</string>
     <string name="profile_lang_en_beta">English (Beta)</string>
     <string name="profile_settings_backup">Sao lưu dữ liệu</string>
-    <string name="profile_settings_units">Đơn vị</string>
-    <string name="profile_unit_metric">kg / cm</string>
-    <string name="profile_unit_imperial">lb / in</string>
-    <string name="profile_donate_title" formatted="false">Ứng dụng miễn phí 100%</string>
-    <string name="profile_donate_body">Không quảng cáo, không thu phí. Nếu app hữu ích, bạn có thể ủng hộ để duy trì máy chủ và phát triển tính năng mới.</string>
-    <string name="profile_donate_cta">Ủng hộ dự án</string>
-    <string name="profile_donated_title">Cảm ơn bạn đã ủng hộ!</string>
-    <string name="profile_donated_body">Khoản đóng góp giúp duy trì máy chủ và giữ app miễn phí cho cộng đồng.</string>
-    <string name="profile_donated_undo">Hoàn tác (demo)</string>
     <string name="profile_update_sheet_title">Cập nhật số đo</string>
     <string name="profile_update_sheet_edit_title">Sửa lần đo</string>
     <string name="profile_update_save">Lưu</string>
@@ -629,27 +504,12 @@
     <string name="profile_history_delete_confirm_body">Hành động này không thể hoàn tác.</string>
     <string name="profile_history_delete_confirm_yes">Xóa</string>
     <string name="profile_history_delete_confirm_cancel">Hủy</string>
-    <string name="profile_weight_history_title">Lịch sử cân nặng</string>
     <string name="profile_weight_range_30d">30 ngày</string>
     <string name="profile_weight_range_3m">3 tháng</string>
     <string name="profile_weight_range_all">Tất cả</string>
     <string name="profile_weight_history_empty">Cần ít nhất 2 lần đo để vẽ biểu đồ</string>
 
-    <!-- 1h Community -->
-    <string name="community_title">Cộng đồng</string>
-    <string name="community_footer_note">Đăng bài từ màn hoàn thành buổi tập — không có nút đăng trống</string>
-    <string name="community_tab_latest">Mới nhất</string>
-    <string name="community_tab_qa">Hỏi đáp</string>
-    <string name="community_tab_progress">Tiến bộ</string>
-    <string name="community_comments">%1$d bình luận</string>
-    <string name="community_replies">%1$d trả lời</string>
-    <string name="community_best_answer">1 trả lời hay nhất</string>
-    <string name="community_age_just_now">Vừa xong</string>
-    <string name="community_age_minutes">%1$d phút trước</string>
-    <string name="community_age_hours">%1$d giờ trước</string>
-    <plurals name="community_age_days">
-        <item quantity="other">%1$d ngày trước</item>
-    </plurals>
+    <!-- Personal-record badge -->
     <!-- %1$s: exercise and weight, e.g. "KÉO XÔ 25 KG" -->
     <string name="pr_badge">PR MỚI · %1$s</string>
 
@@ -661,7 +521,6 @@
     <string name="handbook_foods_empty">Chưa có dữ liệu thực phẩm.</string>
     <string name="handbook_food_kcal">%1$d kcal/100g</string>
     <string name="handbook_food_macros">%1$sg đạm · %2$sg tinh bột · %3$sg béo</string>
-    <string name="handbook_muscle_group_exercise_count">%1$d bài tập</string>
     <plurals name="handbook_food_category_count">
         <item quantity="other">%1$d thực phẩm</item>
     </plurals>
@@ -686,7 +545,6 @@
     <string name="settings_backup_value">Lưu ra tệp</string>
     <string name="settings_restore_row">Khôi phục từ bản sao lưu</string>
     <string name="settings_restore_value">Chọn tệp</string>
-    <string name="settings_data_hint">Bản sao lưu là một tệp chứa toàn bộ dữ liệu của bạn. Hãy cất tệp ở nơi an toàn, ví dụ Google Drive, để chuyển sang máy khác hoặc phòng khi mất máy.</string>
     <string name="settings_restore_confirm_title">Khôi phục dữ liệu?</string>
     <string name="settings_restore_confirm_body">Toàn bộ dữ liệu hiện có trên máy sẽ được thay bằng dữ liệu trong bản sao lưu và không thể hoàn tác. Ứng dụng sẽ tự khởi động lại.</string>
     <string name="settings_restore_confirm_yes">Khôi phục</string>
@@ -729,7 +587,6 @@
 
     <!-- ui/reminders — RemindersScreen (Gate 38) -->
     <string name="reminders_title">Nhắc nhở tập luyện</string>
-    <string name="reminders_empty">Chưa có nhắc nhở nào. Thêm một nhắc nhở để bắt đầu.</string>
     <string name="reminders_add_button">+ Thêm nhắc nhở</string>
     <string name="reminders_state_on">Bật</string>
     <string name="reminders_state_off">Tắt</string>
