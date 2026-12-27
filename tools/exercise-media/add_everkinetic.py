@@ -37,6 +37,7 @@ if mode == 'list':
 png_dir, out_dir = sys.argv[3], sys.argv[4]
 os.makedirs(out_dir, exist_ok=True)
 from PIL import Image, ImageOps
+from line_art_webp import save_line_art
 W, H, PAD = 800, 533, 16
 def load(path):
     im = Image.open(path); im.seek(0)
@@ -59,7 +60,7 @@ for const, (ek, match) in E_EXPANSION.items():
             im = im.resize((max(1, round(im.width * s)), max(1, round(im.height * s))), Image.LANCZOS)
             canvas = Image.new('RGB', (W, H), (255, 255, 255))
             canvas.paste(im, ((W - im.width) // 2, H - PAD - im.height))
-            canvas.save(os.path.join(out_dir, f + '.webp'), 'WEBP', quality=72, method=6)
+            save_line_art(canvas, os.path.join(out_dir, f + '.webp'))
     for f, ph in zip(files, phases):
         entry = by_file.get(f + '.webp')
         if entry is None:

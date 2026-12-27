@@ -27,6 +27,19 @@ Everkinetic series, wger.de's own drawings, or github.com/everkinetic/data) is a
 uploads are rejected even when they carry a CC licence, because many are copied from commercial sources.
 `ExerciseMediaCreditsTest` fails if an image ships without a credit entry.
 
+### File format
+
+Every drawing is an 800x533 **8-level lossless WebP** (grey levels snapped, near-white to white, near-black to
+black), written by `line_art_webp.save_line_art`, which `convert.py`, `add_everkinetic.py` and
+`generated/to_webp.py` all call. It replaced lossy q70-72 WebP on 2026-12-27 (6.88 MB -> 4.58 MB for 578 files,
+no visible change in either theme: `docs/perf/webp-compare/`). To re-encode files added some other way, or to
+check that everything shipped is in this format:
+
+```sh
+python -I tools/exercise-media/reencode.py "$(pwd)"           # re-encode in place (idempotent)
+python -I tools/exercise-media/reencode.py "$(pwd)" --check   # exit 1 if any file is not in this format
+```
+
 ### Adding drawings for new exercises (P1-7)
 
 Exercises added after the first pass are mapped in `mapping.E_EXPANSION` (const -> Everkinetic id, match) and

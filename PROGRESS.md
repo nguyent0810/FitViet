@@ -3872,3 +3872,20 @@ touches (nav route, live-notification intent, Settings hint string).
   Instrumented `CraftSemanticsTest` + `NutritionSemanticsTest` via `adb -s 127.0.0.1:16416 shell am instrument`:
   **OK (8 tests)**.
 - Strings: `res/values*/strings_w3d.xml`.
+
+## APK size: exercise drawings re-encoded (branch `r2-apk-size-webp`, 2026-12-27)
+
+- **Release APK 13.71 → 11.41 MB (benchmark build; unsigned release 13.70 → 11.40 MB), under the 12 MB budget.**
+  The 578 drawings in `res/drawable-nodpi/` went from lossy WebP q70–72 (6.88 MB) to **lossless WebP of the grey
+  image snapped to 8 levels** (4.58 MB). Same 800×533, no alpha, minSdk 26 decodes it. Candidates (lossy q40–60,
+  lossless 6–32 levels), numbers and the both-theme visual comparison (12 drawings, ×3 crops, re-inked with the
+  app's ink/paper colours): `docs/perf/2026-12-27-w3d.md` › "Fix: illustrations re-encoded" and
+  `docs/perf/webp-compare/`. No visible difference; the old files' faint compression blotches are gone.
+- Generators keep producing the same format: `tools/exercise-media/line_art_webp.py` (`save_line_art`) is used by
+  `convert.py`, `add_everkinetic.py` and `generated/to_webp.py`; `reencode.py` re-encodes (idempotent) or
+  `--check`s the shipped files; `compare_sheet.py` makes the comparison sheets. README sections updated.
+- Pre-existing, not changed: lint `IconDuplicates` on `gen_dip_negative_1` / `gen_dip_support_hold_2` (identical
+  renders, identical bytes on master too).
+- **Verified**: `./gradlew.bat assembleDebug testDebugUnitTest lintDebug assembleRelease assembleBenchmark` green
+  (1,252 unit tests incl. `ExerciseMediaCreditsTest`, lint 0 errors). Not checked on the emulator (it was in use for
+  QA): worth a glance at an exercise detail + library list in both themes after merge.

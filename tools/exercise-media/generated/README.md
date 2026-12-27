@@ -21,7 +21,7 @@ with licence `Own work (FitViet)`, author `FitViet (generated, own work)`, file 
 | `page.html` | Renders one exercise: shared scale for both frames, bottom-aligned, 1600x1066 (2x), 5 px outline at 800 px |
 | `render.mjs` | Serves this folder on 127.0.0.1, drives page.html with playwright-core, writes `out/png/<CONST>_1.png` / `_2.png` |
 | `browser.mjs` | Finds a local Chrome/Edge (adapted from explainer-video, see below) |
-| `to_webp.py` | 800x533 lossy WebP (q70) into `res/drawable-nodpi/gen_*.webp`, rewrites the own-work credit entries and the generated block of `EXERCISE_PHOTOS` |
+| `to_webp.py` | 800x533 WebP (8-level lossless, `../line_art_webp.py`) into `res/drawable-nodpi/gen_*.webp`, rewrites the own-work credit entries and the generated block of `EXERCISE_PHOTOS` |
 | `contact_sheet.py` | Review grid of rendered frames and reference images |
 
 ## Run
