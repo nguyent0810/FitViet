@@ -768,7 +768,7 @@ internal object PushPatterns {
         val r = Body.ARM_REACH - 1f
         val pikeS = hand + Vec3(-0.5f * r, 0.85f * r, -hand.z)
         val dipS = Vec3(hand.x - 6f, hand.y + 20f, 0f)
-        val upS = Vec3(hand.x + 4f, hand.y + straightArmDrop(4f, hand.z - SHOULDER_Z, slack = 0.7f), 0f)
+        val upS = Vec3(hand.x + 2f, hand.y + straightArmDrop(2f, hand.z - SHOULDER_Z, slack = 0.7f), 0f)
         // Shoulder path pike -> dip -> up, solved at small steps so the hips stay on their arc round the feet.
         val stops = listOf(0f, 0.33f, 0.66f, 1f, 1.33f, 1.66f, 2f)
         val keys = LinkedHashMap<String, Pose>()
@@ -778,7 +778,7 @@ internal object PushPatterns {
             val q = if (u <= 1f) {
                 proto.copy(neck = lerp(10f, -14f, k), lumbar = lerp(0f, -6f, k))
             } else {
-                proto.copy(neck = lerp(-14f, -26f, k), lumbar = lerp(-6f, -16f, k), thoracic = lerp(0f, -6f, k))
+                proto.copy(neck = lerp(-14f, -28f, k), lumbar = lerp(-6f, -8f, k))
             }
             val lo = if (u <= 1f) lerp(95f, 55f, k) else 0f
             val hi = if (u <= 1f) lerp(170f, 165f, k) else 150f
