@@ -56,14 +56,15 @@ Key decisions:
   `shade`; `MotionPalette` maps inks to colours from `HrColors` (paper, accent fill, light/dark). The same
   scene is drawn by Compose on device and by java.awt in unit tests, so contact sheets reviewed off device
   are exactly what the app draws.
-- **Look** (see §2b for the current style). The body is a union of projected ellipsoids (exact silhouettes under orthographic projection)
-  and tapered capsules (sphere-swept cones), grouped per body part. Each group is drawn as one union: a
-  merged grown-shape fill for the contour, then the fills, so a limb has one clean outline. Muscle bellies
-  shape the silhouette (glutes, calves, delts, pecs, lats) and carry the highlight: primary muscles in the
-  brand lime with a soft light spot and a darker inner edge, secondary muscles a softer lime-into-body tone,
-  resting muscles a faint form light. Far-side limbs are a tone darker; one light gradient spans the whole
-  body so groups meet without tonal seams; a seam patch hides the hip joint where the near leg overlaps the
-  pelvis; a soft contact shadow grounds the figure.
+- **Look** (see §2b, pass 3, for the current construction). Each body chain (trunk with neck, head, each
+  arm, each leg) is built from analytic swept sections (`Sweep`, `BodySweep.kt`): elliptical cross-sections
+  along the bones whose exact projected width gives a smooth outline from any camera angle, with the anatomy
+  in the sections and matching joint radii so the parts of a chain union into one continuous silhouette.
+  Each group is drawn as one union: a merged grown-shape fill for the contour, then the fills, then a lit
+  copy of every part for two-tone shading. Target muscles are tapered belly shapes clipped to the chain's
+  own outline: primary muscles in the brand lime with a soft glow and a darker edge, secondary muscles a
+  softer lime-into-body tone. Far-side limbs are a tone darker; one light gradient spans the whole body so
+  groups meet without tonal seams; a soft contact shadow grounds the figure.
 - **Theme, motion, cost.** Colours come from `HrColors` at draw time (both themes). Reduced motion →
   the spec's most informative still. The clock runs only while `playing`, the host is RESUMED and the canvas
   is on screen; the clock is read only inside the draw lambda, so a frame never recomposes. Thumbnails use
@@ -95,6 +96,55 @@ Composition rules applied to both: near-side plates that sit in front of the bod
 the body; rig posts, cable towers, pulleys, cables and the mat are scenery that framing ignores (they may
 run off the card), so the figure and the essential equipment fill the cell; framing padding 4%; a soft
 contact shadow.
+
+### Pass 3 · from mannequin to athletic figure (current)
+
+Review of pass 2: composition good, but the figure still read as a wooden artist's mannequin (spherical
+knee/ankle joints, segmented limbs, mitten fists, egg head). Pass 3 rebuilt the body drawing; templates,
+solver, specs and equipment are unchanged. Comparison of every exercise's still, both themes:
+`docs/ui/r2-motion-proto/pass3-compare.png`.
+
+- **Seamless body (`Sweep`).** A body part is a chain of elliptical cross-sections (centre, front/side axes,
+  semi-axes, an offset of the section's middle) swept along the bone. For the screen-space axis at each
+  section the projected half-width on either side is exact for an ellipse
+  (`√((rf·f·n)² + (rs·s·n)²) ± offset`), so a biceps bulges forward, a calf backwards, the chest and glutes
+  show in side view and the V-taper in front view, whatever the camera. The outline is Catmull-Rom cubics
+  through the section edges with half-ellipse caps whose tangents continue the sides. Joint ends are
+  circular sections of a shared radius (`ELBOW_R`, `KNEE_R` …) capped by a semicircle on the joint, so two
+  parts union into a circular arc outside the bend and a crease inside: no joint spheres, no Path.op, no
+  per-frame boolean geometry (the union is the non-zero fill, the contour is the merged grown copies).
+- **Anatomy in the sections.** Trunk and neck are one sweep from the crotch to under the jaw through the
+  pelvis, lumbar and chest frames: glutes, a natural waist, ribs widening into lats and chest, the shoulder
+  line and the trapezius slope into the neck. Arm: deltoid dome (its size follows arm elevation, so a raised
+  arm has no lump in the armpit), a pinch at the deltoid insertion, biceps/triceps belly, forearm swell,
+  slim wrist. Leg: full upper thigh, quads teardrop above the knee, straight shin with the calf at the back,
+  slim Achilles.
+- **Head.** One chin-to-crown sweep (jaw tapering forward into the chin, cheekbones, widest cranium, crown),
+  a minimal nose, and short hair drawn exactly: the hair is the part of a slightly larger ellipsoid behind a
+  hairline plane; the plane's central section projects to an ellipse tangent to the hair silhouette, so the
+  visible hair is a crescent (face towards us) or the cap-side half plus that ellipse's bulge (back towards
+  us), with a gentle arc kept when the plane is seen edge-on. No face features.
+- **Hands and feet.** A fist when the hand is within 4.5 cm of a grip (bar, dumbbell, handle): back of the
+  hand to the knuckles, the fingers rolled round the grip axis, the thumb closing from the medial side. A
+  flat hand on the floor when the hand is low and free (push-up, plank, burpee): heel of the palm under the
+  wrist, fingers forward along the floor, thumb splayed. Otherwise a relaxed open hand. Trainers: heel
+  counter, collar, instep, toe spring, and a darker sole as overlay layers over the leg.
+- **Limb roots.** A limb drawn in front of the trunk would show its contour across the hip or shoulder. Its
+  root part's contour now fades in along the bone (alpha ramp) and the root joins the trunk's contour pass
+  instead, so the silhouette keeps its edge where the thigh or deltoid stands out past the trunk and there
+  is no seam inside. Legs sort against the trunk by the hip joint (`LEG_DEPTH_BIAS`), not the trunk's mean
+  depth, which a pitched camera brings "nearer" than the thighs.
+- **Shading.** Base tone for all skin parts, then every part's lit copy (shrunk, shifted to the light), so
+  the light falls continuously across the joints; the whole-body gradient is kept. Overlays (hair, shoe,
+  sole) are drawn whole on top. Muscle highlights are clipped to the chain's skin, fade out when the
+  muscle faces away, and get a thin darker edge (primary) so they sit on the smooth body; a part of the same
+  chain well in front of a lit muscle is redrawn over it with its contour faded at its own joint.
+- **Renderers.** Gradient alphas now multiply the ink's own alpha (the translucent rim keeps its alpha under
+  a fade); the Compose renderer opens one clip block for consecutive ops sharing a clip. API additions only
+  (`Sweep`, `Section`, `Shapes.conic`); `SceneBuilder`, `Scene`, `Op` and `MotionRuntime` are unchanged
+  for callers.
+- **Review tool.** `MotionTurntableTool` renders one exercise's still from seven camera yaws (both themes)
+  to check anatomy from every side.
 
 ## 3. Data format
 
@@ -280,6 +330,7 @@ agents by pattern family, each owning its templates and validator cases.
   much less if derived). Release APK after merging master (incl. the library expansion): 11.96 MB unsigned;
   the motion code's own share was not isolated (it is code only, no assets beyond the JSON; tens of KB after R8).
   Compare: the 578 bundled drawings weigh 4.58 MB today, all of which the system can eventually replace.
+- (Numbers below are from the first build; pass 3 figures — 58–106 ops, 0.51 ms build, ~3 ms per figure — are in §7.)
 - Scene build (solve + IK + projection + paths): **0.23 ms per frame** on the MuMu emulator (measured in the
   gallery's solo mode, 600 frames).
 - Draw: ~110–145 draw ops per figure after merging (contour = one merged path per group, consecutive same-ink
@@ -304,23 +355,30 @@ What is good:
 
 Where it falls short of the best apps (Fitbod, Muscle & Motion, Jefit's 3D renders, Apple Fitness+ video):
 
-- **Anatomical richness.** After the art pass (§2b) the figure reads as a shaded, athletic mannequin with
-  lit muscle bellies, and it separates cleanly from both backgrounds. It is still a stylised figure built
-  from smooth shapes: next to the Everkinetic line art in `before-after-dark.png` it wins on motion,
-  consistency, readability at small sizes and muscle highlighting, but the line art keeps finer anatomical
-  detail (muscle striation, faces, fingers). Pre-rendered 3D apps remain ahead on realism.
-- **Construction shows in places.** Joints are simplified (knee and ankle spheres, a fist without fingers),
-  and the two-tone shading follows each part, so some joints look "jointed" rather than continuous.
+- **Anatomical richness.** After pass 3 (§2b) the figure reads as a smooth, athletic human illustration:
+  continuous limbs without visible joints, chest/lat taper and waist, glutes, deltoids and calves in the
+  silhouette, a head with short hair, fists that wrap the grip, flat hands on the floor and trainers. It is
+  still a stylised, faceless figure with simple two-tone shading: next to the Everkinetic line art it wins
+  on motion, consistency, readability at small sizes and muscle highlighting, but the line art keeps finer
+  detail (muscle striation, faces, separate fingers). Pre-rendered 3D apps remain ahead on realism and
+  lighting.
+- **Remaining tells.** The pecs in a front view read as two lime ovals rather than one fan-shaped muscle; the
+  hairline is a single smooth curve; the shading is cel (two tones), not soft; fingers are a mass, not
+  separate; a near limb crossing its own chain (forearm over biceps, shin over thigh seen end-on) can show a
+  faint occlusion edge near the joint.
 - **Small figures in some cells.** Moves that travel (burpee) or reach high (pull-up, overhead press) are
   framed over the whole loop, so in a landscape card the figure is narrower than in the old stills.
 
-Verdict: motion and biomechanics are at top-app level; the look is now a deliberate, premium-leaning
-illustration style that is consistent across all exercises and themes. It is not photoreal, and a future
-pass could add finger detail, continuous joint shading and per-move camera framing (e.g. follow-cam for
-travelling moves).
+Verdict: motion and biomechanics are at top-app level; the look is now a sleek, consistent illustration
+style that no longer reads as a mannequin, in both themes. It is not photoreal; next steps would be a soft
+shading mode (gradient along each part's section normal instead of the lit copy), per-muscle fan shapes for
+pecs/lats, and per-move camera framing (follow-cam for travelling moves).
 
-Perf after the art pass: 12 figures animating together on MuMu, median 32 ms per frame (90th pct 42 ms),
-about 2.7 ms per figure; scene build is still well under 1 ms.
+Perf after pass 3 (same session A/B on MuMu, gallery grid with all figures animating, three runs per theme,
+no screen recording): pass 3 median 26–38 ms per frame (one outlier run at 57 ms while the shared emulator
+was busy), pass 2 median 29–42 ms — the same within noise, about 3 ms per figure. Draw ops per figure fell
+from ~110–145 to 58–106 (sweeps replace many ellipsoids; muscle highlights add 10–30 clipped ops). Scene
+build 0.51 ms per frame (solo mode, back squat).
 
 ## 8. Risks
 

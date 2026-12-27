@@ -4045,3 +4045,28 @@ No schema change.
   `rename` / `nameEn` / `dropAliases`, `validate.py catalog <catalog.json>` (0 problems). Credits JSON names follow
   the Air Bike / Bicycle Crunch change.
 - Not done: no on-device upgrade run (pure + SQL tests only); squat/lunge setups keep "trên cơ cầu vai sau gáy".
+
+## R2: motion art pass 3 — from mannequin to athletic figure (`worktree-agent-a7eed2bbaa9afdc5b`, 2026-12-27)
+
+- **Scope**: rendering only (`SceneBuilder` body drawing, `MotionPalette`, Compose + AWT renderers). Templates,
+  `PoseSolver`, specs JSON and equipment are untouched; the scene API is unchanged for callers (additions:
+  `Sweep`, `Section` in `BodySweep.kt`, `Shapes.conic`).
+- **Seamless body**: every body part is an analytic sweep of elliptical cross-sections with exact projected
+  widths; joint ends share a radius and a semicircular cap, so arm, leg and trunk chains union into one outline
+  with no joint spheres and no per-frame Path.op. Anatomy lives in the sections (deltoid dome that shrinks as
+  the arm rises, biceps/triceps, forearm swell, chest/lat taper, waist, glutes, quads teardrop, calf, Achilles).
+- **Head** as one chin-to-crown sweep + exact short hair (ellipsoid behind a hairline plane, drawn as crescent
+  or cap). **Hands**: fist round grips (fingers + thumb), flat hand on the floor, relaxed open hand.
+  **Feet**: trainer with collar, toe spring and sole.
+- **Roots**: a limb in front of the trunk fades its root contour in along the bone and adds its root to the
+  trunk's contour pass (no seam at hip or shoulder); legs sort by the hip joint (`LEG_DEPTH_BIAS`).
+- **Muscles**: clipped to the chain's skin, fade when facing away, darker edge on primaries; the "every region
+  can be highlighted" test now checks from front and back (a muscle facing away is correctly hidden).
+- **Renderers**: gradient alpha × ink alpha (rim under a fade); Compose shares one clip block per run of ops.
+- **Sheets**: `docs/ui/r2-motion-proto/pass3-compare.png` (pass 2 vs pass 3, every exercise, dark + light), the
+  12 device contact sheets, `gallery-grid-dark/light.png`, `before-after-dark.png` regenerated on MuMu.
+  New review tool `MotionTurntableTool` (one still from seven yaws).
+- **Perf (MuMu, same-session A/B, gallery grid)**: pass 3 median 26–38 ms/frame vs pass 2 29–42 ms — equal
+  within noise (~3 ms/figure); 58–106 draw ops per figure (was ~110–145); scene build 0.51 ms/frame.
+- **Honest status**: no longer reads as a mannequin; still a faceless, two-tone stylised figure (pecs as two
+  ovals in front view, fingers as a mass, cel not soft shading). Design doc §2b "Pass 3" and §7 updated.

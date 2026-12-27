@@ -45,7 +45,7 @@ class SceneBuilder(
         val torso = torso(sk, groups)
         head(sk, groups)
         for (limb in Limb.entries) {
-            if (limb.isArm) arm(sk, limb, groups) else leg(sk, limb, torso, groups)
+            if (limb.isArm) arm(sk, limb, torso, groups) else leg(sk, limb, torso, groups)
         }
         for (eq in sk.equipment) equipment(eq, sk, groups)
 
@@ -137,6 +137,8 @@ class SceneBuilder(
         val host: Prim? = null,
         /** Alpha ramp for the contour when redrawn over a muscle: zero at the part's proximal joint. */
         val redrawFade: Gradient? = null,
+        /** Alpha ramp for this part's contour and rim in its group's pass (a limb root over the trunk). */
+        var outlineFade: Gradient? = null,
         /** Contributes only its contour and rim to the group's union (a near thigh's root in the trunk group). */
         val outlineOnly: Boolean = false,
         val minX: Float = 0f, val minY: Float = 0f, val maxX: Float = 0f, val maxY: Float = 0f,
@@ -157,8 +159,6 @@ class SceneBuilder(
         val ghostInFront: Boolean = false,
     ) {
         val prims = ArrayList<Prim>(16)
-        /** Alpha ramp for the contour and rim (a near leg's contour fades out towards the hip). */
-        var outlineFade: Gradient? = null
         var minX = Float.MAX_VALUE; var minY = Float.MAX_VALUE; var maxX = -Float.MAX_VALUE; var maxY = -Float.MAX_VALUE
         val depth: Float by lazy {
             depthOverride ?: run {
@@ -197,16 +197,20 @@ class SceneBuilder(
         if (g.outlined) {
             if (g.body && solid) {
                 val rim = PathData()
-                for (p in sorted) if (!p.isMuscle) p.rim?.let { rim.append(it) }
-                if (!rim.isEmpty) ops += Op(rim, Ink.RIM, gradient = g.outlineFade)
+                for (p in sorted) if (!p.isMuscle) p.rim?.let { if (p.outlineFade == null) rim.append(it) else ops += Op(it, Ink.RIM, gradient = p.outlineFade) }
+                if (!rim.isEmpty) ops += Op(rim, Ink.RIM)
             }
             // One merged path for the whole group's grown shapes: a single fill draws the contour of the union.
             val merged = PathData()
             for (p in sorted) {
                 if (p.strokeOnly != 0f || p.isMuscle) continue
-                if (p.outline != null) merged.append(p.outline) else ops += Op(p.path, Ink.OUTLINE, stroke = OUTLINE_WIDTH)
+                when {
+                    p.outline == null -> ops += Op(p.path, Ink.OUTLINE, stroke = OUTLINE_WIDTH)
+                    p.outlineFade != null -> ops += Op(p.outline, Ink.OUTLINE, gradient = p.outlineFade)
+                    else -> merged.append(p.outline)
+                }
             }
-            if (!merged.isEmpty) ops += Op(merged, Ink.OUTLINE, gradient = g.outlineFade)
+            if (!merged.isEmpty) ops += Op(merged, Ink.OUTLINE)
         }
         // Skin: every part's base tone (the shadow side in SOLID), then every part's lit tone, so the
         // light falls continuously across joints. Then overlay layers (hair, shoe, sole) the same way.
@@ -495,9 +499,9 @@ class SceneBuilder(
         }
         g.muscle(p + lum * Vec3(-7.2f, 13f, 0f), lum, 3.4f, 12f, 6.8f, MuscleRegion.LOWER_BACK, -lum.xAxis, Belly(-lum.yAxis, 0.3f), trunk)
         for (s in floatArrayOf(1f, -1f)) {
-            val pecFrame = chest * Mat3.rotX(-16f * s)
+            val pecFrame = chest * Mat3.rotX(-24f * s)
             // Fan-shaped pec: broad at the sternum, narrowing towards its insertion under the deltoid.
-            g.muscle(w + chest * Vec3(10.2f, 17.6f, 8.0f * s), pecFrame, 3.6f, 6.6f, 9.4f, MuscleRegion.CHEST, chest.xAxis + chest.zAxis * (0.25f * s), Belly(chest.zAxis * s + chest.yAxis * 0.5f, 0.38f), trunk)
+            g.muscle(w + chest * Vec3(10.2f, 17.4f, 8.3f * s), pecFrame, 3.6f, 6.2f, 9.6f, MuscleRegion.CHEST, chest.xAxis + chest.zAxis * (0.25f * s), Belly(chest.zAxis * s + chest.yAxis * 0.6f, 0.55f), trunk)
             val latFrame = chest * Mat3.rotX(12f * s)
             g.muscle(w + chest * Vec3(-4f, 12.5f, 12.8f * s), latFrame, 6.8f, 14f, 5f, MuscleRegion.LATS, chest.zAxis * s - chest.xAxis * 0.6f, Belly(down, 0.6f), trunk)
         }
@@ -597,7 +601,7 @@ class SceneBuilder(
         g.prims += Prim(path, proj.depth(c), Ink.HAIR, outline = outline, layer = 1, minX = e[0] - sb, minY = e[1] - sb, maxX = e[0] + sb, maxY = e[1] + sb)
     }
 
-    private fun arm(sk: Skeleton, limb: Limb, out: MutableList<Group>) {
+    private fun arm(sk: Skeleton, limb: Limb, torso: TorsoParts, out: MutableList<Group>) {
         val st = sk.limb(limb)
         val ink = inkFor(sk, limb)
         val g = Group(outlined = true, body = true)
@@ -655,7 +659,24 @@ class SceneBuilder(
         )
         g.muscle(elbow + foreAlong * 7f + fore.xAxis * 0.7f, fore, 4.0f, 8.0f, 4.2f, MuscleRegion.FOREARMS, fore.xAxis, Belly(foreAlong, 0.6f), forearm)
         hand(sk, limb, st, g, ink)
+        rootBlend(g, torso, upperArm, shoulder, elbow, SHOULDER_FADE)
         out += g
+    }
+
+    /**
+     * A limb in front of the trunk grows out of it without a seam: the root part's own contour fades in
+     * along the bone from the [root] joint, and the root part joins the trunk's contour pass instead, so
+     * the union silhouette keeps its edge where the limb stands out past the trunk.
+     */
+    private fun rootBlend(g: Group, torso: TorsoParts, part: Prim, root: Vec3, next: Vec3, frac: Float) {
+        if (g.depth <= torso.depth) return
+        val hx = proj.x(root); val hy = proj.y(root)
+        var dx = proj.x(next) - hx; var dy = proj.y(next) - hy
+        val len = sqrt(dx * dx + dy * dy)
+        if (len > 1e-3f) { dx /= len; dy /= len } else { dx = 0f; dy = -1f }
+        val fade = max(6f, len * frac)
+        part.outlineFade = Gradient(hx + dx * fade * 0.15f, hy + dy * fade * 0.15f, hx + dx * fade, hy + dy * fade, 0f, 0f, alpha0 = 0f, alpha1 = 1f)
+        torso.group.prims += Prim(part.path, 0f, part.ink, outline = part.outline, rim = part.rim, outlineOnly = true)
     }
 
     /** Closed fist around a grip, a flat hand on the floor, or a relaxed open hand. */
@@ -799,19 +820,7 @@ class SceneBuilder(
             listOf(fs(-5.5f, -7.0f, 0.75f, 3.4f), fs(3f, -7.25f, 0.7f, 4.0f), fs(11f, -7.3f, 0.7f, 4.6f), fs(19.3f, -6.75f, 0.6f, 3.0f)),
             Ink.SHOE, shade = shoeShade - 0.32f, roundA = false, roundB = false, depthBias = 0.6f, layer = 2,
         )
-        // A leg in front of the trunk grows out of the hip without a seam: its own contour fades out
-        // towards the hip, and its root joins the trunk's contour pass instead, so the union silhouette
-        // keeps its edge where the thigh stands out past the trunk.
-        if (g.depth > torso.depth) {
-            val hx = proj.x(hip); val hy = proj.y(hip)
-            var dx = proj.x(knee) - hx; var dy = proj.y(knee) - hy
-            val len = sqrt(dx * dx + dy * dy)
-            if (len > 1e-3f) { dx /= len; dy /= len } else { dx = 0f; dy = -1f }
-            val fade = max(6f, len * HIP_FADE)
-            g.outlineFade = Gradient(hx + dx * fade * 0.15f, hy + dy * fade * 0.15f, hx + dx * fade, hy + dy * fade, 0f, 0f, alpha0 = 0f, alpha1 = 1f)
-            val root = thighPart
-            torso.group.prims += Prim(root.path, 0f, ink, outline = root.outline, rim = root.rim, outlineOnly = true)
-        }
+        rootBlend(g, torso, thighPart, hip, knee, HIP_FADE)
         out += g
     }
 
@@ -957,6 +966,9 @@ class SceneBuilder(
 
         /** How far down the thigh (fraction of its screen length) a near leg's contour fades in. */
         const val HIP_FADE = 0.5f
+
+        /** The same for an arm in front of the trunk, from the shoulder down the upper arm. */
+        const val SHOULDER_FADE = 0.4f
 
         /** Legs sort by their hip joint plus this, against the trunk's pelvis: in front unless clearly behind it. */
         const val LEG_DEPTH_BIAS = 4.5f
