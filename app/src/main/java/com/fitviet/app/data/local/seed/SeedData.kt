@@ -52,10 +52,12 @@ object SeedExerciseNames {
     const val FOREARM_RICKSHAW_CARRY = "Vác khung đi bộ"
 
     // Gate 27 — Functional + Cardio library expansion, same curation/sourcing as Gate 26.
-    const val FUNC_CLEAN_AND_JERK = "Cử tạ giật đẩy"
-    const val FUNC_CLEAN = "Cử tạ giật (Clean)"
-    const val FUNC_SNATCH = "Cử tạ thẳng (Snatch)"
-    const val FUNC_HANG_CLEAN = "Clean từ đùi (Hang Clean)"
+    // R2 fix: Vietnamese weightlifting calls the snatch "cử giật" and the clean & jerk "cử đẩy"; the
+    // first names had them swapped. Renamed rows keep their id/history, see [FORMER_NAMES].
+    const val FUNC_CLEAN_AND_JERK = "Cử đẩy (Clean & Jerk)"
+    const val FUNC_CLEAN = "Lật tạ lên ngực (Clean)"
+    const val FUNC_SNATCH = "Cử giật (Snatch)"
+    const val FUNC_HANG_CLEAN = "Lật tạ từ đùi (Hang Clean)"
     const val FUNC_SLED_PUSH = "Đẩy xe tạ"
     const val FUNC_TIRE_FLIP = "Lật lốp xe"
     const val FUNC_SANDBAG_LOAD = "Vác bao cát lên bục"
@@ -119,7 +121,7 @@ object SeedExerciseNames {
     const val DELT_BARBELL_SHOULDER_PRESS = "Đẩy vai tạ đòn"
     const val DELT_STANDING_MILITARY_PRESS = "Đẩy vai đứng tạ đòn"
     const val DELT_ARNOLD_PRESS = "Đẩy vai tạ đơn kiểu Arnold"
-    const val DELT_SEATED_MILITARY_PRESS = "Đẩy vai tạ đòn ngồi sau gáy"
+    const val DELT_SEATED_MILITARY_PRESS = "Đẩy vai tạ đòn ngồi ghế không tựa"
     const val DELT_FRONT_DUMBBELL_RAISE = "Nâng tạ đơn trước vai"
     const val DELT_REVERSE_FLYES = "Bay ngược vai sau"
     const val DELT_CABLE_REAR_FLY = "Bay cáp vai sau"
@@ -320,6 +322,25 @@ object SeedExerciseNames {
 
     const val FOREARM_DEAD_HANG = "Treo xà tĩnh (Dead Hang)"
     const val FOREARM_REVERSE_PLATE_CURL = "Cuốn đĩa tạ úp tay"
+
+    /**
+     * Earlier names of renamed Kotlin seeds (current name → names an older version seeded). Seeding
+     * matches rows by these names, so a rename updates the existing row (same id, history, uuid)
+     * instead of inserting a second one; program files exported before a rename still resolve.
+     * Never remove an entry. The catalog asset carries the same names as `formerVi` (ExerciseCatalogTest
+     * checks they agree), plus the former names of renamed JSON-only exercises.
+     */
+    val FORMER_NAMES: Map<String, List<String>> = mapOf(
+        FUNC_CLEAN_AND_JERK to listOf("Cử tạ giật đẩy"),
+        FUNC_CLEAN to listOf("Cử tạ giật (Clean)"),
+        FUNC_SNATCH to listOf("Cử tạ thẳng (Snatch)"),
+        FUNC_HANG_CLEAN to listOf("Clean từ đùi (Hang Clean)"),
+        DELT_SEATED_MILITARY_PRESS to listOf("Đẩy vai tạ đòn ngồi sau gáy"),
+    )
+
+    /** [FORMER_NAMES] inverted: an old name → the current one. */
+    val CURRENT_NAME_BY_FORMER: Map<String, String> =
+        FORMER_NAMES.flatMap { (current, former) -> former.map { it to current } }.toMap()
 }
 
 /** Seed content sourced from `UI Handoff/FitViet Prototype v2.dc.html` (screens 1c, 1d, 1e, 1g, 1i, 2c). */
@@ -2451,15 +2472,13 @@ object SeedData {
             secondaryMuscles = listOf("Tay sau"),
             involvementPercents = listOf(65, 35),
             equipment = "Tạ đòn + ghế",
-            // Behind-the-neck lowering demands real shoulder mobility and carries a genuine
-            // impingement risk for lifters without it — flagged in Gate 30's codex review. Kept as
-            // its own distinct variant (rather than rewritten to a front press, which would
-            // duplicate DELT_BARBELL_SHOULDER_PRESS) but reclassified ADVANCED with an explicit
-            // mobility caveat and a stop-if-it-hurts cue, instead of a plain INTERMEDIATE press.
+            // R2 fix: a FRONT press on a bench without back support (strict, the trunk holds the
+            // posture), which tells it apart from DELT_BARBELL_SHOULDER_PRESS (backrest). It used to
+            // be a behind-the-neck press; behind-the-neck loading is deliberately not in the library.
             instructions = listOf(
-                "Ngồi trên ghế đẩy vai, nắm tạ đòn rộng hơn vai sau gáy — chỉ tập bài này nếu vai có độ linh hoạt tốt, nên dùng tạ nhẹ hơn so với đẩy trước mặt.",
-                "Đẩy tạ lên trên đầu, khóa thẳng tay, giữ ở vị trí ngang vai.",
-                "Hạ tạ xuống sau gáy chậm và có kiểm soát, dừng lại ngay nếu cảm thấy đau hoặc căng cứng ở vai.",
+                "Ngồi thẳng trên ghế phẳng không tựa lưng, nắm tạ đòn rộng hơn vai một chút, đòn đặt ngang xương đòn trước mặt.",
+                "Siết bụng, giữ thân trên thẳng đứng, đẩy tạ thẳng lên trên đầu tới khi khóa thẳng tay.",
+                "Hạ tạ về trước mặt ngang xương đòn có kiểm soát, không hạ ra sau gáy.",
             ),
             suggestedSetsMin = 3,
             suggestedSetsMax = 3,
@@ -2468,7 +2487,7 @@ object SeedData {
             suggestedRestSeconds = 90,
             muscleGroupCode = MuscleGroup.DELTOIDS.name,
             movementType = MovementType.COMPOUND.name,
-            difficultyCode = ExerciseDifficulty.ADVANCED.name,
+            difficultyCode = ExerciseDifficulty.INTERMEDIATE.name,
         ),
         ExerciseEntity(
             nameVi = SeedExerciseNames.DELT_FRONT_DUMBBELL_RAISE,
@@ -2808,7 +2827,7 @@ object SeedData {
         ),
         ExerciseEntity(
             nameVi = SeedExerciseNames.ABS_AIR_BIKE,
-            nameEn = "Air Bike",
+            nameEn = "Bicycle Crunch",
             gifAsset = "air-bike.gif",
             primaryMuscle = "Bụng · chính",
             secondaryMuscles = emptyList(),

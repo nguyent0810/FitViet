@@ -205,7 +205,9 @@ ngực cáp từ dưới lên", "Bay ngược vai sau", "Nhún vai tạ đòn", 
 "Squat Bulgaria tạ đơn", "Lunge lùi tạ đơn", "Deadlift kiểu Romania", "Đẩy hông tạ đòn", "Cầu mông một
 chân", "Gập đùi sau nằm sấp", "Duỗi đùi trên máy", "Nhón gót ngồi trên máy", "Gập bụng cáp quỳ", "Nâng
 chân treo xà", "Plank nghiêng", "Giãn cơ đùi sau", "Tư thế bồ câu", "Bật nhảy dang tay chân (Jumping Jack)",
-"Cử tạ giật (Clean)", "Vung tạ ấm (Kettlebell Swing)".
+"Lật tạ lên ngực (Clean)", "Vung tạ ấm (Kettlebell Swing)".
+Olympic lifts (Vietnamese weightlifting terms): snatch = "cử giật", clean & jerk = "cử đẩy", clean = "lật tạ",
+jerk = "đẩy tạ", power (high catch) = "bắt cao"; keep the English name in brackets. Never "giật" for a clean.
 Glossary: barbell tạ đòn · dumbbell tạ đơn · kettlebell tạ ấm · EZ bar thanh EZ · trap bar trap bar (equipment
 text "Thanh tạ lục giác (trap bar)") · plate đĩa tạ · cable cáp · machine máy · Smith máy Smith · band dây
 kháng lực · medicine ball bóng tạ · stability ball bóng tập · foam roller con lăn · bench ghế · incline ghế

@@ -4,6 +4,9 @@ Nhánh `r2-library-expansion`. Thư viện từ 295 lên **973 bài tập**: 373
 bài đầu họ biến thể) + 600 biến thể trong 159 họ. Mỗi bài có mẫu chuyển động, dụng cụ cụ thể, tư thế,
 cơ chính/phụ, hướng dẫn hai ngôn ngữ theo một khuôn.
 
+> Cập nhật (sửa sau khi gộp, §9): 975 bài (thêm Deadlift tạ ấm, Hít đất bả vai), 45 bài đổi tên có kiểm
+> soát, các mục trong §7 về tên cử tạ, đẩy vai ngồi, Air Bike, nhãn cơ, deadlift và alias đã xử lý.
+
 ## 1. Nguồn và giấy phép
 
 - **free-exercise-db** (github.com/yuhonas/free-exercise-db, Unlicense, dựa trên wrkout/exercises.json),
@@ -221,18 +224,14 @@ holds dùng nhãn "Vai" chung) để lại.
 
 ## 7. Chưa chắc chắn / việc tiếp theo
 
-- **Tên cử tạ:** trong cử tạ Việt Nam "cử giật" là snatch, nhưng bài cũ đặt "Cử tạ giật (Clean)" cho clean.
-  Không đổi `nameVi` vì đó là khoá seed (đổi sẽ chèn trùng trên máy cũ); nên đổi kèm một bước đổi tên có
-  kiểm soát theo `catalogKey`.
-- `seated-barbell-military-press`: tên tiếng Việt và hướng dẫn là đẩy sau gáy, tên tiếng Anh là đẩy trước.
-- `air-bike` (gập bụng đạp xe) trùng tên "Air Bike" mà Hevy dùng cho xe đạp gió; matcher ưu tiên tên riêng
-  của bài, nên nhập "Air Bike" sẽ khớp bài gập bụng.
-- Không có nhãn cơ cho cơ chày trước (tibialis raise, lăn ống chân) — tạm dùng "Bắp chân"; serratus, cơ
-  chóp xoay cũng dùng nhãn gần nhất (Vai trước/Vai sau).
+- ~~Tên cử tạ (clean/snatch bị đảo)~~ — đã sửa bằng đổi tên có kiểm soát, xem §9.
+- ~~`seated-barbell-military-press` là đẩy sau gáy~~ — nay là đẩy trước mặt trên ghế không tựa, §9.
+- ~~"Air Bike" khớp bài gập bụng~~ — "Air Bike" là tên tiếng Anh của xe đạp gió, §9.
+- ~~Thiếu nhãn cơ chày trước / răng cưa trước / chóp xoay~~ — đã thêm, §9.
 - Bơi, đạp xe ngoài trời, chạy ngoài trời dùng BODYWEIGHT (không có loại dụng cụ "hồ bơi/xe đạp").
-- `barbell-deadlift` vẫn để Lưng dưới chính (nhóm BACK) để không đổi biểu đồ lịch sử; nhiều tài liệu xếp
-  Mông/Đùi sau chính. Một số họ có thành viên khác nhóm cơ (ví dụ sumo deadlift ở LEGS).
-- Alias "Kettlebell Deadlift" đang nằm ở `kettlebell-sumo-deadlift`.
+- ~~Deadlift để Lưng dưới chính~~ — nay Mông chính, nhóm vẫn BACK, §9. Một số họ vẫn có thành viên khác
+  nhóm cơ (ví dụ sumo deadlift ở LEGS).
+- ~~Alias "Kettlebell Deadlift" ở bản sumo~~ — đã có Deadlift tạ ấm kiểu thường, §9.
 - Ảnh minh hoạ: các bài mới dùng `ExercisePlaceholder` cho tới khi hệ thống animation theo mẫu chuyển động
   (nhánh khác) dùng `movementPattern` + tham số tư thế.
 
@@ -432,3 +431,121 @@ holds dùng nhãn "Vai" chung) để lại.
 | Wide-Grip Pulldown Behind The Neck | strength | unsafe: behind-the-neck pulldown |
 | Wide-Grip Rear Pull-Up | strength | unsafe: behind-the-neck pull-up |
 | Wrist Rotations with Straight Bar | strength | Obscure free-bar wrist rolling drill; the existing wrist roller does the same job |
+
+## 9. Sửa sau khi gộp (nhánh sửa lỗi, 2026-12-27)
+
+### 9.1 Đổi tên có kiểm soát
+
+`nameVi` từng là khoá seed nên không đổi được. Nay `DatabaseSeeder` dùng `CatalogSync` (thuần, test trên
+JVM): mỗi dòng catalog khớp đúng một dòng seed đã có, theo thứ tự **catalogKey → nameVi → tên cũ**. Tên cũ
+lấy từ `SeedExerciseNames.FORMER_NAMES` (bài Kotlin) và trường `formerVi` của `catalog.json` (sinh từ mục
+`rename` của `fixes.json`; tên gốc được thêm tự động, không bao giờ xoá). Một tên không bao giờ "giành" dòng
+đã thuộc catalogKey khác; bài tự tạo không bao giờ bị khớp, đổi tên hay ghi đè. Khi khớp, dòng cũ được đổi
+tên tại chỗ: giữ id, uuid, `updatedAt` (trigger tắt trong lúc ghi, như bước refresh), nên set log, PR, biểu
+đồ (đều nối theo id) giữ nguyên lịch sử. Không có catalog (asset hỏng) thì chỉ áp tên cũ của bài Kotlin.
+File giáo án xuất trước khi đổi tên vẫn nhập được (`ProgramRepository` tra `CURRENT_NAME_BY_FORMER`).
+`SeedGate.SEED_REVISION` = 3. Test: `CatalogSyncTest` (máy v29 không có key, máy v30 có key: không chèn trùng,
+không tên/khoá trùng, id/uuid/updatedAt giữ nguyên, lần chạy thứ hai không ghi gì, bài tự tạo trùng tên cũ),
+`FitVietMigrationTest` (đổi tên bằng SQL khi tắt trigger: set log vẫn nối, `updatedAt` không đổi).
+
+Quy ước tên cử tạ (theo thuật ngữ cử tạ Việt Nam): **snatch = cử giật**, **clean & jerk = cử đẩy**, clean đứng
+riêng = **lật tạ** (lên ngực), jerk = **đẩy tạ**, power = **bắt cao**; tên tiếng Anh giữ trong ngoặc để dễ tìm.
+
+| catalogKey | Tên cũ | Tên mới |
+|---|---|---|
+| `clean-and-jerk` | Cử tạ giật đẩy | Cử đẩy (Clean & Jerk) |
+| `clean` | Cử tạ giật (Clean) | Lật tạ lên ngực (Clean) |
+| `snatch` | Cử tạ thẳng (Snatch) | Cử giật (Snatch) |
+| `hang-clean` | Clean từ đùi (Hang Clean) | Lật tạ từ đùi (Hang Clean) |
+| `seated-barbell-military-press` | Đẩy vai tạ đòn ngồi sau gáy | Đẩy vai tạ đòn ngồi ghế không tựa |
+| `kettlebell-bottoms-up-clean` | Clean tạ ấm úp ngược (Bottoms-Up Clean) | Lật tạ ấm úp ngược (Bottoms-Up Clean) |
+| `kettlebell-clean-and-press` | Clean rồi đẩy vai tạ ấm một tay | Lật rồi đẩy vai tạ ấm một tay |
+| `dumbbell-clean-and-press` | Clean rồi đẩy vai tạ đơn | Lật rồi đẩy vai tạ đơn |
+| `sandbag-clean` | Clean bao cát | Lật bao cát lên ngực (Sandbag Clean) |
+| `clean-deadlift` | Deadlift kiểu clean | Deadlift kiểu lật tạ (Clean Deadlift) |
+| `snatch-deadlift` | Deadlift tay rộng kiểu snatch | Deadlift tay rộng kiểu cử giật (Snatch Deadlift) |
+| `clean-pull` | Kéo bật clean (Clean Pull) | Kéo bật lật tạ (Clean Pull) |
+| `clean-shrug` | Nhún vai bật clean (Clean Shrug) | Nhún vai bật lật tạ (Clean Shrug) |
+| `snatch-shrug` | Nhún vai bật snatch tay rộng | Nhún vai bật cử giật (Snatch Shrug) |
+| `block-clean` | Clean từ bục kê | Lật tạ từ bục kê (Block Clean) |
+| `hang-clean-below-knee` | Clean từ dưới gối | Lật tạ từ dưới gối (Below-Knee Hang Clean) |
+| `block-power-clean` | Power clean từ bục kê | Lật tạ bắt cao từ bục kê (Block Power Clean) |
+| `split-clean` | Clean tách chân (Split Clean) | Lật tạ tách chân (Split Clean) |
+| `hang-power-clean` | Power clean từ đùi (Hang Power Clean) | Lật tạ bắt cao từ đùi (Hang Power Clean) |
+| `hang-snatch` | Snatch từ đùi (Hang Snatch) | Cử giật từ đùi (Hang Snatch) |
+| `hang-snatch-below-knee` | Snatch từ dưới gối | Cử giật từ dưới gối (Below-Knee Hang Snatch) |
+| `block-snatch` | Snatch từ bục kê | Cử giật từ bục kê (Block Snatch) |
+| `power-snatch` | Power snatch (nhận tạ cao) | Cử giật bắt cao (Power Snatch) |
+| `block-power-snatch` | Power snatch từ bục kê | Cử giật bắt cao từ bục kê (Block Power Snatch) |
+| `hang-power-snatch` | Power snatch từ đùi (Hang Power Snatch) | Cử giật bắt cao từ đùi (Hang Power Snatch) |
+| `split-snatch` | Snatch tách chân (Split Snatch) | Cử giật tách chân (Split Snatch) |
+| `dumbbell-snatch` | Snatch tạ đơn một tay | Cử giật tạ đơn một tay (Dumbbell Snatch) |
+| `muscle-snatch` | Snatch không hạ người (Muscle Snatch) | Cử giật không hạ người (Muscle Snatch) |
+| `snatch-balance` | Snatch balance (lao người dưới tạ) | Lao người đón tạ cử giật (Snatch Balance) |
+| `heaving-snatch-balance` | Snatch balance chân cố định (Heaving) | Đón tạ cử giật chân cố định (Heaving Snatch Balance) |
+| `split-jerk` | Jerk tách chân (Split Jerk) | Đẩy tạ tách chân (Split Jerk) |
+| `power-jerk` | Power jerk (khuỵu gối nhận tạ) | Đẩy tạ khuỵu gối (Power Jerk) |
+| `jerk-balance` | Jerk balance (tập bước tách chân) | Tập bước tách chân đẩy tạ (Jerk Balance) |
+| `jerk-dip-squat` | Khuỵu gối đẩy jerk (Jerk Dip) | Khuỵu gối lấy đà đẩy tạ (Jerk Dip) |
+| `clean-high-pull` | Kéo cao clean (Clean High Pull) | Kéo cao lật tạ (Clean High Pull) |
+| `plyo-push-up` | Hít đất bật tay (Plyo Push-up) | Hít đất vỗ tay (Clap Push-up) |
+| `kettlebell-clean` | Clean tạ ấm một tay | Lật tạ ấm một tay (Kettlebell Clean) |
+| `double-kettlebell-alternating-clean` | Clean hai tạ ấm luân phiên | Lật hai tạ ấm luân phiên |
+| `dumbbell-clean` | Clean tạ đơn | Lật tạ đơn lên vai (Dumbbell Clean) |
+| `power-clean` | Clean bắt tạ cao (Power Clean) | Lật tạ bắt cao (Power Clean) |
+| `snatch-pull` | Kéo tạ cử giật (Snatch Pull) | Kéo bật cử giật (Snatch Pull) |
+| `double-kettlebell-clean` | Clean hai tạ ấm | Lật hai tạ ấm (Double Kettlebell Clean) |
+| `single-arm-kettlebell-snatch` | Snatch tạ ấm một tay | Giật tạ ấm một tay (Kettlebell Snatch) |
+| `double-kettlebell-snatch` | Snatch hai tạ ấm | Giật hai tạ ấm (Double Kettlebell Snatch) |
+| `barbell-clean-and-press` | Cử tạ giật rồi đẩy vai (Clean and Press) | Lật tạ rồi đẩy vai (Clean and Press) |
+
+Nhãn biến thể đi theo: "Bắt cao", "Bắt cao · từ bục/đùi" (clean và snatch), "Khuỵu gối" (power jerk),
+"Nắm kiểu lật tạ" / "Nắm rộng cử giật" (deadlift, nhún vai). `power-jerk` thêm alias "Push Jerk".
+
+### 9.2 Đẩy vai ngồi, an toàn
+
+- `seated-barbell-military-press` → "Đẩy vai tạ đòn ngồi ghế không tựa": đẩy **trước mặt** trên ghế phẳng
+  không tựa lưng (khác `barbell-shoulder-press` có tựa lưng, khớp ảnh wger 171/172), mức INTERMEDIATE, bỏ alias
+  "Behind the Neck Press". Đẩy/kéo sau gáy vẫn không có trong thư viện (test: không alias nào "behind the neck").
+- Kiểm tra mọi bài OLYMPIC (46) và mọi bài có "gáy/neck": thêm câu học với thanh nhẹ/huấn luyện viên/đĩa cao su
+  cho clean, hang clean, power clean, block power snatch, clean and press; "bắt đầu với tạ nhẹ" cho các bài tạ
+  đơn/tạ ấm/bao cát; snatch balance đặt thanh "trên cầu vai phía sau, không đè lên cổ"; overhead squat lấy thanh
+  bằng cử giật hoặc push press tạ nhẹ (bỏ "đẩy từ sau gáy"). Squat/lunge "trên cơ cầu vai sau gáy" giữ nguyên
+  (cách nói quen, thanh nằm trên cơ cầu vai).
+
+### 9.3 Alias, Air Bike
+
+- `air-bike` (gập bụng đạp xe, giữ catalogKey) có tên tiếng Anh "Bicycle Crunch"; `fan-air-bike` (CARDIO, xe
+  đạp tập) có tên "Air Bike" + alias Assault Bike/Fan Bike/Fan Air Bike. Nhập "Air Bike" từ Hevy → xe đạp gió.
+- Bài mới `kettlebell-deadlift` (Deadlift tạ ấm, kiểu thường, họ deadlift) giữ "Kettlebell Deadlift"; bản sumo
+  bỏ alias đó.
+- Mỗi alias chỉ một chủ (build_catalog.py báo lỗi, `ExerciseMatcherCatalogTest` kiểm): bỏ "Muscle Up" khỏi
+  muscle-up vòng treo, "Cable Crossover" khỏi bay cáp trên xuống, "Stiff-Legged Dumbbell Deadlift" khỏi RDL tạ
+  đơn, "Skullcrusher (Dumbbell)" khỏi bản dốc xuống, "Overhead Triceps Extension (Cable)" khỏi bản quỳ.
+- `plyo-push-up` trùng `plyometric-push-up` (hai họ, cùng động tác): nay là "Hít đất vỗ tay (Clap Push-up)",
+  bước vỗ tay bắt buộc, vào họ `plyometric-push-up` cùng bản bật từ bục.
+- `ExerciseMatcher.ALIAS_SOURCE` (bảng Hevy/Strong dự phòng) trỏ tới biến thể cụ thể: Smith squat/bench, trap
+  bar deadlift, máy đẩy vai/kéo xô/row, RDL tạ đơn, lunge đi bộ, OHP = đẩy vai đứng. Test: mọi đích có thật.
+
+### 9.4 Nhãn cơ mới
+
+"Cơ chày trước" (→ vùng Bắp chân trên bản đồ cơ), "Cơ răng cưa trước" (→ Ngực), "Cơ chóp xoay" (→ Vai sau):
+bản đồ chưa có hình riêng nên dùng vùng gần nhất. Gán: tibialis raise, lăn ống chân; xoay vai ngoài/trong
+(cáp, dây, tạ đơn nằm nghiêng), sleeper stretch, Cuban press (chính); face pull ×3, Y-T-W (phụ); nhô bả vai
+ghế nghiêng ×2 và bài mới `scapular-push-up` (răng cưa chính).
+
+### 9.5 Deadlift và thống kê
+
+Deadlift tạ đòn/tạ đơn/deficit/axle (+ tạ ấm mới): **Mông chính**, Đùi sau, Lưng dưới phụ (cơ dựng sống
+làm việc giữ thẳng lưng là chủ yếu, lực duỗi hông đến từ mông, đùi sau, khép đùi lớn). Ảnh hưởng thống kê:
+- PR, e1RM, biểu đồ theo bài: theo id bài, không đổi.
+- Khối lượng/tuần theo nhóm cơ, cơ cấu buổi tập, coach insight, generator, nhóm trong thư viện: theo
+  `muscleGroupCode`, **giữ BACK** nên không đổi.
+- Bản đồ cơ (`ProgressRepository` tính vùng từ `primaryMuscle` hiện tại): set deadlift cũ chuyển từ Lưng dưới
+  sang Mông, cả quá khứ — đúng hơn. Test `ExerciseCatalogTest` (cơ chính, nhóm BACK, vùng GLUTES).
+
+### 9.6 Công cụ
+
+`fixes.json` có thêm `add`, `rename`, `nameEn`, `dropAliases`; `build_catalog.py` kiểm alias một chủ và tên cũ
+không trùng tên đang dùng; `validate.py catalog <catalog.json>` kiểm asset đã build (taxonomy, cơ, khuôn hướng
+dẫn, tên, alias, tên cũ): 975 dòng, 45 đổi tên, 0 lỗi.

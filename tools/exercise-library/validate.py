@@ -3,6 +3,7 @@
 Usage:
   python -I validate.py new <scratchpad>/lib/out/<chunk>.json <scratchpad>/lib/in/chunk_<chunk>.json <scratchpad>/lib/in/existing_full.json
   python -I validate.py overlay <scratchpad>/lib/out/overlay_<n>.json <scratchpad>/lib/in/existing_full.json <first_idx> <last_idx>
+  python -I validate.py catalog app/src/main/assets/exercises/catalog.json   (the built asset, after build_catalog.py)
 Prints every problem; exit code 1 when there is any.
 """
 import json
@@ -34,7 +35,7 @@ GRIP_WIDTH = {"NARROW", "SHOULDER", "WIDE", None}
 STANCE = {"NARROW", "HIP", "SHOULDER", "WIDE", "SPLIT", "STAGGERED", "SINGLE_LEG", None}
 LABELS = {"Ngực", "Vai trước", "Vai giữa", "Vai sau", "Vai", "Cầu vai", "Xô", "Lưng giữa", "Lưng dưới", "Tay trước",
           "Tay sau", "Cẳng tay", "Bụng", "Bụng chéo", "Cơ gập hông", "Mông", "Mông bên", "Đùi trước", "Đùi sau",
-          "Bắp chân", "Háng", "Cổ", "Toàn thân"}
+          "Bắp chân", "Háng", "Cổ", "Toàn thân", "Cơ chày trước", "Cơ răng cưa trước", "Cơ chóp xoay"}
 BANNED = [r"\bkcal\b", r"\bcalo", r"calorie", r"đốt mỡ", r"giảm mỡ", r"đốt cháy", r"chữa", r"điều trị", r"trị liệu",
           r"burn(s|ing)? fat", r"fat[- ]burn", r"\bcure", r"\btreat(s|ment)?\b", r"giảm cân", r"weight loss", r"lose weight",
           r"bác sĩ khuyên", r"chứng minh khoa học", r"scientifically proven"]
@@ -188,10 +189,69 @@ def check_new_exercise(where, e, existing_vi, existing_en):
     check_instructions(where, e.get("en"), "en")
 
 
+def unflatten(lines, setup, breathing, mistake):
+    """The asset's flat instruction lines back into the authoring block (None when the template is broken)."""
+    if not lines or not lines[0].startswith(setup):
+        return None
+    block = {"setup": lines[0][len(setup):], "steps": [], "breathing": None, "mistakes": []}
+    for line in lines[1:]:
+        if line.startswith(breathing):
+            block["breathing"] = line[len(breathing):]
+        elif line.startswith(mistake):
+            block["mistakes"].append(line[len(mistake):])
+        elif block["breathing"] is None:
+            block["steps"].append(line)
+        else:
+            return None
+    return block
+
+
+def check_catalog(data):
+    rows = data["overlay"] + data["exercises"]
+    keys, vis, owners = {}, {}, {}
+    for r in rows:
+        where = f"row {r.get('key')}"
+        k = r.get("key", "")
+        if not KEY_RE.match(k):
+            err(where, "key must be kebab-case")
+        if k in keys:
+            err(where, "duplicate key")
+        keys[k] = r
+        nv = r.get("nameVi", "")
+        if not (3 <= len(nv) <= 60):
+            err(where, f"nameVi length {len(nv)} not in 3..60")
+        if nv.strip().lower() in vis:
+            err(where, f"nameVi {nv!r} also used by {vis[nv.strip().lower()]}")
+        vis[nv.strip().lower()] = k
+        for f, allowed in (("group", GROUPS), ("mechanic", MECH), ("level", LEVEL)):
+            if r.get(f) not in allowed:
+                err(where, f"{f} invalid")
+        check_taxonomy(where, r)
+        check_muscles(where, r, r.get("group"))
+        check_instructions(where, unflatten(r.get("vi", []), "Tư thế bắt đầu: ", "Hơi thở: ", "Lỗi thường gặp: "), "vi")
+        check_instructions(where, unflatten(r.get("en", []), "Setup: ", "Breathing: ", "Common mistake: "), "en")
+        for a in r.get("aliases", []) or []:
+            t = " ".join(sorted(re.sub(r"[^a-z0-9]+", " ", a.lower().replace("'", "")).split()))
+            if owners.get(t, k) != k:
+                err(where, f"alias {a!r} also on {owners[t]}")
+            owners[t] = k
+    for r in rows:
+        for n in r.get("formerVi", []) or []:
+            if n.strip().lower() in vis:
+                err(f"row {r['key']}", f"former name {n!r} is the current name of {vis[n.strip().lower()]}")
+        fam = r.get("family")
+        if fam and (fam not in keys or keys[fam].get("family") != fam):
+            err(f"row {r['key']}", f"family {fam} has no base row")
+    print(f"{len(rows)} catalog rows ({len(data['overlay'])} overlay, {len(data['exercises'])} JSON-only), "
+          f"{sum(1 for r in rows if r.get('formerVi'))} renamed")
+
+
 def main():
     mode = sys.argv[1]
     data = json.load(open(sys.argv[2], encoding="utf-8"))
-    if mode == "new":
+    if mode == "catalog":
+        check_catalog(data)
+    elif mode == "new":
         chunk = json.load(open(sys.argv[3], encoding="utf-8"))
         existing = json.load(open(sys.argv[4], encoding="utf-8"))
         existing_vi = {x["nameVi"].strip().lower() for x in existing}

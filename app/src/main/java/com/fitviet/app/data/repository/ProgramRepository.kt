@@ -11,6 +11,7 @@ import com.fitviet.app.data.local.entity.ProgramDayEntity
 import com.fitviet.app.data.local.entity.ProgramEntity
 import com.fitviet.app.data.local.entity.ProgramExerciseEntity
 import com.fitviet.app.data.local.entity.SettingsEntity
+import com.fitviet.app.data.local.seed.SeedExerciseNames
 import com.fitviet.app.domain.ProgramPresets
 import com.fitviet.app.domain.ProgramScheduleCalculator
 import com.fitviet.app.domain.ProgramScheduleDay
@@ -176,7 +177,9 @@ class RoomProgramRepository(
             )
             data.days.forEach { day ->
                 val resolvedExercises = day.exercises.mapNotNull { transferExercise ->
+                    // A file exported before a controlled rename still names the exercise the old way.
                     val exercise = exercisesByName[transferExercise.nameVi]
+                        ?: SeedExerciseNames.CURRENT_NAME_BY_FORMER[transferExercise.nameVi]?.let { exercisesByName[it] }
                     if (exercise == null) {
                         skipped += transferExercise.nameVi
                         null

@@ -25,6 +25,8 @@ data class ExerciseCatalog(
     val overlay: Map<String, CatalogFields>,
     /** The JSON-only exercises, in file order (insertion order on a fresh install). */
     val exercises: List<ExerciseEntity>,
+    /** Controlled renames: current `nameVi` → the names older versions seeded (`formerVi`). */
+    val formerNames: Map<String, List<String>> = emptyMap(),
 ) {
     /** Every catalog row in seeding order: the Kotlin seeds with their overlay applied, then the
      * JSON-only exercises. A Kotlin seed without an overlay entry is kept as it is. */
@@ -62,10 +64,15 @@ data class ExerciseCatalog(
                 )
                 CatalogFields.from(o).applyTo(base)
             }
-            return ExerciseCatalog(version = root.optInt("version", 1), overlay = overlay, exercises = exercises)
+            val formerNames = (root.getJSONArray("overlay").objects() + root.getJSONArray("exercises").objects())
+                .mapNotNull { o -> o.optJSONArray("formerVi")?.strings()?.takeIf { it.isNotEmpty() }?.let { o.getString("nameVi") to it } }
+                .toMap()
+            return ExerciseCatalog(version = root.optInt("version", 1), overlay = overlay, exercises = exercises, formerNames = formerNames)
         }
 
         private fun JSONArray.objects(): List<JSONObject> = (0 until length()).map { getJSONObject(it) }
+
+        private fun JSONArray.strings(): List<String> = (0 until length()).map { getString(it) }
     }
 }
 

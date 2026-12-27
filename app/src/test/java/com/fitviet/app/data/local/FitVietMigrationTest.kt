@@ -366,6 +366,25 @@ class FitVietMigrationTest {
     }
 
     @Test
+    fun `a controlled rename keeps the row, its history and updatedAt`() {
+        createFromSchema(connection, 30)
+        SyncSchema.createTriggers(connection.asSupportDatabase())
+        insertRow("exercises", mapOf("id" to 5, "nameVi" to "Cử tạ thẳng (Snatch)", "catalogKey" to "snatch", "uuid" to "e5", "updatedAt" to 1_000))
+        insertRow("workout_sessions", mapOf("id" to 1, "dayLabel" to "Oly", "startedAt" to 1_000, "completedAt" to 2_000, "uuid" to "s1", "updatedAt" to 2_000))
+        insertRow("set_logs", mapOf("id" to 1, "sessionId" to 1, "exerciseId" to 5, "weightKg" to 60.0, "reps" to 2, "isDone" to 1, "uuid" to "l1", "updatedAt" to 2_000))
+
+        // What DatabaseSeeder.syncExercises does with a CatalogSync rename: an update by id, trigger off.
+        execute("DROP TRIGGER IF EXISTS `${SyncSchema.triggerName("exercises")}`")
+        execute("UPDATE exercises SET nameVi = 'Cử giật (Snatch)' WHERE id = 5")
+        execute(SyncSchema.createTriggerSql("exercises"))
+
+        assertEquals(listOf(1L), longs("SELECT COUNT(*) FROM exercises"))
+        assertEquals(listOf("Cử giật (Snatch)"), strings("SELECT e.nameVi FROM set_logs s JOIN exercises e ON e.id = s.exerciseId"))
+        assertEquals(listOf(1_000L), longs("SELECT updatedAt FROM exercises"))
+        assertEquals(listOf("e5"), strings("SELECT uuid FROM exercises"))
+    }
+
+    @Test
     fun `a v26 install migrates through every step to 30 with its data intact`() {
         createFromSchema(connection, 26)
         seedV27Data()
