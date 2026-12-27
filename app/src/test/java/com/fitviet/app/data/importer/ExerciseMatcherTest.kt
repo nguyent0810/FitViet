@@ -86,4 +86,15 @@ class ExerciseMatcherTest {
         val vi = ExerciseMatcher(listOf(LibraryExercise(5, "Đẩy ngực tạ đòn", "Barbell Bench Press")))
         assertEquals(ExerciseMatch.Exact(5), vi.match("day nguc ta don"))
     }
+
+    @Test
+    fun `R2 aliases of a library exercise match exactly, but never over another exercise's own name`() {
+        val lib = listOf(
+            LibraryExercise(1, "Squat ngồi bục tạ đòn", "Barbell Box Squat", aliases = listOf("Box Squat", "Barbell Squat")),
+            LibraryExercise(2, "Squat tạ đòn", "Barbell Squat"),
+        )
+        val m = ExerciseMatcher(lib)
+        assertEquals(ExerciseMatch.Exact(1), m.match("Box Squat"))
+        assertEquals(ExerciseMatch.Exact(2), m.match("Squat (Barbell)"))
+    }
 }
