@@ -38,6 +38,10 @@ interface ExerciseDao {
     @Update
     suspend fun update(exercise: ExerciseEntity)
 
+    /** R2 — catalog refresh of seed rows (see `DatabaseSeeder.refreshCatalogRows`). */
+    @Update
+    suspend fun updateAll(exercises: List<ExerciseEntity>)
+
     /** P1-7 — deletes a custom exercise (soft). Seed exercises cannot be deleted. */
     @Query("UPDATE exercises SET deletedAt = :nowMillis, updatedAt = :nowMillis WHERE id = :id AND isCustom = 1 AND deletedAt IS NULL")
     suspend fun softDeleteCustom(id: Long, nowMillis: Long)

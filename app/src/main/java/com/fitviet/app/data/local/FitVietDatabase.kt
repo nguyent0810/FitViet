@@ -223,7 +223,7 @@ abstract class FitVietDatabase : RoomDatabase() {
         /** The single source of truth for the schema version — used by the `@Database` annotation
          * above and by [com.fitviet.app.data.backup.BackupManager] to reject backups written by a
          * newer app. Bumping it requires a new `Migration` (see the policy comment above). */
-        const val SCHEMA_VERSION = 29
+        const val SCHEMA_VERSION = 30
 
         /** The oldest version a real [Migration] chain exists from. Anything older is rebuilt
          * destructively; a backup older than this is refused rather than silently wiped. */
@@ -400,8 +400,37 @@ abstract class FitVietDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v29 -> v30 (R2 library expansion): the structured taxonomy, variant and bilingual columns on
+         * `exercises` (see [com.fitviet.app.data.local.entity.ExerciseEntity]) plus an index on
+         * `familyKey`. Additive only: existing rows keep their id (sessions, templates and plans point
+         * at it) and get empty values, which the next catalog seed fills for seed rows by name
+         * (`DatabaseSeeder.refreshCatalogRows`, which does not count as an edit either). Custom
+         * exercises keep the empty values.
+         */
+        val MIGRATION_29_30: Migration = object : Migration(29, 30) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE exercises ADD COLUMN catalogKey TEXT")
+                db.execSQL("ALTER TABLE exercises ADD COLUMN movementPattern TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE exercises ADD COLUMN laterality TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE exercises ADD COLUMN equipmentCodes TEXT NOT NULL DEFAULT '[]'")
+                db.execSQL("ALTER TABLE exercises ADD COLUMN bodyPosition TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE exercises ADD COLUMN gripType TEXT")
+                db.execSQL("ALTER TABLE exercises ADD COLUMN gripWidth TEXT")
+                db.execSQL("ALTER TABLE exercises ADD COLUMN stanceWidth TEXT")
+                db.execSQL("ALTER TABLE exercises ADD COLUMN inclineDeg INTEGER")
+                db.execSQL("ALTER TABLE exercises ADD COLUMN familyKey TEXT")
+                db.execSQL("ALTER TABLE exercises ADD COLUMN variantLabelVi TEXT")
+                db.execSQL("ALTER TABLE exercises ADD COLUMN variantLabelEn TEXT")
+                db.execSQL("ALTER TABLE exercises ADD COLUMN instructionsEn TEXT NOT NULL DEFAULT '[]'")
+                db.execSQL("ALTER TABLE exercises ADD COLUMN aliases TEXT NOT NULL DEFAULT '[]'")
+                db.execSQL("ALTER TABLE exercises ADD COLUMN planEligible INTEGER NOT NULL DEFAULT 1")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_exercises_familyKey` ON `exercises` (`familyKey`)")
+            }
+        }
+
         /** Every real migration, in order — used by [build] and by the migration test. */
-        val ALL_MIGRATIONS: Array<Migration> get() = arrayOf(MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28, MIGRATION_28_29)
+        val ALL_MIGRATIONS: Array<Migration> get() = arrayOf(MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28, MIGRATION_28_29, MIGRATION_29_30)
 
         @Volatile private var instance: FitVietDatabase? = null
 

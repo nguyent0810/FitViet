@@ -90,6 +90,10 @@ data class ExerciseMediaCredits(val licenses: Map<String, CreditLicense>, val fi
     }
 }
 
+/** R2 — the exercise dataset whose text (not images) part of the library was compiled from. */
+const val FREE_EXERCISE_DB_NAME = "free-exercise-db · Unlicense"
+const val FREE_EXERCISE_DB_URL = "https://github.com/yuhonas/free-exercise-db"
+
 /** A bundled font and its licence. Font names and copyright lines are proper nouns, not translated. */
 data class FontCredit(val name: String, val copyright: String, val projectUrl: String)
 

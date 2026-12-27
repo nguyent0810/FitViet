@@ -64,6 +64,8 @@ data class ExerciseDetailUiState(
     val progress: ExerciseProgressSummary = ExerciseProgressSummary.from(emptyList()),
     /** W3 — "Bài thay thế": same muscle group, ranked by [ExerciseLibrary.alternatives]. */
     val alternatives: List<ExerciseEntity> = emptyList(),
+    /** R2 — the exercise's variant family (itself included, base first); empty when standalone. */
+    val variants: List<ExerciseEntity> = emptyList(),
 )
 
 /**
@@ -117,7 +119,11 @@ class ExerciseDetailViewModel(
     // than a separate `viewModelScope.launch` so it composes into the same combine/stateIn shape
     // every other ViewModel in this codebase uses — `combine` tolerates this source completing
     // after its single emission, it just keeps using that last value for later combinations.
-    private data class ExerciseWithAlternatives(val exercise: ExerciseEntity?, val alternatives: List<ExerciseEntity>)
+    private data class ExerciseWithAlternatives(
+        val exercise: ExerciseEntity?,
+        val alternatives: List<ExerciseEntity>,
+        val variants: List<ExerciseEntity> = emptyList(),
+    )
 
     /** One-shot: the exercise plus its ranked swaps (the whole library is read once, off the main
      * thread; a failure reading the library only drops the alternatives). */
@@ -125,14 +131,21 @@ class ExerciseDetailViewModel(
         val exercise = repository.getById(exerciseId)
         emit(ExerciseWithAlternatives(exercise, emptyList()))
         if (exercise != null) {
-            val alternatives = try {
-                withContext(Dispatchers.Default) { ExerciseLibrary.alternatives(exercise, ExerciseLibrary.index(repository.getAll())) }
+            val related = try {
+                withContext(Dispatchers.Default) {
+                    val all = repository.getAll()
+                    ExerciseWithAlternatives(
+                        exercise = exercise,
+                        alternatives = ExerciseLibrary.alternatives(exercise, ExerciseLibrary.index(all)),
+                        variants = ExerciseLibrary.variantsOf(exercise, all),
+                    )
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                emptyList()
+                null
             }
-            if (alternatives.isNotEmpty()) emit(ExerciseWithAlternatives(exercise, alternatives))
+            if (related != null && (related.alternatives.isNotEmpty() || related.variants.isNotEmpty())) emit(related)
         }
     }
 
@@ -145,6 +158,7 @@ class ExerciseDetailViewModel(
         ExerciseDetailUiState(
             exercise = loaded.exercise,
             alternatives = loaded.alternatives,
+            variants = loaded.variants,
             progress = ExerciseProgressSummary.from(history),
             isLoading = false,
             canAddToToday = today.isTrainable,

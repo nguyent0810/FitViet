@@ -310,6 +310,80 @@ class FitVietMigrationTest {
         }
     }
 
+    // ---- R2 library expansion: v29 -> v30 (exercise taxonomy, variants, bilingual instructions) ----
+
+    @Test
+    fun `migration 29 to 30 produces the v30 schema`() {
+        createFromSchema(connection, 29)
+        FitVietDatabase.MIGRATION_29_30.migrate(connection.asSupportDatabase())
+
+        DriverManager.getConnection("jdbc:sqlite::memory:").use { fresh ->
+            createFromSchema(fresh, 30)
+            assertSameColumns(expected = fresh, actual = connection)
+        }
+    }
+
+    @Test
+    fun `migration 29 to 30 keeps exercise ids, history and updatedAt and starts the new columns empty`() {
+        createFromSchema(connection, 29)
+        SyncSchema.createTriggers(connection.asSupportDatabase())
+        insertRow("exercises", mapOf("id" to 7, "nameVi" to "Squat tạ đòn", "nameEn" to "Barbell Squat", "uuid" to "e7", "updatedAt" to 1_000))
+        insertRow("exercises", mapOf("id" to 42, "nameVi" to "Bài của tôi", "isCustom" to 1, "uuid" to "e42", "updatedAt" to 2_000))
+        insertRow("workout_sessions", mapOf("id" to 1, "dayLabel" to "Legs", "startedAt" to 1_000, "completedAt" to 2_000, "uuid" to "s1", "updatedAt" to 2_000))
+        insertRow("set_logs", mapOf("id" to 1, "sessionId" to 1, "exerciseId" to 7, "weightKg" to 100.0, "reps" to 5, "isDone" to 1, "uuid" to "l1", "updatedAt" to 2_000))
+        insertRow("set_logs", mapOf("id" to 2, "sessionId" to 1, "exerciseId" to 42, "weightKg" to 20.0, "reps" to 12, "isDone" to 1, "uuid" to "l2", "updatedAt" to 2_000))
+
+        FitVietDatabase.MIGRATION_29_30.migrate(connection.asSupportDatabase())
+        SyncSchema.createTriggers(connection.asSupportDatabase())
+
+        assertEquals(listOf(7L, 42L), longs("SELECT id FROM exercises ORDER BY id"))
+        assertEquals(listOf(1_000L, 2_000L), longs("SELECT updatedAt FROM exercises ORDER BY id")) // not an edit
+        assertEquals(listOf(7L, 42L), longs("SELECT exerciseId FROM set_logs ORDER BY id"))
+        assertEquals(listOf("", ""), strings("SELECT movementPattern FROM exercises ORDER BY id"))
+        assertEquals(listOf("[]", "[]"), strings("SELECT equipmentCodes FROM exercises ORDER BY id"))
+        assertEquals(listOf("[]", "[]"), strings("SELECT instructionsEn FROM exercises ORDER BY id"))
+        assertEquals(listOf("[]", "[]"), strings("SELECT aliases FROM exercises ORDER BY id"))
+        assertEquals(listOf(1L, 1L), longs("SELECT planEligible FROM exercises ORDER BY id"))
+        assertEquals(listOf(2L), longs("SELECT COUNT(*) FROM exercises WHERE catalogKey IS NULL AND familyKey IS NULL AND inclineDeg IS NULL"))
+        assertEquals(listOf(1L), longs("SELECT COUNT(*) FROM sqlite_master WHERE type = 'index' AND name = 'index_exercises_familyKey'"))
+    }
+
+    @Test
+    fun `the catalog refresh rewrites seed rows without counting as an edit, later edits are stamped`() {
+        createFromSchema(connection, 30)
+        SyncSchema.createTriggers(connection.asSupportDatabase())
+        insertRow("exercises", mapOf("id" to 1, "nameVi" to "Squat tạ đòn", "uuid" to "e1", "updatedAt" to 1_000))
+
+        // What DatabaseSeeder.refreshCatalogRows does around its batch update.
+        execute("DROP TRIGGER IF EXISTS `${SyncSchema.triggerName("exercises")}`")
+        execute("UPDATE exercises SET movementPattern = 'SQUAT', catalogKey = 'barbell-squat', familyKey = 'barbell-squat' WHERE id = 1")
+        execute(SyncSchema.createTriggerSql("exercises"))
+
+        assertEquals(listOf("SQUAT"), strings("SELECT movementPattern FROM exercises"))
+        assertEquals(listOf(1_000L), longs("SELECT updatedAt FROM exercises"))
+        execute("UPDATE exercises SET deletedAt = 5 WHERE id = 1")
+        assertTrue(longs("SELECT updatedAt FROM exercises").single() > 1_600_000_000_000L)
+    }
+
+    @Test
+    fun `a v26 install migrates through every step to 30 with its data intact`() {
+        createFromSchema(connection, 26)
+        seedV27Data()
+
+        FitVietDatabase.MIGRATION_26_27.migrate(connection.asSupportDatabase())
+        FitVietDatabase.MIGRATION_27_28.migrate(connection.asSupportDatabase())
+        FitVietDatabase.MIGRATION_28_29.migrate(connection.asSupportDatabase())
+        FitVietDatabase.MIGRATION_29_30.migrate(connection.asSupportDatabase())
+
+        assertV27DataMigrated()
+        assertEquals(listOf(1L, 2L), longs("SELECT id FROM exercises ORDER BY id"))
+        assertEquals(listOf("Squat", "Bench"), strings("SELECT nameVi FROM exercises ORDER BY id"))
+        DriverManager.getConnection("jdbc:sqlite::memory:").use { fresh ->
+            createFromSchema(fresh, 30)
+            assertSameColumns(expected = fresh, actual = connection)
+        }
+    }
+
     @Test
     fun `drop sets count toward volume but never toward personal records or strength estimates`() {
         createFromSchema(connection, FitVietDatabase.SCHEMA_VERSION)

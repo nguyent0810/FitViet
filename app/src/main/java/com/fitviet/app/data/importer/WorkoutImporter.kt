@@ -147,7 +147,7 @@ class WorkoutImporter(
     }
 
     private suspend fun loadLibrary(): List<LibraryExercise> =
-        database.exerciseDao().getAllOnce().map { LibraryExercise(it.id, it.nameVi, it.nameEn) }
+        database.exerciseDao().getAllOnce().map { LibraryExercise(it.id, it.nameVi, it.nameEn, it.aliases) }
 
     private fun existingSessionUuids(uuids: List<String>): Set<String> {
         val found = HashSet<String>()

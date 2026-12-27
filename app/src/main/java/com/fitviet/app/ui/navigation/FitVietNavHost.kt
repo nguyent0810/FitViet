@@ -588,6 +588,12 @@ private fun FitVietNavGraph(startAtOnboarding: Boolean, container: AppContainer)
                         onOpenExercise = { id -> navController.navigate(FitVietDestination.ExerciseDetail.createRoute(id)) },
                         // W3-A — custom exercises can be edited (and deleted from the edit form).
                         onEditCustom = { id -> navController.navigate(FitVietDestination.CustomExerciseEdit.createRoute(id)) },
+                        // R2 — a variant chip replaces this detail instead of stacking another one.
+                        onSwitchVariant = { id ->
+                            navController.navigate(FitVietDestination.ExerciseDetail.createRoute(id)) {
+                                popUpTo(FitVietDestination.ExerciseDetail.route) { inclusive = true }
+                            }
+                        },
                     )
                 }
             }

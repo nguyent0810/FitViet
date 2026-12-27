@@ -47,13 +47,18 @@ enum class ExerciseSort { RECOMMENDED, NAME, DIFFICULTY_ASC, DIFFICULTY_DESC }
 data class ExerciseLibraryQuery(
     val text: String = "",
     val muscleGroups: Set<MuscleGroup> = emptySet(),
+    /** Coarse equipment buckets (the pre-R2 filter; still honoured, the sheet now uses [equipmentTypes]). */
     val equipment: Set<EquipmentCategory> = emptySet(),
     val difficulties: Set<ExerciseDifficulty> = emptySet(),
     val sort: ExerciseSort = ExerciseSort.RECOMMENDED,
+    /** R2 — "Mẫu chuyển động". */
+    val patterns: Set<MovementPattern> = emptySet(),
+    /** R2 — concrete equipment, matched against the exercise's main implement. */
+    val equipmentTypes: Set<EquipmentType> = emptySet(),
 ) {
     /** Number of active filter *groups* (not counting text or sort) — the badge on "Bộ lọc". */
     val activeFilterCount: Int
-        get() = listOf(muscleGroups, equipment, difficulties).count { it.isNotEmpty() }
+        get() = listOf(muscleGroups, equipment, difficulties, patterns, equipmentTypes).count { it.isNotEmpty() }
 
     val isDefault: Boolean
         get() = text.isBlank() && activeFilterCount == 0 && sort == ExerciseSort.RECOMMENDED
@@ -70,6 +75,10 @@ data class IndexedExercise(
     val equipmentCategory: EquipmentCategory,
     val muscleGroup: MuscleGroup?,
     val difficulty: ExerciseDifficulty?,
+    /** R2 — null for exercises without a pattern (custom ones). */
+    val pattern: MovementPattern? = null,
+    /** R2 — main implement; for exercises without codes, derived from [equipmentCategory]. */
+    val equipmentType: EquipmentType? = null,
 )
 
 /** Pure filter/sort/search logic for the exercise library (Handbook › Bài tập) and the
@@ -77,18 +86,57 @@ data class IndexedExercise(
 object ExerciseLibrary {
 
     fun index(exercises: List<ExerciseEntity>): List<IndexedExercise> = exercises.map { exercise ->
+        val category = EquipmentCategory.classify(exercise.equipment)
         IndexedExercise(
             exercise = exercise,
             normalizedName = VietnameseText.normalize(exercise.nameVi),
             searchKey = VietnameseText.normalize(
                 listOf(exercise.nameVi, exercise.nameEn, exercise.primaryMuscle, exercise.equipment)
                     .plus(exercise.secondaryMuscles)
+                    .plus(exercise.aliases)
                     .joinToString(" "),
             ),
-            equipmentCategory = EquipmentCategory.classify(exercise.equipment),
+            equipmentCategory = category,
             muscleGroup = MuscleGroup.entries.find { it.name == exercise.muscleGroupCode },
             difficulty = ExerciseDifficulty.entries.find { it.name == exercise.difficultyCode },
+            pattern = MovementPattern.fromCode(exercise.movementPattern),
+            equipmentType = EquipmentType.primaryOf(exercise.equipmentCodes) ?: fallbackType(category),
         )
+    }
+
+    /** Equipment type of an exercise without codes (custom, or a row the catalog has not refreshed). */
+    private fun fallbackType(category: EquipmentCategory): EquipmentType? = when (category) {
+        EquipmentCategory.BODYWEIGHT -> EquipmentType.BODYWEIGHT
+        EquipmentCategory.DUMBBELL -> EquipmentType.DUMBBELL
+        EquipmentCategory.BARBELL -> EquipmentType.BARBELL
+        EquipmentCategory.MACHINE -> EquipmentType.MACHINE
+        EquipmentCategory.CABLE -> EquipmentType.CABLE
+        EquipmentCategory.BAND -> EquipmentType.BAND
+        EquipmentCategory.OTHER -> null
+    }
+
+    /** Patterns present in [items], in [MovementPattern] order — the filter sheet's chips. */
+    fun availablePatterns(items: List<IndexedExercise>): List<MovementPattern> {
+        val present = items.mapNotNullTo(HashSet()) { it.pattern }
+        return MovementPattern.entries.filter { it in present }
+    }
+
+    /** Main implements present in [items], most exercises first (ties in [EquipmentType] order). */
+    fun availableEquipment(items: List<IndexedExercise>): List<EquipmentType> =
+        items.mapNotNull { it.equipmentType }.groupingBy { it }.eachCount()
+            .entries.sortedWith(compareByDescending<Map.Entry<EquipmentType, Int>> { it.value }.thenBy { it.key.ordinal })
+            .map { it.key }
+
+    /**
+     * R2 — the members of [target]'s variant family (itself included), base first then by id; empty
+     * for a standalone exercise or a family with no other live member.
+     */
+    fun variantsOf(target: ExerciseEntity, all: List<ExerciseEntity>): List<ExerciseEntity> {
+        val family = target.familyKey ?: return emptyList()
+        val members = all.filter { it.familyKey == family && it.deletedAt == null }
+            .let { list -> if (list.none { it.id == target.id }) list + target else list }
+        if (members.size < 2) return emptyList()
+        return members.sortedWith(compareBy<ExerciseEntity>({ if (it.catalogKey == family) 0 else 1 }, { it.id }))
     }
 
     fun apply(items: List<IndexedExercise>, query: ExerciseLibraryQuery): List<ExerciseEntity> {
@@ -97,6 +145,8 @@ object ExerciseLibrary {
             (query.muscleGroups.isEmpty() || item.muscleGroup in query.muscleGroups) &&
                 (query.equipment.isEmpty() || item.equipmentCategory in query.equipment) &&
                 (query.difficulties.isEmpty() || item.difficulty in query.difficulties) &&
+                (query.patterns.isEmpty() || item.pattern in query.patterns) &&
+                (query.equipmentTypes.isEmpty() || item.equipmentType in query.equipmentTypes) &&
                 (normalizedQuery.isEmpty() || VietnameseText.matches(item.searchKey, normalizedQuery))
         }
         val byName = compareBy<IndexedExercise>({ it.normalizedName }, { it.exercise.nameVi }, { it.exercise.id })
@@ -134,6 +184,8 @@ object ExerciseLibrary {
         val targetMuscle = VietnameseText.normalize(target.primaryMuscle)
         return all.asSequence()
             .filter { it.exercise.id != target.id && it.exercise.muscleGroupCode == target.muscleGroupCode }
+            // R2 — variants of the same family are offered as chips on the detail, not as swaps.
+            .filter { target.familyKey == null || it.exercise.familyKey != target.familyKey }
             .map { item ->
                 var score = 0
                 if (VietnameseText.normalize(item.exercise.primaryMuscle) == targetMuscle) score += 4

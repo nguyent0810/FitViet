@@ -65,6 +65,8 @@ import androidx.compose.ui.unit.dp
 import com.fitviet.app.R
 import com.fitviet.app.data.local.entity.ExerciseEntity
 import com.fitviet.app.domain.EquipmentCategory
+import com.fitviet.app.domain.EquipmentType
+import com.fitviet.app.domain.MovementPattern
 import com.fitviet.app.domain.ExerciseDifficulty
 import com.fitviet.app.domain.ExerciseSort
 import com.fitviet.app.domain.MuscleGroup
@@ -108,6 +110,9 @@ class ExerciseLibraryActions(
     val onToggleDifficulty: (ExerciseDifficulty) -> Unit,
     val onSort: (ExerciseSort) -> Unit,
     val onClear: () -> Unit,
+    /** R2 — "Mẫu chuyển động" and the expanded equipment chips. */
+    val onTogglePattern: (MovementPattern) -> Unit = {},
+    val onToggleEquipmentType: (EquipmentType) -> Unit = {},
 ) {
     companion object {
         fun of(holder: ExerciseLibraryStateHolder, keepGroups: Set<MuscleGroup> = emptySet()) = ExerciseLibraryActions(
@@ -118,6 +123,8 @@ class ExerciseLibraryActions(
             onToggleDifficulty = holder::toggleDifficulty,
             onSort = holder::setSort,
             onClear = { holder.clear(keepGroups) },
+            onTogglePattern = holder::togglePattern,
+            onToggleEquipmentType = holder::toggleEquipmentType,
         )
     }
 }
@@ -149,14 +156,14 @@ fun ExerciseLibraryContent(
     }
     val listState = rememberLazyListState()
     // Back to the top when the result set changes shape (new filter), not on every recomposition.
-    LaunchedEffect(state.query.muscleGroups, state.query.equipment, state.query.difficulties, state.query.sort) {
+    LaunchedEffect(state.query.muscleGroups, state.query.equipment, state.query.difficulties, state.query.sort, state.query.patterns, state.query.equipmentTypes) {
         if (listState.firstVisibleItemIndex > 0) listState.scrollToItem(0)
     }
     val q = state.query
     val activeCount = q.activeFilterCount - (if (baseGroups.isNotEmpty() && q.muscleGroups == baseGroups) 1 else 0) +
         (if (q.sort != ExerciseSort.RECOMMENDED) 1 else 0)
     val isBase = q.text.isBlank() && q.muscleGroups == baseGroups && q.equipment.isEmpty() &&
-        q.difficulties.isEmpty() && q.sort == ExerciseSort.RECOMMENDED
+        q.difficulties.isEmpty() && q.sort == ExerciseSort.RECOMMENDED && q.patterns.isEmpty() && q.equipmentTypes.isEmpty()
 
     Column(modifier = modifier.fillMaxSize()) {
         key(resetKey) {
@@ -463,9 +470,21 @@ private fun LibraryFilterSheet(
                     }
                 }
             }
+            if (state.availablePatterns.isNotEmpty()) {
+                FilterSection(title = stringResource(R.string.r2lib_filter_pattern)) {
+                    state.availablePatterns.forEach { pattern ->
+                        LibraryChip(label = stringResource(pattern.labelRes()), selected = pattern in state.query.patterns, onClick = { actions.onTogglePattern(pattern) }, role = Role.Checkbox)
+                    }
+                }
+            }
             FilterSection(title = stringResource(R.string.w3_filter_equipment)) {
-                EquipmentCategory.entries.forEach { category ->
-                    LibraryChip(label = stringResource(category.labelRes()), selected = category in state.query.equipment, onClick = { actions.onToggleEquipment(category) }, role = Role.Checkbox)
+                // R2 — concrete equipment (main implement), most common first. A query restored from
+                // an older coarse bucket still shows its chip so it can be cleared.
+                state.query.equipment.forEach { category ->
+                    LibraryChip(label = stringResource(category.labelRes()), selected = true, onClick = { actions.onToggleEquipment(category) }, role = Role.Checkbox)
+                }
+                state.availableEquipment.forEach { type ->
+                    LibraryChip(label = stringResource(type.labelRes()), selected = type in state.query.equipmentTypes, onClick = { actions.onToggleEquipmentType(type) }, role = Role.Checkbox)
                 }
             }
             FilterSection(title = stringResource(R.string.w3_filter_difficulty)) {
