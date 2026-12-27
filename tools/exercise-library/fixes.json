@@ -260,7 +260,13 @@
   "overhead-squat": {
    "family": null,
    "variantVi": null,
-   "variantEn": null
+   "variantEn": null,
+   "vi": {
+    "setup": "Đưa thanh lên qua đầu bằng cử giật, hoặc lấy thanh từ giá ở tư thế squat sau và bật gối đẩy lên (push press) với tạ nhẹ; tay nắm rộng kiểu cử giật, khóa thẳng khuỷu, thanh nằm trên giữa bàn chân; chân rộng bằng vai, mũi chân mở nhẹ. Tập với gậy hoặc thanh rỗng trước."
+   },
+   "en": {
+    "setup": "Get the bar overhead with a snatch, or take it from the rack in the back-squat position and push-press it up with a light load; wide snatch grip, elbows locked, bar over mid-foot; feet shoulder-width, toes slightly out. Practise with a PVC pipe or empty bar first."
+   }
   },
   "dumbbell-shoulder-press": {
    "family": "dumbbell-shoulder-press",
@@ -319,8 +325,57 @@
   },
   "seated-barbell-military-press": {
    "family": "standing-military-press",
-   "variantVi": "Sau gáy",
-   "variantEn": "Behind the neck"
+   "variantVi": "Ghế không tựa",
+   "variantEn": "Seated · no backrest",
+   "level": "INTERMEDIATE",
+   "gripWidth": "SHOULDER",
+   "aliases": [
+    "Seated Military Press"
+   ],
+   "muscles": [
+    [
+     "Vai trước",
+     50
+    ],
+    [
+     "Tay sau",
+     25
+    ],
+    [
+     "Vai giữa",
+     15
+    ],
+    [
+     "Bụng",
+     10
+    ]
+   ],
+   "vi": {
+    "setup": "Ngồi thẳng trên ghế phẳng không tựa lưng đặt trong giá, bàn chân đặt vững trên sàn, nắm tạ đòn rộng hơn vai một chút, đòn đặt ngang xương đòn trước mặt.",
+    "steps": [
+     "Siết bụng và mông, giữ thân trên thẳng đứng, đẩy tạ thẳng lên tới khi khóa thẳng tay, đòn nằm ngay trên đỉnh đầu.",
+     "Hơi lùi đầu ra sau khi đòn đi qua mặt, rồi đưa đầu về giữa khi tạ đã lên cao.",
+     "Hạ tạ về trước mặt, ngang xương đòn, có kiểm soát rồi lặp lại."
+    ],
+    "breathing": "Hít sâu và siết bụng trước khi đẩy, thở ra khi tạ qua điểm khó.",
+    "mistakes": [
+     "Ngả người ra sau, ưỡn lưng để đẩy — không có tựa lưng nên bụng phải siết chặt; giảm tạ nếu lưng cong.",
+     "Hạ tạ ra sau gáy — bài này luôn đẩy trước mặt để khớp vai ở tư thế an toàn."
+    ]
+   },
+   "en": {
+    "setup": "Sit upright on a flat bench without back support set in a rack, feet planted, grip the bar slightly wider than your shoulders and rest it at collarbone height in front of you.",
+    "steps": [
+     "Brace your abs and glutes, keep the torso vertical and press the bar straight up until your arms lock, bar directly over the top of your head.",
+     "Move your head back slightly as the bar passes your face, then bring it through once the bar is overhead.",
+     "Lower the bar under control to your collarbones in front of you and repeat."
+    ],
+    "breathing": "Take a deep breath and brace before the press, exhale once past the sticking point.",
+    "mistakes": [
+     "Leaning back and arching to press — with no backrest the abs must stay tight; lighten the load if your back arches.",
+     "Lowering the bar behind the neck — this press always travels in front of the face to keep the shoulders in a safe position."
+    ]
+   }
   },
   "smith-machine-shoulder-press": {
    "family": "standing-military-press",
@@ -671,6 +726,868 @@
    "family": "dumbbell-walking-lunge",
    "variantVi": "Không tạ",
    "variantEn": "Bodyweight"
+  },
+  "power-clean": {
+   "variantVi": "Bắt cao",
+   "vi": {
+    "setup": "Đứng chân rộng bằng hông, thanh đòn trên sàn nằm trên giữa bàn chân; hạ người nắm thanh úp tay rộng hơn vai một chút (có thể dùng hook grip), vai ở trên thanh, lưng phẳng, ngực mở, tay duỗi. Học động tác với thanh nhẹ trước, tốt nhất có huấn luyện viên; tập ở khu vực trống, có đĩa cao su để có thể thả tạ."
+   },
+   "en": {
+    "setup": "Stand with feet hip-width apart and the bar over mid-foot; squat down and take an overhand grip just outside shoulder width (hook grip optional), shoulders over the bar, back flat, chest up, arms straight. Learn the lift with a light bar first, ideally with a coach; train in a clear area with bumper plates so you can drop the bar."
+   }
+  },
+  "block-power-clean": {
+   "variantVi": "Bắt cao · từ bục"
+  },
+  "hang-power-clean": {
+   "variantVi": "Bắt cao · từ đùi"
+  },
+  "power-snatch": {
+   "variantVi": "Bắt cao"
+  },
+  "block-power-snatch": {
+   "variantVi": "Bắt cao · từ bục",
+   "vi": {
+    "setup": "Đặt thanh lên bục kê ngang hoặc trên gối, nắm tay rộng kiểu snatch, móc khóa ngón cái; vai trước thanh, lưng thẳng, gối hơi khuỵu. Học động tác với thanh nhẹ trước, tốt nhất có huấn luyện viên; tập ở khu vực trống, có đĩa cao su để có thể thả tạ."
+   },
+   "en": {
+    "setup": "Set the bar on blocks at or above knee height; take a wide snatch grip with a hook grip, shoulders over the bar, back flat, knees slightly bent. Learn the lift with a light bar first, ideally with a coach; train in a clear area with bumper plates so you can drop the bar."
+   }
+  },
+  "hang-power-snatch": {
+   "variantVi": "Bắt cao · từ đùi"
+  },
+  "power-jerk": {
+   "variantVi": "Khuỵu gối",
+   "aliases": [
+    "Barbell Power Jerk",
+    "Push Jerk",
+    "Push Jerk (Barbell)"
+   ]
+  },
+  "fan-air-bike": {
+   "aliases": [
+    "Assault Bike",
+    "Fan Bike",
+    "Air Resistance Bike",
+    "Fan Air Bike",
+    "Air Bike (Machine)"
+   ]
+  },
+  "air-bike": {
+   "aliases": [
+    "Bicycle Crunches",
+    "Bicycle Kicks",
+    "Bicycle Crunch (Bodyweight)"
+   ]
+  },
+  "plyometric-push-up": {
+   "aliases": [
+    "Explosive Push-Up",
+    "Plyo Push-Up"
+   ]
+  },
+  "plyo-push-up": {
+   "nameEn": "Clap Push-Up",
+   "aliases": [
+    "Clapping Push-Up",
+    "Push Up (Clap)"
+   ],
+   "family": "plyometric-push-up",
+   "variantVi": "Vỗ tay",
+   "variantEn": "Clap",
+   "level": "ADVANCED",
+   "vi": {
+    "steps": [
+     "Hạ ngực xuống gần sàn có kiểm soát, khuỷu tay hướng chéo về sau khoảng 45 độ.",
+     "Ở đáy, đẩy thật mạnh và nhanh để cả người bật lên đủ cao, vỗ tay một cái trước ngực rồi đưa tay về ngay.",
+     "Tiếp đất bằng lòng bàn tay với khuỷu hơi chùng và hạ ngay vào lần tiếp theo.",
+     "Chưa bật đủ cao thì tập hít đất bật tay không vỗ trước, hoặc vỗ tay với gối chạm sàn."
+    ]
+   },
+   "en": {
+    "steps": [
+     "Lower your chest towards the floor under control, elbows angled back about 45 degrees.",
+     "At the bottom, push hard and fast so your whole body lifts high enough to clap once in front of your chest, then bring the hands straight back.",
+     "Catch yourself on your palms with soft elbows and flow straight into the next rep.",
+     "If you cannot get high enough yet, practise the plyometric push-up without the clap, or clap from the knees."
+    ]
+   }
+  },
+  "depth-push-up": {
+   "family": "plyometric-push-up",
+   "variantVi": "Từ bục",
+   "variantEn": "Off boxes"
+  },
+  "kettlebell-sumo-deadlift": {
+   "aliases": [
+    "Sumo Deadlift (Kettlebell)"
+   ]
+  },
+  "cable-external-rotation": {
+   "muscles": [
+    [
+     "Cơ chóp xoay",
+     80
+    ],
+    [
+     "Vai sau",
+     20
+    ]
+   ]
+  },
+  "band-external-rotation": {
+   "muscles": [
+    [
+     "Cơ chóp xoay",
+     80
+    ],
+    [
+     "Vai sau",
+     20
+    ]
+   ]
+  },
+  "side-lying-dumbbell-external-rotation": {
+   "muscles": [
+    [
+     "Cơ chóp xoay",
+     80
+    ],
+    [
+     "Vai sau",
+     20
+    ]
+   ]
+  },
+  "cable-internal-rotation": {
+   "muscles": [
+    [
+     "Cơ chóp xoay",
+     55
+    ],
+    [
+     "Ngực",
+     25
+    ],
+    [
+     "Xô",
+     20
+    ]
+   ]
+  },
+  "band-internal-rotation": {
+   "muscles": [
+    [
+     "Cơ chóp xoay",
+     55
+    ],
+    [
+     "Ngực",
+     25
+    ],
+    [
+     "Xô",
+     20
+    ]
+   ]
+  },
+  "face-pull": {
+   "muscles": [
+    [
+     "Vai sau",
+     55
+    ],
+    [
+     "Lưng giữa",
+     25
+    ],
+    [
+     "Cơ chóp xoay",
+     20
+    ]
+   ]
+  },
+  "band-face-pull": {
+   "muscles": [
+    [
+     "Vai sau",
+     45
+    ],
+    [
+     "Lưng giữa",
+     25
+    ],
+    [
+     "Cầu vai",
+     10
+    ],
+    [
+     "Cơ chóp xoay",
+     10
+    ],
+    [
+     "Tay trước",
+     10
+    ]
+   ]
+  },
+  "suspension-face-pull": {
+   "muscles": [
+    [
+     "Vai sau",
+     45
+    ],
+    [
+     "Lưng giữa",
+     25
+    ],
+    [
+     "Cầu vai",
+     15
+    ],
+    [
+     "Cơ chóp xoay",
+     10
+    ],
+    [
+     "Tay trước",
+     5
+    ]
+   ]
+  },
+  "dumbbell-cuban-press": {
+   "muscles": [
+    [
+     "Cơ chóp xoay",
+     35
+    ],
+    [
+     "Vai sau",
+     25
+    ],
+    [
+     "Vai giữa",
+     20
+    ],
+    [
+     "Cầu vai",
+     20
+    ]
+   ]
+  },
+  "prone-y-t-w-raise": {
+   "muscles": [
+    [
+     "Lưng giữa",
+     45
+    ],
+    [
+     "Vai sau",
+     30
+    ],
+    [
+     "Cầu vai",
+     15
+    ],
+    [
+     "Cơ chóp xoay",
+     10
+    ]
+   ]
+  },
+  "sleeper-stretch": {
+   "muscles": [
+    [
+     "Cơ chóp xoay",
+     0
+    ],
+    [
+     "Vai sau",
+     0
+    ]
+   ]
+  },
+  "barbell-incline-shoulder-raise": {
+   "muscles": [
+    [
+     "Cơ răng cưa trước",
+     60
+    ],
+    [
+     "Ngực",
+     25
+    ],
+    [
+     "Vai trước",
+     15
+    ]
+   ]
+  },
+  "dumbbell-incline-shoulder-raise": {
+   "muscles": [
+    [
+     "Cơ răng cưa trước",
+     60
+    ],
+    [
+     "Ngực",
+     25
+    ],
+    [
+     "Vai trước",
+     15
+    ]
+   ]
+  },
+  "tibialis-raise": {
+   "muscles": [
+    [
+     "Cơ chày trước",
+     100
+    ]
+   ]
+  },
+  "foam-roll-shins": {
+   "muscles": [
+    [
+     "Cơ chày trước",
+     0
+    ]
+   ]
+  },
+  "barbell-deadlift": {
+   "muscles": [
+    [
+     "Mông",
+     35
+    ],
+    [
+     "Đùi sau",
+     25
+    ],
+    [
+     "Lưng dưới",
+     20
+    ],
+    [
+     "Đùi trước",
+     10
+    ],
+    [
+     "Lưng giữa",
+     10
+    ]
+   ]
+  },
+  "dumbbell-deadlift": {
+   "muscles": [
+    [
+     "Mông",
+     35
+    ],
+    [
+     "Đùi sau",
+     25
+    ],
+    [
+     "Lưng dưới",
+     20
+    ],
+    [
+     "Đùi trước",
+     20
+    ]
+   ]
+  },
+  "deficit-deadlift": {
+   "muscles": [
+    [
+     "Mông",
+     30
+    ],
+    [
+     "Đùi sau",
+     25
+    ],
+    [
+     "Lưng dưới",
+     20
+    ],
+    [
+     "Đùi trước",
+     17
+    ],
+    [
+     "Cầu vai",
+     8
+    ]
+   ]
+  },
+  "axle-deadlift": {
+   "muscles": [
+    [
+     "Mông",
+     30
+    ],
+    [
+     "Đùi sau",
+     22
+    ],
+    [
+     "Lưng dưới",
+     20
+    ],
+    [
+     "Cẳng tay",
+     16
+    ],
+    [
+     "Đùi trước",
+     12
+    ]
+   ]
+  },
+  "clean-deadlift": {
+   "variantVi": "Nắm kiểu lật tạ"
+  },
+  "snatch-deadlift": {
+   "variantVi": "Nắm rộng cử giật"
+  },
+  "clean-shrug": {
+   "variantVi": "Nắm kiểu lật tạ"
+  },
+  "snatch-shrug": {
+   "variantVi": "Nắm rộng cử giật"
+  },
+  "clean": {
+   "vi": {
+    "setup": "Đứng trước thanh đòn tạ, đòn sát ống chân, chân rộng bằng hông, nắm tạ rộng hơn vai, hạ hông thấp, lưng thẳng. Học động tác với thanh nhẹ trước, tốt nhất có huấn luyện viên; tập ở khu vực trống, có đĩa cao su để có thể thả tạ."
+   },
+   "en": {
+    "setup": "Stand at the bar with it against your shins, feet hip-width apart, grip wider than shoulder width, hips low and back straight. Learn the lift with a light bar first, ideally with a coach; train in a clear area with bumper plates so you can drop the bar."
+   }
+  },
+  "hang-clean": {
+   "vi": {
+    "setup": "Đứng thẳng, chân rộng bằng hông, nắm tạ rộng bằng vai, gập hông hạ tạ xuống ngang giữa đùi, lưng thẳng và hơi ngả trước. Học động tác với thanh nhẹ trước, tốt nhất có huấn luyện viên; tập ở khu vực trống, có đĩa cao su để có thể thả tạ."
+   },
+   "en": {
+    "setup": "Stand tall, feet hip-width apart, grip the bar at shoulder width and hinge to lower it to mid-thigh, back straight and leaning slightly forward. Learn the lift with a light bar first, ideally with a coach; train in a clear area with bumper plates so you can drop the bar."
+   }
+  },
+  "barbell-clean-and-press": {
+   "vi": {
+    "setup": "Đứng chân rộng bằng hông dưới tạ đòn, gập hông và gối nắm tạ rộng hơn vai một chút, úp tay; lưng thẳng, vai ở trên hoặc hơi trước thanh tạ, tạ sát ống quyển. Học động tác với thanh nhẹ trước, tốt nhất có huấn luyện viên; tập ở khu vực trống, có đĩa cao su để có thể thả tạ."
+   },
+   "en": {
+    "setup": "Stand with feet hip-width apart under a barbell, hinge at hips and knees and grip it overhand slightly wider than shoulder width; back flat, shoulders over or slightly in front of the bar, bar against the shins. Learn the lift with a light bar first, ideally with a coach; train in a clear area with bumper plates so you can drop the bar."
+   }
+  },
+  "dumbbell-clean": {
+   "vi": {
+    "setup": "Đứng rộng bằng vai, mỗi tay cầm một tạ đơn kiểu búa; đẩy hông ra sau, gối chùng để hạ tạ xuống ngoài bàn chân, gần chạm sàn, lưng thẳng, ngực mở. Bắt đầu với tạ nhẹ để học đường đi của tạ trước khi tăng tải."
+   },
+   "en": {
+    "setup": "Stand shoulder-width apart with a dumbbell in each hand in a neutral grip; push the hips back and bend the knees to lower the dumbbells outside your feet, close to the floor, back flat, chest up. Start light to learn the path of the weight before adding load."
+   }
+  },
+  "kettlebell-clean-and-press": {
+   "vi": {
+    "setup": "Đứng chân rộng bằng vai, tạ ấm đặt trên sàn giữa hai bàn chân, hơi lùi về trước mũi chân. Bắt đầu với tạ nhẹ để học đường đi của tạ trước khi tăng tải."
+   },
+   "en": {
+    "setup": "Stand with feet shoulder-width apart and a kettlebell on the floor between your feet, slightly ahead of your toes. Start light to learn the path of the weight before adding load."
+   }
+  },
+  "dumbbell-clean-and-press": {
+   "vi": {
+    "setup": "Đứng chân rộng bằng hông, hai tay cầm hai tạ đơn buông trước đùi, lòng bàn tay hướng vào người. Bắt đầu với tạ nhẹ để học đường đi của tạ trước khi tăng tải."
+   },
+   "en": {
+    "setup": "Stand with feet hip-width apart, holding two dumbbells in front of your thighs with palms facing you. Start light to learn the path of the weight before adding load."
+   }
+  },
+  "sandbag-clean": {
+   "vi": {
+    "setup": "Đứng chân rộng hơn hông một chút, bao cát nằm ngang trên sàn giữa hai bàn chân. Bắt đầu với tạ nhẹ để học đường đi của tạ trước khi tăng tải."
+   },
+   "en": {
+    "setup": "Stand with feet slightly wider than hips and a sandbag lying across the floor between your feet. Start light to learn the path of the weight before adding load."
+   }
+  },
+  "double-kettlebell-jerk": {
+   "vi": {
+    "setup": "Đưa hai tạ ấm lên tư thế rack, khuỷu tay tì sát thân, cổ tay thẳng, chân rộng bằng hông. Bắt đầu với tạ nhẹ để học đường đi của tạ trước khi tăng tải."
+   },
+   "en": {
+    "setup": "Bring two kettlebells to the rack position, elbows resting against the body, wrists straight, feet hip-width apart. Start light to learn the path of the weight before adding load."
+   }
+  },
+  "kettlebell-sumo-high-pull": {
+   "vi": {
+    "setup": "Đứng chân rộng kiểu sumo, mũi chân hơi mở, tạ ấm đặt giữa hai bàn chân; đẩy hông ra sau, gập gối, lưng thẳng, hai tay úp nắm quai tạ. Bắt đầu với tạ nhẹ để học đường đi của tạ trước khi tăng tải."
+   },
+   "en": {
+    "setup": "Take a wide sumo stance with toes turned out slightly and the kettlebell between your feet; push your hips back, bend the knees, keep a flat back and grip the handle overhand with both hands. Start light to learn the path of the weight before adding load."
+   }
+  },
+  "snatch-balance": {
+   "vi": {
+    "setup": "Đặt thanh trên cầu vai phía sau như squat (không đè lên cổ), tay nắm rộng kiểu cử giật; chân đứng rộng bằng hông. Bắt đầu với thanh rỗng và có khu vực trống phía sau để thả tạ."
+   }
+  },
+  "heaving-snatch-balance": {
+   "vi": {
+    "setup": "Đặt thanh nhẹ trên cầu vai phía sau (không đè lên cổ), tay nắm rộng kiểu cử giật; chân đứng sẵn ở tư thế squat (rộng hơn hông, mũi chân hơi mở) và giữ nguyên chỗ suốt động tác."
+   }
   }
- }
+ },
+ "rename": {
+  "clean-and-jerk": {
+   "nameVi": "Cử đẩy (Clean & Jerk)"
+  },
+  "clean": {
+   "nameVi": "Lật tạ lên ngực (Clean)"
+  },
+  "snatch": {
+   "nameVi": "Cử giật (Snatch)"
+  },
+  "hang-clean": {
+   "nameVi": "Lật tạ từ đùi (Hang Clean)"
+  },
+  "seated-barbell-military-press": {
+   "nameVi": "Đẩy vai tạ đòn ngồi ghế không tựa"
+  },
+  "power-clean": {
+   "nameVi": "Lật tạ bắt cao (Power Clean)"
+  },
+  "hang-power-clean": {
+   "nameVi": "Lật tạ bắt cao từ đùi (Hang Power Clean)"
+  },
+  "block-clean": {
+   "nameVi": "Lật tạ từ bục kê (Block Clean)"
+  },
+  "block-power-clean": {
+   "nameVi": "Lật tạ bắt cao từ bục kê (Block Power Clean)"
+  },
+  "hang-clean-below-knee": {
+   "nameVi": "Lật tạ từ dưới gối (Below-Knee Hang Clean)"
+  },
+  "split-clean": {
+   "nameVi": "Lật tạ tách chân (Split Clean)"
+  },
+  "dumbbell-clean": {
+   "nameVi": "Lật tạ đơn lên vai (Dumbbell Clean)"
+  },
+  "sandbag-clean": {
+   "nameVi": "Lật bao cát lên ngực (Sandbag Clean)"
+  },
+  "kettlebell-clean": {
+   "nameVi": "Lật tạ ấm một tay (Kettlebell Clean)"
+  },
+  "double-kettlebell-clean": {
+   "nameVi": "Lật hai tạ ấm (Double Kettlebell Clean)"
+  },
+  "double-kettlebell-alternating-clean": {
+   "nameVi": "Lật hai tạ ấm luân phiên"
+  },
+  "kettlebell-bottoms-up-clean": {
+   "nameVi": "Lật tạ ấm úp ngược (Bottoms-Up Clean)"
+  },
+  "barbell-clean-and-press": {
+   "nameVi": "Lật tạ rồi đẩy vai (Clean and Press)"
+  },
+  "kettlebell-clean-and-press": {
+   "nameVi": "Lật rồi đẩy vai tạ ấm một tay"
+  },
+  "dumbbell-clean-and-press": {
+   "nameVi": "Lật rồi đẩy vai tạ đơn"
+  },
+  "clean-pull": {
+   "nameVi": "Kéo bật lật tạ (Clean Pull)"
+  },
+  "clean-high-pull": {
+   "nameVi": "Kéo cao lật tạ (Clean High Pull)"
+  },
+  "clean-shrug": {
+   "nameVi": "Nhún vai bật lật tạ (Clean Shrug)"
+  },
+  "clean-deadlift": {
+   "nameVi": "Deadlift kiểu lật tạ (Clean Deadlift)"
+  },
+  "hang-snatch": {
+   "nameVi": "Cử giật từ đùi (Hang Snatch)"
+  },
+  "hang-snatch-below-knee": {
+   "nameVi": "Cử giật từ dưới gối (Below-Knee Hang Snatch)"
+  },
+  "block-snatch": {
+   "nameVi": "Cử giật từ bục kê (Block Snatch)"
+  },
+  "power-snatch": {
+   "nameVi": "Cử giật bắt cao (Power Snatch)"
+  },
+  "block-power-snatch": {
+   "nameVi": "Cử giật bắt cao từ bục kê (Block Power Snatch)"
+  },
+  "hang-power-snatch": {
+   "nameVi": "Cử giật bắt cao từ đùi (Hang Power Snatch)"
+  },
+  "split-snatch": {
+   "nameVi": "Cử giật tách chân (Split Snatch)"
+  },
+  "muscle-snatch": {
+   "nameVi": "Cử giật không hạ người (Muscle Snatch)"
+  },
+  "dumbbell-snatch": {
+   "nameVi": "Cử giật tạ đơn một tay (Dumbbell Snatch)"
+  },
+  "single-arm-kettlebell-snatch": {
+   "nameVi": "Giật tạ ấm một tay (Kettlebell Snatch)"
+  },
+  "double-kettlebell-snatch": {
+   "nameVi": "Giật hai tạ ấm (Double Kettlebell Snatch)"
+  },
+  "snatch-balance": {
+   "nameVi": "Lao người đón tạ cử giật (Snatch Balance)"
+  },
+  "heaving-snatch-balance": {
+   "nameVi": "Đón tạ cử giật chân cố định (Heaving Snatch Balance)"
+  },
+  "snatch-pull": {
+   "nameVi": "Kéo bật cử giật (Snatch Pull)"
+  },
+  "snatch-shrug": {
+   "nameVi": "Nhún vai bật cử giật (Snatch Shrug)"
+  },
+  "snatch-deadlift": {
+   "nameVi": "Deadlift tay rộng kiểu cử giật (Snatch Deadlift)"
+  },
+  "split-jerk": {
+   "nameVi": "Đẩy tạ tách chân (Split Jerk)"
+  },
+  "power-jerk": {
+   "nameVi": "Đẩy tạ khuỵu gối (Power Jerk)"
+  },
+  "jerk-balance": {
+   "nameVi": "Tập bước tách chân đẩy tạ (Jerk Balance)"
+  },
+  "jerk-dip-squat": {
+   "nameVi": "Khuỵu gối lấy đà đẩy tạ (Jerk Dip)"
+  },
+  "plyo-push-up": {
+   "nameVi": "Hít đất vỗ tay (Clap Push-up)"
+  }
+ },
+ "nameEn": {
+  "air-bike": "Bicycle Crunch",
+  "fan-air-bike": "Air Bike"
+ },
+ "dropAliases": {
+  "ring-muscle-up": [
+   "Muscle Up"
+  ],
+  "high-to-low-cable-fly": [
+   "Cable Crossover"
+  ],
+  "dumbbell-romanian-deadlift": [
+   "Stiff-Legged Dumbbell Deadlift"
+  ],
+  "plyo-push-up": [
+   "Clap Push-Up",
+   "Explosive Push-Up"
+  ],
+  "decline-dumbbell-triceps-extension": [
+   "Skullcrusher (Dumbbell)"
+  ],
+  "kneeling-cable-triceps-extension": [
+   "Overhead Triceps Extension (Cable)"
+  ],
+  "kettlebell-sumo-deadlift": [
+   "Kettlebell Deadlift"
+  ],
+  "seated-barbell-military-press": [
+   "Behind the Neck Press",
+   "Seated Behind the Neck Press"
+  ],
+  "air-bike": [
+   "Air Bike"
+  ]
+ },
+ "add": [
+  {
+   "key": "kettlebell-deadlift",
+   "source": "fitviet",
+   "nameVi": "Deadlift tạ ấm",
+   "nameEn": "Kettlebell Deadlift",
+   "aliases": [
+    "Deadlift (Kettlebell)"
+   ],
+   "group": "GLUTEUS",
+   "pattern": "HINGE",
+   "mechanic": "COMPOUND",
+   "level": "BEGINNER",
+   "laterality": "BILATERAL",
+   "equipment": [
+    "KETTLEBELL"
+   ],
+   "equipmentVi": "Tạ ấm",
+   "position": "STANDING",
+   "grip": "PRONATED",
+   "gripWidth": "NARROW",
+   "stance": "HIP",
+   "incline": null,
+   "muscles": [
+    [
+     "Mông",
+     35
+    ],
+    [
+     "Đùi sau",
+     30
+    ],
+    [
+     "Lưng dưới",
+     15
+    ],
+    [
+     "Đùi trước",
+     10
+    ],
+    [
+     "Cẳng tay",
+     10
+    ]
+   ],
+   "showInvolvement": true,
+   "sets": [
+    3,
+    4
+   ],
+   "reps": [
+    8,
+    12
+   ],
+   "rest": 75,
+   "family": "barbell-deadlift",
+   "variantVi": "Tạ ấm",
+   "variantEn": "Kettlebell",
+   "plan": false,
+   "vi": {
+    "setup": "Đứng chân rộng bằng hông, tạ ấm đặt trên sàn giữa hai bàn chân, quai tạ thẳng hàng với mắt cá chân.",
+    "steps": [
+     "Đẩy hông ra sau, hơi chùng gối, cúi người với lưng thẳng và nắm quai tạ bằng hai tay.",
+     "Siết bụng, kéo vai xuống, đạp chân xuống sàn và đẩy hông ra trước để đứng thẳng lên cùng tạ.",
+     "Ở đỉnh siết mông và đứng thẳng, không ngả người ra sau.",
+     "Đẩy hông ra sau để hạ tạ theo đường thẳng về sàn, chạm nhẹ rồi lặp lại."
+    ],
+    "breathing": "Hít sâu và siết bụng trước khi kéo, thở ra khi đã đứng thẳng.",
+    "mistakes": [
+     "Cong lưng khi cúi xuống nắm tạ — đẩy hông ra sau nhiều hơn, giữ ngực mở.",
+     "Ngồi thụp xuống như squat thay vì gập ở hông.",
+     "Kéo tạ bằng tay hoặc nhún vai thay vì đẩy hông."
+    ]
+   },
+   "en": {
+    "setup": "Stand with feet hip-width apart and the kettlebell on the floor between your feet, handle in line with your ankles.",
+    "steps": [
+     "Push your hips back with a slight knee bend, hinge down with a flat back and grip the handle with both hands.",
+     "Brace, pull your shoulders down, drive through the floor and push your hips forward to stand up with the bell.",
+     "Squeeze your glutes and stand tall at the top without leaning back.",
+     "Push your hips back to lower the bell in a straight line to the floor, tap it down and repeat."
+    ],
+    "breathing": "Take a deep breath and brace before the pull, exhale once you are standing tall.",
+    "mistakes": [
+     "Rounding the back to reach the bell — push the hips back further and keep the chest up.",
+     "Sitting down into a squat instead of hinging at the hips.",
+     "Pulling with the arms or shrugging instead of driving the hips."
+    ]
+   }
+  },
+  {
+   "key": "scapular-push-up",
+   "source": "fitviet",
+   "nameVi": "Hít đất bả vai (Scapular Push-up)",
+   "nameEn": "Scapular Push-Up",
+   "aliases": [
+    "Scap Push-Up",
+    "Scapula Push-Up"
+   ],
+   "group": "DELTOIDS",
+   "pattern": "HORIZONTAL_PUSH",
+   "mechanic": "ISOLATION",
+   "level": "BEGINNER",
+   "laterality": "BILATERAL",
+   "equipment": [
+    "BODYWEIGHT"
+   ],
+   "equipmentVi": "Không thiết bị",
+   "position": "PLANK",
+   "grip": null,
+   "gripWidth": "SHOULDER",
+   "stance": null,
+   "incline": null,
+   "muscles": [
+    [
+     "Cơ răng cưa trước",
+     60
+    ],
+    [
+     "Ngực",
+     15
+    ],
+    [
+     "Vai trước",
+     15
+    ],
+    [
+     "Bụng",
+     10
+    ]
+   ],
+   "showInvolvement": true,
+   "sets": [
+    2,
+    3
+   ],
+   "reps": [
+    10,
+    15
+   ],
+   "rest": 45,
+   "family": null,
+   "variantVi": null,
+   "variantEn": null,
+   "plan": false,
+   "vi": {
+    "setup": "Vào tư thế chống thẳng tay như hít đất, hai tay dưới vai, thân thẳng từ đầu tới gót, siết bụng và mông.",
+    "steps": [
+     "Giữ khuỷu tay thẳng, để ngực hạ xuống một chút giữa hai bả vai cho hai bả vai khép lại phía sau.",
+     "Đẩy sàn ra xa để hai bả vai tách rộng ra, lưng trên hơi gồ lên.",
+     "Giữ 1 giây ở điểm cao nhất rồi hạ chậm về giữa và lặp lại."
+    ],
+    "breathing": "Hít vào khi khép bả vai, thở ra khi đẩy sàn ra xa.",
+    "mistakes": [
+     "Gập khuỷu tay, biến bài thành hít đất ngắn — chỉ bả vai chuyển động.",
+     "Võng hông hoặc chổng mông — giữ thân thẳng như tấm ván.",
+     "Làm nhanh và nảy; chuyển động nhỏ, chậm và có kiểm soát."
+    ]
+   },
+   "en": {
+    "setup": "Get into a straight-arm plank as for a push-up, hands under your shoulders, body straight from head to heels, abs and glutes braced.",
+    "steps": [
+     "Keeping your elbows straight, let your chest sink slightly between your shoulder blades so they squeeze together.",
+     "Push the floor away so your shoulder blades spread apart and your upper back rounds slightly.",
+     "Hold 1 second at the top, lower slowly back to the middle and repeat."
+    ],
+    "breathing": "Inhale as the shoulder blades squeeze together, exhale as you push the floor away.",
+    "mistakes": [
+     "Bending the elbows and turning it into a short push-up — only the shoulder blades move.",
+     "Sagging or piking the hips — keep the body rigid like a plank.",
+     "Rushing or bouncing; the movement is small, slow and controlled."
+    ]
+   }
+  }
+ ]
 }

@@ -405,7 +405,7 @@ abstract class FitVietDatabase : RoomDatabase() {
          * `exercises` (see [com.fitviet.app.data.local.entity.ExerciseEntity]) plus an index on
          * `familyKey`. Additive only: existing rows keep their id (sessions, templates and plans point
          * at it) and get empty values, which the next catalog seed fills for seed rows by name
-         * (`DatabaseSeeder.refreshCatalogRows`, which does not count as an edit either). Custom
+         * (`DatabaseSeeder.syncExercises`, which does not count as an edit either). Custom
          * exercises keep the empty values.
          */
         val MIGRATION_29_30: Migration = object : Migration(29, 30) {

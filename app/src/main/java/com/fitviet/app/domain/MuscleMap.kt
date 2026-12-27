@@ -58,6 +58,13 @@ enum class MuscleRegion(val group: MuscleGroup) {
                 // R2: hip flexors (rectus femoris is a quad) and the neck (upper traps) have no region of their own.
                 "cơ gập hông" -> setOf(QUADS)
                 "cổ" -> setOf(TRAPS)
+                // R2 fix: small muscles the map has no shape for go to the nearest drawn region:
+                // tibialis anterior to the lower leg, serratus anterior (side of the rib cage, works
+                // with the pecs in pushing) to the chest, the rotator cuff (mostly behind the shoulder
+                // blade) to the rear delts.
+                "cơ chày trước" -> setOf(CALVES)
+                "cơ răng cưa trước" -> setOf(CHEST)
+                "cơ chóp xoay" -> setOf(REAR_DELTS)
                 "đùi trước" -> setOf(QUADS)
                 "đùi sau" -> setOf(HAMSTRINGS)
                 "bắp chân" -> setOf(CALVES)

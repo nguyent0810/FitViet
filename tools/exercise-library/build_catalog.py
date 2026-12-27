@@ -4,7 +4,14 @@ Inputs (an authoring directory, see docs/research/2026-12-27-exercise-library-ex
   <in>/existing_full.json   the 295 Kotlin seed exercises with their stable keys and registered families
   <out>/overlay_*.json      taxonomy + structured vi/en instructions for the Kotlin seeds
   <out>/<chunk>.json        new exercises written from the free-exercise-db text + decisions per fedb item
-  fixes.json (next to this script)  hand corrections applied after the merge
+  fixes.json (next to this script)  hand corrections applied after the merge:
+      drop / familyBases / patch   as before (patch: any field of a new exercise or an overlay)
+      add        complete new exercises in the authoring format (same validation as authored ones)
+      rename     {key: {"nameVi": new name, "formerVi": [older names]}}: a controlled rename. The name
+                 the source data had is added to formerVi automatically; formerVi is written to the
+                 asset so DatabaseSeeder can find (and rename) rows an older version seeded.
+      nameEn     {key: new English name} for Kotlin seeds (keep SeedData in step, ExerciseCatalogTest checks)
+      dropAliases {key: [aliases]} removed after the free-exercise-db aliases are collected
 
 Usage: python -I build_catalog.py <authoring in dir> <authoring out dir> <repo root> [--report report.json]
 Prints every reconciliation problem; exits 1 if any remains (nothing is written then).
@@ -76,6 +83,11 @@ def main():
             decisions.append(d)
         family_bases += data.get("familyBases", [])
 
+    for e in fixes.get("add", []):
+        e = json.loads(json.dumps(e))
+        e["_chunk"] = "fixes"
+        exercises.append(e)
+
     # ---- hand fixes: drop / patch new exercises, patch overlays ----
     drop_keys = {d["key"]: d["reason"] for d in fixes.get("drop", [])}
     exercises = [e for e in exercises if e["key"] not in drop_keys]
@@ -111,6 +123,27 @@ def main():
             else:
                 target[field] = value
 
+    # ---- controlled renames (identity stays the key; the old names are kept as formerVi) ----
+    former_vi = {}
+    for key, r in fixes.get("rename", {}).items():
+        target = ex_by_key.get(key) or next((e for e in exercises if e["key"] == key), None)
+        if target is None:
+            problems.append(f"rename of unknown key {key}")
+            continue
+        names = [target["nameVi"]] + [n for n in r.get("formerVi", []) if n != target["nameVi"]]
+        if r["nameVi"] in names:
+            problems.append(f"rename {key}: new name equals a former name")
+        if key in ex_by_key:
+            ex_by_key[key] = dict(ex_by_key[key], nameVi=r["nameVi"])
+        else:
+            target["nameVi"] = r["nameVi"]
+        former_vi[key] = names
+    for key, name in fixes.get("nameEn", {}).items():
+        if key not in ex_by_key:
+            problems.append(f"nameEn fix for unknown Kotlin seed {key} (patch nameEn of new exercises instead)")
+            continue
+        ex_by_key[key] = dict(ex_by_key[key], nameEn=name)
+
     # ---- aliases from duplicates of existing exercises ----
     for d in decisions:
         if d["action"] == "duplicate_existing" and d.get("aliasEn"):
@@ -119,6 +152,13 @@ def main():
                 o.setdefault("aliases", [])
                 if d["aliasEn"] not in o["aliases"]:
                     o["aliases"].append(d["aliasEn"])
+
+    for key, drop in fixes.get("dropAliases", {}).items():
+        target = overlay.get(key) or next((e for e in exercises if e["key"] == key), None)
+        if target is None:
+            problems.append(f"dropAliases for unknown key {key}")
+            continue
+        target["aliases"] = [a for a in target.get("aliases", []) or [] if a not in drop]
 
     # ---- global uniqueness ----
     all_rows = [("existing", k, ex_by_key[k]["nameVi"], ex_by_key[k]["nameEn"]) for k in ex_by_key] + \
@@ -152,6 +192,23 @@ def main():
         clean_aliases(key, o, ex_by_key[key]["nameEn"])
     for e in exercises:
         clean_aliases(e["key"], e, e["nameEn"])
+
+    # an alias must point at one exercise only, or import matching depends on file order
+    alias_owner = {}
+    for key, entry in list(overlay.items()) + [(e["key"], e) for e in exercises]:
+        for a in entry.get("aliases", []):
+            t = tokens(a)
+            if alias_owner.get(t, key) != key:
+                problems.append(f"alias {a!r} on both {alias_owner[t]} and {key}")
+            alias_owner[t] = key
+    # a former name may never be (or become) another exercise's current name
+    current_vi = {vi.strip().lower(): key for _, key, vi, _ in
+                  [("existing", k, ex_by_key[k]["nameVi"], "") for k in ex_by_key] + [("new", e["key"], e["nameVi"], "") for e in exercises]}
+    for key, names in former_vi.items():
+        for n in names:
+            owner = current_vi.get(n.strip().lower())
+            if owner is not None:
+                problems.append(f"former name {n!r} of {key} is the current name of {owner}")
 
     # ---- families ----
     members = {}
@@ -193,6 +250,8 @@ def main():
         row = {"nameVi": ex_by_key[key]["nameVi"], "key": key}
         row.update({f: o.get(f) for f in TAXONOMY})
         row["plan"] = True
+        if key in former_vi:
+            row["formerVi"] = former_vi[key]
         row["vi"] = flatten(o["vi"], PREFIX_VI)
         row["en"] = flatten(o["en"], PREFIX_EN)
         out_overlay.append(row)
@@ -202,6 +261,8 @@ def main():
         row.update({f: e.get(f) for f in TAXONOMY})
         row["plan"] = bool(e.get("plan"))
         row["source"] = e["source"]
+        if e["key"] in former_vi:
+            row["formerVi"] = former_vi[e["key"]]
         row["vi"] = flatten(e["vi"], PREFIX_VI)
         row["en"] = flatten(e["en"], PREFIX_EN)
         out_ex.append(row)

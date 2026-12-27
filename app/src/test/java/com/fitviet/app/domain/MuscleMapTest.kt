@@ -21,6 +21,10 @@ class MuscleMapTest {
         assertEquals(setOf(MuscleRegion.QUADS), MuscleRegion.fromLabel("Đùi trước · chính"))
         assertEquals(setOf(MuscleRegion.FRONT_DELTS, MuscleRegion.SIDE_DELTS, MuscleRegion.REAR_DELTS), MuscleRegion.fromLabel("Vai"))
         assertTrue(MuscleRegion.fromLabel("Toàn thân · chính").isEmpty())
+        // R2 fix: labels without a shape of their own land on the nearest region.
+        assertEquals(setOf(MuscleRegion.CALVES), MuscleRegion.fromLabel("Cơ chày trước · chính"))
+        assertEquals(setOf(MuscleRegion.CHEST), MuscleRegion.fromLabel("Cơ răng cưa trước · chính"))
+        assertEquals(setOf(MuscleRegion.REAR_DELTS), MuscleRegion.fromLabel("Cơ chóp xoay"))
     }
 
     @Test
