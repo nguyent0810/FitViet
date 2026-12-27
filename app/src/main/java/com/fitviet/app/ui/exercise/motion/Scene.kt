@@ -155,6 +155,25 @@ object Shapes {
         path.close()
     }
 
+    /**
+     * Ellipse from its centre and two conjugate semi-diameters (u, v) — any affine image of a circle,
+     * e.g. the projection of a planar section of an ellipsoid. Wound counter-clockwise when [ccw]
+     * (y up), clockwise otherwise (to subtract it from a counter-clockwise shape under non-zero fill).
+     */
+    fun conic(path: PathData, cx: Float, cy: Float, ux: Float, uy: Float, vx0: Float, vy0: Float, ccw: Boolean = true) {
+        val turn = ux * vy0 - uy * vx0
+        val flip = (turn >= 0f) != ccw
+        val vx = if (flip) -vx0 else vx0
+        val vy = if (flip) -vy0 else vy0
+        val k = KAPPA
+        path.moveTo(cx + ux, cy + uy)
+        path.cubicTo(cx + ux + k * vx, cy + uy + k * vy, cx + k * ux + vx, cy + k * uy + vy, cx + vx, cy + vy)
+        path.cubicTo(cx - k * ux + vx, cy - k * uy + vy, cx - ux + k * vx, cy - uy + k * vy, cx - ux, cy - uy)
+        path.cubicTo(cx - ux - k * vx, cy - uy - k * vy, cx - k * ux - vx, cy - k * uy - vy, cx - vx, cy - vy)
+        path.cubicTo(cx + k * ux - vx, cy + k * uy - vy, cx + ux - k * vx, cy + uy - k * vy, cx + ux, cy + uy)
+        path.close()
+    }
+
     /** Circular arc from angle [a0] sweeping [sweep] radians, appended as cubics (no moveTo). */
     private fun arc(path: PathData, cx: Float, cy: Float, r: Float, a0: Float, sweep: Float) {
         val n = max(1, ceil(abs(sweep) / (PI / 2f)).toInt())

@@ -1,6 +1,7 @@
 package com.fitviet.app.ui.exercise.motion
 
 import com.fitviet.app.domain.MuscleRegion
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
@@ -17,12 +18,16 @@ enum class MotionStyle {
 }
 
 /**
- * Draws a [Skeleton] as a stylised anatomical mannequin plus its equipment, depth-sorted for the
- * camera. The body is built from projected ellipsoids and tapered capsules grouped per body part;
- * each group is drawn as one union (rim and contour passes under the fills), so a limb reads as one
- * smooth shape with one clean contour. In [MotionStyle.SOLID] every shape also gets a smaller "lit"
- * copy shifted towards the light, which gives two-tone cel shading with no clipping. Target muscles
- * are drawn as tapered belly shapes (teardrop / spindle) inside their ellipsoid, with a soft glow.
+ * Draws a [Skeleton] as a stylised athletic figure plus its equipment, depth-sorted for the camera.
+ *
+ * Each body chain (torso with neck, head, each arm, each leg) is one group. Its parts are analytic
+ * [Sweep]s: elliptical cross-sections swept along the bones, with the anatomy (deltoid cap, biceps,
+ * forearm swell, chest and lat taper, waist, glutes, quads, calves) built into the sections, and
+ * semicircular joint caps of matching radius so consecutive parts union into one continuous outline.
+ * A group is drawn as one union: rim and contour passes (grown copies, merged into one fill) under
+ * the base tone, then a lit copy of every part (shrunk, shifted towards the light) for two-tone cel
+ * shading that runs continuously across the joints. Hair, shoes and soles are overlay layers on top
+ * of the skin. Target muscles are tapered belly shapes clipped to the chain's own outline.
  */
 class SceneBuilder(
     private val camera: Camera,
@@ -63,13 +68,6 @@ class SceneBuilder(
                 continue
             }
             emit(g, ops, bodyGradient, primaryAlpha, secondaryAlpha)
-            // A near leg drawn over the pelvis: cover its hip seam so the leg grows out of the body.
-            val patch = g.patch
-            if (patch != null && g.depth > torsoDepth) {
-                val ink = g.prims.first().ink
-                ops += Op(patch.path, ink, shade = baseShade, gradient = bodyGradient, clip = patch.clip)
-                patch.lit?.let { ops += Op(it, ink, shade = litShade, gradient = bodyGradient, clip = patch.path) }
-            }
         }
         return Scene(coalesce(ops))
     }
@@ -119,7 +117,7 @@ class SceneBuilder(
         val ink: Ink,
         val shade: Float = 0f,
         val region: MuscleRegion? = null,
-        /** How much the muscle's outer surface faces the camera (0..1). */
+        /** How much the muscle's outer surface faces the camera (-1..1). */
         val facing: Float = 0f,
         val alpha: Float = 1f,
         val strokeOnly: Float = 0f,
@@ -129,15 +127,25 @@ class SceneBuilder(
         val rim: PathData? = null,
         /** Smaller copy shifted towards the light: the lit tone of the two-tone shading. */
         val lit: PathData? = null,
-        /** Tapered belly outline used for the highlight (inside [path]). */
+        /** Tapered belly outline used for the highlight. */
         val belly: PathData? = null,
         val bellyGlow: PathData? = null,
-        /** Joint filler (knee, ankle): never redrawn as an occluder. */
-        val joint: Boolean = false,
+        val bellyEdge: PathData? = null,
+        /** 0 = skin; 1, 2 = overlay layers drawn over the skin (hair, shoe, sole). */
+        val layer: Int = 0,
+        /** The body part a muscle belongs to (never redrawn over its own muscle). */
+        val host: Prim? = null,
+        /** Alpha ramp for the contour when redrawn over a muscle: zero at the part's proximal joint. */
+        val redrawFade: Gradient? = null,
+        /** Contributes only its contour and rim to the group's union (a near thigh's root in the trunk group). */
+        val outlineOnly: Boolean = false,
         val minX: Float = 0f, val minY: Float = 0f, val maxX: Float = 0f, val maxY: Float = 0f,
-    )
+    ) {
+        /** Muscle prims are highlight shapes only: no fill, no contour. */
+        val isMuscle: Boolean get() = region != null
+    }
 
-    private class Patch(val path: PathData, val clip: PathData, val lit: PathData?)
+
 
     private class Group(
         val outlined: Boolean,
@@ -149,9 +157,15 @@ class SceneBuilder(
         val ghostInFront: Boolean = false,
     ) {
         val prims = ArrayList<Prim>(16)
-        var patch: Patch? = null
+        /** Alpha ramp for the contour and rim (a near leg's contour fades out towards the hip). */
+        var outlineFade: Gradient? = null
         var minX = Float.MAX_VALUE; var minY = Float.MAX_VALUE; var maxX = -Float.MAX_VALUE; var maxY = -Float.MAX_VALUE
-        val depth: Float by lazy { depthOverride ?: if (prims.isEmpty()) 0f else prims.sumOf { it.depth.toDouble() }.toFloat() / prims.size }
+        val depth: Float by lazy {
+            depthOverride ?: run {
+                val parts = prims.filter { !it.isMuscle && !it.outlineOnly }
+                if (parts.isEmpty()) 0f else parts.sumOf { it.depth.toDouble() }.toFloat() / parts.size
+            }
+        }
         fun extend(cx: Float, cy: Float, r: Float) {
             minX = min(minX, cx - r); maxX = max(maxX, cx + r); minY = min(minY, cy - r); maxY = max(maxY, cy + r)
         }
@@ -183,30 +197,38 @@ class SceneBuilder(
         if (g.outlined) {
             if (g.body && solid) {
                 val rim = PathData()
-                for (p in sorted) p.rim?.let { rim.append(it) }
-                if (!rim.isEmpty) ops += Op(rim, Ink.RIM)
+                for (p in sorted) if (!p.isMuscle) p.rim?.let { rim.append(it) }
+                if (!rim.isEmpty) ops += Op(rim, Ink.RIM, gradient = g.outlineFade)
             }
-            // One merged path for the whole group's grown shapes: a single fill draws the contour.
+            // One merged path for the whole group's grown shapes: a single fill draws the contour of the union.
             val merged = PathData()
             for (p in sorted) {
-                if (p.strokeOnly != 0f) continue
+                if (p.strokeOnly != 0f || p.isMuscle) continue
                 if (p.outline != null) merged.append(p.outline) else ops += Op(p.path, Ink.OUTLINE, stroke = OUTLINE_WIDTH)
             }
-            if (!merged.isEmpty) ops += Op(merged, Ink.OUTLINE)
+            if (!merged.isEmpty) ops += Op(merged, Ink.OUTLINE, gradient = g.outlineFade)
         }
-        // Base tone (the shadow side in SOLID), then the lit tone: each one merged draw per group.
-        for (p in sorted) {
-            if (p.strokeOnly > 0f) {
-                ops += Op(p.path, p.ink, shade = p.shade, alpha = p.alpha, stroke = p.strokeOnly)
-                continue
+        // Skin: every part's base tone (the shadow side in SOLID), then every part's lit tone, so the
+        // light falls continuously across joints. Then overlay layers (hair, shoe, sole) the same way.
+        // Overlay prims are drawn whole (base then lit) one after another, so a nearer one covers a farther one.
+        val maxLayer = sorted.maxOf { it.layer }
+        for (layer in 0..maxLayer) {
+            for (p in sorted) {
+                if (p.layer != layer || p.isMuscle || p.outlineOnly) continue
+                if (p.strokeOnly > 0f) {
+                    ops += Op(p.path, p.ink, shade = p.shade, alpha = p.alpha, stroke = p.strokeOnly)
+                    continue
+                }
+                val shade = if (p.ink.isBodyTone()) p.shade + baseShade else p.shade
+                ops += Op(p.path, p.ink, shade = shade, alpha = p.alpha, gradient = if (p.ink.isBodyTone() || g.gradient) gradient else null)
+                if (layer > 0 && solid && g.body) p.lit?.let { ops += Op(it, p.ink, shade = p.shade + litShade, gradient = gradient) }
             }
-            val shade = if (p.ink.isBodyTone()) p.shade + baseShade else p.shade
-            ops += Op(p.path, p.ink, shade = shade, alpha = p.alpha, gradient = if (p.ink.isBodyTone() || g.gradient) gradient else null)
+            if (layer == 0 && solid && g.body) for (p in sorted) if (p.layer == 0 && !p.isMuscle && !p.outlineOnly) p.lit?.let { ops += Op(it, p.ink, shade = p.shade + litShade, gradient = gradient) }
         }
-        if (solid && g.body) for (p in sorted) p.lit?.let { ops += Op(it, p.ink, shade = p.shade + litShade, gradient = gradient) }
 
-        // Muscles: highlights in depth order; parts of the same group in front of a highlighted belly are
-        // drawn again on top of it (e.g. the forearm in front of the biceps at the top of a curl).
+        // Muscles: highlights clipped to the chain's skin, in depth order; parts of the same chain well in
+        // front of a highlighted belly are drawn again on top of it (the forearm over the biceps in a curl).
+        var skin: PathData? = null
         for ((index, p) in sorted.withIndex()) {
             val region = p.region ?: continue
             val belly = p.belly ?: continue
@@ -215,23 +237,33 @@ class SceneBuilder(
                 in secondary -> Ink.MUSCLE_SECONDARY to secondaryAlpha
                 else -> null
             }
+            // Muscles on the far side of their part fade out (their part hides them).
+            val visible = ((p.facing + 0.62f) / 0.5f).coerceIn(0f, 1f)
+            if (visible <= 0.02f) continue
+            if (skin == null) {
+                skin = PathData()
+                for (q in sorted) if (!q.isMuscle && !q.outlineOnly && q.layer == 0 && q.strokeOnly == 0f) skin.append(q.path)
+            }
             if (highlight == null) {
                 if (!solid && p.facing > 0.35f) {
                     // Line style: faint anatomical contour lines on muscles that face us.
-                    ops += Op(belly, Ink.OUTLINE, alpha = 0.32f * p.facing, stroke = 0.28f)
+                    ops += Op(belly, Ink.OUTLINE, alpha = 0.32f * p.facing, stroke = 0.28f, clip = skin)
                 }
                 continue
             }
-            val (ink, alpha) = highlight
+            val (ink, alpha0) = highlight
+            val alpha = alpha0 * visible
             val hg = if (p.maxX > p.minX) gradientFor(p.minX, p.minY, p.maxX, p.maxY, 0.16f, -0.16f) else null
-            if (solid) p.bellyGlow?.let { ops += Op(it, ink, alpha = 0.22f * alpha) }
-            ops += Op(belly, ink, alpha = alpha, gradient = hg)
-            if (!solid) ops += Op(belly, Ink.OUTLINE, alpha = 0.55f, stroke = 0.3f)
+            if (solid) p.bellyGlow?.let { ops += Op(it, ink, alpha = 0.22f * alpha, clip = skin) }
+            // A darker edge just outside the belly defines the muscle on the smooth skin.
+            if (solid && ink == Ink.MUSCLE_PRIMARY) p.bellyEdge?.let { ops += Op(it, ink, shade = -0.32f, alpha = 0.7f * alpha, clip = skin) }
+            ops += Op(belly, ink, alpha = alpha, gradient = hg, clip = skin)
+            if (!solid) ops += Op(belly, Ink.OUTLINE, alpha = 0.55f * visible, stroke = 0.3f, clip = skin)
             for (k in index + 1 until sorted.size) {
                 val q = sorted[k]
-                if (q.region != null || q.strokeOnly > 0f || q.joint || q.depth < p.depth + 0.5f) continue
+                if (q.isMuscle || q.outlineOnly || q.strokeOnly > 0f || q === p.host || q.layer != 0 || q.depth < p.depth + REDRAW_DEPTH) continue
                 if (q.maxX < p.minX || q.minX > p.maxX || q.maxY < p.minY || q.minY > p.maxY) continue
-                q.outline?.let { ops += Op(it, Ink.OUTLINE) }
+                q.outline?.let { ops += Op(it, Ink.OUTLINE, gradient = q.redrawFade) }
                 val qs = if (q.ink.isBodyTone()) q.shade + baseShade else q.shade
                 ops += Op(q.path, q.ink, shade = qs, gradient = gradient)
                 if (solid) q.lit?.let { ops += Op(it, q.ink, shade = q.shade + litShade, gradient = gradient) }
@@ -246,43 +278,75 @@ class SceneBuilder(
     /** Muscle belly shape: how its highlight narrows ([taperSign] towards [distal]; 0 = spindle). */
     private class Belly(val distal: Vec3?, val taper: Float, val spindle: Boolean = false)
 
-    private fun Group.ellipsoid(
-        c: Vec3, frame: Mat3, rx: Float, ry: Float, rz: Float, ink: Ink,
-        region: MuscleRegion? = null, outward: Vec3? = null, shade: Float = 0f, depthBias: Float = 0f,
-        belly: Belly? = null,
+    /** Whether a muscle needs a shape at all (highlighted, or the line style's faint definition). */
+    private fun wanted(region: MuscleRegion) = !solid || region in primary || region in secondary
+
+    /** A target-muscle highlight: a tapered belly inside the projected ellipsoid, clipped to the chain later. */
+    private fun Group.muscle(c: Vec3, frame: Mat3, rx: Float, ry: Float, rz: Float, region: MuscleRegion, outward: Vec3, belly: Belly, host: Prim) {
+        if (!wanted(region)) return
+        val e = Shapes.ellipsoidParams(proj, c, frame, rx, ry, rz)
+        val cx = e[0]; val cy = e[1]; val a = e[2]; val b = e[3]; val ang = e[4]
+        val facing = ((outward.normalized() dot proj.back) * 1.3f).coerceIn(-1f, 1f)
+        val longX = -sin(ang); val longY = cos(ang)
+        var sign = 0f
+        if (!belly.spindle && belly.distal != null) {
+            val dx = belly.distal dot proj.right; val dy = belly.distal dot proj.up
+            val d = dx * longX + dy * longY
+            sign = if (d >= 0f) 1f else -1f
+            // Foreshortened along the view: no visible taper direction.
+            if (abs(d) < 0.25f) sign = 0f
+        }
+        val taper = if (belly.spindle || sign != 0f) belly.taper else belly.taper * 0.5f
+        val bellyPath = PathData().also { Shapes.taperedEllipse(it, cx, cy, a * 0.94f, b * 0.94f, ang, sign, taper) }
+        val glow = if (solid) PathData().also { Shapes.taperedEllipse(it, cx, cy, a + 0.6f, b + 0.6f, ang, sign, taper * 0.8f) } else null
+        val edge = if (solid) PathData().also { Shapes.taperedEllipse(it, cx, cy, a * 0.94f + 0.32f, b * 0.94f + 0.32f, ang, sign, taper * 0.95f) } else null
+        prims += Prim(
+            bellyPath, proj.depth(c) + max(0f, facing) * 2f, Ink.BODY, region = region, facing = facing,
+            belly = bellyPath, bellyGlow = glow, bellyEdge = edge, host = host, minX = cx - b, minY = cy - b, maxX = cx + b, maxY = cy + b,
+        )
+    }
+
+    /** A body part from cross-sections, with its contour, rim and lit copies. */
+    private fun Group.sweep(
+        sections: List<Section>, ink: Ink, shade: Float = 0f, roundA: Boolean = true, roundB: Boolean = true,
+        depthBias: Float = 0f, layer: Int = 0,
     ): Prim {
+        val s = Sweep.of(proj, sections, roundA, roundB)
+        val path = PathData().also { s.emit(it) }
+        val grown = if (outlined) PathData().also { s.emit(it, grow = OUTLINE_GROW) } else null
+        val rim = if (outlined && body && solid) PathData().also { s.emit(it, grow = OUTLINE_GROW + RIM_WIDTH) } else null
+        val lit = if (body && solid) {
+            val off = (1f - LIT_SCALE) * s.meanHalfWidth * 0.92f
+            PathData().also { s.emit(it, scale = LIT_SCALE, sx = Projector.LIGHT_X * off, sy = Projector.LIGHT_Y * off) }
+        } else {
+            null
+        }
+        minX = min(minX, s.minX); maxX = max(maxX, s.maxX); minY = min(minY, s.minY); maxY = max(maxY, s.maxY)
+        // A redrawn part keeps no contour at the joint it grows from (the knee is not an edge over the thigh).
+        val j0 = sections.first().center; val j1 = sections.last().center
+        val jx = proj.x(j0); val jy = proj.y(j0)
+        var dx = proj.x(j1) - jx; var dy = proj.y(j1) - jy
+        val dl = sqrt(dx * dx + dy * dy)
+        if (dl > 1e-3f) { dx /= dl; dy /= dl } else { dx = 0f; dy = 1f }
+        val reach = s.meanHalfWidth * 1.8f
+        val fade = Gradient(jx, jy, jx + dx * reach, jy + dy * reach, 0f, 0f, alpha0 = 0f, alpha1 = 1f)
+        val prim = Prim(path, s.depth + depthBias, ink, shade, outline = grown, rim = rim, lit = lit, layer = layer, redrawFade = fade,
+            minX = s.minX, minY = s.minY, maxX = s.maxX, maxY = s.maxY)
+        prims += prim
+        return prim
+    }
+
+    /** A rigid ellipsoid part (head) with contour, rim and lit copies. */
+    private fun Group.ellipsoid(c: Vec3, frame: Mat3, rx: Float, ry: Float, rz: Float, ink: Ink, shade: Float = 0f, depthBias: Float = 0f, layer: Int = 0): Prim {
         val e = Shapes.ellipsoidParams(proj, c, frame, rx, ry, rz)
         val cx = e[0]; val cy = e[1]; val a = e[2]; val b = e[3]; val ang = e[4]
         val path = PathData().also { Shapes.ellipse(it, cx, cy, a, b, ang) }
         val grown = if (outlined) PathData().also { Shapes.ellipse(it, cx, cy, a + OUTLINE_GROW, b + OUTLINE_GROW, ang) } else null
-        val rim = if (outlined && body) PathData().also { Shapes.ellipse(it, cx, cy, a + OUTLINE_GROW + RIM_WIDTH, b + OUTLINE_GROW + RIM_WIDTH, ang) } else null
-        // Muscle bellies take the lit tone of the part under them, so the torso doesn't read as a patchwork.
-        val lit = if (body && solid && region == null) litEllipse(cx, cy, a, b, ang) else null
+        val rim = if (outlined && body && solid) PathData().also { Shapes.ellipse(it, cx, cy, a + OUTLINE_GROW + RIM_WIDTH, b + OUTLINE_GROW + RIM_WIDTH, ang) } else null
+        val lit = if (body && solid) litEllipse(cx, cy, a, b, ang) else null
         extend(cx, cy, b)
-        val facing = if (outward != null) ((outward.normalized() dot proj.back) * 1.3f).coerceIn(0f, 1f) else 0f
-        // Muscles sit on the surface: nudge them in front of the segment they belong to when facing us.
-        val bias = depthBias + if (region != null) facing * 2f else 0f
-        var bellyPath: PathData? = null
-        var glow: PathData? = null
-        if (region != null) {
-            val bs = belly ?: Belly(null, 0f)
-            val longX = -sin(ang); val longY = cos(ang)
-            var sign = 0f
-            if (!bs.spindle && bs.distal != null) {
-                val dx = bs.distal dot proj.right; val dy = bs.distal dot proj.up
-                val d = dx * longX + dy * longY
-                sign = if (d >= 0f) 1f else -1f
-                // Foreshortened along the view: no visible taper direction.
-                if (kotlin.math.abs(d) < 0.25f) sign = 0f
-            }
-            val taper = if (bs.spindle || sign != 0f) bs.taper else bs.taper * 0.5f
-            bellyPath = PathData().also { Shapes.taperedEllipse(it, cx, cy, a * 0.94f, b * 0.94f, ang, sign, taper) }
-            glow = PathData().also { Shapes.taperedEllipse(it, cx, cy, a * 1.0f + 0.6f, b * 1.0f + 0.6f, ang, sign, taper * 0.8f) }
-        }
-        val prim = Prim(
-            path, proj.depth(c) + bias, ink, shade, region, facing, outline = grown, rim = rim, lit = lit,
-            belly = bellyPath, bellyGlow = glow, minX = cx - b, minY = cy - b, maxX = cx + b, maxY = cy + b,
-        )
+        val prim = Prim(path, proj.depth(c) + depthBias, ink, shade, outline = grown, rim = rim, lit = lit, layer = layer,
+            minX = cx - b, minY = cy - b, maxX = cx + b, maxY = cy + b)
         prims += prim
         return prim
     }
@@ -297,12 +361,12 @@ class SceneBuilder(
         return PathData().also { Shapes.ellipse(it, cx + Projector.LIGHT_X * off, cy + Projector.LIGHT_Y * off, a * LIT_SCALE, b * LIT_SCALE, ang) }
     }
 
-    private fun Group.capsule(a: Vec3, ra: Float, b: Vec3, rb: Float, ink: Ink, shade: Float = 0f, depthBias: Float = 0f): Prim {
+    private fun Group.capsule(a: Vec3, ra: Float, b: Vec3, rb: Float, ink: Ink, shade: Float = 0f, depthBias: Float = 0f, layer: Int = 0): Prim {
         val path = PathData()
         val ax = proj.x(a); val ay = proj.y(a); val bx = proj.x(b); val by = proj.y(b)
         Shapes.capsule(path, ax, ay, ra, bx, by, rb)
         val grown = if (outlined) PathData().also { Shapes.capsule(it, ax, ay, ra + OUTLINE_GROW, bx, by, rb + OUTLINE_GROW) } else null
-        val rim = if (outlined && body) PathData().also { Shapes.capsule(it, ax, ay, ra + OUTLINE_GROW + RIM_WIDTH, bx, by, rb + OUTLINE_GROW + RIM_WIDTH) } else null
+        val rim = if (outlined && body && solid) PathData().also { Shapes.capsule(it, ax, ay, ra + OUTLINE_GROW + RIM_WIDTH, bx, by, rb + OUTLINE_GROW + RIM_WIDTH) } else null
         val lit = if (body && solid) {
             val r = (ra + rb) / 2f
             val off = (1f - LIT_SCALE) * r * 0.92f
@@ -313,17 +377,11 @@ class SceneBuilder(
         }
         extend(ax, ay, ra); extend(bx, by, rb)
         val prim = Prim(
-            path, proj.depth(lerp(a, b, 0.5f)) + depthBias, ink, shade, outline = grown, rim = rim, lit = lit,
+            path, proj.depth(lerp(a, b, 0.5f)) + depthBias, ink, shade, outline = grown, rim = rim, lit = lit, layer = layer,
             minX = min(ax - ra, bx - rb), minY = min(ay - ra, by - rb), maxX = max(ax + ra, bx + rb), maxY = max(ay + ra, by + rb),
         )
         prims += prim
         return prim
-    }
-
-    private fun Group.sphere(c: Vec3, r: Float, ink: Ink, shade: Float = 0f, depthBias: Float = 0f) {
-        val p = capsule(c, r, c, r, ink, shade, depthBias)
-        prims[prims.size - 1] = Prim(p.path, p.depth, p.ink, p.shade, outline = p.outline, rim = p.rim, lit = p.lit, joint = true,
-            minX = p.minX, minY = p.minY, maxX = p.maxX, maxY = p.maxY)
     }
 
     /** Cylinder between [a] and [b]: far cap, side band, near cap (lighter, it faces the viewer). */
@@ -390,61 +448,138 @@ class SceneBuilder(
         out += g
     }
 
-    private class TorsoParts(val group: Group, val pelvis: Prim) {
+    private class TorsoParts(val group: Group, val trunk: Prim) {
         val depth: Float get() = group.depth
     }
 
+    /**
+     * Trunk and neck as one sweep from the crotch to under the jaw: glutes and hips, a natural waist,
+     * the rib cage widening into the lats and chest, the shoulder line and the trapezius slope into
+     * the neck. Sections follow the pelvis, lumbar and chest frames, so the spine bends smoothly.
+     */
     private fun torso(sk: Skeleton, out: MutableList<Group>): TorsoParts {
-        val g = Group(outlined = true, body = true)
+        // Sorted by the pelvis: legs compare against the hips they grow from (see [LEG_DEPTH_BIAS]),
+        // not against the trunk's mean, which a camera pitched down would bring "nearer" than the thighs.
+        val g = Group(outlined = true, body = true, depthOverride = proj.depth(sk.pelvis))
         val base = sk.pelvisFrame
         val lum = sk.lumbarFrame
         val chest = sk.chestFrame
+        val hf = sk.headFrame
         val p = sk.pelvis
         val w = sk.waist
+        val nb = sk.neckBase
         val ink = Ink.BODY
+        val sections = listOf(
+            Section.inFrame(p, base, Vec3(0f, -8.5f, 0f), 8.8f, 8.4f, cf = -2.6f),
+            Section.inFrame(p, base, Vec3(0f, -2.5f, 0f), 11.4f, 13.4f, cf = -2.3f),
+            Section.inFrame(p, base, Vec3(0f, 5f, 0f), 10.4f, 14.4f, cf = -0.7f),
+            Section.inFrame(p, lum, Vec3(0f, 14f, 0f), 9.4f, 12.9f, cf = 0.2f),
+            Section.inFrame(w, chest, Vec3(0f, 0f, 0f), 10.0f, 14.2f, cf = 0.5f),
+            Section.inFrame(w, chest, Vec3(0f, 7f, 0f), 11.4f, 16.8f, cf = 1.2f),
+            Section.inFrame(w, chest, Vec3(0f, 14f, 0f), 12.2f, 18.4f, cf = 2.0f),
+            Section.inFrame(w, chest, Vec3(0f, 19.5f, 0f), 10.6f, 17.6f, cf = 0.3f),
+            Section.inFrame(w, chest, Vec3(-1f, 24f, 0f), 7.8f, 12.6f, cf = -0.6f),
+            Section.inFrame(nb, chest, Vec3(-0.5f, 0f, 0f), 6.0f, 7.2f, cf = -0.2f),
+            Section.inFrame(nb, hf, Vec3(1f, 5f, 0f), 5.2f, 5.5f),
+            Section.inFrame(nb, hf, Vec3(1.8f, 10f, 0f), 5.0f, 5.2f),
+        )
+        val trunk = g.sweep(sections, ink, roundA = false)
         val backP = -base.xAxis
         val down = -chest.yAxis
-        // Pelvis and glutes.
-        val pelvis = g.ellipsoid(p + base * Vec3(-1f, 2f, 0f), base, 10.8f, 10.5f, 13.6f, ink)
         for (s in floatArrayOf(1f, -1f)) {
-            g.ellipsoid(p + base * Vec3(-7f, -2.8f, 6.6f * s), base, 7.4f, 9.2f, 7.2f, ink, MuscleRegion.GLUTES, backP + base.zAxis * (0.3f * s), belly = Belly(-base.yAxis, 0.25f))
+            g.muscle(p + base * Vec3(-7f, -2.8f, 6.6f * s), base, 7.4f, 9.2f, 7.2f, MuscleRegion.GLUTES, backP + base.zAxis * (0.3f * s), Belly(-base.yAxis, 0.25f), trunk)
         }
-        // Abdomen (tapered waist), abs, obliques, lower back.
-        g.ellipsoid(p + lum * Vec3(0.5f, 12f, 0f), lum, 10f, 13f, 12.2f, ink)
-        g.ellipsoid(p + lum * Vec3(8f, 11f, 0f), lum, 3.4f, 12.5f, 6.4f, ink, MuscleRegion.ABS, lum.xAxis, belly = Belly(-lum.yAxis, 0.3f))
+        g.muscle(p + lum * Vec3(8.5f, 11f, 0f), lum, 3.4f, 12.5f, 6.4f, MuscleRegion.ABS, lum.xAxis, Belly(-lum.yAxis, 0.3f), trunk)
         for (s in floatArrayOf(1f, -1f)) {
-            g.ellipsoid(p + lum * Vec3(2f, 11.5f, 9.6f * s), lum, 7f, 10.5f, 3.4f, ink, MuscleRegion.OBLIQUES, lum.zAxis * s, belly = Belly(-lum.yAxis, 0.45f))
+            g.muscle(p + lum * Vec3(2f, 11.5f, 9.6f * s), lum, 7f, 10.5f, 3.4f, MuscleRegion.OBLIQUES, lum.zAxis * s, Belly(-lum.yAxis, 0.45f), trunk)
         }
-        g.ellipsoid(p + lum * Vec3(-7.2f, 13f, 0f), lum, 3.4f, 12f, 6.8f, ink, MuscleRegion.LOWER_BACK, -lum.xAxis, belly = Belly(-lum.yAxis, 0.3f))
-        // Ribcage (broad), pecs, lats (V taper), traps, mid back.
-        g.ellipsoid(w + chest * Vec3(0.5f, 13f, 0f), chest, 12.2f, 16.8f, 17.8f, ink)
+        g.muscle(p + lum * Vec3(-7.2f, 13f, 0f), lum, 3.4f, 12f, 6.8f, MuscleRegion.LOWER_BACK, -lum.xAxis, Belly(-lum.yAxis, 0.3f), trunk)
         for (s in floatArrayOf(1f, -1f)) {
             val pecFrame = chest * Mat3.rotX(-16f * s)
-            g.ellipsoid(w + chest * Vec3(9.6f, 18f, 7.8f * s), pecFrame, 3.8f, 6.6f, 9.2f, ink, MuscleRegion.CHEST, chest.xAxis + chest.zAxis * (0.25f * s), belly = Belly(down, 0.25f))
+            // Fan-shaped pec: broad at the sternum, narrowing towards its insertion under the deltoid.
+            g.muscle(w + chest * Vec3(10.2f, 17.6f, 8.0f * s), pecFrame, 3.6f, 6.6f, 9.4f, MuscleRegion.CHEST, chest.xAxis + chest.zAxis * (0.25f * s), Belly(chest.zAxis * s + chest.yAxis * 0.5f, 0.38f), trunk)
             val latFrame = chest * Mat3.rotX(12f * s)
-            g.ellipsoid(w + chest * Vec3(-4f, 12.5f, 12.8f * s), latFrame, 6.8f, 14f, 5f, ink, MuscleRegion.LATS, chest.zAxis * s - chest.xAxis * 0.6f, belly = Belly(down, 0.6f))
+            g.muscle(w + chest * Vec3(-4f, 12.5f, 12.8f * s), latFrame, 6.8f, 14f, 5f, MuscleRegion.LATS, chest.zAxis * s - chest.xAxis * 0.6f, Belly(down, 0.6f), trunk)
         }
-        g.ellipsoid(w + chest * Vec3(-4.2f, 24.5f, 0f), chest, 5.6f, 7f, 12.8f, ink, MuscleRegion.TRAPS, chest.yAxis * 0.5f - chest.xAxis, belly = Belly(down, 0.35f))
-        g.ellipsoid(w + chest * Vec3(-9.2f, 16f, 0f), chest, 3f, 8.5f, 9.5f, ink, MuscleRegion.MID_BACK, -chest.xAxis, belly = Belly(down, 0.3f))
-        // Neck.
-        val neckTop = sk.neckBase + sk.headFrame * Vec3(1.8f, 9.5f, 0f)
-        g.capsule(sk.neckBase, 7f, neckTop, 5.8f, ink)
+        g.muscle(w + chest * Vec3(-4.2f, 24.5f, 0f), chest, 5.6f, 7f, 12.8f, MuscleRegion.TRAPS, chest.yAxis * 0.5f - chest.xAxis, Belly(down, 0.35f), trunk)
+        g.muscle(w + chest * Vec3(-9.2f, 16f, 0f), chest, 3f, 8.5f, 9.5f, MuscleRegion.MID_BACK, -chest.xAxis, Belly(down, 0.3f), trunk)
         out += g
-        return TorsoParts(g, pelvis)
+        return TorsoParts(g, trunk)
     }
 
+    /**
+     * Head: cranium, a face with jaw and chin, a minimal nose, and short hair. The hair is the part of a
+     * slightly larger ellipsoid behind a hairline plane (forehead top, behind the ears, nape), drawn
+     * exactly: the plane's section projects to an ellipse tangent to the hair's silhouette, so the
+     * visible hair is either that ellipse (the back of the head faces us) or the silhouette minus it.
+     */
     private fun head(sk: Skeleton, out: MutableList<Group>) {
         val g = Group(outlined = true, body = true)
         val f = sk.headFrame
         val h = sk.head
-        g.ellipsoid(h, f * Mat3.rotZ(-8f), 9.8f, 11.2f, 8.3f, Ink.BODY)
-        g.ellipsoid(h + f * Vec3(4.2f, -5.6f, 0f), f * Mat3.rotZ(20f), 6.4f, 6.4f, 6.2f, Ink.BODY, depthBias = 0.01f)
-        // Nose and ears: small cues that tell which way the head faces.
-        g.ellipsoid(h + f * Vec3(9.6f, -1.8f, 0f), f * Mat3.rotZ(-20f), 1.8f, 2.6f, 1.5f, Ink.BODY, depthBias = 0.02f)
-        for (s in floatArrayOf(1f, -1f)) {
-            g.ellipsoid(h + f * Vec3(-0.8f, -1.2f, 8.1f * s), f, 2.2f, 3.2f, 1.1f, Ink.BODY, shade = -0.06f, depthBias = 0.03f)
-        }
+        g.ellipsoid(h + f * Vec3(-0.8f, 1.6f, 0f), f, 9.4f, 9.9f, 7.8f, Ink.BODY)
+        g.ellipsoid(h + f * Vec3(3.4f, -3.6f, 0f), f * Mat3.rotZ(16f), 5.6f, 7.6f, 6.3f, Ink.BODY, depthBias = 0.01f)
+        g.ellipsoid(h + f * Vec3(-1f, -4.6f, 0f), f, 4.8f, 4.8f, 6.7f, Ink.BODY, depthBias = 0.005f)
+        g.ellipsoid(h + f * Vec3(8.9f, -1.8f, 0f), f * Mat3.rotZ(-22f), 1.2f, 2.1f, 1.0f, Ink.BODY, depthBias = 0.02f)
+        hair(g, h + f * HAIR_CENTER, f)
         out += g
+    }
+
+    private fun hair(g: Group, c: Vec3, f: Mat3) {
+        val rx = HAIR_RX; val ry = HAIR_RY; val rz = HAIR_RZ
+        // Work on the unit sphere (local x = S u): the hairline plane's normal m, the rim plane's normal r
+        // (surface normals perpendicular to the view), and the line where they meet (the tangent points).
+        val n = HAIRLINE_NORMAL
+        val m = Vec3(n.x * rx, n.y * ry, n.z * rz).normalized()
+        val bl = Vec3(f.xAxis dot proj.back, f.yAxis dot proj.back, f.zAxis dot proj.back)
+        val r = Vec3(bl.x / rx, bl.y / ry, bl.z / rz).normalized()
+        var t = m cross r
+        if (t.length < 1e-4f) t = m cross (if (kotlin.math.abs(m.z) < 0.9f) Vec3.Z else Vec3.X)
+        t = t.normalized()
+        val e2 = m cross t
+        fun screen(u: Vec3): Pair<Float, Float> {
+            val w = f * Vec3(u.x * rx, u.y * ry, u.z * rz)
+            return Pair(w dot proj.right, w dot proj.up)
+        }
+        var (ax, ay) = screen(t)
+        var (bx, by) = screen(e2)
+        // The cap (hair) side on screen: against the projected face normal.
+        val fn = f * n
+        val dx = -(fn dot proj.right); val dy = -(fn dot proj.up)
+        if (bx * dx + by * dy < 0f) { bx = -bx; by = -by }
+        // Conjugate of A on the silhouette, towards the cap side.
+        val e = Shapes.ellipsoidParams(proj, c, f, rx, ry, rz)
+        val sa = e[2]; val sb = e[3]; val ang = e[4]
+        val sx = cos(ang); val sy = sin(ang) // short axis
+        val lx = -sy; val ly = sx // long axis
+        val pa = (ax * sx + ay * sy) / sa
+        val pb = (ax * lx + ay * ly) / sb
+        var qx = -pb * sa * sx + pa * sb * lx
+        var qy = -pb * sa * sy + pa * sb * ly
+        if (qx * dx + qy * dy < 0f) { qx = -qx; qy = -qy }
+        if (ax * qy - ay * qx < 0f) { ax = -ax; ay = -ay }
+        // Face towards us: the hair is the crescent between the silhouette and the hairline; otherwise it is
+        // the whole cap-side half plus the bulge of the hairline ellipse towards the face.
+        val s = if ((fn dot proj.back) > 0f) 1f else -1f
+        val cx = proj.x(c); val cy = proj.y(c)
+        fun crescent(path: PathData, grow: Float) {
+            val la = sqrt(ax * ax + ay * ay).coerceAtLeast(1e-3f); val lq = sqrt(qx * qx + qy * qy).coerceAtLeast(1e-3f)
+            val gax = ax * (1f + grow / la); val gay = ay * (1f + grow / la)
+            val gqx = qx * (1f + grow / lq); val gqy = qy * (1f + grow / lq)
+            val k = 0.5522848f
+            path.moveTo(cx + gax, cy + gay)
+            path.cubicTo(cx + gax + k * gqx, cy + gay + k * gqy, cx + gqx + k * gax, cy + gqy + k * gay, cx + gqx, cy + gqy)
+            path.cubicTo(cx + gqx - k * gax, cy + gqy - k * gay, cx - gax + k * gqx, cy - gay + k * gqy, cx - gax, cy - gay)
+            path.lineTo(cx - ax, cy - ay)
+            val vx = bx * s; val vy = by * s
+            path.cubicTo(cx - ax + k * vx, cy - ay + k * vy, cx + vx - k * ax, cy + vy - k * ay, cx + vx, cy + vy)
+            path.cubicTo(cx + vx + k * ax, cy + vy + k * ay, cx + ax + k * vx, cy + ay + k * vy, cx + ax, cy + ay)
+            path.close()
+        }
+        val path = PathData().also { crescent(it, 0f) }
+        val outline = PathData().also { crescent(it, OUTLINE_GROW) }
+        g.extend(e[0], e[1], sb)
+        g.prims += Prim(path, proj.depth(c), Ink.HAIR, outline = outline, layer = 1, minX = e[0] - sb, minY = e[1] - sb, maxX = e[0] + sb, maxY = e[1] + sb)
     }
 
     private fun arm(sk: Skeleton, limb: Limb, out: MutableList<Group>) {
@@ -454,65 +589,209 @@ class SceneBuilder(
         val shoulder = st.root
         val elbow = st.mid
         val wrist = st.wrist
+        val upperLen = (elbow - shoulder).length
         val upperAlong = (elbow - shoulder).normalized()
         val upper = Mat3.alongFront(upperAlong, -st.bendDir)
         val front = upper.xAxis
         val outward = upper.zAxis * -limb.side.sign
-        // Deltoid cap: front / side / rear heads, each tapering to the insertion.
+        fun up(t: Float, rf: Float, rs: Float, cf: Float = 0f, cs: Float = 0f) =
+            Section(shoulder + upperAlong * (t * upperLen), upperAlong, front, outward, rf, rs, cf, cs)
+        // Deltoid cap rounding over the shoulder, a pinch at its insertion, biceps / triceps belly, elbow.
+        val upperArm = g.sweep(
+            listOf(
+                up(-0.05f, 6.0f, 6.6f, cs = 0.2f),
+                up(0.08f, 7.2f, 8.3f, cs = 1.3f),
+                up(0.23f, 6.4f, 7.2f, cf = 0.2f, cs = 0.9f),
+                up(0.41f, 5.3f, 5.3f, cf = 0.1f),
+                up(0.61f, 5.9f, 5.1f, cf = 0.6f),
+                up(0.83f, 5.1f, 4.6f, cf = 0.35f),
+                up(1f, ELBOW_R, ELBOW_R),
+            ),
+            ink, roundA = false,
+        )
         val deltC = shoulder + upperAlong * 3.2f + outward * 1.8f
-        g.ellipsoid(deltC, upper, 7.2f, 8.8f, 7.6f, ink)
-        g.ellipsoid(deltC + front * 2.7f, upper, 3.9f, 7.4f, 4.8f, ink, MuscleRegion.FRONT_DELTS, front, belly = Belly(upperAlong, 0.6f))
-        g.ellipsoid(deltC + outward * 3f, upper, 4.6f, 7.6f, 3.9f, ink, MuscleRegion.SIDE_DELTS, outward, belly = Belly(upperAlong, 0.6f))
-        g.ellipsoid(deltC - front * 2.7f, upper, 3.9f, 7.4f, 4.8f, ink, MuscleRegion.REAR_DELTS, -front, belly = Belly(upperAlong, 0.6f))
-        // Upper arm, biceps, triceps.
-        g.capsule(shoulder + upperAlong * 4f, 6.2f, elbow, 4.5f, ink)
-        g.ellipsoid(shoulder + upperAlong * 15.5f + front * 2.6f, upper, 4.3f, 9f, 4.6f, ink, MuscleRegion.BICEPS, front, belly = Belly(null, 0.55f, spindle = true))
-        g.ellipsoid(shoulder + upperAlong * 13f - front * 2.7f, upper, 4f, 10.5f, 4.7f, ink, MuscleRegion.TRICEPS, -front, belly = Belly(upperAlong, 0.5f))
-        // Forearm: bulky near the elbow, slim wrist.
-        val foreAlong = (wrist - elbow).normalized()
-        val fore = Mat3.alongFront(foreAlong, st.endFrame.xAxis)
-        g.capsule(elbow, 4.6f, wrist, 2.8f, ink)
-        g.ellipsoid(elbow + foreAlong * 7f + fore.xAxis * 0.7f, fore, 4.2f, 8.4f, 4.4f, ink, MuscleRegion.FOREARMS, fore.xAxis, belly = Belly(foreAlong, 0.6f))
-        // Closed hand: palm from the wrist, knuckles wrapped across the grip axis.
+        g.muscle(deltC + front * 2.7f, upper, 3.9f, 7.4f, 4.8f, MuscleRegion.FRONT_DELTS, front, Belly(upperAlong, 0.6f), upperArm)
+        g.muscle(deltC + outward * 3f, upper, 4.6f, 7.6f, 3.9f, MuscleRegion.SIDE_DELTS, outward, Belly(upperAlong, 0.6f), upperArm)
+        g.muscle(deltC - front * 2.7f, upper, 3.9f, 7.4f, 4.8f, MuscleRegion.REAR_DELTS, -front, Belly(upperAlong, 0.6f), upperArm)
+        g.muscle(shoulder + upperAlong * 16.5f + front * 2.4f, upper, 4.2f, 8.6f, 4.5f, MuscleRegion.BICEPS, front, Belly(null, 0.55f, spindle = true), upperArm)
+        g.muscle(shoulder + upperAlong * 13f - front * 2.7f, upper, 4f, 10.5f, 4.7f, MuscleRegion.TRICEPS, -front, Belly(upperAlong, 0.5f), upperArm)
+
+        // Forearm: swelling below the elbow (brachioradialis), slim wrist.
         val hand = st.endFrame
-        val grip = hand.zAxis
-        val knuckles = wrist + foreAlong * 5.6f
-        g.ellipsoid(wrist + foreAlong * 2.6f, hand, 2.5f, 3.4f, 3.6f, ink)
-        g.capsule(knuckles - grip * 2.8f, 2.5f, knuckles + grip * 2.8f, 2.5f, ink, depthBias = 0.3f)
+        val foreLen = (wrist - elbow).length
+        val foreAlong = (wrist - elbow).normalized()
+        val fore = Mat3.alongFront(foreAlong, hand.xAxis)
+        fun fo(t: Float, rf: Float, rs: Float, cf: Float = 0f) =
+            Section(elbow + foreAlong * (t * foreLen), foreAlong, fore.xAxis, fore.zAxis, rf, rs, cf)
+        val forearm = g.sweep(
+            listOf(
+                fo(0f, ELBOW_R, ELBOW_R),
+                fo(0.17f, 5.0f, 4.7f, cf = 0.25f),
+                fo(0.42f, 4.2f, 4.0f),
+                fo(0.72f, 3.2f, 3.4f),
+                fo(1f, WRIST_R, WRIST_R),
+            ),
+            ink,
+        )
+        g.muscle(elbow + foreAlong * 7f + fore.xAxis * 0.7f, fore, 4.0f, 8.0f, 4.2f, MuscleRegion.FOREARMS, fore.xAxis, Belly(foreAlong, 0.6f), forearm)
+        hand(sk, limb, st, g, ink)
         out += g
+    }
+
+    /** Closed fist around a grip, a flat hand on the floor, or a relaxed open hand. */
+    private fun hand(sk: Skeleton, limb: Limb, st: LimbState, g: Group, ink: Ink) {
+        val hand = st.endFrame
+        val wrist = st.wrist
+        val along = hand.yAxis
+        val lateral = sk.pelvisFrame.zAxis * limb.side.sign
+        val grip = gripFor(sk, st.end)
+        when {
+            grip != null -> {
+                // Fist: back of the hand from the wrist to the knuckles, fingers rolled round the grip axis,
+                // the thumb closing over them from the inside.
+                val axis = hand.zAxis
+                val thumbSide = if ((axis dot lateral) > 0f) -1f else 1f
+                fun hs(y: Float, rf: Float, rs: Float, x: Float = 0f) = Section(wrist + hand * Vec3(x, y, 0f), along, hand.xAxis, axis, rf, rs)
+                g.sweep(listOf(hs(0f, WRIST_R, WRIST_R), hs(2.8f, 2.6f, 3.5f), hs(5.6f, 2.7f, 3.9f, x = -0.3f)), ink, roundB = false, depthBias = 0.1f)
+                val c = st.end - along * 0.4f
+                g.capsule(c - axis * (3.4f * thumbSide), 2.3f, c + axis * (2.6f * thumbSide), 2.45f, ink, depthBias = 0.3f)
+                val tb = wrist + along * 2.4f + axis * (2.9f * -thumbSide) + hand.xAxis * 1.0f
+                val tt = st.end + axis * (2.4f * -thumbSide) + hand.xAxis * 2.2f
+                g.capsule(tb, 1.5f, tt, 1.15f, ink, depthBias = 0.4f)
+            }
+            st.end.y < FLOOR_HAND_HEIGHT -> {
+                // Flat on the floor: heel of the palm under the wrist, fingers forward along the floor.
+                var dir = Vec3(along.x, 0f, along.z)
+                if (abs(along.y) > 0.6f || dir.length < 0.3f) {
+                    val head = sk.chestFrame.yAxis
+                    dir = Vec3(head.x, 0f, head.z)
+                    if (dir.length < 0.4f) dir = Vec3(sk.pelvisFrame.xAxis.x, 0f, sk.pelvisFrame.xAxis.z)
+                }
+                dir = dir.normalized()
+                val side = (dir cross Vec3.Y).normalized()
+                val heel = if (wrist.y > PALM_Y + 2.5f) Vec3(wrist.x + dir.x * 1.2f, PALM_Y, wrist.z + dir.z * 1.2f) else wrist + dir * 1.5f
+                val wristToHeel = (heel - wrist)
+                val wa = wristToHeel.normalized()
+                val wf = Mat3.alongFront(wa, dir)
+                g.sweep(
+                    listOf(
+                        Section(wrist, wa, wf.xAxis, wf.zAxis, WRIST_R, WRIST_R),
+                        Section(heel, wa, wf.xAxis, wf.zAxis, 2.2f, 2.2f),
+                    ),
+                    ink,
+                )
+                fun fs(d: Float, rf: Float, rs: Float) = Section(heel + dir * d, dir, Vec3.Y, side, rf, rs)
+                g.sweep(listOf(fs(0f, 2.2f, 2.2f), fs(3.5f, 1.5f, 3.9f), fs(7.5f, 1.25f, 4.0f), fs(11.5f, 1.0f, 3.5f), fs(14.5f, 0.85f, 2.6f)), ink, roundB = false, depthBias = 0.2f)
+                val thumbSide = if ((side dot lateral) > 0f) -1f else 1f
+                g.capsule(heel + dir * 2.5f + side * (3.2f * thumbSide), 1.3f, heel + dir * 7f + side * (5.6f * thumbSide), 1.0f, ink, depthBias = 0.25f)
+            }
+            else -> {
+                // Relaxed open hand continuing the forearm, fingers gently curled forward.
+                val axis = hand.zAxis
+                val thumbSide = if ((axis dot lateral) > 0f) -1f else 1f
+                fun hs(y: Float, x: Float, rf: Float, rs: Float) = Section(wrist + hand * Vec3(x, y, 0f), along, hand.xAxis, axis, rf, rs)
+                g.sweep(listOf(hs(0f, 0f, WRIST_R, WRIST_R), hs(3f, 0.1f, 1.9f, 3.5f), hs(6.5f, 0.4f, 1.7f, 3.7f), hs(10f, 1.0f, 1.25f, 3.1f), hs(12.8f, 1.7f, 0.95f, 2.3f)), ink, roundB = false, depthBias = 0.1f)
+                g.capsule(wrist + along * 2.4f + axis * (2.8f * -thumbSide) + hand.xAxis * 0.8f, 1.4f, wrist + along * 6.6f + axis * (3.6f * -thumbSide) + hand.xAxis * 2.0f, 1.0f, ink, depthBias = 0.2f)
+            }
+        }
+    }
+
+    /** The grip axis point near [hand] if the hand holds equipment there (bar, dumbbell, handle). */
+    private fun gripFor(sk: Skeleton, hand: Vec3): Vec3? {
+        for (eq in sk.equipment) {
+            val p = eq.position
+            val d = when (eq.item.kind) {
+                EquipmentKind.BARBELL -> distanceToLine(hand, p, eq.frame.zAxis)
+                EquipmentKind.DUMBBELL, EquipmentKind.CABLE_HANDLE -> hand.distanceTo(p)
+                EquipmentKind.PULLUP_BAR -> {
+                    val h = if (eq.item.size > 0f) eq.item.size else 228f
+                    distanceToLine(hand, p + Vec3(0f, h, 0f), Vec3.Z)
+                }
+                else -> Float.MAX_VALUE
+            }
+            if (d < GRIP_DISTANCE) return p
+        }
+        return null
+    }
+
+    private fun distanceToLine(q: Vec3, origin: Vec3, dir: Vec3): Float {
+        val v = q - origin
+        val u = dir.normalized()
+        return (v - u * (v dot u)).length
     }
 
     private fun leg(sk: Skeleton, limb: Limb, torso: TorsoParts, out: MutableList<Group>) {
         val st = sk.limb(limb)
         val ink = inkFor(sk, limb)
-        val g = Group(outlined = true, body = true)
+        val g = Group(outlined = true, body = true, depthOverride = proj.depth(st.root) + LEG_DEPTH_BIAS)
         val hip = st.root
         val knee = st.mid
         val ankle = st.end
+        val thighLen = (knee - hip).length
         val thighAlong = (knee - hip).normalized()
         val thigh = Mat3.alongFront(thighAlong, st.bendDir)
         val front = thigh.xAxis
         val outward = thigh.zAxis * -limb.side.sign
-        g.capsule(hip, 9.6f, knee, 5.5f, ink)
-        g.ellipsoid(hip + thighAlong * 20f + front * 4.3f, thigh * Mat3.rotZ(-4f), 5f, 16f, 6.6f, ink, MuscleRegion.QUADS, front, belly = Belly(thighAlong, 0.5f))
-        g.ellipsoid(hip + thighAlong * 19f - front * 4f, thigh * Mat3.rotZ(3f), 4.8f, 15f, 6.2f, ink, MuscleRegion.HAMSTRINGS, -front, belly = Belly(thighAlong, 0.5f))
-        g.ellipsoid(hip + thighAlong * 12f - outward * 3.8f, thigh, 4.6f, 11f, 3.8f, ink, MuscleRegion.ADDUCTORS, -outward, belly = Belly(thighAlong, 0.55f))
-        g.sphere(knee, 5.3f, ink)
+        fun th(t: Float, rf: Float, rs: Float, cf: Float = 0f, cs: Float = 0f) =
+            Section(hip + thighAlong * (t * thighLen), thighAlong, front, outward, rf, rs, cf, cs)
+        // Thigh: full at the hip, quads sweeping to a teardrop above the knee.
+        val thighPart = g.sweep(
+            listOf(
+                th(-0.06f, 9.3f, 9.3f),
+                th(0.08f, 9.6f, 9.4f, cs = 0.3f),
+                th(0.3f, 9.0f, 8.8f, cf = 0.8f, cs = 0.3f),
+                th(0.55f, 8.0f, 7.6f, cf = 1.0f),
+                th(0.8f, 6.6f, 6.3f, cf = 0.7f, cs = -0.4f),
+                th(1f, KNEE_R, KNEE_R),
+            ),
+            ink, roundA = false,
+        )
+        g.muscle(hip + thighAlong * 20f + front * 4.3f, thigh * Mat3.rotZ(-4f), 5f, 16f, 6.6f, MuscleRegion.QUADS, front, Belly(thighAlong, 0.5f), thighPart)
+        g.muscle(hip + thighAlong * 19f - front * 4f, thigh * Mat3.rotZ(3f), 4.8f, 15f, 6.2f, MuscleRegion.HAMSTRINGS, -front, Belly(thighAlong, 0.5f), thighPart)
+        g.muscle(hip + thighAlong * 12f - outward * 3.8f, thigh, 4.6f, 11f, 3.8f, MuscleRegion.ADDUCTORS, -outward, Belly(thighAlong, 0.55f), thighPart)
+        // Shin: straight front, calf swelling at the back, slim Achilles into the ankle.
+        val shankLen = (ankle - knee).length
         val shankAlong = (ankle - knee).normalized()
         val shank = Mat3.alongFront(shankAlong, st.bendDir)
-        g.capsule(knee, 5.2f, ankle, 3f, ink)
-        g.ellipsoid(knee + shankAlong * 11f - shank.xAxis * 3.4f, shank * Mat3.rotZ(-5f), 4.6f, 10.5f, 5.3f, ink, MuscleRegion.CALVES, -shank.xAxis, belly = Belly(shankAlong, 0.6f))
-        // Shoe: heel-to-toe body, instep, and a darker sole.
+        fun sh(t: Float, rf: Float, rs: Float, cf: Float = 0f) =
+            Section(knee + shankAlong * (t * shankLen), shankAlong, shank.xAxis, shank.zAxis, rf, rs, cf)
+        val shin = g.sweep(
+            listOf(
+                sh(0f, KNEE_R, KNEE_R),
+                sh(0.12f, 5.8f, 5.4f, cf = -0.4f),
+                sh(0.3f, 6.6f, 5.8f, cf = -1.5f),
+                sh(0.55f, 5.1f, 4.6f, cf = -0.8f),
+                sh(0.8f, 3.8f, 3.6f, cf = -0.3f),
+                sh(1f, ANKLE_R, ANKLE_R),
+            ),
+            ink,
+        )
+        g.muscle(knee + shankAlong * 11f - shank.xAxis * 3.4f, shank * Mat3.rotZ(-5f), 4.6f, 10.5f, 5.3f, MuscleRegion.CALVES, -shank.xAxis, Belly(shankAlong, 0.6f), shin)
+        // Trainer: heel counter, collar, instep and a toe with a little spring; a darker sole.
         val foot = st.endFrame
-        val shoe = if (ink == Ink.BODY_FAR) -0.14f else 0f
-        g.sphere(ankle, 3.6f, ink)
-        g.capsule(ankle + foot * Vec3(-3.4f, -4.4f, 0f), 3.6f, ankle + foot * Vec3(16f, -5.3f, 0f), 2.6f, Ink.SHOE, shade = shoe, depthBias = 0.5f)
-        g.ellipsoid(ankle + foot * Vec3(5f, -2.8f, 0f), foot * Mat3.rotZ(-10f), 7f, 3.2f, 4.2f, Ink.SHOE, shade = shoe, depthBias = 0.45f)
-        g.capsule(ankle + foot * Vec3(-4.2f, -7f, 0f), 1.1f, ankle + foot * Vec3(17.2f, -7.1f, 0f), 1.1f, Ink.SHOE, shade = shoe - 0.32f, depthBias = 0.6f)
-        // Seam patch at the hip, kept inside the pelvis outline.
-        val patch = PathData()
-        Shapes.circle(patch, proj.x(hip), proj.y(hip), 9.6f)
-        g.patch = Patch(patch, torso.pelvis.path, torso.pelvis.lit)
+        val shoeShade = if (ink == Ink.BODY_FAR) -0.14f else 0f
+        fun fs(x: Float, y: Float, rh: Float, rw: Float) = Section(ankle + foot * Vec3(x, y, 0f), foot.xAxis, foot.yAxis, foot.zAxis, rh, rw)
+        g.sweep(
+            listOf(fs(-5.2f, -4.3f, 3.3f, 3.3f), fs(-1.5f, -3.1f, 4.3f, 3.8f), fs(4.5f, -4.2f, 3.3f, 4.2f), fs(10.5f, -5.4f, 2.1f, 4.5f), fs(15.5f, -5.8f, 1.6f, 4.0f), fs(19f, -5.9f, 1.2f, 2.8f)),
+            Ink.SHOE, shade = shoeShade, roundA = false, roundB = false, depthBias = 0.5f, layer = 1,
+        )
+        g.sweep(
+            listOf(fs(-5.5f, -7.0f, 0.75f, 3.4f), fs(3f, -7.25f, 0.7f, 4.0f), fs(11f, -7.3f, 0.7f, 4.6f), fs(19.3f, -6.75f, 0.6f, 3.0f)),
+            Ink.SHOE, shade = shoeShade - 0.32f, roundA = false, roundB = false, depthBias = 0.6f, layer = 2,
+        )
+        // A leg in front of the trunk grows out of the hip without a seam: its own contour fades out
+        // towards the hip, and its root joins the trunk's contour pass instead, so the union silhouette
+        // keeps its edge where the thigh stands out past the trunk.
+        if (g.depth > torso.depth) {
+            val hx = proj.x(hip); val hy = proj.y(hip)
+            var dx = proj.x(knee) - hx; var dy = proj.y(knee) - hy
+            val len = sqrt(dx * dx + dy * dy)
+            if (len > 1e-3f) { dx /= len; dy /= len } else { dx = 0f; dy = -1f }
+            val fade = max(6f, len * HIP_FADE)
+            g.outlineFade = Gradient(hx + dx * fade * 0.15f, hy + dy * fade * 0.15f, hx + dx * fade, hy + dy * fade, 0f, 0f, alpha0 = 0f, alpha1 = 1f)
+            val root = thighPart
+            torso.group.prims += Prim(root.path, 0f, ink, outline = root.outline, rim = root.rim, outlineOnly = true)
+        }
         out += g
     }
 
@@ -632,5 +911,33 @@ class SceneBuilder(
         const val LIT_SCALE = 0.8f
         const val RIM_WIDTH = 0.55f
 
+        /** Joint radii shared by the parts meeting there, so their outlines union without a step. */
+        const val ELBOW_R = 4.5f
+        const val WRIST_R = 2.9f
+        const val KNEE_R = 5.8f
+        const val ANKLE_R = 3.4f
+
+        /** A free hand lower than this rests flat on the floor (push-up, plank, burpee). */
+        const val FLOOR_HAND_HEIGHT = 9f
+        const val PALM_Y = 1.9f
+
+        /** A hand this close to a bar / handle closes into a fist around it. */
+        const val GRIP_DISTANCE = 4.5f
+
+        /** Hair ellipsoid in the head frame (a little larger than the cranium) and its hairline plane's normal. */
+        val HAIR_CENTER = Vec3(-0.25f, 1.25f, 0f)
+        const val HAIR_RX = 10.0f
+        const val HAIR_RY = 10.5f
+        const val HAIR_RZ = 8.2f
+        val HAIRLINE_NORMAL = Vec3(0.69f, -0.72f, 0f)
+
+        /** A part this much nearer than a lit muscle of its own chain is redrawn over it. */
+        const val REDRAW_DEPTH = 3f
+
+        /** How far down the thigh (fraction of its screen length) a near leg's contour fades in. */
+        const val HIP_FADE = 0.5f
+
+        /** Legs sort by their hip joint plus this, against the trunk's pelvis: in front unless clearly behind it. */
+        const val LEG_DEPTH_BIAS = 4.5f
     }
 }

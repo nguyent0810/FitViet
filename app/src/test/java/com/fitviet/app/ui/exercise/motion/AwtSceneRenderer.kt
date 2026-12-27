@@ -54,7 +54,8 @@ object AwtSceneRenderer {
                 gr != null -> {
                     val p0 = xf.transform(Point2D.Float(gr.x0, gr.y0), null)
                     val p1 = xf.transform(Point2D.Float(gr.x1, gr.y1), null)
-                    fun withAlpha(c: Int, a: Float) = Color((c and 0x00FFFFFF) or ((a.coerceIn(0f, 1f) * 255f).toInt() shl 24), true)
+                    // Gradient alphas multiply the ink's own alpha (e.g. the translucent rim).
+                    fun withAlpha(c: Int, a: Float) = Color((c and 0x00FFFFFF) or (((c ushr 24) / 255f * a.coerceIn(0f, 1f) * 255f).toInt() shl 24), true)
                     GradientPaint(p0, withAlpha(palette.color(op.ink, op.shade + gr.shade0), gr.alpha0), p1, withAlpha(palette.color(op.ink, op.shade + gr.shade1), gr.alpha1))
                 }
                 else -> Color(base, true)
