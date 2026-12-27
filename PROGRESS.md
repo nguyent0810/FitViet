@@ -4011,9 +4011,15 @@ No schema change.
   median 24 ms/frame (57 ms before merging draw ops); one figure ≈ 2 ms.
 - **Design doc + authoring guide + 973-exercise coverage estimate** (29% of rows already in a covered
   pattern×position bucket; ~48 templates + equipment reach ~85%): `docs/research/2026-12-27-exercise-motion-system.md`.
-- **Honest status**: motion and biomechanics are top-app level; the static look is a clean stylised
-  mannequin, below 3D-rendered apps in anatomical detail. Recommended: one art pass (torso smoothness,
-  hands/feet, muscle detail) before phase 2 rollout.
+- **Art pass (after review)**: two styles on the same scene code, compared in
+  `docs/ui/r2-motion-proto/style-ab.png`; **A "refined solid" chosen** (two-tone cel shading without
+  clipping, dark contour + light rim, athletic proportions, closed fists, shoes with soles, tapered muscle
+  bellies with glow) over B "premium line" (elegant on light, but the body vanishes on dark). Near plates over
+  the body are drawn as see-through ghosts; rig posts/towers/pulleys/cables/mat are unframed scenery.
+  Device sheets and before/after regenerated; 12 animating figures: median 32 ms/frame on MuMu (~2.7 ms
+  per figure).
+- **Honest status**: motion and biomechanics are top-app level; the look is a consistent, premium-leaning
+  illustration in both themes; not photoreal; the Everkinetic line art keeps finer anatomical detail.
 
 ## R2: exercise library fixes (`worktree-agent-ae0685b193f9d9ae9`, schema v30 unchanged, 2026-12-27)
 
