@@ -22,5 +22,10 @@
             android:name="com.fitviet.app.debug.WorkoutCraftGalleryActivity"
             android:exported="true"
             android:theme="@style/Theme.FitViet" />
+        <!-- Exercise animation prototype gallery (see MotionGalleryActivity for the adb commands). -->
+        <activity
+            android:name="com.fitviet.app.debug.MotionGalleryActivity"
+            android:exported="true"
+            android:theme="@style/Theme.FitViet" />
     </application>
 </manifest>

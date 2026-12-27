@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "exercises": [
+    { "exercise": "Squat tạ đòn", "id": "back_squat", "pattern": "squat", "position": "standing", "implement": "barbell",
+      "params": { "barPosition": "back", "stanceWidth": 17, "toeOut": 20, "depth": 41 } },
+    { "exercise": "Deadlift tạ đòn", "id": "conventional_deadlift", "pattern": "hinge", "position": "standing", "implement": "barbell",
+      "params": { "stanceWidth": 13, "gripWidth": 27 } },
+    { "exercise": "Đẩy ngực tạ đòn", "id": "barbell_bench_press", "pattern": "horizontal_push", "position": "supine", "implement": "barbell",
+      "params": { "gripWidth": 40 } },
+    { "exercise": "Kéo xà", "id": "pull_up", "pattern": "vertical_pull", "position": "hanging", "implement": "bodyweight",
+      "params": { "gripWidth": 36, "gripType": "pronated" } },
+    { "exercise": "Plank chống khuỷu tay", "id": "forearm_plank", "pattern": "core_anti_extension", "position": "prone", "implement": "bodyweight" },
+    { "exercise": "Lunge tạ đơn", "id": "dumbbell_forward_lunge", "pattern": "lunge", "position": "standing", "implement": "dumbbell",
+      "params": { "stride": 64 } },
+    { "exercise": "Lunge bước đi tạ đơn", "id": "dumbbell_walking_lunge", "pattern": "lunge", "position": "standing", "implement": "dumbbell",
+      "params": { "stride": 66, "ecc": 1.7, "con": 1.0 } },
+    { "exercise": "Đẩy hông tạ đòn", "id": "barbell_hip_thrust", "pattern": "hinge", "position": "supine", "implement": "barbell" },
+    { "exercise": "Cuốn tay trước tạ đơn", "id": "dumbbell_biceps_curl", "pattern": "isolation_arm", "position": "standing", "implement": "dumbbell",
+      "params": { "gripType": "supinated" } },
+    { "exercise": "Đẩy vai tạ đòn", "id": "barbell_overhead_press", "pattern": "vertical_push", "position": "standing", "implement": "barbell",
+      "params": { "gripWidth": 26 } },
+    { "exercise": "Row tạ đòn cúi người", "id": "barbell_bent_over_row", "pattern": "horizontal_pull", "position": "bent_over", "implement": "barbell",
+      "params": { "gripWidth": 28, "lean": 58 } },
+    { "exercise": "Burpee", "id": "burpee", "pattern": "plyometric", "position": "standing", "implement": "bodyweight" },
+    { "exercise": "Cable fly", "id": "cable_fly", "pattern": "chest_fly", "position": "standing", "implement": "cable",
+      "params": { "pulleyHeight": 188, "elbowBend": 24 } }
+  ]
+}
