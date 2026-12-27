@@ -3827,3 +3827,48 @@ touches (nav route, live-notification intent, Settings hint string).
 - **Shots** `docs/ui/r2-craft-nutrition/` (before = master + gallery, after = this branch; dark + light, font 1.3/2.0).
 - Strings: `res/values*/strings_w3b.xml`; nutrition-only values edited in place in `strings.xml`, `strings_food_log.xml`,
   `strings_w2j.xml`, `strings_session_nutrition.xml` (unused keys removed from the owned files).
+
+## W3-D: dead code, perf budget and last fixes (round 2, 2026-12-27, `worktree-agent-adaf2be9c2e4085d0`)
+
+- **Home "Dinh dưỡng hôm nay" 0 kcal after logging: did not reproduce** on MuMu with the debug build (temp
+  package): log Phở bò tái 1½ (806 kcal) → Home shows "806 / 2200 kcal"; same after delete + "Hoàn tác"; same in a
+  screenshot taken right after tapping Home (no settle wait), so there is no stale-cache window either
+  (`docs/ui/w3d/bug-home-kcal-after-logging-not-reproduced.png`). The DAO query (`epochDay = ? AND deletedAt IS
+  NULL`), the day key (`LocalDate.now()` in both Nutrition and Home) and the Flow wiring are correct. Most likely
+  source of the screenshot: the flaky Maestro 05 before W3-B's fix, where the 10 s undo snackbar expired, the tap
+  missed, and the meal really was deleted. One latent cause was fixed anyway: `dayTicker` slept until midnight
+  with a monotonic `delay`, which stops during device sleep and ignores wall-clock jumps, so Home could keep
+  yesterday's day key. It now re-reads the clock at least every minute and only emits on a date change
+  (`DayTickerTest`, written red first).
+- **Giáo án plan card**: overline "THÁNG 12 · TUẦN 1/4" (`w3d_plan_overline`) + the split name as a `titleM` title,
+  instead of one overline that wrapped to two lines. Shots: `docs/ui/w3d/{before,after}-dark-programs-plan-card.png`,
+  `after-light-programs-plan-card.png`.
+- **Dead code removed**: `ui/community/`, `CommunityRepository`, `CommunityFilter` (+ tests), `ShareComposerOverlay`,
+  the share-composer fields/functions of `WorkoutUiState`/`WorkoutViewModel` (+ 6 tests), the hidden `DonateCard`
+  (its copy promised servers we don't have) + `toggleDonated`, legacy `Color.kt` constants, `NoOpReminderScheduler`,
+  `HSpace`, `Modifier.asButton`, `HelpUiState.queryOrEmpty`, `formatOneDecimalVi`. `CommunityPostEntity`/DAO and
+  `SettingsEntity.hasDonated` stay (no schema change).
+- **Unused resources**: lint `UnusedResources` 118 → 0 (145 strings/plurals/colours/dimens in vi + en, incl.
+  technique_*, weekly_recap_*, programs_*, share_composer_*, community_*, progress_open_measurements). Checked first:
+  no `getIdentifier`/reflection, nothing in androidTest or Maestro text.
+- **lint-baseline.xml**: not regenerated wholesale (that would hide ~140 newer warnings). Kept only the original
+  entries lint still reports: 149 → 29, no "fixed" entries left.
+- **"reps" → "rep"** in the last two Vietnamese strings (`monthly_plan_exercise_meta`, `w2i_sets_reps_fixed`).
+- **Two-pane library**: "Sửa" on a custom exercise now shows in the detail pane; the edit form (and the create form)
+  opened from the two-pane library reports back through the library's `savedStateHandle` and pops, so the pane
+  re-reads the saved exercise (or closes after delete). Narrow windows unchanged. Shots `docs/ui/w3d/after-dark-tablet-*`.
+- **Deprecated `BasicTextField(value, onValueChange)`: left as is (15 call sites).** The replacement is the
+  `TextFieldState` overload, which moves the text out of ViewModel state and replaces `onValueChange` filtering with
+  `InputTransformation`; every site filters or is reset from its ViewModel (search queries cleared on sheet open,
+  numeric fields clamped), so it is not a mechanical swap. Worth one focused change with tests per field.
+- **Perf** (`docs/perf/2026-12-27-w3d.md`): cold start TTID on the benchmark build 706 ms with the baseline profile
+  (budget < 1.5 s met); 0 janky frames scrolling Home, Giáo án and the exercise library. New `DebugStrictMode`
+  (debuggable builds, log only) and `PreferencesWarmup` (cold-start StrictMode violations 24 → 18, SharedPreferences
+  waits 4 → 0). **APK 13.71 MB, over the 12 MB budget**: the 578 exercise illustrations are 6.9 MB → open a fix item
+  (lossy re-encode with visual review, or an asset pack). Baseline profile present (25,688 rules) but not regenerated
+  for round-2 screens.
+- **Verified**: `./gradlew.bat assembleDebug testDebugUnitTest lintDebug` green (1,252 unit tests, lint 0 errors,
+  29 baselined). Maestro 01–08 against a temporary `.w3d` debug package: **8/8 passed** (Maestro 2.14, MuMu).
+  Instrumented `CraftSemanticsTest` + `NutritionSemanticsTest` via `adb -s 127.0.0.1:16416 shell am instrument`:
+  **OK (8 tests)**.
+- Strings: `res/values*/strings_w3d.xml`.
