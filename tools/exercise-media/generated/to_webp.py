@@ -1,9 +1,13 @@
 # usage: python -I to_webp.py <repo root>
-# Converts the rendered frames (out/png/<CONST>_1.png = start, _2.png = end; 1600x1066) to 800x533 lossy WebP
+# Converts the rendered frames (out/png/<CONST>_1.png = start, _2.png = end; 1600x1066) to 800x533 WebP
+# (8-level lossless, ../line_art_webp.py)
 # in app/src/main/res/drawable-nodpi/gen_<const>_<n>.webp, rewrites the own-work entries of
 # app/src/main/assets/credits/exercise_media.json and the generated block of EXERCISE_PHOTOS in ExerciseMedia.kt.
 import glob, json, os, re, sys
 from PIL import Image
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from line_art_webp import save_line_art
 
 root = sys.argv[1]
 here = os.path.dirname(os.path.abspath(__file__))
@@ -13,7 +17,7 @@ media_kt = os.path.join(root, 'app/src/main/java/com/fitviet/app/ui/exercise/Exe
 seed_dir = os.path.join(root, 'app/src/main/java/com/fitviet/app/data/local/seed')
 
 OWN = 'Own work (FitViet)'
-W, H, QUALITY = 800, 533, 70
+W, H = 800, 533
 
 # English names per SeedExerciseNames constant (credits list exercises by English name, like the other entries).
 src = ''.join(open(os.path.join(seed_dir, f), encoding='utf-8').read() for f in ('SeedData.kt', 'SeedExercisesExpansion.kt', 'SeedExercisesExpansionLower.kt', 'SeedExercisesCalisthenics.kt'))
@@ -33,10 +37,10 @@ entries, kt, total = [], [], 0
 for c in consts:
     files = []
     for n in (1, 2):
-        im = Image.open(os.path.join(here, 'out/png', f'{c}_{n}.png')).convert('L').resize((W, H), Image.LANCZOS).convert('RGB')
+        im = Image.open(os.path.join(here, 'out/png', f'{c}_{n}.png')).convert('L').resize((W, H), Image.LANCZOS)
         name = f'gen_{c.lower()}_{n}'
         path = os.path.join(res, name + '.webp')
-        im.save(path, 'WEBP', quality=QUALITY, method=6)
+        save_line_art(im, path)
         total += os.path.getsize(path)
         files.append(name)
         entries.append({

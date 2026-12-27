@@ -31,3 +31,4 @@ local.properties
 
 # Kotlin compiler session files
 .kotlin/
+__pycache__/

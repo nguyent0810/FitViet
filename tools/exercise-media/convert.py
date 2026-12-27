@@ -1,7 +1,9 @@
 # usage: convert.py <selected.json> <src_dir> <out_dir>
 # Each exercise's frames are trimmed of white border, scaled by ONE shared factor (so start/end frames
-# keep their relative size), bottom-aligned on a white 800x533 (3:2) canvas and saved as lossy WebP.
+# keep their relative size), bottom-aligned on a white 800x533 (3:2) canvas and saved as 8-level lossless WebP (line_art_webp.py).
 import sys, os, json, glob
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from line_art_webp import save_line_art
 from PIL import Image, ImageOps
 sel, src, out = sys.argv[1], sys.argv[2], sys.argv[3]
 os.makedirs(out, exist_ok=True)
@@ -24,6 +26,6 @@ for o in json.load(open(sel, encoding='utf-8')):
         im = im.resize((max(1, round(im.width * s)), max(1, round(im.height * s))), Image.LANCZOS)
         canvas = Image.new('RGB', (W, H), (255, 255, 255))
         canvas.paste(im, ((W - im.width) // 2, H - PAD - im.height))
-        canvas.save(os.path.join(out, n + '.webp'), 'WEBP', quality=72, method=6)
+        save_line_art(canvas, os.path.join(out, n + '.webp'))
         done.add(n)
 print(len(done))
