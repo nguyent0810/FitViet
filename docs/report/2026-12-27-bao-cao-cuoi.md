@@ -85,9 +85,9 @@ Tổng cộng 39 nhánh đã được review và merge, khoảng 2 270 file thay
 ## 3. Kỹ thuật
 
 - **Toolchain**: AGP 9.5.3, Kotlin 2.5, Gradle 9.9.4, compileSdk 37.2, targetSdk 36, Compose BOM 2026.12.
-- **Room schema v29**: sẵn sàng cho đồng bộ sau này (uuid, updatedAt, xoá mềm). Chuỗi migration từ v23 đều có test.
+- **Room schema v30** (v29 ở cuối vòng 2): sẵn sàng cho đồng bộ sau này (uuid, updatedAt, xoá mềm). Chuỗi migration từ v23 đều có test.
 - **Đã dọn**: 145 tài nguyên thừa, màn cộng đồng giả, thẻ quyên góp giả, nút "Kỹ thuật set" giả.
-- **Ảnh minh hoạ**: lưu dạng WebP lossless 8 mức xám, giảm 2,3 MB mà nhìn không khác.
+- **Hình minh hoạ bài tập**: vẽ bằng engine hoạt ảnh trong app, không còn file ảnh (xem mục 7).
 - **Ghi chú hiệu năng**: StrictMode bật ở bản debug, tệp cài đặt được nạp trước khi cần. Báo cáo chi tiết ở `docs/perf/2026-12-27-w3d.md`.
 
 ## 4. Việc chủ dự án cần làm
