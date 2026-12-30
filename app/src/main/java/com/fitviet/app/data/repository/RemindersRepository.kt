@@ -63,6 +63,9 @@ class RemindersRepository(
         alarmMutex.withLock { syncAlarm(id) }
     }
 
+    /** Whether the alarm just delivered for [reminder] should notify; true only once per occurrence. */
+    fun claimDelivery(reminder: ReminderEntity): Boolean = scheduler.claimDelivery(reminder)
+
     /** Re-arms every reminder and drops alarms of reminders that no longer exist. Call after
      * anything that changes the `reminders` table without going through this class (app reset,
      * restore from backup); also run on app start and after boot/app-update/clock changes. */

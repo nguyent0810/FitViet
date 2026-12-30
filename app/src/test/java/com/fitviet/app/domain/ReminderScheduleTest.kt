@@ -45,6 +45,11 @@ class ReminderScheduleTest {
         snoozedUntilEpochDay = snoozedOn?.toEpochDay(),
     )
 
+    private fun isDue(reminder: ReminderEntity, now: ZonedDateTime, grace: Duration = REMINDER_DELIVERY_GRACE) =
+        dueOccurrence(reminder, now, grace) != null
+
+    private fun ZonedDateTime.millis() = toInstant().toEpochMilli()
+
     // --- nextTriggerAt ---
 
     @Test
@@ -196,63 +201,125 @@ class ReminderScheduleTest {
 
     @Test
     fun `notifies when delivered exactly at the scheduled minute`() {
-        assertTrue(shouldNotifyAt(reminder(), at(monday, 7, 0)))
+        assertTrue(isDue(reminder(), at(monday, 7, 0)))
     }
 
     @Test
     fun `notifies when delivered a few minutes late`() {
-        assertTrue(shouldNotifyAt(reminder(), at(monday, 7, 9, 30)))
+        assertTrue(isDue(reminder(), at(monday, 7, 9, 30)))
     }
 
     @Test
     fun `does not notify before today's scheduled time`() {
         // A stale alarm left over from an earlier time setting: the row now says 07:00.
-        assertFalse(shouldNotifyAt(reminder(), at(monday, 6, 30)))
+        assertFalse(isDue(reminder(), at(monday, 6, 30)))
     }
 
     @Test
     fun `does not notify once the grace window has passed`() {
-        assertTrue(shouldNotifyAt(reminder(), at(monday, 9, 0)))
-        assertFalse(shouldNotifyAt(reminder(), at(monday, 9, 0, 1)))
-        assertFalse(shouldNotifyAt(reminder(), at(monday, 7, 6), grace = Duration.ofMinutes(5)))
+        assertTrue(isDue(reminder(), at(monday, 9, 0)))
+        assertFalse(isDue(reminder(), at(monday, 9, 0, 1)))
+        assertFalse(isDue(reminder(), at(monday, 7, 6), grace = Duration.ofMinutes(5)))
     }
 
     @Test
     fun `does not notify when disabled`() {
-        assertFalse(shouldNotifyAt(reminder(enabled = false), at(monday, 7, 0)))
+        assertFalse(isDue(reminder(enabled = false), at(monday, 7, 0)))
     }
 
     @Test
     fun `does not notify on a day that is not selected`() {
-        assertFalse(shouldNotifyAt(reminder(days = listOf(2, 4)), at(monday, 7, 0)))
+        assertFalse(isDue(reminder(days = listOf(2, 4)), at(monday, 7, 0)))
     }
 
     @Test
     fun `does not notify when no day is selected`() {
-        assertFalse(shouldNotifyAt(reminder(days = emptyList()), at(monday, 7, 0)))
+        assertFalse(isDue(reminder(days = emptyList()), at(monday, 7, 0)))
     }
 
     @Test
     fun `does not notify on the snoozed day`() {
-        assertFalse(shouldNotifyAt(reminder(snoozedOn = monday), at(monday, 7, 0)))
+        assertFalse(isDue(reminder(snoozedOn = monday), at(monday, 7, 0)))
     }
 
     @Test
     fun `stale snooze does not block today's notification`() {
-        assertTrue(shouldNotifyAt(reminder(snoozedOn = monday.minusDays(1)), at(monday, 7, 0)))
+        assertTrue(isDue(reminder(snoozedOn = monday.minusDays(1)), at(monday, 7, 0)))
     }
 
     @Test
     fun `late-evening reminder delivered just after midnight still notifies`() {
         val lateMonday = reminder(hour = 23, minute = 59, days = listOf(1))
 
-        assertTrue(shouldNotifyAt(lateMonday, at(tuesday, 0, 3)))
+        assertTrue(isDue(lateMonday, at(tuesday, 0, 3)))
     }
 
     @Test
     fun `yesterday's occurrence does not notify when yesterday was snoozed`() {
         val lateMonday = reminder(hour = 23, minute = 59, days = listOf(1), snoozedOn = monday)
 
-        assertFalse(shouldNotifyAt(lateMonday, at(tuesday, 0, 3)))
+        assertFalse(isDue(lateMonday, at(tuesday, 0, 3)))
+    }
+
+    // --- triggerToArm / shouldNotifyAt: re-arming around a delivery ---
+
+    @Test
+    fun `re-arming keeps an alarm that is due but not delivered yet`() {
+        val due = at(monday, 7, 0)
+
+        assertEquals(due, triggerToArm(reminder(), at(monday, 7, 40), due.millis()))
+    }
+
+    @Test
+    fun `re-arming before the due time changes nothing`() {
+        val due = at(monday, 7, 0)
+
+        assertEquals(due, triggerToArm(reminder(), at(monday, 6, 0), due.millis()))
+    }
+
+    @Test
+    fun `re-arming after delivery moves to the next occurrence`() {
+        assertEquals(at(tuesday, 7, 0), triggerToArm(reminder(), at(monday, 7, 40), REMINDER_DELIVERED))
+    }
+
+    @Test
+    fun `an alarm undelivered beyond the grace window is given up`() {
+        assertEquals(at(tuesday, 7, 0), triggerToArm(reminder(), at(monday, 9, 1), at(monday, 7, 0).millis()))
+    }
+
+    @Test
+    fun `a reminder created just after its own time waits for the next day`() {
+        assertEquals(at(tuesday, 7, 0), triggerToArm(reminder(), at(monday, 7, 30), armedAt = null))
+    }
+
+    @Test
+    fun `moving a due reminder to another past time waits for the next day`() {
+        assertEquals(
+            at(tuesday, 7, 20),
+            triggerToArm(reminder(minute = 20), at(monday, 7, 40), at(monday, 7, 0).millis()),
+        )
+    }
+
+    @Test
+    fun `snoozing or disabling a due reminder drops it`() {
+        val armed = at(monday, 7, 0).millis()
+
+        assertEquals(at(tuesday, 7, 0), triggerToArm(reminder(snoozedOn = monday), at(monday, 7, 40), armed))
+        assertNull(triggerToArm(reminder(enabled = false), at(monday, 7, 40), armed))
+    }
+
+    @Test
+    fun `an alarm delivered twice notifies once`() {
+        val now = at(monday, 7, 40)
+
+        assertTrue(shouldNotifyAt(reminder(), now, at(monday, 7, 0).millis()))
+        assertFalse(shouldNotifyAt(reminder(), now, REMINDER_DELIVERED))
+        assertFalse(shouldNotifyAt(reminder(), now, at(tuesday, 7, 0).millis()))
+    }
+
+    @Test
+    fun `an alarm armed by an older app version still notifies`() {
+        assertTrue(shouldNotifyAt(reminder(), at(monday, 7, 5), armedAt = null))
+        assertFalse(shouldNotifyAt(reminder(), at(monday, 6, 55), armedAt = null))
     }
 }

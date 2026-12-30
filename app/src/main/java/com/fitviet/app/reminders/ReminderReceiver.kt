@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import com.fitviet.app.FitVietApp
-import com.fitviet.app.domain.shouldNotifyAt
 import java.time.LocalTime
 import java.time.ZonedDateTime
 import kotlinx.coroutines.CoroutineScope
@@ -18,7 +17,7 @@ import kotlinx.coroutines.launch
  * Receives the alarm armed by [AlarmReminderScheduler] for one reminder. The alarm only carries
  * the reminder's id, so the row is re-read here: the notification is posted only if the reminder
  * still exists and is genuinely due right now (enabled, today selected, not snoozed for today —
- * see [shouldNotifyAt]), and either way the reminder's next occurrence is armed afterwards, which
+ * and not notified already — see `shouldNotifyAt`), and either way the reminder's next occurrence is armed afterwards, which
  * is what keeps the weekly chain going. W3-H: a due reminder then asks [ReminderSmartRules] what to
  * say, and stays quiet when today needs no nudge (already trained, "Tạm nghỉ", daily cap…).
  *
@@ -41,7 +40,7 @@ class ReminderReceiver : BroadcastReceiver() {
                 val repository = container.remindersRepository
                 val reminder = repository.getById(reminderId)
                 val now = ZonedDateTime.now()
-                if (reminder != null && shouldNotifyAt(reminder, now)) {
+                if (reminder != null && repository.claimDelivery(reminder)) {
                     // W3-H: what to say (or whether to stay quiet) depends on today — see
                     // ReminderSmartRules. Anything failing here falls back to the plain reminder.
                     val prefs = ReminderPreferences.get(app)

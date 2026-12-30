@@ -16,7 +16,7 @@ import java.time.ZonedDateTime
 private const val MAX_LOOKAHEAD_DAYS = 14L
 
 /** How long after its scheduled minute a delivered alarm still counts as "that occurrence" — see
- * [shouldNotifyAt]. */
+ * [dueOccurrence]. */
 val REMINDER_DELIVERY_GRACE: Duration = Duration.ofHours(2)
 
 /**
@@ -55,24 +55,23 @@ fun isSnoozedOn(reminder: ReminderEntity, date: LocalDate): Boolean =
     reminder.snoozedUntilEpochDay == date.toEpochDay()
 
 /**
- * Whether an alarm delivered at [now] corresponds to a real, still-wanted occurrence of
- * [reminder]. The alarm itself only carries the reminder's id, so by the time it is delivered the
- * row may have been disabled, snoozed, or moved to another time/day — this re-checks against the
- * current row instead of trusting whatever was scheduled.
+ * The un-snoozed occurrence of [reminder] that fell due within the last [grace], or `null`. This is
+ * what an alarm delivered at [now] is about. The alarm itself only carries the reminder's id, so by
+ * the time it is delivered the row may have been disabled, snoozed, or moved to another time/day —
+ * this re-checks against the current row instead of trusting whatever was scheduled.
  *
- * It answers "did an un-snoozed occurrence fall due within the last [grace]?": alarms are never
- * delivered early, so an occurrence still in the future means the alarm is stale; and a nudge that
- * arrives hours late (clock jumped forward, device was held back) is no longer useful, so it is
- * dropped rather than shown. Yesterday is checked too so a 23:59 reminder delivered a few minutes
- * past midnight still counts.
+ * Alarms are never delivered early, so an occurrence still in the future means the alarm is stale;
+ * and a nudge that arrives hours late (clock jumped forward, device was held back) is no longer
+ * useful, so it is dropped rather than shown. Yesterday is checked too so a 23:59 reminder
+ * delivered a few minutes past midnight still counts.
  */
-fun shouldNotifyAt(
+fun dueOccurrence(
     reminder: ReminderEntity,
     now: ZonedDateTime,
     grace: Duration = REMINDER_DELIVERY_GRACE,
-): Boolean {
-    if (!reminder.enabled) return false
-    val time = reminder.timeOrNull() ?: return false
+): ZonedDateTime? {
+    if (!reminder.enabled) return null
+    val time = reminder.timeOrNull() ?: return null
     val today = now.toLocalDate()
     for (offset in 0L..1L) {
         val date = today.minusDays(offset)
@@ -80,9 +79,36 @@ fun shouldNotifyAt(
         if (isSnoozedOn(reminder, date)) continue
         val occurrence = ZonedDateTime.of(date, time, now.zone)
         if (occurrence.isAfter(now)) continue
-        if (Duration.between(occurrence, now) <= grace) return true
+        if (Duration.between(occurrence, now) <= grace) return occurrence
     }
-    return false
+    return null
+}
+
+/** Recorded in place of an alarm's trigger time once that alarm has been delivered. */
+const val REMINDER_DELIVERED = 0L
+
+/**
+ * When to arm [reminder]'s alarm, given the trigger time recorded for its current one ([armedAt],
+ * epoch millis). Normally the next occurrence. But an inexact alarm can be delivered up to an hour
+ * late, and re-arming in that window (every app start does) must not drop it: an alarm that is due
+ * and still undelivered keeps its past time, which makes the system deliver it at once.
+ *
+ * A due occurrence nothing was armed for (a reminder created or moved at 07:30 for 07:00) is not
+ * a missed one, and waits for its next day.
+ */
+fun triggerToArm(reminder: ReminderEntity, now: ZonedDateTime, armedAt: Long?): ZonedDateTime? =
+    dueOccurrence(reminder, now)?.takeIf { it.toInstant().toEpochMilli() == armedAt }
+        ?: nextTriggerAt(reminder, now)
+
+/**
+ * Whether an alarm for [reminder] delivered at [now] should notify. False when [armedAt] says this
+ * occurrence was already handled ([REMINDER_DELIVERED], or the next one is armed): re-arming a due
+ * alarm just as it is being delivered makes it arrive twice. No record at all (an alarm from an
+ * older app version) counts as undelivered.
+ */
+fun shouldNotifyAt(reminder: ReminderEntity, now: ZonedDateTime, armedAt: Long?): Boolean {
+    val due = dueOccurrence(reminder, now) ?: return false
+    return armedAt == null || armedAt == due.toInstant().toEpochMilli()
 }
 
 private fun ReminderEntity.timeOrNull(): LocalTime? =

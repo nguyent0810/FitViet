@@ -2,11 +2,11 @@ package com.fitviet.app.data.export
 
 import android.content.Context
 import android.net.Uri
-import android.provider.DocumentsContract
 import android.util.Log
+import com.fitviet.app.data.backup.SafDocument
+import com.fitviet.app.data.backup.replaceWith
 import com.fitviet.app.data.local.FitVietDatabase
-import java.io.BufferedOutputStream
-import java.io.IOException
+import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -37,9 +37,9 @@ class DataExportManager(
     suspend fun exportCsv(uri: Uri, labels: ExportLabels): CsvExportResult = withContext(ioDispatcher) {
         try {
             val snapshot = source.read(labels.mealSlotLabels)
-            val output = context.contentResolver.openOutputStream(uri, "wt")
-                ?: throw IOException("Provider returned no output stream")
-            BufferedOutputStream(output).use { CsvExporter(labels).writeZip(snapshot, it) }
+            SafDocument(context, uri).replaceWith(File(context.cacheDir, EXPORT_FILE_NAME)) { file ->
+                file.outputStream().buffered().use { CsvExporter(labels).writeZip(snapshot, it) }
+            }
             CsvExportResult.Success(
                 ExportSummary(
                     sets = snapshot.sets.size,
@@ -49,11 +49,9 @@ class DataExportManager(
                 ),
             )
         } catch (e: CancellationException) {
-            discardDocument(uri)
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "CSV export failed", e)
-            discardDocument(uri)
             CsvExportResult.IoError
         }
     }
@@ -76,15 +74,8 @@ class DataExportManager(
 
     fun snoozeReminder() = preferences.snoozeReminder(clock())
 
-    private fun discardDocument(uri: Uri) {
-        try {
-            DocumentsContract.deleteDocument(context.contentResolver, uri)
-        } catch (e: Exception) {
-            Log.w(TAG, "Could not remove the incomplete export", e)
-        }
-    }
-
     private companion object {
         const val TAG = "DataExportManager"
+        const val EXPORT_FILE_NAME = "csv-export.zip"
     }
 }

@@ -39,8 +39,7 @@ data class SettingsUiState(
     val resetComplete: Boolean = false,
 )
 
-/** A finished backup/restore the screen still has to tell the user about (and, for a successful
- * restore, act on by restarting the app). Held as state, not a one-shot channel, so it survives
+/** A finished backup/restore the screen still has to tell the user about. Held as state, not a one-shot channel, so it survives
  * the screen being recreated mid-operation; the screen clears it via
  * [SettingsViewModel.consumeBackupEvent]. */
 sealed interface BackupEvent {
@@ -161,7 +160,7 @@ class SettingsViewModel(
     }
 
     /** [uri] is the document the user picked and then confirmed replacing their data with. On
-     * success the backup is only *staged*; the screen restarts the app to apply it. */
+     * success the backup is only *staged*; [BackupManager] then restarts the app to apply it. */
     fun restoreBackup(uri: Uri) = runBackupOperation(DataOperation.Restore) {
         BackupEvent.RestoreFinished(backupManager.restoreFrom(uri))
     }

@@ -9,7 +9,9 @@ import android.os.Build
 import android.util.Log
 import com.fitviet.app.data.local.dao.ReminderDao
 import com.fitviet.app.data.local.entity.ReminderEntity
-import com.fitviet.app.domain.nextTriggerAt
+import com.fitviet.app.domain.REMINDER_DELIVERED
+import com.fitviet.app.domain.shouldNotifyAt
+import com.fitviet.app.domain.triggerToArm
 import java.time.ZonedDateTime
 
 /**
@@ -19,12 +21,16 @@ import java.time.ZonedDateTime
  */
 interface ReminderScheduler {
     /** (Re)arms the single alarm for [reminder]'s next occurrence, replacing any alarm already set
-     * for it. Leaves nothing armed when the reminder has no upcoming occurrence (disabled, or no
+     * for it; one that is due but not delivered yet is kept (see [triggerToArm]). Leaves nothing armed when the reminder has no upcoming occurrence (disabled, or no
      * day selected). */
     fun schedule(reminder: ReminderEntity)
 
     /** Cancels the alarm for [reminderId], if one is set. Safe to call for unknown ids. */
     fun cancel(reminderId: Long)
+
+    /** Called when [reminder]'s alarm is delivered: whether to notify now. True only once per
+     * occurrence. */
+    fun claimDelivery(reminder: ReminderEntity): Boolean
 
     /** Re-reads every reminder and re-arms each one, and cancels alarms that belong to reminders
      * which no longer exist. Used on app start, after boot/app-update/clock changes (the system
@@ -49,9 +55,10 @@ interface ReminderScheduler {
  *   until the trigger with no cap — a reminder armed the evening before could legitimately be
  *   delivered hours late. Exact is the only way to keep the "a few minutes" promise there.
  *
- * The ids that currently have an alarm are mirrored in a small `SharedPreferences` file so
- * [rescheduleAll] can cancel alarms whose reminder row has since been deleted behind the
- * scheduler's back (app reset, restore from backup).
+ * The ids that currently have an alarm, and its trigger time, are mirrored in a small
+ * `SharedPreferences` file so [rescheduleAll] can cancel alarms whose reminder row has since been
+ * deleted behind the scheduler's back (app reset, restore from backup), and can tell an alarm that
+ * is still waiting to be delivered from one that has been.
  */
 class AlarmReminderScheduler(
     context: Context,
@@ -68,8 +75,9 @@ class AlarmReminderScheduler(
     @SuppressLint("ScheduleExactAlarm", "MissingPermission")
     override fun schedule(reminder: ReminderEntity) {
         synchronized(lock) {
+            val triggerAt = triggerToArm(reminder, now(), armedTimes()[reminder.id])
             cancel(reminder.id)
-            val triggerAt = nextTriggerAt(reminder, now()) ?: return
+            if (triggerAt == null) return
             val triggerMillis = triggerAt.toInstant().toEpochMilli()
             val armed = runCatching {
                 val operation = alarmIntent(reminder.id)
@@ -78,15 +86,21 @@ class AlarmReminderScheduler(
                 }.isSuccess
                 if (!exact) alarmManager?.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerMillis, operation)
             }.onFailure { Log.w(TAG, "Could not schedule reminder ${reminder.id}", it) }.isSuccess
-            if (armed && alarmManager != null) rememberScheduled(reminder.id)
+            if (armed && alarmManager != null) rememberArmed(reminder.id, triggerMillis)
         }
+    }
+
+    override fun claimDelivery(reminder: ReminderEntity): Boolean = synchronized(lock) {
+        val notify = shouldNotifyAt(reminder, now(), armedTimes()[reminder.id])
+        if (notify) rememberArmed(reminder.id, REMINDER_DELIVERED)
+        notify
     }
 
     override fun cancel(reminderId: Long) {
         synchronized(lock) {
             runCatching { alarmManager?.cancel(alarmIntent(reminderId)) }
                 .onFailure { Log.w(TAG, "Could not cancel reminder $reminderId", it) }
-            forgetScheduled(reminderId)
+            writeArmedTimes(armedTimes() - reminderId)
         }
     }
 
@@ -94,7 +108,7 @@ class AlarmReminderScheduler(
         val reminders = reminderDao.getAllOnce()
         synchronized(lock) {
             val liveIds = reminders.map { it.id }.toSet()
-            (scheduledIds() - liveIds).forEach { cancel(it) }
+            (armedTimes().keys - liveIds).forEach { cancel(it) }
             reminders.forEach { schedule(it) }
         }
     }
@@ -115,18 +129,19 @@ class AlarmReminderScheduler(
         )
     }
 
-    private fun scheduledIds(): Set<Long> =
-        prefs.getStringSet(KEY_SCHEDULED_IDS, null).orEmpty().mapNotNull { it.toLongOrNull() }.toSet()
+    /** Reminder id to trigger time, stored as `id:millis`. Older app versions stored only the id:
+     * those read as a null time. */
+    private fun armedTimes(): Map<Long, Long?> =
+        prefs.getStringSet(KEY_SCHEDULED_IDS, null).orEmpty().mapNotNull { entry ->
+            entry.substringBefore(':').toLongOrNull()?.let { it to entry.substringAfter(':', "").toLongOrNull() }
+        }.toMap()
 
-    private fun rememberScheduled(reminderId: Long) = writeScheduledIds(scheduledIds() + reminderId)
+    private fun rememberArmed(reminderId: Long, triggerMillis: Long) =
+        writeArmedTimes(armedTimes() + (reminderId to triggerMillis))
 
-    private fun forgetScheduled(reminderId: Long) {
-        val ids = scheduledIds()
-        if (reminderId in ids) writeScheduledIds(ids - reminderId)
-    }
-
-    private fun writeScheduledIds(ids: Set<Long>) {
-        prefs.edit().putStringSet(KEY_SCHEDULED_IDS, ids.map { it.toString() }.toSet()).apply()
+    private fun writeArmedTimes(times: Map<Long, Long?>) {
+        val entries = times.map { (id, millis) -> if (millis == null) "$id" else "$id:$millis" }.toSet()
+        prefs.edit().putStringSet(KEY_SCHEDULED_IDS, entries).apply()
     }
 
     companion object {

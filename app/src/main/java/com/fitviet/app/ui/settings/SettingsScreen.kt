@@ -71,10 +71,6 @@ import com.fitviet.app.ui.theme.HrColors
 import com.fitviet.app.ui.theme.HrShapes
 import com.fitviet.app.ui.theme.HrType
 import com.fitviet.app.util.formatVi
-import kotlinx.coroutines.delay
-
-/** Lets the "restored, restarting" toast be seen before the process goes away. */
-private const val RESTART_DELAY_MS = 900L
 
 @Composable
 fun SettingsScreen(
@@ -153,13 +149,8 @@ fun SettingsScreen(
             )
             else -> messenger.show(backupMessage(event), kind = if (succeeded) HrMessageKind.Success else HrMessageKind.Error)
         }
-        if (event is BackupEvent.RestoreFinished && event.result == BackupResult.Success) {
-            // Not consumed first: the staged file only takes effect after this restart.
-            delay(RESTART_DELAY_MS)
-            BackupManager.restartApp(context)
-        } else {
-            viewModel.consumeBackupEvent()
-        }
+        // After a successful restore BackupManager restarts the app itself, a moment from now.
+        viewModel.consumeBackupEvent()
     }
 
     Column(

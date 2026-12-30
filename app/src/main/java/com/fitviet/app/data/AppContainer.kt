@@ -180,7 +180,7 @@ class AppContainer(
     /** Health-notice acknowledgement (SharedPreferences, not Room; survives "Reset app"). */
     val legalPreferences = LegalPreferences(context)
     /** Whole-database backup/restore to a user-picked file (Settings › Dữ liệu). */
-    val backupManager = BackupManager(context.applicationContext, database)
+    val backupManager = BackupManager(context.applicationContext, database, applicationScope)
 
     /** W1-D — CSV export and the backup reminder (Settings › Dữ liệu). */
     val dataExportManager = DataExportManager(context.applicationContext, database, DataPreferences.create(context))

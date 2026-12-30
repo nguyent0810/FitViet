@@ -4123,3 +4123,15 @@ No schema change.
 - **Tests**: `CustomMotionRulesTest`, `CustomMotionAnimationTest` (33 × 7 combos animate, frames valid),
   `MotionFramingTest`, `CustomExerciseViewModelTest` (+3), `ExerciseMotionWiringTest` (digits-only key). New Maestro
   flow `10_custom_exercise.yaml`. Screenshots + sheets in `docs/ui/r2-motion-polish/`.
+
+## Fix: backup overwrite, restore restart, late reminders (2026-12-30)
+
+- **Export (backup and CSV)** is written to a cache file first, then copied to the picked document. A failure before
+  that copy leaves an existing file untouched; the document is deleted only when still empty or half-written
+  (`data/backup/PickedDocument.kt`). Limit: if the storage itself fails mid-copy, the old content is already gone.
+- **Restore** restarts the app from `BackupManager` (application scope) as soon as the backup is staged, so leaving
+  Settings can no longer keep the app running on data the next cold start would replace.
+- **Reminders**: the trigger time of each armed alarm is recorded; `rescheduleAll()` keeps an alarm that is due but
+  undelivered (within the 2 h grace) instead of moving to the next day, and each occurrence notifies once
+  (`triggerToArm` / `shouldNotifyAt` in `domain/ReminderSchedule.kt`).
+- **Tests**: `PickedDocumentTest`, `ReminderScheduleTest` (+9). No schema change, no new strings.
